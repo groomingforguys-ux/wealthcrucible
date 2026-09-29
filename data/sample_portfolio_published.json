@@ -116,6 +116,38 @@
         {"ticker": "INDHOTEL", "name": "The Indian Hotels Co", "weight_pct": 7.0, "sector": "Hospitality"},
         {"ticker": "LIQUIDBEES", "name": "Cash Sweep Buffer", "weight_pct": 8.0, "sector": "Cash Buffer"}
       ]
+    },
+    "SAPTA_ALPHA": {
+      "name": "Sapta Alpha",
+      "tagline": "7-Stock High-Conviction Tactical Model",
+      "risk_profile": "TACTICAL_AGGRESSIVE",
+      "min_investment_inr": 100000,
+      "benchmark": "NIFTY 500 TRI",
+      "rebalance_frequency": "Monthly",
+      "metrics": {
+        "backtested_cagr_pct": 24.61,
+        "annualized_volatility_pct": 16.22,
+        "sharpe_ratio": 1.12,
+        "max_drawdown_pct": -18.71,
+        "nifty_alpha_pct": 9.41
+      },
+      "sector_allocation": {
+        "Financials": 29.0,
+        "Consumer": 17.0,
+        "Automobile": 17.0,
+        "Capital Goods": 14.0,
+        "Telecom": 13.0,
+        "Healthcare": 10.0
+      },
+      "holdings": [
+        {"ticker": "SHRIRAMFIN", "name": "Shriram Finance Ltd", "weight_pct": 17.0, "sector": "Financials"},
+        {"ticker": "TITAN", "name": "Titan Company Ltd", "weight_pct": 17.0, "sector": "Consumer"},
+        {"ticker": "BAJAJ-AUTO", "name": "Bajaj Auto Ltd", "weight_pct": 17.0, "sector": "Automobile"},
+        {"ticker": "HINDALCO", "name": "Hindalco Industries Ltd", "weight_pct": 14.0, "sector": "Capital Goods"},
+        {"ticker": "BHARTIARTL", "name": "Bharti Airtel Ltd", "weight_pct": 13.0, "sector": "Telecom"},
+        {"ticker": "ICICIBANK", "name": "ICICI Bank Ltd", "weight_pct": 12.0, "sector": "Financials"},
+        {"ticker": "SUNPHARMA", "name": "Sun Pharmaceutical", "weight_pct": 10.0, "sector": "Healthcare"}
+      ]
     }
   },
   "compliance_disclaimer": "Crucible Wealth is an applicant for SEBI Registered Investment Adviser (RIA) registration. All securities listed are for simulation and illustrative purposes under non-discretionary advisory mandates. Past performance is no guarantee of future returns."

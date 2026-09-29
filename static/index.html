@@ -3,13 +3,29 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Crucible Wealth — Institutional Quant & Agentic Engine</title>
+  <meta name="description" content="Crucible Wealth is an institutional quantitative operating system and SEBI RIA non-discretionary overlay for Indian equities. Featuring autonomous multi-agent forensic verification and Barra-style risk optimization.">
+  <title>Crucible Wealth — Institutional Quant Engine & SEBI RIA Overlay</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
+
+  <!-- Top Real-time System Ticker -->
+  <div class="top-ticker-bar">
+    <div class="ticker-content">
+      <span class="ticker-item"><span class="pulse-dot"></span> <strong>SYSTEM STATUS:</strong> DETERMINISTIC ENGINE ACTIVE</span>
+      <span class="ticker-separator">|</span>
+      <span class="ticker-item"><strong>INCEPTION DATE:</strong> 01 OCTOBER 2026</span>
+      <span class="ticker-separator">|</span>
+      <span class="ticker-item"><strong>REGULATORY MANDATE:</strong> SEBI RIA NON-DISCRETIONARY OVERLAY</span>
+      <span class="ticker-separator">|</span>
+      <span class="ticker-item"><strong>UNIVERSE:</strong> NIFTY 500 AUDITED</span>
+      <span class="ticker-separator">|</span>
+      <span class="ticker-item"><strong>MATHEMATICAL GUARANTEE:</strong> ZERO-MATH LLM INVARIANT</span>
+    </div>
+  </div>
 
   <!-- Header -->
   <header>
@@ -17,9 +33,10 @@
       <div class="logo-badge">CW</div>
       <div class="brand-text">
         <h1>Crucible Wealth</h1>
-        <p>Institutional AI Engine & RIA Overlay</p>
+        <p>Institutional Quant Engine & RIA Overlay</p>
       </div>
     </div>
+    
     <div class="header-badges">
       <div class="badge badge-ria">
         <span class="pulse-dot"></span>
@@ -28,57 +45,92 @@
       <div class="badge badge-date">
         Inception: 01 Oct 2026
       </div>
+      <button class="btn-cta-header" onclick="openAccessModal()">
+        Request Inception Access
+      </button>
     </div>
   </header>
 
   <!-- Main Container -->
   <main class="container">
 
-    <!-- Hero Stat Grid -->
-    <div class="stat-grid">
-      <div class="glass stat-card">
-        <div class="stat-label">Model Backtest CAGR</div>
-        <div class="stat-value val-emerald" id="stat-cagr">23.8%</div>
-        <div class="stat-sub val-emerald">▲ +8.6% vs Nifty 500</div>
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="hero-badge">
+        <span class="badge-icon">⚡</span> INSTITUTIONAL QUANTITATIVE FINANCE & FORENSIC INTELLIGENCE
       </div>
-      <div class="glass stat-card">
-        <div class="stat-label">Sharpe Ratio (Rf=6.5%)</div>
-        <div class="stat-value val-cyan" id="stat-sharpe">1.84</div>
-        <div class="stat-sub" style="color:var(--text-muted);">Risk-Adjusted Alpha</div>
+      <h2 class="hero-title">
+        Where Quantitative Rigor Meets Forensic Truth.
+      </h2>
+      <p class="hero-subtitle">
+        India's first autonomous institutional equity engine. Zero LLM hallucinations in math, Barra-style risk decomposition, and SEBI RIA personalized rebalancing across demat accounts in under 20 milliseconds.
+      </p>
+
+      <!-- Key Stat Grid -->
+      <div class="stat-grid">
+        <div class="glass stat-card">
+          <div class="stat-label">Model Backtest CAGR</div>
+          <div class="stat-value val-emerald" id="stat-cagr">23.8%</div>
+          <div class="stat-sub val-emerald" id="stat-cagr-sub">▲ +8.6% vs Nifty 500</div>
+        </div>
+        <div class="glass stat-card">
+          <div class="stat-label">Sharpe Ratio (Rf=6.5%)</div>
+          <div class="stat-value val-cyan" id="stat-sharpe">1.84</div>
+          <div class="stat-sub" style="color:var(--text-muted);">Risk-Adjusted Alpha</div>
+        </div>
+        <div class="glass stat-card">
+          <div class="stat-label">Annualized Volatility</div>
+          <div class="stat-value val-violet" id="stat-vol">13.5%</div>
+          <div class="stat-sub" style="color:var(--text-muted);">Institutional Quality</div>
+        </div>
+        <div class="glass stat-card">
+          <div class="stat-label">Max Drawdown</div>
+          <div class="stat-value val-rose" id="stat-mdd">-11.2%</div>
+          <div class="stat-sub" style="color:var(--text-muted);">Strict Capital Preservation</div>
+        </div>
       </div>
-      <div class="glass stat-card">
-        <div class="stat-label">Annualized Volatility</div>
-        <div class="stat-value val-violet" id="stat-vol">13.5%</div>
-        <div class="stat-sub" style="color:var(--text-muted);">Institutional Quality</div>
+
+      <!-- Quick Action Jump Buttons -->
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="switchTab('tab-portfolios')">Explore Model Portfolios</button>
+        <button class="btn-secondary" onclick="switchTab('tab-stress')">Aladdin Crisis Stress Matrix</button>
+        <button class="btn-secondary" onclick="switchTab('tab-committee')">Inspect AI Committee</button>
+        <button class="btn-secondary" onclick="switchTab('tab-personalization')">Test Personalization</button>
       </div>
-      <div class="glass stat-card">
-        <div class="stat-label">Max Drawdown</div>
-        <div class="stat-value val-rose" id="stat-mdd">-11.2%</div>
-        <div class="stat-sub" style="color:var(--text-muted);">Strict Capital Preservation</div>
-      </div>
-    </div>
+    </section>
 
     <!-- Navigation Tabs -->
-    <div class="tabs-nav">
-      <button class="tab-btn active" onclick="switchTab('tab-portfolios')">1. Model Portfolios</button>
-      <button class="tab-btn" onclick="switchTab('tab-committee')">2. Live Agent Committee Debate</button>
-      <button class="tab-btn" onclick="switchTab('tab-personalization')">3. Client Personalization & Tax Harvester</button>
-      <button class="tab-btn" onclick="switchTab('tab-team')">4. Team Embed & API Links</button>
-    </div>
+    <nav class="tabs-nav" aria-label="Dashboard Sections">
+      <button class="tab-btn active" onclick="switchTab('tab-portfolios')">1. Model Portfolios (4 Models)</button>
+      <button class="tab-btn" onclick="switchTab('tab-stress')">2. Aladdin Crisis Stress Matrix</button>
+      <button class="tab-btn" onclick="switchTab('tab-committee')">3. Live Agent Committee Debate</button>
+      <button class="tab-btn" onclick="switchTab('tab-personalization')">4. Client Personalization & Tax Harvester</button>
+      <button class="tab-btn" onclick="switchTab('tab-team')">5. Architecture & Institutional DD</button>
+    </nav>
 
     <!-- TAB 1: Model Portfolios -->
     <div id="tab-portfolios" class="tab-content">
       <div class="dashboard-grid">
-        <!-- Holdings Table -->
-        <div class="glass">
+        <!-- Holdings Table Card -->
+        <div class="glass" style="padding: 24px;">
           <div class="card-header">
-            <div class="card-title">Live Model Constituents</div>
+            <div>
+              <div class="card-title" id="selected-basket-name">Crucible CORE</div>
+              <p style="font-size:12px; color:var(--text-muted); margin-top:4px;" id="selected-basket-desc">
+                Institutional Growth & Structural Free Cash Flow Compounders
+              </p>
+            </div>
             <div class="basket-switch">
               <button class="b-btn" id="btn-shield" onclick="switchBasket('SHIELD')">SHIELD</button>
               <button class="b-btn active" id="btn-core" onclick="switchBasket('CORE')">CORE</button>
               <button class="b-btn" id="btn-edge" onclick="switchBasket('EDGE')">EDGE</button>
+              <button class="b-btn" id="btn-sapta-alpha" onclick="switchBasket('SAPTA_ALPHA')">SAPTA ALPHA</button>
             </div>
           </div>
+
+          <!-- Dynamic Risk Warning Banner for Sapta Alpha -->
+          <div id="portfolio-risk-warning" class="risk-alert-box" style="display: none;"></div>
+
           <div class="table-wrap">
             <table>
               <thead>
@@ -99,30 +151,46 @@
 
         <!-- Strategy Architecture Side Card -->
         <div class="glass" style="padding: 24px;">
-          <div class="card-title" style="margin-bottom: 16px;">Institutional Quant Mandate</div>
+          <div class="card-title" style="margin-bottom: 12px;">Institutional Quant Mandate</div>
           <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
             Constructed using a 100% deterministic mathematical layer. No LLM computes numbers or position sizes.
           </p>
 
-          <div style="display:flex; flex-direction:column; gap:12px;">
-            <div style="padding:12px; background:rgba(0,0,0,0.3); border-radius:8px; border-left:3px solid var(--accent-emerald);">
-              <div style="font-size:12px; font-weight:700; color:var(--accent-emerald);">ZERO-MATH INVARIANT</div>
-              <div style="font-size:12px; color:var(--text-dim);">Returns, volatilities, and correlations computed via Polars & cvxpy convex optimizer.</div>
+          <!-- Live Risk Anatomy Metrics -->
+          <div class="risk-metrics-box">
+            <div class="metric-row">
+              <span class="m-label">Diversification Ratio</span>
+              <span class="m-val" id="stat-div-ratio">2.18</span>
+            </div>
+            <div class="metric-row">
+              <span class="m-label">Highest Risk Driver</span>
+              <span class="m-val val-rose" id="stat-top-risk">BAJFINANCE (15.8%)</span>
+            </div>
+            <div class="metric-row">
+              <span class="m-label">Liquid Cash Buffer</span>
+              <span class="m-val val-emerald" id="stat-cash-buf">10.0%</span>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:12px; margin-top: 16px;">
+            <div class="feature-bullet" style="border-left-color: var(--accent-emerald);">
+              <div class="f-title" style="color:var(--accent-emerald);">ZERO-MATH INVARIANT</div>
+              <div class="f-desc">Returns, volatilities, and correlations computed via Polars & cvxpy convex optimizer. Zero hallucination.</div>
             </div>
 
-            <div style="padding:12px; background:rgba(0,0,0,0.3); border-radius:8px; border-left:3px solid var(--accent-cyan);">
-              <div style="font-size:12px; font-weight:700; color:var(--accent-cyan);">INDIAN EXECUTION REALISM</div>
-              <div style="font-size:12px; color:var(--text-dim);">Deducts STT (0.1%), DP exit fees (₹15.93), GST, market impact, and enforces integer shares.</div>
+            <div class="feature-bullet" style="border-left-color: var(--accent-cyan);">
+              <div class="f-title" style="color:var(--accent-cyan);">INDIAN EXECUTION REALISM</div>
+              <div class="f-desc">Deducts STT (0.1%), DP exit fees (₹15.93), GST, market impact, and enforces integer shares.</div>
             </div>
 
-            <div style="padding:12px; background:rgba(0,0,0,0.3); border-radius:8px; border-left:3px solid var(--accent-violet);">
-              <div style="font-size:12px; font-weight:700; color:#c084fc;">15% HYSTERESIS SWAP BUFFER</div>
-              <div style="font-size:12px; color:var(--text-dim);">Challenger stocks must beat incumbent conviction by at least 15% before swapping to prevent fee churn.</div>
+            <div class="feature-bullet" style="border-left-color: var(--accent-violet);">
+              <div class="f-title" style="color:#c084fc;">15% HYSTERESIS SWAP BUFFER</div>
+              <div class="f-desc">Challenger stocks must beat incumbent conviction by at least 15% before swapping to prevent fee churn.</div>
             </div>
           </div>
 
           <div style="margin-top: 24px;">
-            <button class="btn-primary" onclick="downloadPublishedJson()">
+            <button class="btn-primary" style="width: 100%;" onclick="downloadPublishedJson()">
               ⬇ Download Published Model JSON
             </button>
           </div>
@@ -130,9 +198,140 @@
       </div>
     </div>
 
-    <!-- TAB 2: Multi-Agent Committee -->
+    <!-- TAB 2: Aladdin Crisis Stress Matrix -->
+    <div id="tab-stress" class="tab-content" style="display: none;">
+      <div class="glass" style="padding: 24px;">
+        <div class="card-header" style="flex-wrap: wrap; gap: 16px;">
+          <div>
+            <div class="card-title">Aladdin-Grade Crisis Stress-Testing Matrix</div>
+            <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">
+              Multi-factor stress decomposition testing active model resiliency across 7 historic Indian capital market shocks.
+            </p>
+          </div>
+          <div class="basket-switch">
+            <button class="b-btn" id="btn-stress-shield" onclick="switchBasket('SHIELD')">SHIELD</button>
+            <button class="b-btn active" id="btn-stress-core" onclick="switchBasket('CORE')">CORE</button>
+            <button class="b-btn" id="btn-stress-edge" onclick="switchBasket('EDGE')">EDGE</button>
+            <button class="b-btn" id="btn-stress-sapta" onclick="switchBasket('SAPTA_ALPHA')">SAPTA ALPHA</button>
+          </div>
+        </div>
+
+        <!-- Crisis Scenario Selector Buttons -->
+        <div class="crisis-selector-bar">
+          <button class="crisis-btn active" id="crisis-btn-gfc_2008" onclick="selectCrisis('GFC_2008')">2008 Lehman GFC</button>
+          <button class="crisis-btn" id="crisis-btn-covid_2020" onclick="selectCrisis('COVID_2020')">2020 COVID Crash</button>
+          <button class="crisis-btn" id="crisis-btn-taper_2013" onclick="selectCrisis('TAPER_2013')">2013 Taper Tantrum</button>
+          <button class="crisis-btn" id="crisis-btn-ilfs_2018" onclick="selectCrisis('ILFS_2018')">2018 IL&FS Credit Crisis</button>
+          <button class="crisis-btn" id="crisis-btn-demonetization_2016" onclick="selectCrisis('DEMONETIZATION_2016')">2016 Demonetization</button>
+          <button class="crisis-btn" id="crisis-btn-dotcom_2000" onclick="selectCrisis('DOTCOM_2000')">2000 Dot-Com Bust</button>
+        </div>
+
+        <!-- Crisis Stress Overview Banner -->
+        <div class="crisis-overview-card">
+          <div class="crisis-header-row">
+            <div>
+              <h3 id="crisis-title" style="font-size: 18px; font-weight:700;">2008 Global Financial Crisis (Lehman)</h3>
+              <p id="crisis-period" style="font-size: 12px; color: var(--text-dim);">Historical Event Window: Jan 2008 - Oct 2008</p>
+            </div>
+            <div>
+              <span id="crisis-status-pill" class="badge-pill pill-emerald">RESILIENT</span>
+            </div>
+          </div>
+
+          <div class="crisis-metric-grid">
+            <div class="c-stat">
+              <div class="c-label">Benchmark Drawdown</div>
+              <div class="c-val val-rose" id="crisis-bench-drop">-59.9%</div>
+              <div class="c-sub">Nifty 50 / 500 TRI</div>
+            </div>
+            <div class="c-stat">
+              <div class="c-label">Portfolio Simulated Drop</div>
+              <div class="c-val val-amber" id="crisis-port-drop">-45.7%</div>
+              <div class="c-sub">With Cash & Defensive Moats</div>
+            </div>
+            <div class="c-stat">
+              <div class="c-label">Alpha Capital Preserved</div>
+              <div class="c-val val-emerald" id="crisis-alpha-preserved">+14.2%</div>
+              <div class="c-sub">Downside Outperformance</div>
+            </div>
+            <div class="c-stat">
+              <div class="c-label">Daily 95% VaR</div>
+              <div class="c-val val-cyan" id="crisis-var95">2.84% / day</div>
+              <div class="c-sub">Parametric 1-Day Risk</div>
+            </div>
+            <div class="c-stat">
+              <div class="c-label">99% Conditional VaR (CVaR)</div>
+              <div class="c-val val-violet" id="crisis-cvar99">4.92% shortfall</div>
+              <div class="c-sub">Expected Tail Loss</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Crisis Factor Sensitivities & Holdings Decomposition -->
+        <div class="dashboard-grid" style="margin-top: 20px;">
+          <!-- Holdings Impact Breakdown -->
+          <div class="glass" style="padding: 20px;">
+            <div class="card-title" style="font-size:15px; margin-bottom:12px;">Crisis Holdings Decomposition</div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+              <div>
+                <h4 style="font-size: 12px; color: var(--accent-rose); margin-bottom: 8px;">Worst Hit Constituents</h4>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr><th>Ticker</th><th>Weight</th><th>Sim Loss</th></tr>
+                    </thead>
+                    <tbody id="crisis-worst-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+              <div>
+                <h4 style="font-size: 12px; color: var(--accent-emerald); margin-bottom: 8px;">Capital Cushions & Hedges</h4>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr><th>Ticker</th><th>Weight</th><th>Sim Loss</th></tr>
+                    </thead>
+                    <tbody id="crisis-prot-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Factor Betas -->
+          <div class="glass" style="padding: 20px;">
+            <div class="card-title" style="font-size:15px; margin-bottom:12px;">Macro Factor Sensitivities</div>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <div class="factor-row">
+                <span class="f-name">Market Sensitivity Beta (vs Nifty 500)</span>
+                <span class="f-score" id="stress-market-beta">0.88x</span>
+              </div>
+              <div class="factor-row">
+                <span class="f-name">Crude Oil Spike Beta ($10/bbl surge)</span>
+                <span class="f-score" id="stress-crude-beta">-0.22</span>
+              </div>
+              <div class="factor-row">
+                <span class="f-name">USD/INR Depreciation Beta (+5% Rupee drop)</span>
+                <span class="f-score" id="stress-usdinr-beta">+0.11</span>
+              </div>
+              <div class="factor-row">
+                <span class="f-name">RBI Rate Hike Sensitivity (+50 bps hike)</span>
+                <span class="f-score" id="stress-rbi-beta">-0.35</span>
+              </div>
+            </div>
+
+            <div style="margin-top: 16px; padding: 12px; background: rgba(0,0,0,0.3); border-radius: 8px; font-size: 11px; color: var(--text-dim);">
+              ℹ️ Factor sensitivities are calibrated using 25-year daily returns, multi-asset regressions, and Ledoit-Wolf shrunk covariance matrices.
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- TAB 3: Multi-Agent Committee -->
     <div id="tab-committee" class="tab-content" style="display: none;">
-      <div class="glass">
+      <div class="glass" style="padding: 24px;">
         <div class="card-header">
           <div>
             <div class="card-title">Live Multi-Agent Committee Simulation: Tata Consultancy Services (TCS)</div>
@@ -221,13 +420,13 @@
       </div>
     </div>
 
-    <!-- TAB 3: Personalization & Tax Harvester -->
+    <!-- TAB 4: Personalization & Tax Harvester -->
     <div id="tab-personalization" class="tab-content" style="display: none;">
       <div class="dashboard-grid">
         <!-- Interactive Controls -->
-        <div class="glass sim-controls">
+        <div class="glass sim-controls" style="padding: 24px;">
           <div class="card-title">Live Client Personalization Simulator</div>
-          <p style="font-size: 13px; color: var(--text-muted);">
+          <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">
             Demonstrates SEBI RIA non-discretionary overlay solving in ~20 milliseconds without LLM cost.
           </p>
 
@@ -274,7 +473,7 @@
             </label>
           </div>
 
-          <div id="sim-summary" style="font-size: 13px; font-weight:600; color: var(--accent-emerald); padding: 10px; background: rgba(0,245,160,0.05); border-radius: 8px;">
+          <div id="sim-summary" style="font-size: 13px; font-weight:600; color: var(--accent-emerald); padding: 12px; background: rgba(0,245,160,0.05); border-radius: 8px; border: 1px solid rgba(0,245,160,0.2);">
             <!-- Injected by JS -->
           </div>
         </div>
@@ -290,7 +489,7 @@
       </div>
     </div>
 
-    <!-- TAB 4: Team Embed & API Links -->
+    <!-- TAB 5: Team Embed & API Links -->
     <div id="tab-team" class="tab-content" style="display: none;">
       <div class="glass" style="padding: 32px;">
         <div class="card-title" style="margin-bottom: 16px;">Institutional Specifications & Engineering Assets</div>
@@ -299,44 +498,47 @@
         </p>
 
         <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
-          <div style="padding: 20px; background: rgba(0,0,0,0.3); border-radius: 12px; border: 1px solid var(--border-glass);">
+          <div class="asset-card">
             <h4 style="color:var(--accent-emerald); margin-bottom:8px;">Quantitative Research</h4>
             <p style="font-size: 12px; color:var(--text-dim); margin-bottom: 16px;">
-              Published model portfolios (SHIELD, CORE, EDGE), weights, and Inception Date: 1-Oct-2026.
+              Published model portfolios (SHIELD, CORE, EDGE, SAPTA ALPHA), weights, and Inception Date: 1-Oct-2026.
             </p>
             <button class="btn-secondary" onclick="downloadPublishedJson()">
               📄 View sample_portfolio_published.json
             </button>
           </div>
 
-          <div style="padding: 20px; background: rgba(0,0,0,0.3); border-radius: 12px; border: 1px solid var(--border-glass);">
-            <h4 style="color:var(--accent-cyan); margin-bottom:8px;">Frontend Engineering</h4>
+          <div class="asset-card">
+            <h4 style="color:var(--accent-cyan); margin-bottom:8px;">Frontend & Engineering</h4>
             <p style="font-size: 12px; color:var(--text-dim); margin-bottom: 16px;">
               FastAPI interactive Swagger documentation for rebalancing endpoints and governance knowledge graph.
             </p>
-            <a href="/docs" target="_blank" class="btn-secondary" style="text-decoration:none;">
+            <a href="/docs" target="_blank" class="btn-secondary" style="text-decoration:none; display:inline-block; text-align:center;">
               ⚡ Open Swagger Docs (/docs)
             </a>
           </div>
 
-          <div style="padding: 20px; background: rgba(0,0,0,0.3); border-radius: 12px; border: 1px solid var(--border-glass);">
+          <div class="asset-card">
             <h4 style="color:#c084fc; margin-bottom:8px;">Advisory & Compliance</h4>
             <p style="font-size: 12px; color:var(--text-dim); margin-bottom: 16px;">
               SEBI RIA Non-Discretionary operating model, SHA-256 audit logs, and Section 112A tax alpha rules.
             </p>
-            <a href="https://github.com/groomingforguys-ux/wealthcrucible/blob/main/docs/FOR_ADVISORY_TEAM.md" target="_blank" class="btn-secondary" style="text-decoration:none;">
+            <a href="https://github.com/groomingforguys-ux/wealthcrucible/blob/main/docs/FOR_ADVISORY_TEAM.md" target="_blank" class="btn-secondary" style="text-decoration:none; display:inline-block; text-align:center;">
               📊 Open Advisory Handbook
             </a>
           </div>
 
-          <div style="padding: 20px; background: rgba(0,0,0,0.3); border-radius: 12px; border: 1px solid var(--border-glass);">
+          <div class="asset-card">
             <h4 style="color:#f59e0b; margin-bottom:8px;">Investor Due Diligence</h4>
             <p style="font-size: 12px; color:var(--text-dim); margin-bottom: 16px;">
-              Live proof of the 5-Agent AI Committee audit and the 500-client fleet Monte Carlo simulation benchmarks.
+              Live proof of the 5-Agent AI Committee audit, Aladdin crisis tests, and the 500-client fleet Monte Carlo simulation benchmarks.
             </p>
             <div style="display:flex; flex-direction:column; gap:8px;">
               <a href="/static/tcs_analysis.json" target="_blank" class="btn-secondary" style="text-decoration:none; text-align:center;">
                 🧠 Live AI Committee JSON
+              </a>
+              <a href="/static/aladdin_stress_results.json" target="_blank" class="btn-secondary" style="text-decoration:none; text-align:center;">
+                🛡️ Aladdin Stress Matrix JSON
               </a>
               <a href="/static/simulation_results.json" target="_blank" class="btn-secondary" style="text-decoration:none; text-align:center;">
                 📈 500-Client Benchmark JSON
@@ -348,6 +550,60 @@
     </div>
 
   </main>
+
+  <!-- Inception Access Modal -->
+  <div id="access-modal" class="modal-backdrop" style="display: none;">
+    <div class="glass modal-content">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 16px;">
+        <h3 style="font-size: 20px; font-weight:700;">Request Inception Access</h3>
+        <button class="btn-close-modal" onclick="closeAccessModal()">&times;</button>
+      </div>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">
+        Crucible Wealth launches its institutional live execution engine on <strong>01 October 2026</strong>. Register for the non-discretionary advisory pilot.
+      </p>
+
+      <form onsubmit="submitWaitlist(event)">
+        <div style="margin-bottom: 16px;">
+          <label style="display:block; font-size:12px; color:var(--text-dim); margin-bottom:6px;">Full Name / Institution</label>
+          <input type="text" required placeholder="e.g. Quantitative Family Office" class="form-input">
+        </div>
+        <div style="margin-bottom: 16px;">
+          <label style="display:block; font-size:12px; color:var(--text-dim); margin-bottom:6px;">Email Address</label>
+          <input type="email" required placeholder="investor@fund.in" class="form-input">
+        </div>
+        <div style="margin-bottom: 20px;">
+          <label style="display:block; font-size:12px; color:var(--text-dim); margin-bottom:6px;">Anticipated Capital / AUM Tier</label>
+          <select class="form-input" style="background:#070a13; color:#f8fafc;">
+            <option>₹10 Lakh - ₹25 Lakh (Pilot Tier)</option>
+            <option>₹25 Lakh - ₹1 Crore (HNI Tier)</option>
+            <option>₹1 Crore+ (Institutional / Family Office)</option>
+          </select>
+        </div>
+
+        <div id="waitlist-success" style="display:none; color:var(--accent-emerald); font-size:13px; font-weight:600; margin-bottom:12px;">
+          ✓ Access request recorded. Our Advisory Desk will reach out within 24 hours.
+        </div>
+
+        <button type="submit" class="btn-primary" style="width: 100%;">
+          Submit Inception Access Request
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-wrap">
+      <div class="footer-col">
+        <div style="font-weight:700; color:var(--text-main); margin-bottom:4px;">Crucible Wealth Platform</div>
+        <div style="font-size:12px; color:var(--text-dim);">Autonomous Quantitative Architecture & SEBI RIA Overlay</div>
+      </div>
+      <div class="footer-col" style="text-align: right;">
+        <div style="font-size:12px; color:var(--text-dim);">Inception Milestone: 01-Oct-2026 | Build v2.4.0</div>
+        <div style="font-size:11px; color:var(--text-muted); margin-top:4px;">Strictly Non-Discretionary SEBI Advisory Model. Zero algorithmic order execution without client 1-tap confirmation.</div>
+      </div>
+    </div>
+  </footer>
 
   <script src="/static/app.js"></script>
 </body>

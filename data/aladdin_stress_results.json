@@ -859,5 +859,292 @@
     "mitigation_recommendations": [
       "Maintain current asset allocation with quarterly rebalancing buffers."
     ]
+  },
+  "SAPTA_ALPHA": {
+    "portfolio_name": "Sapta Alpha",
+    "analyzed_holdings_count": 7,
+    "portfolio_market_beta": 1.08,
+    "crude_oil_sensitivity_beta": -0.34,
+    "usdinr_sensitivity_beta": 0.2,
+    "rbi_rate_hike_sensitivity": -0.54,
+    "crises_simulations": [
+      {
+        "regime": "DOTCOM_2000",
+        "scenario_name": "2000-2001 Dot-Com Bust",
+        "period": "Feb 2000 - Sep 2001",
+        "benchmark_drawdown_pct": -53.2,
+        "portfolio_simulated_drawdown_pct": -52.7,
+        "alpha_preservation_pct": 0.5,
+        "var_95_daily_pct": 3.47,
+        "cvar_99_expected_shortfall_pct": 6.13,
+        "worst_hit_holdings": [
+          {
+            "ticker": "BHARTIARTL",
+            "weight_pct": 13.0,
+            "simulated_loss_pct": -77.1
+          },
+          {
+            "ticker": "HINDALCO",
+            "weight_pct": 14.0,
+            "simulated_loss_pct": -58.5
+          },
+          {
+            "ticker": "TITAN",
+            "weight_pct": 17.0,
+            "simulated_loss_pct": -53.2
+          }
+        ],
+        "protective_holdings": [
+          {
+            "ticker": "SHRIRAMFIN",
+            "weight_pct": 17.0,
+            "simulated_loss_pct": -47.9
+          },
+          {
+            "ticker": "ICICIBANK",
+            "weight_pct": 12.0,
+            "simulated_loss_pct": -47.9
+          },
+          {
+            "ticker": "SUNPHARMA",
+            "weight_pct": 10.0,
+            "simulated_loss_pct": -29.3
+          }
+        ],
+        "stress_status": "MODERATE_STRESS"
+      },
+      {
+        "regime": "GFC_2008",
+        "scenario_name": "2008 Global Financial Crisis (Lehman)",
+        "period": "Jan 2008 - Oct 2008",
+        "benchmark_drawdown_pct": -59.9,
+        "portfolio_simulated_drawdown_pct": -67.1,
+        "alpha_preservation_pct": -7.2,
+        "var_95_daily_pct": 6.1,
+        "cvar_99_expected_shortfall_pct": 10.77,
+        "worst_hit_holdings": [
+          {
+            "ticker": "HINDALCO",
+            "weight_pct": 14.0,
+            "simulated_loss_pct": -83.9
+          },
+          {
+            "ticker": "SHRIRAMFIN",
+            "weight_pct": 17.0,
+            "simulated_loss_pct": -80.9
+          },
+          {
+            "ticker": "ICICIBANK",
+            "weight_pct": 12.0,
+            "simulated_loss_pct": -80.9
+          }
+        ],
+        "protective_holdings": [
+          {
+            "ticker": "TITAN",
+            "weight_pct": 17.0,
+            "simulated_loss_pct": -59.9
+          },
+          {
+            "ticker": "BHARTIARTL",
+            "weight_pct": 13.0,
+            "simulated_loss_pct": -50.9
+          },
+          {
+            "ticker": "SUNPHARMA",
+            "weight_pct": 10.0,
+            "simulated_loss_pct": -24.0
+          }
+        ],
+        "stress_status": "VULNERABLE"
+      },
+      {
+        "regime": "TAPER_2013",
+        "scenario_name": "2013 Taper Tantrum & Rupee Freefall",
+        "period": "May 2013 - Aug 2013",
+        "benchmark_drawdown_pct": -18.4,
+        "portfolio_simulated_drawdown_pct": -20.9,
+        "alpha_preservation_pct": -2.5,
+        "var_95_daily_pct": 3.28,
+        "cvar_99_expected_shortfall_pct": 5.8,
+        "worst_hit_holdings": [
+          {
+            "ticker": "SHRIRAMFIN",
+            "weight_pct": 17.0,
+            "simulated_loss_pct": -25.8
+          },
+          {
+            "ticker": "ICICIBANK",
+            "weight_pct": 12.0,
+            "simulated_loss_pct": -25.8
+          },
+          {
+            "ticker": "HINDALCO",
+            "weight_pct": 14.0,
+            "simulated_loss_pct": -24.8
+          }
+        ],
+        "protective_holdings": [
+          {
+            "ticker": "TITAN",
+            "weight_pct": 17.0,
+            "simulated_loss_pct": -18.4
+          },
+          {
+            "ticker": "BHARTIARTL",
+            "weight_pct": 13.0,
+            "simulated_loss_pct": -17.5
+          },
+          {
+            "ticker": "SUNPHARMA",
+            "weight_pct": 10.0,
+            "simulated_loss_pct": -9.2
+          }
+        ],
+        "stress_status": "VULNERABLE"
+      },
+      {
+        "regime": "ILFS_2018",
+        "scenario_name": "2018 IL&FS NBFC Credit Freeze",
+        "period": "Sep 2018 - Oct 2018",
+        "benchmark_drawdown_pct": -14.8,
+        "portfolio_simulated_drawdown_pct": -17.6,
+        "alpha_preservation_pct": -2.8,
+        "var_95_daily_pct": 3.91,
+        "cvar_99_expected_shortfall_pct": 6.92,
+        "worst_hit_holdings": [
+          {
+            "ticker": "SHRIRAMFIN",
+            "weight_pct": 17.0,
+            "simulated_loss_pct": -22.9
+          },
+          {
+            "ticker": "ICICIBANK",
+            "weight_pct": 12.0,
+            "simulated_loss_pct": -22.9
+          },
+          {
+            "ticker": "BAJAJ-AUTO",
+            "weight_pct": 17.0,
+            "simulated_loss_pct": -19.2
+          }
+        ],
+        "protective_holdings": [
+          {
+            "ticker": "TITAN",
+            "weight_pct": 17.0,
+            "simulated_loss_pct": -14.8
+          },
+          {
+            "ticker": "BHARTIARTL",
+            "weight_pct": 13.0,
+            "simulated_loss_pct": -13.3
+          },
+          {
+            "ticker": "SUNPHARMA",
+            "weight_pct": 10.0,
+            "simulated_loss_pct": -10.4
+          }
+        ],
+        "stress_status": "VULNERABLE"
+      },
+      {
+        "regime": "COVID_2020",
+        "scenario_name": "2020 COVID-19 Flash Crash",
+        "period": "Feb 2020 - Mar 2020",
+        "benchmark_drawdown_pct": -38.4,
+        "portfolio_simulated_drawdown_pct": -43.0,
+        "alpha_preservation_pct": -4.6,
+        "var_95_daily_pct": 11.8,
+        "cvar_99_expected_shortfall_pct": 20.85,
+        "worst_hit_holdings": [
+          {
+            "ticker": "SHRIRAMFIN",
+            "weight_pct": 17.0,
+            "simulated_loss_pct": -55.7
+          },
+          {
+            "ticker": "ICICIBANK",
+            "weight_pct": 12.0,
+            "simulated_loss_pct": -55.7
+          },
+          {
+            "ticker": "BAJAJ-AUTO",
+            "weight_pct": 17.0,
+            "simulated_loss_pct": -51.8
+          }
+        ],
+        "protective_holdings": [
+          {
+            "ticker": "TITAN",
+            "weight_pct": 17.0,
+            "simulated_loss_pct": -38.4
+          },
+          {
+            "ticker": "BHARTIARTL",
+            "weight_pct": 13.0,
+            "simulated_loss_pct": -25.0
+          },
+          {
+            "ticker": "SUNPHARMA",
+            "weight_pct": 10.0,
+            "simulated_loss_pct": -15.4
+          }
+        ],
+        "stress_status": "VULNERABLE"
+      },
+      {
+        "regime": "FED_2022",
+        "scenario_name": "2022 Global Rate Shock & Inflation",
+        "period": "Jan 2022 - Jun 2022",
+        "benchmark_drawdown_pct": -16.2,
+        "portfolio_simulated_drawdown_pct": -14.0,
+        "alpha_preservation_pct": 2.2,
+        "var_95_daily_pct": 1.68,
+        "cvar_99_expected_shortfall_pct": 2.97,
+        "worst_hit_holdings": [
+          {
+            "ticker": "TITAN",
+            "weight_pct": 17.0,
+            "simulated_loss_pct": -16.2
+          },
+          {
+            "ticker": "SHRIRAMFIN",
+            "weight_pct": 17.0,
+            "simulated_loss_pct": -14.6
+          },
+          {
+            "ticker": "ICICIBANK",
+            "weight_pct": 12.0,
+            "simulated_loss_pct": -14.6
+          }
+        ],
+        "protective_holdings": [
+          {
+            "ticker": "SUNPHARMA",
+            "weight_pct": 10.0,
+            "simulated_loss_pct": -13.8
+          },
+          {
+            "ticker": "HINDALCO",
+            "weight_pct": 14.0,
+            "simulated_loss_pct": -13.0
+          },
+          {
+            "ticker": "BHARTIARTL",
+            "weight_pct": 13.0,
+            "simulated_loss_pct": -11.3
+          }
+        ],
+        "stress_status": "MODERATE_STRESS"
+      }
+    ],
+    "resilience_score_out_of_100": 58.3,
+    "key_vulnerabilities": [
+      "No critical factor vulnerabilities detected. Portfolio shows institutional-grade balance."
+    ],
+    "mitigation_recommendations": [
+      "Maintain current asset allocation with quarterly rebalancing buffers."
+    ]
   }
 }

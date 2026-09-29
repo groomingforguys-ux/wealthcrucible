@@ -1,6 +1,6 @@
 {
   "universe": "NSE_EQUITIES",
-  "last_sync": "2026-09-29T19:32:34.546546",
+  "last_sync": "2026-09-29T23:07:20.915879",
   "tickers": {
     "NIFTY50": {
       "ticker": "NIFTY50",
@@ -14,7 +14,7 @@
       "cagr_20y_pct": 9.14,
       "file_path": "C:\\Users\\gupta\\Desktop\\wealthcrucible\\data\\historical\\benchmarks\\NIFTY50.parquet",
       "file_size_kb": 296.9,
-      "updated_at": "2026-09-29T19:32:21.624206"
+      "updated_at": "2026-09-29T23:07:20.405009"
     },
     "TCS": {
       "ticker": "TCS",
@@ -365,6 +365,62 @@
       "file_path": "C:\\Users\\gupta\\Desktop\\wealthcrucible\\data\\historical\\stocks\\COALINDIA.parquet",
       "file_size_kb": 258.3,
       "updated_at": "2026-09-29T19:32:34.545457"
+    },
+    "SHRIRAMFIN": {
+      "ticker": "SHRIRAMFIN",
+      "symbol_yf": "SHRIRAMFIN.NS",
+      "start_date": "2002-07-01",
+      "end_date": "2026-09-29",
+      "total_trading_days": 6026,
+      "splits_count": 1,
+      "dividends_count": 51,
+      "last_close_inr": 971.5,
+      "cagr_20y_pct": 32.32,
+      "file_path": "C:\\Users\\gupta\\Desktop\\wealthcrucible\\data\\historical\\stocks\\SHRIRAMFIN.parquet",
+      "file_size_kb": 397.3,
+      "updated_at": "2026-09-29T23:05:25.831852"
+    },
+    "BAJAJ-AUTO": {
+      "ticker": "BAJAJ-AUTO",
+      "symbol_yf": "BAJAJ-AUTO.NS",
+      "start_date": "2002-07-01",
+      "end_date": "2026-09-29",
+      "total_trading_days": 6026,
+      "splits_count": 1,
+      "dividends_count": 20,
+      "last_close_inr": 10811.0,
+      "cagr_20y_pct": 22.78,
+      "file_path": "C:\\Users\\gupta\\Desktop\\wealthcrucible\\data\\historical\\stocks\\BAJAJ-AUTO.parquet",
+      "file_size_kb": 401.4,
+      "updated_at": "2026-09-29T23:05:26.199159"
+    },
+    "HINDALCO": {
+      "ticker": "HINDALCO",
+      "symbol_yf": "HINDALCO.NS",
+      "start_date": "2000-01-03",
+      "end_date": "2026-09-29",
+      "total_trading_days": 6676,
+      "splits_count": 1,
+      "dividends_count": 28,
+      "last_close_inr": 955.2,
+      "cagr_20y_pct": 11.32,
+      "file_path": "C:\\Users\\gupta\\Desktop\\wealthcrucible\\data\\historical\\stocks\\HINDALCO.parquet",
+      "file_size_kb": 438.7,
+      "updated_at": "2026-09-29T23:05:26.641427"
+    },
+    "BHARTIARTL": {
+      "ticker": "BHARTIARTL",
+      "symbol_yf": "BHARTIARTL.NS",
+      "start_date": "2002-07-01",
+      "end_date": "2026-09-29",
+      "total_trading_days": 6023,
+      "splits_count": 1,
+      "dividends_count": 18,
+      "last_close_inr": 1771.2,
+      "cagr_20y_pct": 22.36,
+      "file_path": "C:\\Users\\gupta\\Desktop\\wealthcrucible\\data\\historical\\stocks\\BHARTIARTL.parquet",
+      "file_size_kb": 396.7,
+      "updated_at": "2026-09-29T23:07:20.902533"
     }
   }
 }
