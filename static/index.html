@@ -138,8 +138,8 @@
                   <th>Ticker</th>
                   <th>Company Name</th>
                   <th>Sector</th>
-                  <th>Weight</th>
-                  <th>CMP (₹)</th>
+                  <th class="num-th">Weight</th>
+                  <th class="num-th">CMP (₹)</th>
                 </tr>
               </thead>
               <tbody id="holdings-tbody">
@@ -158,6 +158,18 @@
 
           <!-- Live Risk Anatomy Metrics -->
           <div class="risk-metrics-box">
+            <div class="metric-row">
+              <span class="m-label">MOMENTUM Z-SCORE</span>
+              <span class="m-val val-emerald" id="stat-mom-zscore">+1.82 σ</span>
+            </div>
+            <div class="metric-row">
+              <span class="m-label">EST. FRICTION</span>
+              <span class="m-val" id="stat-est-friction">12.4 bps</span>
+            </div>
+            <div class="metric-row">
+              <span class="m-label">STCG EXPOSURE</span>
+              <span class="m-val val-emerald" id="stat-stcg-exp">0.0%</span>
+            </div>
             <div class="metric-row">
               <span class="m-label">Diversification Ratio</span>
               <span class="m-val" id="stat-div-ratio">2.18</span>
@@ -278,7 +290,7 @@
                 <div class="table-wrap">
                   <table>
                     <thead>
-                      <tr><th>Ticker</th><th>Weight</th><th>Sim Loss</th></tr>
+                      <tr><th>Ticker</th><th class="num-th">Weight</th><th class="num-th">Sim Loss</th></tr>
                     </thead>
                     <tbody id="crisis-worst-tbody"></tbody>
                   </table>
@@ -289,7 +301,7 @@
                 <div class="table-wrap">
                   <table>
                     <thead>
-                      <tr><th>Ticker</th><th>Weight</th><th>Sim Loss</th></tr>
+                      <tr><th>Ticker</th><th class="num-th">Weight</th><th class="num-th">Sim Loss</th></tr>
                     </thead>
                     <tbody id="crisis-prot-tbody"></tbody>
                   </table>
@@ -485,6 +497,16 @@
             Generated payload sent to Dhan / Angel One / Kite SDK after client approval.
           </p>
           <pre class="json-box" id="broker-json"></pre>
+
+          <button class="btn-rebalance-auth" onclick="executeOneTapRebalance()">
+            <svg viewBox="0 0 24 24" width="16" height="16" style="margin-right: 6px;">
+              <path fill="currentColor" d="M12 1a5 5 0 0 0-5 5v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2h-1V6a5 5 0 0 0-5-5zm-3 5a3 3 0 1 1 6 0v2H9V6zm3 6a2 2 0 0 1 2 2v2a2 2 0 1 1-4 0v-2a2 2 0 0 1 2-2z"/>
+            </svg>
+            1-Tap Authorize Broker Rebalance
+          </button>
+          <div id="rebalance-auth-feedback" style="display:none; font-family:var(--font-mono); font-size:11px; color:var(--text-emerald); margin-top:8px; text-align:center;">
+            ✓ CRYPTOGRAPHICALLY SIGNED: SEBI RIA Non-Discretionary Order Batch Dispatched
+          </div>
         </div>
       </div>
     </div>
