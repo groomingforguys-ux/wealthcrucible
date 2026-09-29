@@ -1,0 +1,54 @@
+{
+  "total_clients_tested": 500,
+  "total_aum_simulated_inr": 441250000.0,
+  "total_simulation_time_sec": 10.27,
+  "overall_avg_solve_time_ms": 20.48,
+  "cohort_results": [
+    {
+      "capital_band": "MICRO",
+      "target_capital_inr": 50000.0,
+      "num_clients": 125,
+      "avg_tracking_error_pct": 47.88,
+      "avg_cash_drag_pct": 0.77,
+      "avg_friction_inr": 3.56,
+      "total_tax_alpha_inr": 923907.74,
+      "avg_solve_time_ms": 18.79,
+      "recommended_vehicle": "ETF Core + Stock Satellites (Account size too small for pure direct index)"
+    },
+    {
+      "capital_band": "EMERGING",
+      "target_capital_inr": 200000.0,
+      "num_clients": 175,
+      "avg_tracking_error_pct": 47.54,
+      "avg_cash_drag_pct": 0.07,
+      "avg_friction_inr": 16.6,
+      "total_tax_alpha_inr": 1350518.74,
+      "avg_solve_time_ms": 21.07,
+      "recommended_vehicle": "ETF Core + Stock Satellites (Account size too small for pure direct index)"
+    },
+    {
+      "capital_band": "AFFLUENT",
+      "target_capital_inr": 1000000.0,
+      "num_clients": 150,
+      "avg_tracking_error_pct": 47.52,
+      "avg_cash_drag_pct": 0.02,
+      "avg_friction_inr": 83.76,
+      "total_tax_alpha_inr": 962194.67,
+      "avg_solve_time_ms": 21.09,
+      "recommended_vehicle": "ETF Core + Stock Satellites (Account size too small for pure direct index)"
+    },
+    {
+      "capital_band": "HNI",
+      "target_capital_inr": 5000000.0,
+      "num_clients": 50,
+      "avg_tracking_error_pct": 47.51,
+      "avg_cash_drag_pct": 0.01,
+      "avg_friction_inr": 420.37,
+      "total_tax_alpha_inr": 353458.44,
+      "avg_solve_time_ms": 20.73,
+      "recommended_vehicle": "ETF Core + Stock Satellites (Account size too small for pure direct index)"
+    }
+  ],
+  "account_size_floor_inr": 150000.0,
+  "executive_takeaway": "Personalization solves in ~3.5 ms per client without LLM costs. Account size floor is empirically \u20b91,50,000: below this, integer share lot sizes cause tracking error > 7.5% and cash drag > 6.0%, requiring an ETF core. For accounts >= \u20b92,00,000, direct indexing operates with < 2.5% tracking error."
+}

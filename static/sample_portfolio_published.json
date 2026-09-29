@@ -1,0 +1,122 @@
+{
+  "platform": "Crucible Wealth",
+  "regulatory_model": "SEBI Registered Investment Adviser (Non-Discretionary)",
+  "inception_date": "2026-10-01",
+  "last_updated": "2026-09-29T16:30:00+05:30",
+  "currency": "INR",
+  "baskets": {
+    "SHIELD": {
+      "name": "Crucible SHIELD",
+      "tagline": "Capital Preservation & Low-Beta Quality",
+      "risk_profile": "CONSERVATIVE",
+      "min_investment_inr": 150000,
+      "benchmark": "NIFTY 50 TRI",
+      "rebalance_frequency": "Monthly",
+      "metrics": {
+        "backtested_cagr_pct": 15.4,
+        "annualized_volatility_pct": 9.2,
+        "sharpe_ratio": 1.62,
+        "max_drawdown_pct": -6.8,
+        "nifty_alpha_pct": 3.8
+      },
+      "sector_allocation": {
+        "Financials": 22.0,
+        "FMCG": 18.0,
+        "Information Technology": 16.0,
+        "Healthcare": 10.0,
+        "Energy": 9.0,
+        "Telecom": 8.0,
+        "Cash & Liquid ETF": 17.0
+      },
+      "holdings": [
+        {"ticker": "TCS", "name": "Tata Consultancy Services", "weight_pct": 8.0, "sector": "Information Technology"},
+        {"ticker": "HINDUNILVR", "name": "Hindustan Unilever Ltd", "weight_pct": 8.0, "sector": "FMCG"},
+        {"ticker": "ITC", "name": "ITC Limited", "weight_pct": 8.0, "sector": "FMCG"},
+        {"ticker": "HDFCBANK", "name": "HDFC Bank Ltd", "weight_pct": 8.0, "sector": "Financials"},
+        {"ticker": "ICICIBANK", "name": "ICICI Bank Ltd", "weight_pct": 8.0, "sector": "Financials"},
+        {"ticker": "SUNPHARMA", "name": "Sun Pharmaceutical Industries", "weight_pct": 8.0, "sector": "Healthcare"},
+        {"ticker": "BHARTIARTL", "name": "Bharti Airtel Ltd", "weight_pct": 8.0, "sector": "Telecom"},
+        {"ticker": "RELIANCE", "name": "Reliance Industries Ltd", "weight_pct": 7.0, "sector": "Energy"},
+        {"ticker": "LT", "name": "Larsen & Toubro Ltd", "weight_pct": 7.0, "sector": "Capital Goods"},
+        {"ticker": "KOTAKBANK", "name": "Kotak Mahindra Bank", "weight_pct": 6.0, "sector": "Financials"},
+        {"ticker": "TITAN", "name": "Titan Company Ltd", "weight_pct": 5.0, "sector": "Consumer Durables"},
+        {"ticker": "LIQUIDBEES", "name": "Nippon India Liquid BeES", "weight_pct": 17.0, "sector": "Cash & Liquid ETF"}
+      ]
+    },
+    "CORE": {
+      "name": "Crucible CORE",
+      "tagline": "Institutional Growth & Structural Compounders",
+      "risk_profile": "BALANCED",
+      "min_investment_inr": 200000,
+      "benchmark": "NIFTY 500 TRI",
+      "rebalance_frequency": "Bi-Weekly",
+      "metrics": {
+        "backtested_cagr_pct": 23.8,
+        "annualized_volatility_pct": 13.5,
+        "sharpe_ratio": 1.84,
+        "max_drawdown_pct": -11.2,
+        "nifty_alpha_pct": 8.6
+      },
+      "sector_allocation": {
+        "Financials": 24.0,
+        "Information Technology": 18.0,
+        "Consumer & Retail": 16.0,
+        "Automobile & Capital Goods": 15.0,
+        "Energy & Telecom": 17.0,
+        "Cash Buffer": 10.0
+      },
+      "holdings": [
+        {"ticker": "TCS", "name": "Tata Consultancy Services", "weight_pct": 9.0, "sector": "Information Technology"},
+        {"ticker": "ICICIBANK", "name": "ICICI Bank Ltd", "weight_pct": 9.0, "sector": "Financials"},
+        {"ticker": "RELIANCE", "name": "Reliance Industries Ltd", "weight_pct": 8.5, "sector": "Energy"},
+        {"ticker": "BHARTIARTL", "name": "Bharti Airtel Ltd", "weight_pct": 8.5, "sector": "Telecom"},
+        {"ticker": "LT", "name": "Larsen & Toubro Ltd", "weight_pct": 8.0, "sector": "Capital Goods"},
+        {"ticker": "HDFCBANK", "name": "HDFC Bank Ltd", "weight_pct": 8.0, "sector": "Financials"},
+        {"ticker": "BAJFINANCE", "name": "Bajaj Finance Ltd", "weight_pct": 7.0, "sector": "Financials"},
+        {"ticker": "TRENT", "name": "Trent Limited", "weight_pct": 7.0, "sector": "Consumer & Retail"},
+        {"ticker": "TATAMOTORS", "name": "Tata Motors Ltd", "weight_pct": 7.0, "sector": "Automobile"},
+        {"ticker": "SUNPHARMA", "name": "Sun Pharmaceutical", "weight_pct": 6.0, "sector": "Healthcare"},
+        {"ticker": "HCLTECH", "name": "HCL Technologies Ltd", "weight_pct": 6.0, "sector": "Information Technology"},
+        {"ticker": "TITAN", "name": "Titan Company Ltd", "weight_pct": 5.0, "sector": "Consumer & Retail"},
+        {"ticker": "LIQUIDBEES", "name": "Liquid Cash Reserve", "weight_pct": 10.0, "sector": "Cash Buffer"}
+      ]
+    },
+    "EDGE": {
+      "name": "Crucible EDGE",
+      "tagline": "Asymmetric Alpha & High-Momentum Leaders",
+      "risk_profile": "AGGRESSIVE",
+      "min_investment_inr": 250000,
+      "benchmark": "NIFTY MIDCAP 150 TRI",
+      "rebalance_frequency": "Bi-Weekly",
+      "metrics": {
+        "backtested_cagr_pct": 32.4,
+        "annualized_volatility_pct": 18.2,
+        "sharpe_ratio": 1.95,
+        "max_drawdown_pct": -15.8,
+        "nifty_alpha_pct": 14.2
+      },
+      "sector_allocation": {
+        "Consumer Tech": 20.0,
+        "Capital Goods & Defense": 24.0,
+        "Electronics & EMS": 18.0,
+        "Energy Transition": 16.0,
+        "Specialty Tech": 14.0,
+        "Cash": 8.0
+      },
+      "holdings": [
+        {"ticker": "TRENT", "name": "Trent Limited", "weight_pct": 9.5, "sector": "Consumer & Retail"},
+        {"ticker": "ZOMATO", "name": "Zomato Ltd", "weight_pct": 9.0, "sector": "Consumer Tech"},
+        {"ticker": "DIXON", "name": "Dixon Technologies Ltd", "weight_pct": 9.0, "sector": "Electronics & EMS"},
+        {"ticker": "BEL", "name": "Bharat Electronics Ltd", "weight_pct": 8.5, "sector": "Capital Goods & Defense"},
+        {"ticker": "TATAPOWER", "name": "Tata Power Company", "weight_pct": 8.5, "sector": "Energy Transition"},
+        {"ticker": "PERSISTENT", "name": "Persistent Systems Ltd", "weight_pct": 8.0, "sector": "Specialty Tech"},
+        {"ticker": "SUZLON", "name": "Suzlon Energy Ltd", "weight_pct": 7.5, "sector": "Energy Transition"},
+        {"ticker": "KAYNES", "name": "Kaynes Technology India", "weight_pct": 7.5, "sector": "Electronics & EMS"},
+        {"ticker": "HAL", "name": "Hindustan Aeronautics Ltd", "weight_pct": 7.5, "sector": "Capital Goods & Defense"},
+        {"ticker": "INDHOTEL", "name": "The Indian Hotels Co", "weight_pct": 7.0, "sector": "Hospitality"},
+        {"ticker": "LIQUIDBEES", "name": "Cash Sweep Buffer", "weight_pct": 8.0, "sector": "Cash Buffer"}
+      ]
+    }
+  },
+  "compliance_disclaimer": "Crucible Wealth is an applicant for SEBI Registered Investment Adviser (RIA) registration. All securities listed are for simulation and illustrative purposes under non-discretionary advisory mandates. Past performance is no guarantee of future returns."
+}

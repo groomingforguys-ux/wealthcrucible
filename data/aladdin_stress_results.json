@@ -1,0 +1,863 @@
+{
+  "SHIELD": {
+    "portfolio_name": "Crucible SHIELD",
+    "analyzed_holdings_count": 12,
+    "portfolio_market_beta": 0.79,
+    "crude_oil_sensitivity_beta": -0.15,
+    "usdinr_sensitivity_beta": 0.05,
+    "rbi_rate_hike_sensitivity": -0.3,
+    "crises_simulations": [
+      {
+        "regime": "DOTCOM_2000",
+        "scenario_name": "2000-2001 Dot-Com Bust",
+        "period": "Feb 2000 - Sep 2001",
+        "benchmark_drawdown_pct": -53.2,
+        "portfolio_simulated_drawdown_pct": -39.8,
+        "alpha_preservation_pct": 13.4,
+        "var_95_daily_pct": 2.62,
+        "cvar_99_expected_shortfall_pct": 4.62,
+        "worst_hit_holdings": [
+          {
+            "ticker": "TCS",
+            "weight_pct": 8.2,
+            "simulated_loss_pct": -87.8
+          },
+          {
+            "ticker": "BHARTIARTL",
+            "weight_pct": 8.2,
+            "simulated_loss_pct": -77.1
+          },
+          {
+            "ticker": "LT",
+            "weight_pct": 7.1,
+            "simulated_loss_pct": -58.5
+          }
+        ],
+        "protective_holdings": [
+          {
+            "ticker": "HINDUNILVR",
+            "weight_pct": 8.2,
+            "simulated_loss_pct": -23.9
+          },
+          {
+            "ticker": "ITC",
+            "weight_pct": 8.2,
+            "simulated_loss_pct": -23.9
+          },
+          {
+            "ticker": "LIQUIDBEES",
+            "weight_pct": 17.3,
+            "simulated_loss_pct": 0.0
+          }
+        ],
+        "stress_status": "RESILIENT"
+      },
+      {
+        "regime": "GFC_2008",
+        "scenario_name": "2008 Global Financial Crisis (Lehman)",
+        "period": "Jan 2008 - Oct 2008",
+        "benchmark_drawdown_pct": -59.9,
+        "portfolio_simulated_drawdown_pct": -45.7,
+        "alpha_preservation_pct": 14.2,
+        "var_95_daily_pct": 4.15,
+        "cvar_99_expected_shortfall_pct": 7.33,
+        "worst_hit_holdings": [
+          {
+            "ticker": "LT",
+            "weight_pct": 7.1,
+            "simulated_loss_pct": -83.9
+          },
+          {
+            "ticker": "HDFCBANK",
+            "weight_pct": 8.2,
+            "simulated_loss_pct": -80.9
+          },
+          {
+            "ticker": "ICICIBANK",
+            "weight_pct": 8.2,
+            "simulated_loss_pct": -80.9
+          }
+        ],
+        "protective_holdings": [
+          {
+            "ticker": "HINDUNILVR",
+            "weight_pct": 8.2,
+            "simulated_loss_pct": -21.0
+          },
+          {
+            "ticker": "ITC",
+            "weight_pct": 8.2,
+            "simulated_loss_pct": -21.0
+          },
+          {
+            "ticker": "LIQUIDBEES",
+            "weight_pct": 17.3,
+            "simulated_loss_pct": 0.0
+          }
+        ],
+        "stress_status": "MODERATE_STRESS"
+      },
+      {
+        "regime": "TAPER_2013",
+        "scenario_name": "2013 Taper Tantrum & Rupee Freefall",
+        "period": "May 2013 - Aug 2013",
+        "benchmark_drawdown_pct": -18.4,
+        "portfolio_simulated_drawdown_pct": -14.7,
+        "alpha_preservation_pct": 3.7,
+        "var_95_daily_pct": 2.32,
+        "cvar_99_expected_shortfall_pct": 4.09,
+        "worst_hit_holdings": [
+          {
+            "ticker": "HDFCBANK",
+            "weight_pct": 8.2,
+            "simulated_loss_pct": -25.8
+          },
+          {
+            "ticker": "ICICIBANK",
+            "weight_pct": 8.2,
+            "simulated_loss_pct": -25.8
+          },
+          {
+            "ticker": "KOTAKBANK",
+            "weight_pct": 6.1,
+            "simulated_loss_pct": -25.8
+          }
+        ],
+        "protective_holdings": [
+          {
+            "ticker": "SUNPHARMA",
+            "weight_pct": 8.2,
+            "simulated_loss_pct": -9.2
+          },
+          {
+            "ticker": "TCS",
+            "weight_pct": 8.2,
+            "simulated_loss_pct": -7.4
+          },
+          {
+            "ticker": "LIQUIDBEES",
+            "weight_pct": 17.3,
+            "simulated_loss_pct": 0.0
+          }
+        ],
+        "stress_status": "MODERATE_STRESS"
+      },
+      {
+        "regime": "ILFS_2018",
+        "scenario_name": "2018 IL&FS NBFC Credit Freeze",
+        "period": "Sep 2018 - Oct 2018",
+        "benchmark_drawdown_pct": -14.8,
+        "portfolio_simulated_drawdown_pct": -12.3,
+        "alpha_preservation_pct": 2.5,
+        "var_95_daily_pct": 2.74,
+        "cvar_99_expected_shortfall_pct": 4.85,
+        "worst_hit_holdings": [
+          {
+            "ticker": "HDFCBANK",
+            "weight_pct": 8.2,
+            "simulated_loss_pct": -22.9
+          },
+          {
+            "ticker": "ICICIBANK",
+            "weight_pct": 8.2,
+            "simulated_loss_pct": -22.9
+          },
+          {
+            "ticker": "KOTAKBANK",
+            "weight_pct": 6.1,
+            "simulated_loss_pct": -22.9
+          }
+        ],
+        "protective_holdings": [
+          {
+            "ticker": "ITC",
+            "weight_pct": 8.2,
+            "simulated_loss_pct": -9.6
+          },
+          {
+            "ticker": "TCS",
+            "weight_pct": 8.2,
+            "simulated_loss_pct": -8.9
+          },
+          {
+            "ticker": "LIQUIDBEES",
+            "weight_pct": 17.3,
+            "simulated_loss_pct": 0.0
+          }
+        ],
+        "stress_status": "MODERATE_STRESS"
+      },
+      {
+        "regime": "COVID_2020",
+        "scenario_name": "2020 COVID-19 Flash Crash",
+        "period": "Feb 2020 - Mar 2020",
+        "benchmark_drawdown_pct": -38.4,
+        "portfolio_simulated_drawdown_pct": -30.8,
+        "alpha_preservation_pct": 7.6,
+        "var_95_daily_pct": 8.45,
+        "cvar_99_expected_shortfall_pct": 14.93,
+        "worst_hit_holdings": [
+          {
+            "ticker": "HDFCBANK",
+            "weight_pct": 8.2,
+            "simulated_loss_pct": -55.7
+          },
+          {
+            "ticker": "ICICIBANK",
+            "weight_pct": 8.2,
+            "simulated_loss_pct": -55.7
+          },
+          {
+            "ticker": "KOTAKBANK",
+            "weight_pct": 6.1,
+            "simulated_loss_pct": -55.7
+          }
+        ],
+        "protective_holdings": [
+          {
+            "ticker": "ITC",
+            "weight_pct": 8.2,
+            "simulated_loss_pct": -23.0
+          },
+          {
+            "ticker": "SUNPHARMA",
+            "weight_pct": 8.2,
+            "simulated_loss_pct": -15.4
+          },
+          {
+            "ticker": "LIQUIDBEES",
+            "weight_pct": 17.3,
+            "simulated_loss_pct": 0.0
+          }
+        ],
+        "stress_status": "MODERATE_STRESS"
+      },
+      {
+        "regime": "FED_2022",
+        "scenario_name": "2022 Global Rate Shock & Inflation",
+        "period": "Jan 2022 - Jun 2022",
+        "benchmark_drawdown_pct": -16.2,
+        "portfolio_simulated_drawdown_pct": -11.7,
+        "alpha_preservation_pct": 4.5,
+        "var_95_daily_pct": 1.41,
+        "cvar_99_expected_shortfall_pct": 2.48,
+        "worst_hit_holdings": [
+          {
+            "ticker": "TCS",
+            "weight_pct": 8.2,
+            "simulated_loss_pct": -24.3
+          },
+          {
+            "ticker": "TITAN",
+            "weight_pct": 5.1,
+            "simulated_loss_pct": -15.4
+          },
+          {
+            "ticker": "HDFCBANK",
+            "weight_pct": 8.2,
+            "simulated_loss_pct": -14.6
+          }
+        ],
+        "protective_holdings": [
+          {
+            "ticker": "BHARTIARTL",
+            "weight_pct": 8.2,
+            "simulated_loss_pct": -11.3
+          },
+          {
+            "ticker": "RELIANCE",
+            "weight_pct": 7.1,
+            "simulated_loss_pct": -9.7
+          },
+          {
+            "ticker": "LIQUIDBEES",
+            "weight_pct": 17.3,
+            "simulated_loss_pct": 0.0
+          }
+        ],
+        "stress_status": "RESILIENT"
+      }
+    ],
+    "resilience_score_out_of_100": 80.0,
+    "key_vulnerabilities": [
+      "No critical factor vulnerabilities detected. Portfolio shows institutional-grade balance."
+    ],
+    "mitigation_recommendations": [
+      "Maintain current asset allocation with quarterly rebalancing buffers."
+    ]
+  },
+  "CORE": {
+    "portfolio_name": "Crucible CORE",
+    "analyzed_holdings_count": 13,
+    "portfolio_market_beta": 1.04,
+    "crude_oil_sensitivity_beta": -0.18,
+    "usdinr_sensitivity_beta": 0.05,
+    "rbi_rate_hike_sensitivity": -0.44,
+    "crises_simulations": [
+      {
+        "regime": "DOTCOM_2000",
+        "scenario_name": "2000-2001 Dot-Com Bust",
+        "period": "Feb 2000 - Sep 2001",
+        "benchmark_drawdown_pct": -53.2,
+        "portfolio_simulated_drawdown_pct": -57.1,
+        "alpha_preservation_pct": -3.9,
+        "var_95_daily_pct": 3.76,
+        "cvar_99_expected_shortfall_pct": 6.64,
+        "worst_hit_holdings": [
+          {
+            "ticker": "TCS",
+            "weight_pct": 9.1,
+            "simulated_loss_pct": -87.8
+          },
+          {
+            "ticker": "HCLTECH",
+            "weight_pct": 6.1,
+            "simulated_loss_pct": -87.8
+          },
+          {
+            "ticker": "BHARTIARTL",
+            "weight_pct": 8.6,
+            "simulated_loss_pct": -77.1
+          }
+        ],
+        "protective_holdings": [
+          {
+            "ticker": "BAJFINANCE",
+            "weight_pct": 7.1,
+            "simulated_loss_pct": -47.9
+          },
+          {
+            "ticker": "RELIANCE",
+            "weight_pct": 8.6,
+            "simulated_loss_pct": -42.6
+          },
+          {
+            "ticker": "SUNPHARMA",
+            "weight_pct": 6.1,
+            "simulated_loss_pct": -29.3
+          }
+        ],
+        "stress_status": "VULNERABLE"
+      },
+      {
+        "regime": "GFC_2008",
+        "scenario_name": "2008 Global Financial Crisis (Lehman)",
+        "period": "Jan 2008 - Oct 2008",
+        "benchmark_drawdown_pct": -59.9,
+        "portfolio_simulated_drawdown_pct": -65.1,
+        "alpha_preservation_pct": -5.2,
+        "var_95_daily_pct": 5.92,
+        "cvar_99_expected_shortfall_pct": 10.46,
+        "worst_hit_holdings": [
+          {
+            "ticker": "LT",
+            "weight_pct": 8.1,
+            "simulated_loss_pct": -83.9
+          },
+          {
+            "ticker": "ICICIBANK",
+            "weight_pct": 9.1,
+            "simulated_loss_pct": -80.9
+          },
+          {
+            "ticker": "HDFCBANK",
+            "weight_pct": 8.1,
+            "simulated_loss_pct": -80.9
+          }
+        ],
+        "protective_holdings": [
+          {
+            "ticker": "HCLTECH",
+            "weight_pct": 6.1,
+            "simulated_loss_pct": -53.9
+          },
+          {
+            "ticker": "BHARTIARTL",
+            "weight_pct": 8.6,
+            "simulated_loss_pct": -50.9
+          },
+          {
+            "ticker": "SUNPHARMA",
+            "weight_pct": 6.1,
+            "simulated_loss_pct": -24.0
+          }
+        ],
+        "stress_status": "VULNERABLE"
+      },
+      {
+        "regime": "TAPER_2013",
+        "scenario_name": "2013 Taper Tantrum & Rupee Freefall",
+        "period": "May 2013 - Aug 2013",
+        "benchmark_drawdown_pct": -18.4,
+        "portfolio_simulated_drawdown_pct": -18.7,
+        "alpha_preservation_pct": -0.3,
+        "var_95_daily_pct": 2.95,
+        "cvar_99_expected_shortfall_pct": 5.21,
+        "worst_hit_holdings": [
+          {
+            "ticker": "ICICIBANK",
+            "weight_pct": 9.1,
+            "simulated_loss_pct": -25.8
+          },
+          {
+            "ticker": "HDFCBANK",
+            "weight_pct": 8.1,
+            "simulated_loss_pct": -25.8
+          },
+          {
+            "ticker": "BAJFINANCE",
+            "weight_pct": 7.1,
+            "simulated_loss_pct": -25.8
+          }
+        ],
+        "protective_holdings": [
+          {
+            "ticker": "SUNPHARMA",
+            "weight_pct": 6.1,
+            "simulated_loss_pct": -9.2
+          },
+          {
+            "ticker": "TCS",
+            "weight_pct": 9.1,
+            "simulated_loss_pct": -7.4
+          },
+          {
+            "ticker": "HCLTECH",
+            "weight_pct": 6.1,
+            "simulated_loss_pct": -7.4
+          }
+        ],
+        "stress_status": "VULNERABLE"
+      },
+      {
+        "regime": "ILFS_2018",
+        "scenario_name": "2018 IL&FS NBFC Credit Freeze",
+        "period": "Sep 2018 - Oct 2018",
+        "benchmark_drawdown_pct": -14.8,
+        "portfolio_simulated_drawdown_pct": -15.8,
+        "alpha_preservation_pct": -1.0,
+        "var_95_daily_pct": 3.51,
+        "cvar_99_expected_shortfall_pct": 6.21,
+        "worst_hit_holdings": [
+          {
+            "ticker": "ICICIBANK",
+            "weight_pct": 9.1,
+            "simulated_loss_pct": -22.9
+          },
+          {
+            "ticker": "HDFCBANK",
+            "weight_pct": 8.1,
+            "simulated_loss_pct": -22.9
+          },
+          {
+            "ticker": "BAJFINANCE",
+            "weight_pct": 7.1,
+            "simulated_loss_pct": -22.9
+          }
+        ],
+        "protective_holdings": [
+          {
+            "ticker": "SUNPHARMA",
+            "weight_pct": 6.1,
+            "simulated_loss_pct": -10.4
+          },
+          {
+            "ticker": "TCS",
+            "weight_pct": 9.1,
+            "simulated_loss_pct": -8.9
+          },
+          {
+            "ticker": "HCLTECH",
+            "weight_pct": 6.1,
+            "simulated_loss_pct": -8.9
+          }
+        ],
+        "stress_status": "VULNERABLE"
+      },
+      {
+        "regime": "COVID_2020",
+        "scenario_name": "2020 COVID-19 Flash Crash",
+        "period": "Feb 2020 - Mar 2020",
+        "benchmark_drawdown_pct": -38.4,
+        "portfolio_simulated_drawdown_pct": -41.0,
+        "alpha_preservation_pct": -2.6,
+        "var_95_daily_pct": 11.24,
+        "cvar_99_expected_shortfall_pct": 19.87,
+        "worst_hit_holdings": [
+          {
+            "ticker": "ICICIBANK",
+            "weight_pct": 9.1,
+            "simulated_loss_pct": -55.7
+          },
+          {
+            "ticker": "HDFCBANK",
+            "weight_pct": 8.1,
+            "simulated_loss_pct": -55.7
+          },
+          {
+            "ticker": "BAJFINANCE",
+            "weight_pct": 7.1,
+            "simulated_loss_pct": -55.7
+          }
+        ],
+        "protective_holdings": [
+          {
+            "ticker": "HCLTECH",
+            "weight_pct": 6.1,
+            "simulated_loss_pct": -28.8
+          },
+          {
+            "ticker": "BHARTIARTL",
+            "weight_pct": 8.6,
+            "simulated_loss_pct": -25.0
+          },
+          {
+            "ticker": "SUNPHARMA",
+            "weight_pct": 6.1,
+            "simulated_loss_pct": -15.4
+          }
+        ],
+        "stress_status": "VULNERABLE"
+      },
+      {
+        "regime": "FED_2022",
+        "scenario_name": "2022 Global Rate Shock & Inflation",
+        "period": "Jan 2022 - Jun 2022",
+        "benchmark_drawdown_pct": -16.2,
+        "portfolio_simulated_drawdown_pct": -15.5,
+        "alpha_preservation_pct": 0.7,
+        "var_95_daily_pct": 1.86,
+        "cvar_99_expected_shortfall_pct": 3.29,
+        "worst_hit_holdings": [
+          {
+            "ticker": "TCS",
+            "weight_pct": 9.1,
+            "simulated_loss_pct": -24.3
+          },
+          {
+            "ticker": "HCLTECH",
+            "weight_pct": 6.1,
+            "simulated_loss_pct": -24.3
+          },
+          {
+            "ticker": "TRENT",
+            "weight_pct": 7.1,
+            "simulated_loss_pct": -16.2
+          }
+        ],
+        "protective_holdings": [
+          {
+            "ticker": "LT",
+            "weight_pct": 8.1,
+            "simulated_loss_pct": -13.0
+          },
+          {
+            "ticker": "BHARTIARTL",
+            "weight_pct": 8.6,
+            "simulated_loss_pct": -11.3
+          },
+          {
+            "ticker": "RELIANCE",
+            "weight_pct": 8.6,
+            "simulated_loss_pct": -9.7
+          }
+        ],
+        "stress_status": "MODERATE_STRESS"
+      }
+    ],
+    "resilience_score_out_of_100": 54.2,
+    "key_vulnerabilities": [
+      "No critical factor vulnerabilities detected. Portfolio shows institutional-grade balance."
+    ],
+    "mitigation_recommendations": [
+      "Maintain current asset allocation with quarterly rebalancing buffers."
+    ]
+  },
+  "EDGE": {
+    "portfolio_name": "Crucible EDGE",
+    "analyzed_holdings_count": 11,
+    "portfolio_market_beta": 1.0,
+    "crude_oil_sensitivity_beta": -0.21,
+    "usdinr_sensitivity_beta": 0.11,
+    "rbi_rate_hike_sensitivity": -0.3,
+    "crises_simulations": [
+      {
+        "regime": "DOTCOM_2000",
+        "scenario_name": "2000-2001 Dot-Com Bust",
+        "period": "Feb 2000 - Sep 2001",
+        "benchmark_drawdown_pct": -53.2,
+        "portfolio_simulated_drawdown_pct": -52.2,
+        "alpha_preservation_pct": 1.0,
+        "var_95_daily_pct": 3.43,
+        "cvar_99_expected_shortfall_pct": 6.07,
+        "worst_hit_holdings": [
+          {
+            "ticker": "TRENT",
+            "weight_pct": 10.6,
+            "simulated_loss_pct": -53.2
+          },
+          {
+            "ticker": "ZOMATO",
+            "weight_pct": 10.0,
+            "simulated_loss_pct": -53.2
+          },
+          {
+            "ticker": "DIXON",
+            "weight_pct": 10.0,
+            "simulated_loss_pct": -53.2
+          }
+        ],
+        "protective_holdings": [
+          {
+            "ticker": "HAL",
+            "weight_pct": 8.3,
+            "simulated_loss_pct": -53.2
+          },
+          {
+            "ticker": "LIQUIDBEES",
+            "weight_pct": 8.9,
+            "simulated_loss_pct": -53.2
+          },
+          {
+            "ticker": "INDHOTEL",
+            "weight_pct": 7.8,
+            "simulated_loss_pct": -39.9
+          }
+        ],
+        "stress_status": "MODERATE_STRESS"
+      },
+      {
+        "regime": "GFC_2008",
+        "scenario_name": "2008 Global Financial Crisis (Lehman)",
+        "period": "Jan 2008 - Oct 2008",
+        "benchmark_drawdown_pct": -59.9,
+        "portfolio_simulated_drawdown_pct": -59.0,
+        "alpha_preservation_pct": 0.9,
+        "var_95_daily_pct": 5.36,
+        "cvar_99_expected_shortfall_pct": 9.46,
+        "worst_hit_holdings": [
+          {
+            "ticker": "TRENT",
+            "weight_pct": 10.6,
+            "simulated_loss_pct": -59.9
+          },
+          {
+            "ticker": "ZOMATO",
+            "weight_pct": 10.0,
+            "simulated_loss_pct": -59.9
+          },
+          {
+            "ticker": "DIXON",
+            "weight_pct": 10.0,
+            "simulated_loss_pct": -59.9
+          }
+        ],
+        "protective_holdings": [
+          {
+            "ticker": "HAL",
+            "weight_pct": 8.3,
+            "simulated_loss_pct": -59.9
+          },
+          {
+            "ticker": "LIQUIDBEES",
+            "weight_pct": 8.9,
+            "simulated_loss_pct": -59.9
+          },
+          {
+            "ticker": "INDHOTEL",
+            "weight_pct": 7.8,
+            "simulated_loss_pct": -47.9
+          }
+        ],
+        "stress_status": "MODERATE_STRESS"
+      },
+      {
+        "regime": "TAPER_2013",
+        "scenario_name": "2013 Taper Tantrum & Rupee Freefall",
+        "period": "May 2013 - Aug 2013",
+        "benchmark_drawdown_pct": -18.4,
+        "portfolio_simulated_drawdown_pct": -18.3,
+        "alpha_preservation_pct": 0.1,
+        "var_95_daily_pct": 2.87,
+        "cvar_99_expected_shortfall_pct": 5.08,
+        "worst_hit_holdings": [
+          {
+            "ticker": "TRENT",
+            "weight_pct": 10.6,
+            "simulated_loss_pct": -18.4
+          },
+          {
+            "ticker": "ZOMATO",
+            "weight_pct": 10.0,
+            "simulated_loss_pct": -18.4
+          },
+          {
+            "ticker": "DIXON",
+            "weight_pct": 10.0,
+            "simulated_loss_pct": -18.4
+          }
+        ],
+        "protective_holdings": [
+          {
+            "ticker": "HAL",
+            "weight_pct": 8.3,
+            "simulated_loss_pct": -18.4
+          },
+          {
+            "ticker": "LIQUIDBEES",
+            "weight_pct": 8.9,
+            "simulated_loss_pct": -18.4
+          },
+          {
+            "ticker": "INDHOTEL",
+            "weight_pct": 7.8,
+            "simulated_loss_pct": -16.6
+          }
+        ],
+        "stress_status": "MODERATE_STRESS"
+      },
+      {
+        "regime": "ILFS_2018",
+        "scenario_name": "2018 IL&FS NBFC Credit Freeze",
+        "period": "Sep 2018 - Oct 2018",
+        "benchmark_drawdown_pct": -14.8,
+        "portfolio_simulated_drawdown_pct": -14.9,
+        "alpha_preservation_pct": -0.1,
+        "var_95_daily_pct": 3.32,
+        "cvar_99_expected_shortfall_pct": 5.86,
+        "worst_hit_holdings": [
+          {
+            "ticker": "INDHOTEL",
+            "weight_pct": 7.8,
+            "simulated_loss_pct": -16.3
+          },
+          {
+            "ticker": "TRENT",
+            "weight_pct": 10.6,
+            "simulated_loss_pct": -14.8
+          },
+          {
+            "ticker": "ZOMATO",
+            "weight_pct": 10.0,
+            "simulated_loss_pct": -14.8
+          }
+        ],
+        "protective_holdings": [
+          {
+            "ticker": "KAYNES",
+            "weight_pct": 8.3,
+            "simulated_loss_pct": -14.8
+          },
+          {
+            "ticker": "HAL",
+            "weight_pct": 8.3,
+            "simulated_loss_pct": -14.8
+          },
+          {
+            "ticker": "LIQUIDBEES",
+            "weight_pct": 8.9,
+            "simulated_loss_pct": -14.8
+          }
+        ],
+        "stress_status": "VULNERABLE"
+      },
+      {
+        "regime": "COVID_2020",
+        "scenario_name": "2020 COVID-19 Flash Crash",
+        "period": "Feb 2020 - Mar 2020",
+        "benchmark_drawdown_pct": -38.4,
+        "portfolio_simulated_drawdown_pct": -38.7,
+        "alpha_preservation_pct": -0.3,
+        "var_95_daily_pct": 10.62,
+        "cvar_99_expected_shortfall_pct": 18.77,
+        "worst_hit_holdings": [
+          {
+            "ticker": "INDHOTEL",
+            "weight_pct": 7.8,
+            "simulated_loss_pct": -42.2
+          },
+          {
+            "ticker": "TRENT",
+            "weight_pct": 10.6,
+            "simulated_loss_pct": -38.4
+          },
+          {
+            "ticker": "ZOMATO",
+            "weight_pct": 10.0,
+            "simulated_loss_pct": -38.4
+          }
+        ],
+        "protective_holdings": [
+          {
+            "ticker": "KAYNES",
+            "weight_pct": 8.3,
+            "simulated_loss_pct": -38.4
+          },
+          {
+            "ticker": "HAL",
+            "weight_pct": 8.3,
+            "simulated_loss_pct": -38.4
+          },
+          {
+            "ticker": "LIQUIDBEES",
+            "weight_pct": 8.9,
+            "simulated_loss_pct": -38.4
+          }
+        ],
+        "stress_status": "VULNERABLE"
+      },
+      {
+        "regime": "FED_2022",
+        "scenario_name": "2022 Global Rate Shock & Inflation",
+        "period": "Jan 2022 - Jun 2022",
+        "benchmark_drawdown_pct": -16.2,
+        "portfolio_simulated_drawdown_pct": -16.1,
+        "alpha_preservation_pct": 0.1,
+        "var_95_daily_pct": 1.94,
+        "cvar_99_expected_shortfall_pct": 3.43,
+        "worst_hit_holdings": [
+          {
+            "ticker": "TRENT",
+            "weight_pct": 10.6,
+            "simulated_loss_pct": -16.2
+          },
+          {
+            "ticker": "ZOMATO",
+            "weight_pct": 10.0,
+            "simulated_loss_pct": -16.2
+          },
+          {
+            "ticker": "DIXON",
+            "weight_pct": 10.0,
+            "simulated_loss_pct": -16.2
+          }
+        ],
+        "protective_holdings": [
+          {
+            "ticker": "HAL",
+            "weight_pct": 8.3,
+            "simulated_loss_pct": -16.2
+          },
+          {
+            "ticker": "LIQUIDBEES",
+            "weight_pct": 8.9,
+            "simulated_loss_pct": -16.2
+          },
+          {
+            "ticker": "INDHOTEL",
+            "weight_pct": 7.8,
+            "simulated_loss_pct": -15.4
+          }
+        ],
+        "stress_status": "MODERATE_STRESS"
+      }
+    ],
+    "resilience_score_out_of_100": 66.7,
+    "key_vulnerabilities": [
+      "No critical factor vulnerabilities detected. Portfolio shows institutional-grade balance."
+    ],
+    "mitigation_recommendations": [
+      "Maintain current asset allocation with quarterly rebalancing buffers."
+    ]
+  }
+}

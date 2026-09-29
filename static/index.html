@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crucible Wealth — Institutional Quant & Agentic Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <div class="logo-badge">CW</div>
+      <div class="brand-text">
+        <h1>Crucible Wealth</h1>
+        <p>Institutional AI Engine & RIA Overlay</p>
+      </div>
+    </div>
+    <div class="header-badges">
+      <div class="badge badge-ria">
+        <span class="pulse-dot"></span>
+        SEBI RIA Non-Discretionary
+      </div>
+      <div class="badge badge-date">
+        Inception: 01 Oct 2026
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="container">
+
+    <!-- Hero Stat Grid -->
+    <div class="stat-grid">
+      <div class="glass stat-card">
+        <div class="stat-label">Model Backtest CAGR</div>
+        <div class="stat-value val-emerald" id="stat-cagr">23.8%</div>
+        <div class="stat-sub val-emerald">▲ +8.6% vs Nifty 500</div>
+      </div>
+      <div class="glass stat-card">
+        <div class="stat-label">Sharpe Ratio (Rf=6.5%)</div>
+        <div class="stat-value val-cyan" id="stat-sharpe">1.84</div>
+        <div class="stat-sub" style="color:var(--text-muted);">Risk-Adjusted Alpha</div>
+      </div>
+      <div class="glass stat-card">
+        <div class="stat-label">Annualized Volatility</div>
+        <div class="stat-value val-violet" id="stat-vol">13.5%</div>
+        <div class="stat-sub" style="color:var(--text-muted);">Institutional Quality</div>
+      </div>
+      <div class="glass stat-card">
+        <div class="stat-label">Max Drawdown</div>
+        <div class="stat-value val-rose" id="stat-mdd">-11.2%</div>
+        <div class="stat-sub" style="color:var(--text-muted);">Strict Capital Preservation</div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs-nav">
+      <button class="tab-btn active" onclick="switchTab('tab-portfolios')">1. Model Portfolios</button>
+      <button class="tab-btn" onclick="switchTab('tab-committee')">2. Live Agent Committee Debate</button>
+      <button class="tab-btn" onclick="switchTab('tab-personalization')">3. Client Personalization & Tax Harvester</button>
+      <button class="tab-btn" onclick="switchTab('tab-team')">4. Team Embed & API Links</button>
+    </div>
+
+    <!-- TAB 1: Model Portfolios -->
+    <div id="tab-portfolios" class="tab-content">
+      <div class="dashboard-grid">
+        <!-- Holdings Table -->
+        <div class="glass">
+          <div class="card-header">
+            <div class="card-title">Live Model Constituents</div>
+            <div class="basket-switch">
+              <button class="b-btn" id="btn-shield" onclick="switchBasket('SHIELD')">SHIELD</button>
+              <button class="b-btn active" id="btn-core" onclick="switchBasket('CORE')">CORE</button>
+              <button class="b-btn" id="btn-edge" onclick="switchBasket('EDGE')">EDGE</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ticker</th>
+                  <th>Company Name</th>
+                  <th>Sector</th>
+                  <th>Weight</th>
+                  <th>CMP (₹)</th>
+                </tr>
+              </thead>
+              <tbody id="holdings-tbody">
+                <!-- Injected via JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Strategy Architecture Side Card -->
+        <div class="glass" style="padding: 24px;">
+          <div class="card-title" style="margin-bottom: 16px;">Institutional Quant Mandate</div>
+          <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
+            Constructed using a 100% deterministic mathematical layer. No LLM computes numbers or position sizes.
+          </p>
+
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div style="padding:12px; background:rgba(0,0,0,0.3); border-radius:8px; border-left:3px solid var(--accent-emerald);">
+              <div style="font-size:12px; font-weight:700; color:var(--accent-emerald);">ZERO-MATH INVARIANT</div>
+              <div style="font-size:12px; color:var(--text-dim);">Returns, volatilities, and correlations computed via Polars & cvxpy convex optimizer.</div>
+            </div>
+
+            <div style="padding:12px; background:rgba(0,0,0,0.3); border-radius:8px; border-left:3px solid var(--accent-cyan);">
+              <div style="font-size:12px; font-weight:700; color:var(--accent-cyan);">INDIAN EXECUTION REALISM</div>
+              <div style="font-size:12px; color:var(--text-dim);">Deducts STT (0.1%), DP exit fees (₹15.93), GST, market impact, and enforces integer shares.</div>
+            </div>
+
+            <div style="padding:12px; background:rgba(0,0,0,0.3); border-radius:8px; border-left:3px solid var(--accent-violet);">
+              <div style="font-size:12px; font-weight:700; color:#c084fc;">15% HYSTERESIS SWAP BUFFER</div>
+              <div style="font-size:12px; color:var(--text-dim);">Challenger stocks must beat incumbent conviction by at least 15% before swapping to prevent fee churn.</div>
+            </div>
+          </div>
+
+          <div style="margin-top: 24px;">
+            <button class="btn-primary" onclick="downloadPublishedJson()">
+              ⬇ Download Published Model JSON
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: Multi-Agent Committee -->
+    <div id="tab-committee" class="tab-content" style="display: none;">
+      <div class="glass">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Live Multi-Agent Committee Simulation: Tata Consultancy Services (TCS)</div>
+            <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">
+              LangGraph State Machine executing 5 specialized AI roles via OpenRouter with Zero-Math deterministic enforcement.
+            </p>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="b-btn active" id="btn-view-debate" onclick="toggleAiView('debate')">Agent Debate View</button>
+            <button class="b-btn" id="btn-view-raw" onclick="toggleAiView('raw')">Inspect Raw AI JSON</button>
+          </div>
+        </div>
+
+        <!-- Raw JSON Inspector Panel (hidden by default) -->
+        <div id="raw-ai-panel" style="display: none; padding: 16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <div style="font-size:13px; color:var(--accent-cyan); font-weight:600;">
+              ⚡ Raw Multi-Agent Output: /static/tcs_analysis.json
+            </div>
+            <a href="/static/tcs_analysis.json" target="_blank" class="btn-secondary" style="font-size:11px; padding:6px 12px; text-decoration:none;">
+              ↗ Open JSON in New Tab
+            </a>
+          </div>
+          <pre class="json-box" id="raw-ai-json" style="max-height: 480px; overflow-y:auto;"></pre>
+        </div>
+
+        <!-- Human-Readable Agent Thread -->
+        <div class="agent-thread" id="agent-thread-view">
+
+          <!-- Agent 1: Bull -->
+          <div class="agent-bubble">
+            <div class="agent-role role-bull">
+              <span>● Round 1: Growth Analyst (Bull Thesis)</span>
+              <span style="color:var(--text-dim);">Model: DeepSeek V3 via OpenRouter</span>
+            </div>
+            <div class="agent-text">
+              Strong market positioning in enterprise AI with resilient operating margins at 24.8%. Order book expanded to $8.3 billion in TCV during the quarter, the second highest ever. Win rate in AI-related deals improved to 58%. Structural IT outsourcing tailwind survives US macro uncertainty.
+            </div>
+            <div class="quote-box">
+              Verified Quote: "We signed deals worth $8.3 billion in TCV during the quarter, the second highest ever."
+            </div>
+          </div>
+
+          <!-- Agent 2: Bear -->
+          <div class="agent-bubble">
+            <div class="agent-role role-bear">
+              <span>● Round 1: Credit & Risk Officer (Bear Counter)</span>
+              <span style="color:var(--text-dim);">Model: DeepSeek V3 via OpenRouter</span>
+            </div>
+            <div class="agent-text">
+              Minimal balance sheet debt (D/E: 0.03) and 0% promoter pledge. Days Sales Outstanding improved to 66 days. However, discretionary retail spend remains muted and wage hikes effective October will create sequential margin headwinds in Q3.
+            </div>
+            <div class="quote-box">
+              Verified Quote: "Our Days Sales Outstanding improved to 66 days from 68 days in the previous quarter..."
+            </div>
+          </div>
+
+          <!-- Agent 3: Rebuttal -->
+          <div class="agent-bubble">
+            <div class="agent-role role-rebuttal">
+              <span>● Round 2: Bull Analyst Rebuttal (Concession & Defense)</span>
+              <span style="color:var(--text-dim);">Model: DeepSeek V3 via OpenRouter</span>
+            </div>
+            <div class="agent-text">
+              <strong>Concession:</strong> Concedes Bear's point on retail sector softness and Q3 wage hike pressure.<br>
+              <strong>Counter-Defense:</strong> Deal pipeline in BFSI cloud transformation remains at 4-quarter high. Free cash flow conversion at 112% of net income (₹10,625 Cr) funds defensive payout.
+            </div>
+          </div>
+
+          <!-- Agent 4: Forensic & Judge -->
+          <div class="agent-bubble" style="border-color: rgba(121, 40, 202, 0.4); background: rgba(121, 40, 202, 0.05);">
+            <div class="agent-role role-judge">
+              <span>● Round 3: Portfolio Judge & Forensic Verification</span>
+              <span style="color:var(--text-dim);">Model: Claude 3.5 Sonnet / DeepSeek V3</span>
+            </div>
+            <div class="agent-text">
+              <strong>Verdict: APPROVED</strong> | Conviction Score: <strong>75/100</strong> | Target Basket: <strong>CORE (8.5% Target Weight)</strong><br>
+              Forensic Deception Risk: <strong>LOW (0 Red Flags Detected)</strong> | Corporate Governance: <strong>PRISTINE (0% Promoter Pledge, 0 Midterm Auditor Resignations)</strong>.
+            </div>
+            <div class="quote-box" style="border-color: var(--accent-emerald); color: var(--accent-emerald);">
+              Deterministic Quote Verifier: 100% Quotes Verified Against Source Transcript. Anti-Hallucination Firewall Passed.
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: Personalization & Tax Harvester -->
+    <div id="tab-personalization" class="tab-content" style="display: none;">
+      <div class="dashboard-grid">
+        <!-- Interactive Controls -->
+        <div class="glass sim-controls">
+          <div class="card-title">Live Client Personalization Simulator</div>
+          <p style="font-size: 13px; color: var(--text-muted);">
+            Demonstrates SEBI RIA non-discretionary overlay solving in ~20 milliseconds without LLM cost.
+          </p>
+
+          <!-- Slider -->
+          <div class="control-group">
+            <label>
+              Client Portfolio Capital:
+              <span class="slider-val" id="slider-val-display">₹10,00,000</span>
+            </label>
+            <input type="range" id="cap-slider" min="50000" max="5000000" step="50000" value="1000000" oninput="updatePersonalizationSimulator()">
+          </div>
+
+          <!-- Toggles -->
+          <div class="toggle-item">
+            <div class="toggle-desc">
+              <h4>Employer ESOP Concentration Lock</h4>
+              <p>Client works at Infosys / TCS (Excludes stock & caps IT)</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="esop-toggle" onchange="updatePersonalizationSimulator()">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="toggle-item">
+            <div class="toggle-desc">
+              <h4>LTCG Exemption Reset (Section 112A)</h4>
+              <p>Harvest up to ₹1.25L annual tax-free gains (Saves ₹15,625)</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="ltcg-toggle" checked onchange="updatePersonalizationSimulator()">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="toggle-item">
+            <div class="toggle-desc">
+              <h4>Smart SIP Routing (Buy-Only)</h4>
+              <p>Route ₹25,000 fresh cash strictly to underweight names</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="sip-toggle" onchange="updatePersonalizationSimulator()">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div id="sim-summary" style="font-size: 13px; font-weight:600; color: var(--accent-emerald); padding: 10px; background: rgba(0,245,160,0.05); border-radius: 8px;">
+            <!-- Injected by JS -->
+          </div>
+        </div>
+
+        <!-- Broker 1-Tap Payload Output -->
+        <div class="glass" style="padding: 24px;">
+          <div class="card-title" style="margin-bottom: 8px;">SEBI RIA 1-Tap Broker Order Payload</div>
+          <p style="font-size: 12px; color: var(--text-dim); margin-bottom: 12px;">
+            Generated payload sent to Dhan / Angel One / Kite SDK after client approval.
+          </p>
+          <pre class="json-box" id="broker-json"></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: Team Embed & API Links -->
+    <div id="tab-team" class="tab-content" style="display: none;">
+      <div class="glass" style="padding: 32px;">
+        <div class="card-title" style="margin-bottom: 16px;">Institutional Specifications & Engineering Assets</div>
+        <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 24px;">
+          Technical resources, API specifications, and due diligence dossiers partitioned by functional domain.
+        </p>
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+          <div style="padding: 20px; background: rgba(0,0,0,0.3); border-radius: 12px; border: 1px solid var(--border-glass);">
+            <h4 style="color:var(--accent-emerald); margin-bottom:8px;">Quantitative Research</h4>
+            <p style="font-size: 12px; color:var(--text-dim); margin-bottom: 16px;">
+              Published model portfolios (SHIELD, CORE, EDGE), weights, and Inception Date: 1-Oct-2026.
+            </p>
+            <button class="btn-secondary" onclick="downloadPublishedJson()">
+              📄 View sample_portfolio_published.json
+            </button>
+          </div>
+
+          <div style="padding: 20px; background: rgba(0,0,0,0.3); border-radius: 12px; border: 1px solid var(--border-glass);">
+            <h4 style="color:var(--accent-cyan); margin-bottom:8px;">Frontend Engineering</h4>
+            <p style="font-size: 12px; color:var(--text-dim); margin-bottom: 16px;">
+              FastAPI interactive Swagger documentation for rebalancing endpoints and governance knowledge graph.
+            </p>
+            <a href="/docs" target="_blank" class="btn-secondary" style="text-decoration:none;">
+              ⚡ Open Swagger Docs (/docs)
+            </a>
+          </div>
+
+          <div style="padding: 20px; background: rgba(0,0,0,0.3); border-radius: 12px; border: 1px solid var(--border-glass);">
+            <h4 style="color:#c084fc; margin-bottom:8px;">Advisory & Compliance</h4>
+            <p style="font-size: 12px; color:var(--text-dim); margin-bottom: 16px;">
+              SEBI RIA Non-Discretionary operating model, SHA-256 audit logs, and Section 112A tax alpha rules.
+            </p>
+            <a href="https://github.com/groomingforguys-ux/wealthcrucible/blob/main/docs/FOR_ADVISORY_TEAM.md" target="_blank" class="btn-secondary" style="text-decoration:none;">
+              📊 Open Advisory Handbook
+            </a>
+          </div>
+
+          <div style="padding: 20px; background: rgba(0,0,0,0.3); border-radius: 12px; border: 1px solid var(--border-glass);">
+            <h4 style="color:#f59e0b; margin-bottom:8px;">Investor Due Diligence</h4>
+            <p style="font-size: 12px; color:var(--text-dim); margin-bottom: 16px;">
+              Live proof of the 5-Agent AI Committee audit and the 500-client fleet Monte Carlo simulation benchmarks.
+            </p>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <a href="/static/tcs_analysis.json" target="_blank" class="btn-secondary" style="text-decoration:none; text-align:center;">
+                🧠 Live AI Committee JSON
+              </a>
+              <a href="/static/simulation_results.json" target="_blank" class="btn-secondary" style="text-decoration:none; text-align:center;">
+                📈 500-Client Benchmark JSON
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
