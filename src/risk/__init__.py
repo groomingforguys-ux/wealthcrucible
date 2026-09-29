@@ -6,6 +6,11 @@ from src.risk.aladdin_stress_tester import (
     HISTORICAL_CRISIS_LIBRARY,
     run_aladdin_stress_test,
 )
+from src.risk.covariance_engine import (
+    PortfolioRiskAnalytics,
+    RiskContribution,
+    RollingCovarianceEngine,
+)
 
 __all__ = [
     "AladdinStressReport",
@@ -13,4 +18,7 @@ __all__ = [
     "CrisisSimulationResult",
     "HISTORICAL_CRISIS_LIBRARY",
     "run_aladdin_stress_test",
+    "PortfolioRiskAnalytics",
+    "RiskContribution",
+    "RollingCovarianceEngine",
 ]
