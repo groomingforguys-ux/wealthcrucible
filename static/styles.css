@@ -12,21 +12,36 @@
   --navy-border-subtle: rgba(245, 240, 232, 0.07);
   --navy-border-focus: rgba(245, 240, 232, 0.4);
 
-  /* Warm Cream & Ivory Palette (Enhanced Prominence) */
+  /* Midnight Navy Foundations */
+  --navy-deep: #050a15;
+  --navy-base: #081022;
+  --navy-surface: #0b152b;
+  --navy-card: #0e1c38;
+  --navy-card-hover: #142447;
+  --navy-border: rgba(237, 228, 211, 0.14);
+  --navy-border-subtle: rgba(237, 228, 211, 0.08);
+  --navy-border-focus: rgba(237, 228, 211, 0.4);
+
+  /* Authentic Warm Cream & Linen Palette (Buttery, Linen, Quiet Luxury) */
   --cream-pure: #ffffff;
-  --cream-light: #fdfbf7;
-  --cream-base: #f5f0e8;
-  --cream-card: #faf7f2;
-  --cream-card-inset: #efe9de;
-  --cream-card-border: #e6ded0;
-  --cream-muted: #c9c1b4;
-  --cream-dim: #8e877a;
+  --cream-light: #fbf8f2;
+  --cream-soft: #f4ede2;
+  --cream-base: #ede4d3;        /* Authentic Warm Cream */
+  --cream-subtle: #dfd3bc;      /* Antique Sand */
+  --cream-muted: #c5baa7;       /* Muted Body Text */
+  --cream-dim: #948a78;         /* Subdued Label Text */
+
+  /* Translucent Cream Surfaces & Hairline Borders */
+  --cream-border: rgba(237, 228, 211, 0.16);
+  --cream-border-prominent: rgba(237, 228, 211, 0.32);
+  --cream-tint: rgba(237, 228, 211, 0.05);
+  --cream-tint-hover: rgba(237, 228, 211, 0.12);
 
   /* Subtle Warm Accents */
   --accent-gold: #c5a880;
   --accent-gold-soft: rgba(197, 168, 128, 0.15);
-  --accent-emerald: #059669;
-  --accent-emerald-soft: rgba(5, 150, 105, 0.1);
+  --accent-emerald: #10b981;
+  --accent-emerald-soft: rgba(16, 185, 129, 0.12);
 
   /* Typography */
   --font-serif: 'Instrument Serif', 'Playfair Display', Georgia, serif;
@@ -122,8 +137,9 @@ header.site-header {
 .logo-symbol {
   width: 30px;
   height: 30px;
-  background: var(--cream-light);
+  background: var(--cream-base);
   color: var(--navy-deep);
+  border: 1px solid var(--cream-subtle);
   border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
@@ -132,7 +148,7 @@ header.site-header {
   font-size: 17px;
   font-weight: 700;
   letter-spacing: -0.5px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
 .brand-title {
@@ -283,17 +299,17 @@ header.site-header {
   align-items: center;
   gap: 8px;
   padding: 6px 16px;
-  background: var(--cream-card);
-  border: 1px solid var(--cream-card-border);
+  background: rgba(237, 228, 211, 0.06);
+  border: 1px solid var(--cream-border);
   border-radius: var(--radius-md);
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 700;
-  color: var(--navy-deep);
+  color: var(--cream-soft);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   margin-bottom: 24px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 
 .hero-pill-badge span {
@@ -331,7 +347,7 @@ header.site-header {
   line-height: 1.6;
 }
 
-/* Horizon-Style Spacious Warm Cream Prompt Card */
+/* Horizon-Style Spacious Warm Cream & Navy Prompt Console */
 .prompt-container {
   max-width: 760px;
   margin: 0 auto;
@@ -339,21 +355,21 @@ header.site-header {
 }
 
 .prompt-bar-card {
-  background: var(--cream-card); /* Warm cream canvas */
-  border: 1px solid rgba(197, 168, 128, 0.45);
+  background: var(--navy-surface);
+  border: 1.5px solid var(--cream-border-prominent);
   border-radius: var(--radius-xl);
   padding: 22px 24px 16px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(237, 228, 211, 0.08);
   display: flex;
   flex-direction: column;
   gap: 16px;
   text-align: left;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 
 .prompt-bar-card:focus-within {
-  border-color: var(--accent-gold);
-  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.6);
+  border-color: var(--cream-base);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65), 0 0 24px rgba(237, 228, 211, 0.12);
 }
 
 .prompt-input-area {
@@ -363,15 +379,15 @@ header.site-header {
   outline: none;
   font-family: var(--font-sans);
   font-size: 16px;
-  color: var(--navy-deep); /* Midnight Navy text inside cream canvas */
-  font-weight: 500;
+  color: var(--cream-soft);
+  font-weight: 400;
   line-height: 1.5;
   resize: none;
   min-height: 52px;
 }
 
 .prompt-input-area::placeholder {
-  color: #7a7264;
+  color: var(--cream-dim);
   font-weight: 400;
 }
 
@@ -380,30 +396,31 @@ header.site-header {
   justify-content: space-between;
   align-items: center;
   padding-top: 12px;
-  border-top: 1px solid rgba(8, 16, 34, 0.1);
+  border-top: 1px solid var(--cream-border-subtle);
 }
 
 .prompt-modes-left {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .prompt-mode-tag {
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 600;
-  color: var(--navy-deep);
+  color: var(--cream-base);
   padding: 4px 10px;
   border-radius: var(--radius-sm);
-  background: var(--cream-card-inset);
-  border: 1px solid #dfd5c4;
+  background: rgba(237, 228, 211, 0.08);
+  border: 1px solid var(--cream-border);
 }
 
 .btn-prompt-submit {
-  background: var(--navy-deep); /* Midnight navy button */
-  color: var(--cream-card);
-  border: 1px solid var(--navy-deep);
+  background: var(--cream-base); /* Authentic Warm Cream CTA button */
+  color: var(--navy-deep);
+  border: 1px solid var(--cream-subtle);
   border-radius: var(--radius-md);
   font-family: var(--font-sans);
   font-size: 13px;
@@ -413,13 +430,14 @@ header.site-header {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  transition: background-color 150ms ease, transform 100ms ease;
+  transition: all 150ms ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 
 .btn-prompt-submit:hover {
-  background: var(--navy-card);
-  border-color: var(--navy-card);
-  color: #ffffff;
+  background: var(--cream-soft);
+  box-shadow: 0 6px 18px rgba(237, 228, 211, 0.28);
+  transform: translateY(-1px);
 }
 
 .btn-prompt-submit:active {
@@ -436,8 +454,8 @@ header.site-header {
 }
 
 .starter-chip {
-  background: rgba(245, 240, 232, 0.05);
-  border: 1px solid var(--navy-border);
+  background: rgba(237, 228, 211, 0.05);
+  border: 1px solid var(--cream-border);
   border-radius: var(--radius-md);
   padding: 6px 14px;
   font-size: 12px;
@@ -448,10 +466,10 @@ header.site-header {
 }
 
 .starter-chip:hover {
-  background: var(--cream-card);
-  border-color: var(--cream-card-border);
-  color: var(--navy-deep);
-  font-weight: 600;
+  background: rgba(237, 228, 211, 0.12);
+  border-color: var(--cream-base);
+  color: var(--cream-soft);
+  transform: translateY(-1px);
 }
 
 /* =============================================================================
@@ -460,12 +478,12 @@ header.site-header {
 .ai-dialogue-modal {
   display: none;
   background: var(--navy-surface);
-  border: 1px solid var(--navy-border);
+  border: 1.5px solid var(--cream-border-prominent);
   border-radius: var(--radius-xl);
   margin-top: 24px;
   padding: 24px;
   text-align: left;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
 }
 
 .ai-dialogue-header {
@@ -473,7 +491,7 @@ header.site-header {
   justify-content: space-between;
   align-items: center;
   padding-bottom: 14px;
-  border-bottom: 1px solid var(--navy-border-subtle);
+  border-bottom: 1px solid var(--cream-border-subtle);
   margin-bottom: 18px;
 }
 
@@ -496,22 +514,22 @@ header.site-header {
 
 .chat-bubble-ai {
   background: var(--navy-card);
-  border: 1px solid var(--navy-border-subtle);
+  border: 1px solid var(--cream-border);
   border-radius: var(--radius-md);
   padding: 14px 16px;
   font-size: 14px;
   line-height: 1.6;
-  color: var(--cream-light);
+  color: var(--cream-soft);
   max-width: 90%;
 }
 
 .chat-bubble-user {
-  background: rgba(245, 240, 232, 0.08);
-  border: 1px solid var(--navy-border);
+  background: rgba(237, 228, 211, 0.08);
+  border: 1px solid var(--cream-border-prominent);
   border-radius: var(--radius-md);
   padding: 12px 16px;
   font-size: 14px;
-  color: var(--cream-pure);
+  color: var(--cream-base);
   align-self: flex-end;
   max-width: 85%;
 }
@@ -524,12 +542,12 @@ header.site-header {
 }
 
 .option-btn {
-  background: var(--cream-card);
-  border: 1px solid var(--cream-card-border);
-  color: var(--navy-deep);
+  background: rgba(237, 228, 211, 0.08);
+  border: 1px solid var(--cream-border);
+  color: var(--cream-soft);
   font-family: var(--font-sans);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   padding: 8px 16px;
   border-radius: var(--radius-md);
   cursor: pointer;
@@ -537,28 +555,31 @@ header.site-header {
 }
 
 .option-btn:hover {
-  background: #ffffff;
-  border-color: var(--accent-gold);
+  background: var(--cream-base);
+  border-color: var(--cream-base);
+  color: var(--navy-deep);
+  font-weight: 600;
   transform: translateY(-1px);
 }
 
-/* Unlocked Portfolio Reveal (Rich Warm Cream Canvas) */
+/* Unlocked Portfolio Reveal (Quiet Luxury Navy & Warm Cream Accent) */
 .unlocked-portfolio-card {
   margin-top: 16px;
-  background: var(--cream-card); /* Warm cream canvas */
-  border: 2px solid var(--accent-gold);
+  background: var(--navy-card);
+  border: 1.5px solid var(--accent-gold);
   border-radius: var(--radius-lg);
   padding: 24px;
   display: none;
-  color: var(--navy-deep);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+  color: var(--cream-soft);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), 0 0 25px rgba(197, 168, 128, 0.12);
 }
 
 .unlocked-badge {
   display: inline-block;
   padding: 4px 10px;
-  background: #081022;
-  color: var(--cream-light);
+  background: rgba(197, 168, 128, 0.15);
+  color: var(--accent-gold);
+  border: 1px solid var(--accent-gold);
   border-radius: var(--radius-sm);
   font-family: var(--font-mono);
   font-size: 10px;
@@ -571,13 +592,13 @@ header.site-header {
 .unlocked-title {
   font-family: var(--font-serif);
   font-size: 26px;
-  color: var(--navy-deep);
+  color: var(--cream-soft);
   margin-bottom: 6px;
 }
 
 .unlocked-desc {
   font-size: 13px;
-  color: #475569;
+  color: var(--cream-muted);
   margin-bottom: 16px;
   line-height: 1.5;
 }
@@ -591,14 +612,14 @@ header.site-header {
 
 .unlocked-stat-item {
   padding: 10px 12px;
-  background: var(--cream-card-inset);
-  border: 1px solid var(--cream-card-border);
+  background: rgba(237, 228, 211, 0.05);
+  border: 1px solid var(--cream-border);
   border-radius: var(--radius-sm);
 }
 
 .unlocked-stat-label {
   font-size: 10px;
-  color: #64748b;
+  color: var(--cream-dim);
   text-transform: uppercase;
   font-family: var(--font-mono);
   font-weight: 600;
@@ -609,15 +630,15 @@ header.site-header {
   font-weight: 700;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  color: var(--navy-deep);
+  color: var(--cream-base);
   margin-top: 2px;
 }
 
 .btn-authorize-rebalance {
   width: 100%;
-  background: var(--navy-deep);
-  color: var(--cream-light);
-  border: 1px solid var(--navy-deep);
+  background: var(--cream-base);
+  color: var(--navy-deep);
+  border: 1px solid var(--cream-subtle);
   font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 600;
@@ -628,11 +649,14 @@ header.site-header {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  transition: background-color 150ms ease;
+  transition: all 150ms ease;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
 }
 
 .btn-authorize-rebalance:hover {
-  background: var(--navy-card);
+  background: var(--cream-soft);
+  box-shadow: 0 6px 20px rgba(237, 228, 211, 0.25);
+  transform: translateY(-1px);
 }
 
 /* =============================================================================
@@ -716,15 +740,15 @@ header.site-header {
   line-height: 1.6;
 }
 
-/* Floating Warm Cream UI Mockup Card */
+/* Floating Warm Cream & Navy UI Mockup Card */
 .mockup-card-container {
   position: relative;
-  background: var(--cream-card); /* Warm cream canvas */
-  border: 1px solid var(--cream-card-border);
+  background: var(--navy-surface);
+  border: 1px solid var(--cream-border-prominent);
   border-radius: var(--radius-xl);
   padding: 24px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-  color: var(--navy-deep);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  color: var(--cream-soft);
 }
 
 .mockup-header {
@@ -732,7 +756,7 @@ header.site-header {
   justify-content: space-between;
   align-items: center;
   padding-bottom: 14px;
-  border-bottom: 1px solid var(--cream-card-border);
+  border-bottom: 1px solid var(--cream-border-subtle);
   margin-bottom: 16px;
 }
 
@@ -745,15 +769,15 @@ header.site-header {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #d8cebe;
+  background: rgba(237, 228, 211, 0.25);
 }
 
 .mockup-inner-box {
-  background: var(--cream-card-inset);
-  border: 1px solid #dfd5c4;
+  background: rgba(237, 228, 211, 0.04);
+  border: 1px solid var(--cream-border);
   border-radius: var(--radius-md);
   padding: 18px;
-  color: var(--navy-deep);
+  color: var(--cream-soft);
 }
 
 /* =============================================================================
@@ -780,39 +804,39 @@ header.site-header {
 }
 
 .integration-card {
-  background: var(--cream-card); /* Warm cream process card */
-  border: 1px solid var(--cream-card-border);
+  background: var(--navy-surface);
+  border: 1px solid var(--cream-border);
   border-radius: var(--radius-lg);
   padding: 26px 22px;
   text-align: left;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
-  transition: transform 150ms ease, box-shadow 150ms ease;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+  transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
 }
 
 .integration-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
-  border-color: var(--accent-gold);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4), 0 0 20px rgba(237, 228, 211, 0.08);
+  border-color: var(--cream-border-prominent);
 }
 
 .integration-num {
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 700;
-  color: #8c7355;
+  color: var(--accent-gold);
   margin-bottom: 10px;
 }
 
 .integration-title {
   font-size: 16px;
   font-weight: 700;
-  color: var(--navy-deep); /* Midnight Navy text */
+  color: var(--cream-soft);
   margin-bottom: 8px;
 }
 
 .integration-desc {
   font-size: 13px;
-  color: #4a5568;
+  color: var(--cream-muted);
   line-height: 1.55;
 }
 
@@ -874,42 +898,44 @@ header.site-header {
   border-color: var(--navy-border-focus);
 }
 
-/* Featured Warm Cream Pricing Card */
+/* Featured Institutional / HNI Pricing Card with Warm Gold & Cream Framing */
 .pricing-card-popular {
-  border-color: var(--accent-gold);
-  background: var(--cream-card); /* Warm Cream card */
-  color: var(--navy-deep);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+  border: 1.5px solid var(--accent-gold);
+  background: var(--navy-card);
+  color: var(--cream-soft);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), 0 0 30px rgba(197, 168, 128, 0.12);
 }
 
 .pricing-card-popular .pricing-tier-badge {
-  color: #8c7355;
+  color: var(--accent-gold);
 }
 
 .pricing-card-popular .pricing-name {
-  color: var(--navy-deep);
+  color: var(--cream-soft);
 }
 
 .pricing-card-popular .pricing-rate {
-  color: var(--navy-deep);
+  color: var(--cream-base);
 }
 
 .pricing-card-popular .pricing-rate span {
-  color: #5a6478;
+  color: var(--cream-dim);
 }
 
 .pricing-card-popular .pricing-feature-list {
-  color: #334155;
+  color: var(--cream-muted);
 }
 
 .pricing-card-popular .btn-pricing-cta {
-  background: var(--navy-deep);
-  color: var(--cream-light);
-  border-color: var(--navy-deep);
+  background: var(--cream-base);
+  color: var(--navy-deep);
+  border: 1px solid var(--cream-subtle);
+  font-weight: 600;
 }
 
 .pricing-card-popular .btn-pricing-cta:hover {
-  background: var(--navy-card);
+  background: var(--cream-soft);
+  box-shadow: 0 4px 16px rgba(237, 228, 211, 0.25);
 }
 
 .pricing-tier-badge {
@@ -967,9 +993,9 @@ header.site-header {
 
 .btn-pricing-cta {
   width: 100%;
-  background: var(--cream-base);
-  color: var(--navy-deep);
-  border: 1px solid var(--cream-pure);
+  background: rgba(237, 228, 211, 0.08);
+  color: var(--cream-base);
+  border: 1px solid var(--cream-border);
   border-radius: var(--radius-md);
   font-family: var(--font-sans);
   font-size: 13px;
@@ -977,11 +1003,12 @@ header.site-header {
   padding: 10px;
   cursor: pointer;
   text-align: center;
-  transition: background-color 150ms ease;
+  transition: all 150ms ease;
 }
 
 .btn-pricing-cta:hover {
-  background: var(--cream-pure);
+  background: var(--cream-base);
+  color: var(--navy-deep);
 }
 
 /* =============================================================================
@@ -1084,9 +1111,9 @@ header.site-header {
 }
 
 .btn-final-action {
-  background: var(--cream-card);
+  background: var(--cream-base);
   color: var(--navy-deep);
-  border: 1px solid var(--cream-card-border);
+  border: 1px solid var(--cream-subtle);
   border-radius: var(--radius-md);
   font-family: var(--font-sans);
   font-size: 14px;
@@ -1096,12 +1123,13 @@ header.site-header {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-  transition: background-color 150ms ease, transform 100ms ease;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  transition: all 150ms ease;
 }
 
 .btn-final-action:hover {
-  background: #ffffff;
+  background: var(--cream-soft);
+  box-shadow: 0 10px 30px rgba(237, 228, 211, 0.28);
   transform: translateY(-1px);
 }
 
