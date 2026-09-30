@@ -16,7 +16,6 @@
   <header class="site-header">
     <div class="header-container">
       <div class="header-left">
-        <!-- Discreet Left Balance Spacer -->
         <span style="font-family: var(--font-mono); font-size: 11px; color: var(--cream-dim); letter-spacing: 0.08em;">
           INCEPTION: 01 OCT 2026
         </span>
@@ -63,32 +62,32 @@
             </a>
           </li>
           <li>
-            <a href="#trust-section" class="drawer-nav-link" onclick="toggleDrawer(false)">
-              <span>Direct Demat Broker Custody</span>
+            <a href="#showcase-section" class="drawer-nav-link" onclick="toggleDrawer(false)">
+              <span>Direct Demat Custody Architecture</span>
               <span style="color:var(--cream-dim);">↗</span>
             </a>
           </li>
           <li>
-            <a href="#pillars-section" class="drawer-nav-link" onclick="toggleDrawer(false)">
-              <span>Core Value Pillars</span>
+            <a href="#integration-section" class="drawer-nav-link" onclick="toggleDrawer(false)">
+              <span>Execution Pipeline</span>
               <span style="color:var(--cream-dim);">↗</span>
             </a>
           </li>
           <li>
-            <a href="#steps-section" class="drawer-nav-link" onclick="toggleDrawer(false)">
-              <span>How It Works</span>
+            <a href="#pricing-section" class="drawer-nav-link" onclick="toggleDrawer(false)">
+              <span>Transparent Advisory Fees</span>
               <span style="color:var(--cream-dim);">↗</span>
             </a>
           </li>
           <li>
-            <a href="#inception-section" class="drawer-nav-link" onclick="toggleDrawer(false)">
-              <span>Request Inception Cohort Access</span>
+            <a href="#faq-section" class="drawer-nav-link" onclick="toggleDrawer(false)">
+              <span>Frequently Asked Questions</span>
               <span style="color:var(--cream-dim);">↗</span>
             </a>
           </li>
           <li>
             <a href="/docs" target="_blank" class="drawer-nav-link">
-              <span>Developer Swagger API</span>
+              <span>Developer Swagger API (/docs)</span>
               <span style="color:var(--cream-dim);">↗</span>
             </a>
           </li>
@@ -100,16 +99,16 @@
           REGULATORY MANDATE
         </div>
         <p style="font-size: 12px; color: var(--cream-muted); line-height: 1.5;">
-          SEBI Registered Investment Adviser (RIA) Non-Discretionary Mandate. Direct custody in client Demat accounts.
+          SEBI Registered Investment Adviser (RIA) Non-Discretionary Mandate. 100% direct custody in client Demat accounts.
         </p>
       </div>
     </div>
   </div>
 
-  <!-- Main Hero Section -->
   <main>
+    <!-- Hero Section (Horizon-style Large Prompt Container) -->
     <section id="hero-section" class="hero-wrapper">
-      <div class="hero-eyebrow">
+      <div class="hero-pill-badge">
         <span>●</span> SEBI REGISTERED NON-DISCRETIONARY ADVISORY
       </div>
 
@@ -119,38 +118,48 @@
       </h1>
 
       <p class="hero-subheading">
-        Intelligent, conversational equity engineering. Personalized to your financial baseline, career concentrations, and life milestones.
+        Intelligent, conversational equity engineering. Personalized to your financial life, career concentrations, and long-term milestones.
       </p>
 
-      <!-- The Conversational Prompt Bar -->
+      <!-- Horizon-Style Spacious Prompt Card -->
       <div class="prompt-container">
         <div id="prompt-bar-card" class="prompt-bar-card">
-          <input 
-            type="text" 
+          <textarea 
             id="hero-prompt-input" 
-            class="prompt-input" 
-            placeholder="Let's build your portfolio... (e.g. I have ₹20L for long-term compounding)" 
-            autocomplete="off"
-          />
-          <button class="btn-prompt-action" onclick="handlePromptSubmit()">
-            Build →
-          </button>
+            class="prompt-input-area" 
+            placeholder="Describe what kind of portfolio you want to build... (e.g. I have ₹25L to compound with tech stock hedging)"
+            rows="2"
+          ></textarea>
+
+          <div class="prompt-actions-row">
+            <div class="prompt-modes-left">
+              <span class="prompt-mode-tag">Direct Demat</span>
+              <span class="prompt-mode-tag">Zero-Math Invariant</span>
+              <span class="prompt-mode-tag">Section 112A Alpha</span>
+            </div>
+            <button class="btn-prompt-submit" onclick="handlePromptSubmit()">
+              Build Portfolio →
+            </button>
+          </div>
         </div>
 
-        <!-- Quick Starter Chips -->
+        <!-- Quick Starter Chips (Horizon-style) -->
         <div id="starter-chips-container" class="starter-chips-container">
-          <button class="starter-chip" onclick="handleChipClick('I have ₹20 Lakhs for long-term compounding')">
-            "I have ₹20 Lakhs for long-term compounding"
+          <button class="starter-chip" onclick="handleChipClick('₹25 Lakhs for long-term family compounding')">
+            "₹25L Family Compounding"
           </button>
-          <button class="starter-chip" onclick="handleChipClick('I work in tech and hold substantial company stock/ESOPs')">
-            "I work in tech and hold company stock/ESOPs"
+          <button class="starter-chip" onclick="handleChipClick('Tech employee with heavy single-stock/ESOP risk')">
+            "Tech Employee ESOP Hedging"
           </button>
-          <button class="starter-chip" onclick="handleChipClick('I want steady wealth compounding with low drawdown')">
-            "I want steady wealth compounding with low drawdown"
+          <button class="starter-chip" onclick="handleChipClick('Conservative capital preservation with low drawdown')">
+            "Conservative Capital Preservation"
+          </button>
+          <button class="starter-chip" onclick="handleChipClick('Tactical 7-Stock high-momentum alpha')">
+            "Tactical 7-Stock Momentum"
           </button>
         </div>
 
-        <!-- Interactive Conversational AI Dialogue Interface -->
+        <!-- Conversational AI Dialogue Overlay -->
         <div id="ai-dialogue-modal" class="ai-dialogue-modal">
           <div class="ai-dialogue-header">
             <div style="display:flex; align-items:center; gap:8px;">
@@ -165,10 +174,10 @@
           </div>
 
           <div id="ai-chat-thread" class="ai-chat-thread">
-            <!-- Dynamically injected via JavaScript -->
+            <!-- Dynamically populated via JavaScript -->
           </div>
 
-          <!-- Unlocked Portfolio Reveal (Strictly Gated Behind Conversation) -->
+          <!-- Unlocked Portfolio Reveal (Strictly Gated Behind Completed Conversation) -->
           <div id="unlocked-portfolio-card" class="unlocked-portfolio-card">
             <span id="unlocked-tier-badge" class="unlocked-badge">SEBI RIA MANDATE</span>
             <h3 id="unlocked-tier-title" class="unlocked-title">Crucible CORE</h3>
@@ -207,128 +216,271 @@
               Connect Demat & Authorize Execution →
             </button>
 
-            <div id="broker-auth-status" style="display:none; margin-top:12px; padding:10px; background:var(--navy-surface); border-radius:var(--radius-sm); border:1px solid var(--cream-border); font-size:12px; color:var(--cream-base);"></div>
+            <div id="broker-auth-status" style="display:none; margin-top:12px; padding:10px; background:var(--navy-surface); border-radius:var(--radius-sm); border:1px solid var(--navy-border); font-size:12px; color:var(--cream-base);"></div>
           </div>
         </div>
 
       </div>
     </section>
 
-    <!-- Scroll Section 1: Trust & Direct Demat Custody Bar -->
-    <section id="trust-section" class="trust-section">
-      <div class="trust-title">
-        Direct Non-Discretionary Execution Across India's Leading Brokers
-      </div>
-      <div class="broker-pills-row">
-        <div class="broker-item">Zerodha</div>
-        <div class="broker-item">Angel One</div>
-        <div class="broker-item">Groww</div>
-        <div class="broker-item">Dhan</div>
-        <div class="broker-item">Upstox</div>
-        <div class="broker-item">ICICI Direct</div>
-      </div>
-      <p style="font-size: 12px; color: var(--cream-dim); margin-top: 14px; font-family: var(--font-mono);">
-        Your capital never leaves your Demat account. 100% direct custody with zero pooled funds.
-      </p>
+    <!-- Mid-Page Transition Hook (Horizon-style) -->
+    <section class="mid-hook-section">
+      <h2 class="mid-hook-title">
+        Imagine wealth management engineered<br>
+        <em>with mathematical truth.</em>
+      </h2>
     </section>
 
-    <!-- Scroll Section 2: Core Value Proposition (3 Clean Pillars) -->
-    <section id="pillars-section" class="pillars-section">
-      <div class="section-eyebrow">The Institutional Standard</div>
-      <h2 class="section-heading">
-        Why Quantitative Rigor <em>Beats Guesswork.</em>
+    <!-- Feature Showcase with Floating UI Mockups (Horizon-style Alternating 2-column) -->
+    <section id="showcase-section" class="showcase-section">
+      <!-- Showcase Row 1: Direct Demat Custody -->
+      <div class="showcase-row">
+        <div class="showcase-content">
+          <div class="showcase-step-label">01 / DIRECT CUSTODY</div>
+          <h3 class="showcase-title">
+            Your capital stays<br>
+            <em>in your Demat account.</em>
+          </h3>
+          <p class="showcase-desc">
+            Unlike mutual funds and pooled PMS pools, your securities reside in your personal brokerage account at Zerodha, Angel One, or Groww. You retain 100% legal custody, shareholder voting rights, and liquidation control at all times.
+          </p>
+          <div style="margin-top: 12px;">
+            <a href="#hero-section" class="starter-chip" style="display:inline-block; text-decoration:none;">
+              Connect Existing Broker →
+            </a>
+          </div>
+        </div>
+
+        <div class="mockup-card-container">
+          <div class="mockup-header">
+            <div class="mockup-dots">
+              <span class="mockup-dot"></span>
+              <span class="mockup-dot"></span>
+              <span class="mockup-dot"></span>
+            </div>
+            <span style="font-family:var(--font-mono); font-size:11px; color:var(--accent-emerald);">● CUSTODY: ACTIVE</span>
+          </div>
+          <div class="mockup-inner-box">
+            <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+              <span style="font-size:12px; color:var(--cream-dim); text-transform:uppercase; font-family:var(--font-mono);">Client Demat</span>
+              <span style="font-family:var(--font-mono); font-size:12px; font-weight:600; color:var(--cream-light);">IN300128-XXXX (Zerodha)</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+              <span style="font-size:12px; color:var(--cream-dim); text-transform:uppercase; font-family:var(--font-mono);">Portfolio AUM</span>
+              <span style="font-family:var(--font-mono); font-size:14px; font-weight:700; color:var(--cream-pure);">₹ 25,00,000</span>
+            </div>
+            <div style="padding:10px; background:rgba(245,240,232,0.03); border-radius:4px; font-size:11px; color:var(--cream-muted);">
+              SEBI RIA Non-Discretionary Mandate: Zero withdrawal permissions. All trades require 1-tap client approval.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Showcase Row 2: Forensic Red-Teaming -->
+      <div class="showcase-row">
+        <div class="mockup-card-container">
+          <div class="mockup-header">
+            <div class="mockup-dots">
+              <span class="mockup-dot"></span>
+              <span class="mockup-dot"></span>
+              <span class="mockup-dot"></span>
+            </div>
+            <span style="font-family:var(--font-mono); font-size:11px; color:var(--accent-gold);">FORENSIC ENGINE: VERIFIED</span>
+          </div>
+          <div class="mockup-inner-box">
+            <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+              <span style="font-size:11px; color:var(--cream-dim); font-family:var(--font-mono);">Governance Score</span>
+              <span style="font-family:var(--font-mono); font-size:12px; font-weight:700; color:var(--accent-emerald);">94 / 100</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+              <span style="font-size:11px; color:var(--cream-dim); font-family:var(--font-mono);">Promoter Pledge</span>
+              <span style="font-family:var(--font-mono); font-size:12px; color:var(--cream-light);">0.0% (Pristine)</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+              <span style="font-size:11px; color:var(--cream-dim); font-family:var(--font-mono);">Section 112A Tax Alpha</span>
+              <span style="font-family:var(--font-mono); font-size:12px; color:var(--accent-gold);">+₹15,625 / yr Saved</span>
+            </div>
+            <div style="padding:10px; background:rgba(245,240,232,0.03); border-radius:4px; font-size:11px; color:var(--cream-muted);">
+              Beneish M-Score & DSO anomaly detection executed across quarterly audited NSE filings.
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-content">
+          <div class="showcase-step-label">02 / FORENSIC INTELLIGENCE</div>
+          <h3 class="showcase-title">
+            An autonomous committee<br>
+            <em>protecting your capital.</em>
+          </h3>
+          <p class="showcase-desc">
+            Autonomous multi-agent committees audit corporate balance sheets, detect promoter pledge spikes, and flag revenue inflation before market open. No emotional trading. Zero speculative hype.
+          </p>
+          <div style="margin-top: 12px;">
+            <a href="/docs" target="_blank" class="starter-chip" style="display:inline-block; text-decoration:none;">
+              Review Forensic Engine Docs →
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Horizontal Process Integration Grid (Horizon-style) -->
+    <section id="integration-section" class="integration-section">
+      <h2 class="integration-heading">
+        Seamless execution from <em>intent to your Demat.</em>
       </h2>
 
-      <div class="pillars-grid">
-        <div class="pillar-card">
-          <div class="pillar-num">01 / CUSTODY</div>
-          <h3 class="pillar-title">100% Direct Demat Custody</h3>
-          <p class="pillar-desc">
-            Your shares reside in your personal brokerage account at Zerodha, Angel One, or Groww. You retain complete legal ownership, shareholder voting rights, and liquidation control at all times.
+      <div class="integration-grid">
+        <div class="integration-card">
+          <div class="integration-num">01 / CONVERSE</div>
+          <h3 class="integration-title">Conversational Discovery</h3>
+          <p class="integration-desc">
+            Share your life timeline, career concentrations, and capital baseline through our AI architect.
           </p>
         </div>
 
-        <div class="pillar-card">
-          <div class="pillar-num">02 / MATHEMATICS</div>
-          <h3 class="pillar-title">Deterministic Factor Discipline</h3>
-          <p class="pillar-desc">
-            No emotional trading or speculative tips. Every portfolio allocation is engineered using shrunk covariance matrices, multi-factor momentum scoring, and automated forensic balance-sheet screening.
+        <div class="integration-card">
+          <div class="integration-num">02 / OPTIMIZE</div>
+          <h3 class="integration-title">Zero-Math Factor Scoring</h3>
+          <p class="integration-desc">
+            Ledoit-Wolf shrunk covariance matrices and multi-factor momentum scoring executed deterministically.
           </p>
         </div>
 
-        <div class="pillar-card">
-          <div class="pillar-num">03 / PERSONALIZATION</div>
-          <h3 class="pillar-title">Continuous Tax & Lot Optimization</h3>
-          <p class="pillar-desc">
-            Automatically resets Section 112A annual capital gains exemptions (saving up to ₹15,625 in taxes), locks out career ESOP concentrations, and rounds trades to integer shares in 20 milliseconds.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Scroll Section 3: How It Works (3 Clear Steps) -->
-    <section id="steps-section" class="steps-section">
-      <div class="section-eyebrow">Seamless Workflow</div>
-      <h2 class="section-heading">
-        Three Steps to <em>Disciplined Compounding.</em>
-      </h2>
-
-      <div class="steps-grid">
-        <div class="step-card">
-          <div class="step-badge">STEP 01</div>
-          <h3 class="step-title">Converse with our AI</h3>
-          <p class="step-desc">
-            Share your investable capital, career asset concentrations, and risk horizon through our intuitive conversational architect above.
+        <div class="integration-card">
+          <div class="integration-num">03 / PERSONALIZE</div>
+          <h3 class="integration-title">Tax & ESOP Personalization</h3>
+          <p class="integration-desc">
+            Locks out career tech stock concentrations and harvests Section 112A exemptions in 20 milliseconds.
           </p>
         </div>
 
-        <div class="step-card">
-          <div class="step-badge">STEP 02</div>
-          <h3 class="step-title">Connect Your Demat</h3>
-          <p class="step-desc">
-            Link your existing Zerodha, Groww, or Angel One account in under 30 seconds via secure, exchange-approved broker APIs.
-          </p>
-        </div>
-
-        <div class="step-card">
-          <div class="step-badge">STEP 03</div>
-          <h3 class="step-title">1-Tap Rebalance</h3>
-          <p class="step-desc">
-            Receive periodic algorithmic rebalancing proposals tailored to your portfolio. Review the proposed trades and authorize with a single tap.
+        <div class="integration-card">
+          <div class="integration-num">04 / EXECUTE</div>
+          <h3 class="integration-title">1-Tap Direct Rebalance</h3>
+          <p class="integration-desc">
+            Review proposed trades and authorize batch execution into Zerodha or Angel One with 1 tap.
           </p>
         </div>
       </div>
     </section>
 
-    <!-- Scroll Section 4: Inception Access CTA Banner -->
-    <section id="inception-section" class="cta-banner-section">
-      <div class="cta-banner-card">
-        <div style="font-family: var(--font-mono); font-size: 11px; color: var(--accent-gold); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 8px;">
-          INCEPTION DATE: 01 OCTOBER 2026
+    <!-- Simple, Transparent Pricing Section (Horizon-style) -->
+    <section id="pricing-section" class="pricing-section">
+      <div class="pricing-layout">
+        <div class="pricing-intro">
+          <h2>Simple, transparent pricing.</h2>
+          <p>
+            Choose the advisory mandate for your capital. Zero distributor kickbacks, zero exit loads, zero hidden commissions.
+          </p>
         </div>
-        <h2 class="cta-title">
-          Join the Founding Inception Cohort.
-        </h2>
-        <p class="cta-sub">
-          Registration is open for our inaugural non-discretionary advisory pilot. Limited to 100 founding clients.
-        </p>
 
-        <form class="cta-form" onsubmit="handleInceptionSubmit(event)">
-          <input 
-            type="email" 
-            required 
-            placeholder="Enter your email address" 
-            class="cta-input"
-          />
-          <button type="submit" class="btn-cta-submit">
-            Request Access →
+        <div class="pricing-card">
+          <div>
+            <div class="pricing-tier-badge">DIRECT ADVISORY</div>
+            <h3 class="pricing-name">Demat Mandate</h3>
+            <div class="pricing-rate">0.50% <span>/ year</span></div>
+            <ul class="pricing-feature-list">
+              <li>100% Direct Demat Custody</li>
+              <li>Monthly Model Rebalancing</li>
+              <li>Section 112A Tax-Loss Harvesting</li>
+              <li>1-Tap Broker API Execution</li>
+              <li>Minimum Capital: ₹1,50,000</li>
+            </ul>
+          </div>
+          <button class="btn-pricing-cta" onclick="document.getElementById('hero-section').scrollIntoView({behavior:'smooth'})">
+            Start Assessment →
           </button>
-        </form>
+        </div>
 
-        <div id="inception-success-msg" style="display:none; color:var(--accent-emerald-soft); font-size:12px; margin-top:14px; font-family:var(--font-mono);">
-          ✓ Access request confirmed. Our Advisory Desk will reach out within 24 hours.
+        <div class="pricing-card pricing-card-popular">
+          <div>
+            <div class="pricing-tier-badge">INSTITUTIONAL / HNI</div>
+            <h3 class="pricing-name">Private Wealth</h3>
+            <div class="pricing-rate">Custom <span>/ tiered</span></div>
+            <ul class="pricing-feature-list">
+              <li>Custom Factor & Macro Tilts</li>
+              <li>Employer ESOP Risk Hedging</li>
+              <li>Aladdin Crisis Stress-Testing</li>
+              <li>Dedicated SEBI RIA Advisory Desk</li>
+              <li>Minimum Capital: ₹50,00,000</li>
+            </ul>
+          </div>
+          <button class="btn-pricing-cta" onclick="document.getElementById('hero-section').scrollIntoView({behavior:'smooth'})">
+            Request Private Mandate →
+          </button>
         </div>
       </div>
+    </section>
+
+    <!-- Frequently Asked Questions Accordion (Horizon-style Split Grid) -->
+    <section id="faq-section" class="faq-section">
+      <div class="faq-header">
+        <h2>Frequently<br>asked<br>questions</h2>
+      </div>
+
+      <div class="faq-accordion-list">
+        <div class="faq-item">
+          <button class="faq-question-btn" onclick="toggleFaq(this)">
+            <span>How is Crucible Wealth different from mutual funds?</span>
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer">
+            With traditional mutual funds, you buy units of a pooled trust with 30–45 day delayed portfolio disclosures and cash drag. With Crucible Wealth, you directly own the underlying shares in your personal Demat account at your broker, receive dividends directly, and benefit from real-time forensic balance sheet screening.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question-btn" onclick="toggleFaq(this)">
+            <span>Can Crucible Wealth withdraw or move my money?</span>
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer">
+            Legally and technically impossible. Crucible Wealth operates under a strict SEBI Registered Investment Adviser (RIA) Non-Discretionary mandate. We have zero withdrawal authority. Your funds stay with your broker, and every rebalance order requires your explicit 1-tap confirmation.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question-btn" onclick="toggleFaq(this)">
+            <span>How does Section 112A tax-loss harvesting save me money?</span>
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer">
+            Under Indian tax laws, Long-Term Capital Gains (LTCG) on listed equities are exempt up to ₹1,25,000 per financial year. Our engine systematically resets this annual exemption before March 31st, saving clients exactly ₹15,625 in taxes every single year without altering target factor exposures.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question-btn" onclick="toggleFaq(this)">
+            <span>Which brokerage accounts are supported?</span>
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer">
+            Crucible Wealth integrates with Zerodha Kite, Angel One SmartAPI, Groww, Dhan, and Upstox. You do not need to open a new Demat account.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question-btn" onclick="toggleFaq(this)">
+            <span>When is the official Inception Date?</span>
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer">
+            Our official Inception Date is 01 October 2026. The initial founding cohort is limited to 100 advisory clients.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final Call to Action Banner (Horizon-style Bottom Glow) -->
+    <section class="final-cta-section">
+      <h2 class="final-cta-heading">
+        So, what kind of wealth<br>
+        <em>are we building?</em>
+      </h2>
+      <button class="btn-final-action" onclick="document.getElementById('hero-section').scrollIntoView({behavior:'smooth'}); document.getElementById('hero-prompt-input').focus();">
+        Begin with AI Architect →
+      </button>
     </section>
   </main>
 
@@ -343,7 +495,7 @@
       </div>
 
       <div class="footer-right">
-        Crucible Wealth operates under a SEBI Registered Investment Adviser (RIA) non-discretionary mandate. Equities and baskets shown are for educational and backtesting demonstration. Past performance does not guarantee future results. Direct custody maintained at licensed Indian depositories (NSDL/CDSL).
+        Crucible Wealth operates under a SEBI Registered Investment Adviser (RIA) non-discretionary mandate. Equities and baskets shown are for backtesting and educational demonstration. Past performance does not guarantee future results. Direct custody maintained at licensed Indian depositories (NSDL/CDSL).
       </div>
     </div>
   </footer>

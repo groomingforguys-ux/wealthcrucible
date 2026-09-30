@@ -283,14 +283,26 @@ function handleInceptionSubmit(e) {
   }
 }
 
+function toggleFaq(btn) {
+  const item = btn.closest(".faq-item");
+  if (!item) return;
+  const wasActive = item.classList.contains("active");
+  document.querySelectorAll(".faq-item").forEach(i => i.classList.remove("active"));
+  if (!wasActive) {
+    item.classList.add("active");
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   // Enter key support on hero prompt
   const input = document.getElementById("hero-prompt-input");
   if (input) {
     input.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
         handlePromptSubmit();
       }
     });
   }
 });
+
