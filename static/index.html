@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
-  
+
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="/static/styles.css">
   <style>
@@ -22,22 +22,25 @@
   --navy-surface: #0d1a36;
   --navy-card: #122144;
   --navy-card-hover: #172852;
-  --navy-border: rgba(245, 240, 232, 0.1);
-  --navy-border-subtle: rgba(245, 240, 232, 0.06);
-  --navy-border-focus: rgba(245, 240, 232, 0.35);
+  --navy-border: rgba(245, 240, 232, 0.12);
+  --navy-border-subtle: rgba(245, 240, 232, 0.07);
+  --navy-border-focus: rgba(245, 240, 232, 0.4);
 
-  /* Warm Cream & Ivory Palette */
+  /* Warm Cream & Ivory Palette (Enhanced Prominence) */
   --cream-pure: #ffffff;
-  --cream-light: #fcfaf7;
+  --cream-light: #fdfbf7;
   --cream-base: #f5f0e8;
+  --cream-card: #faf7f2;
+  --cream-card-inset: #efe9de;
+  --cream-card-border: #e6ded0;
   --cream-muted: #c9c1b4;
   --cream-dim: #8e877a;
 
   /* Subtle Warm Accents */
   --accent-gold: #c5a880;
-  --accent-gold-soft: rgba(197, 168, 128, 0.12);
-  --accent-emerald: #5eead4;
-  --accent-emerald-soft: rgba(94, 234, 212, 0.1);
+  --accent-gold-soft: rgba(197, 168, 128, 0.15);
+  --accent-emerald: #059669;
+  --accent-emerald-soft: rgba(5, 150, 105, 0.1);
 
   /* Typography */
   --font-serif: 'Instrument Serif', 'Playfair Display', Georgia, serif;
@@ -70,7 +73,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   background-image: 
-    radial-gradient(ellipse 70% 45% at 50% -5%, rgba(197, 168, 128, 0.08), transparent 70%),
+    radial-gradient(ellipse 70% 45% at 50% -5%, rgba(197, 168, 128, 0.12), transparent 70%),
     radial-gradient(ellipse 90% 50% at 50% 100%, rgba(13, 26, 54, 0.6), transparent 80%);
   background-attachment: fixed;
 }
@@ -89,7 +92,7 @@ header.site-header {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(5, 10, 21, 0.92);
+  background: rgba(5, 10, 21, 0.94);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--navy-border-subtle);
@@ -131,18 +134,19 @@ header.site-header {
 }
 
 .logo-symbol {
-  width: 28px;
-  height: 28px;
-  background: var(--cream-base);
+  width: 30px;
+  height: 30px;
+  background: var(--cream-light);
   color: var(--navy-deep);
   border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-serif);
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 700;
   letter-spacing: -0.5px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
 .brand-title {
@@ -171,7 +175,7 @@ header.site-header {
 }
 
 .menu-trigger-btn:hover {
-  background: rgba(245, 240, 232, 0.05);
+  background: rgba(245, 240, 232, 0.06);
   border-color: var(--cream-muted);
 }
 
@@ -279,7 +283,7 @@ header.site-header {
 }
 
 /* =============================================================================
-   Hero Section with Horizon-style Large Prompt Container
+   Hero Section with Horizon-style Large Warm Cream Prompt Container
    ============================================================================= */
 .hero-wrapper {
   max-width: 980px;
@@ -292,22 +296,27 @@ header.site-header {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 14px;
-  background: var(--accent-gold-soft);
-  border: 1px solid rgba(197, 168, 128, 0.25);
+  padding: 6px 16px;
+  background: var(--cream-card);
+  border: 1px solid var(--cream-card-border);
   border-radius: var(--radius-md);
   font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 600;
-  color: var(--accent-gold);
+  font-weight: 700;
+  color: var(--navy-deep);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  margin-bottom: 22px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.hero-pill-badge span {
+  color: var(--accent-gold);
 }
 
 .hero-heading {
   font-family: var(--font-serif);
-  font-size: 54px;
+  font-size: 56px;
   font-weight: 400;
   line-height: 1.15;
   letter-spacing: -0.5px;
@@ -336,7 +345,7 @@ header.site-header {
   line-height: 1.6;
 }
 
-/* Horizon-Style Spacious Prompt Card */
+/* Horizon-Style Spacious Warm Cream Prompt Card */
 .prompt-container {
   max-width: 760px;
   margin: 0 auto;
@@ -344,11 +353,11 @@ header.site-header {
 }
 
 .prompt-bar-card {
-  background: var(--navy-surface);
-  border: 1px solid var(--navy-border);
+  background: var(--cream-card); /* Warm cream canvas */
+  border: 1px solid rgba(197, 168, 128, 0.45);
   border-radius: var(--radius-xl);
-  padding: 20px 22px 14px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  padding: 22px 24px 16px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.08);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -357,8 +366,8 @@ header.site-header {
 }
 
 .prompt-bar-card:focus-within {
-  border-color: var(--navy-border-focus);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  border-color: var(--accent-gold);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.6);
 }
 
 .prompt-input-area {
@@ -368,14 +377,15 @@ header.site-header {
   outline: none;
   font-family: var(--font-sans);
   font-size: 16px;
-  color: var(--cream-light);
+  color: var(--navy-deep); /* Midnight Navy text inside cream canvas */
+  font-weight: 500;
   line-height: 1.5;
   resize: none;
   min-height: 52px;
 }
 
 .prompt-input-area::placeholder {
-  color: var(--cream-dim);
+  color: #7a7264;
   font-weight: 400;
 }
 
@@ -383,8 +393,8 @@ header.site-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-top: 10px;
-  border-top: 1px solid var(--navy-border-subtle);
+  padding-top: 12px;
+  border-top: 1px solid rgba(8, 16, 34, 0.1);
 }
 
 .prompt-modes-left {
@@ -396,22 +406,23 @@ header.site-header {
 .prompt-mode-tag {
   font-family: var(--font-mono);
   font-size: 11px;
-  color: var(--cream-dim);
-  padding: 3px 8px;
+  font-weight: 600;
+  color: var(--navy-deep);
+  padding: 4px 10px;
   border-radius: var(--radius-sm);
-  background: rgba(245, 240, 232, 0.04);
-  border: 1px solid var(--navy-border-subtle);
+  background: var(--cream-card-inset);
+  border: 1px solid #dfd5c4;
 }
 
 .btn-prompt-submit {
-  background: var(--cream-base);
-  color: var(--navy-deep);
-  border: 1px solid var(--cream-pure);
+  background: var(--navy-deep); /* Midnight navy button */
+  color: var(--cream-card);
+  border: 1px solid var(--navy-deep);
   border-radius: var(--radius-md);
   font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 600;
-  padding: 8px 18px;
+  padding: 9px 20px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -420,7 +431,9 @@ header.site-header {
 }
 
 .btn-prompt-submit:hover {
-  background: var(--cream-pure);
+  background: var(--navy-card);
+  border-color: var(--navy-card);
+  color: #ffffff;
 }
 
 .btn-prompt-submit:active {
@@ -437,8 +450,8 @@ header.site-header {
 }
 
 .starter-chip {
-  background: rgba(245, 240, 232, 0.03);
-  border: 1px solid var(--navy-border-subtle);
+  background: rgba(245, 240, 232, 0.05);
+  border: 1px solid var(--navy-border);
   border-radius: var(--radius-md);
   padding: 6px 14px;
   font-size: 12px;
@@ -449,9 +462,10 @@ header.site-header {
 }
 
 .starter-chip:hover {
-  background: rgba(245, 240, 232, 0.08);
-  border-color: var(--navy-border);
-  color: var(--cream-light);
+  background: var(--cream-card);
+  border-color: var(--cream-card-border);
+  color: var(--navy-deep);
+  font-weight: 600;
 }
 
 /* =============================================================================
@@ -524,43 +538,45 @@ header.site-header {
 }
 
 .option-btn {
-  background: rgba(245, 240, 232, 0.06);
-  border: 1px solid var(--navy-border);
-  color: var(--cream-base);
+  background: var(--cream-card);
+  border: 1px solid var(--cream-card-border);
+  color: var(--navy-deep);
   font-family: var(--font-sans);
   font-size: 12px;
-  font-weight: 500;
-  padding: 7px 14px;
+  font-weight: 600;
+  padding: 8px 16px;
   border-radius: var(--radius-md);
   cursor: pointer;
   transition: all 150ms ease;
 }
 
 .option-btn:hover {
-  background: var(--cream-base);
-  color: var(--navy-deep);
-  border-color: var(--cream-pure);
+  background: #ffffff;
+  border-color: var(--accent-gold);
+  transform: translateY(-1px);
 }
 
-/* Unlocked Portfolio Reveal (Strictly Gated Behind Conversation) */
+/* Unlocked Portfolio Reveal (Rich Warm Cream Canvas) */
 .unlocked-portfolio-card {
   margin-top: 16px;
-  background: var(--navy-deep);
-  border: 1px solid var(--accent-gold);
+  background: var(--cream-card); /* Warm cream canvas */
+  border: 2px solid var(--accent-gold);
   border-radius: var(--radius-lg);
-  padding: 22px;
+  padding: 24px;
   display: none;
+  color: var(--navy-deep);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
 }
 
 .unlocked-badge {
   display: inline-block;
-  padding: 3px 8px;
-  background: var(--accent-gold-soft);
-  color: var(--accent-gold);
+  padding: 4px 10px;
+  background: #081022;
+  color: var(--cream-light);
   border-radius: var(--radius-sm);
   font-family: var(--font-mono);
   font-size: 10px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   margin-bottom: 10px;
@@ -568,15 +584,16 @@ header.site-header {
 
 .unlocked-title {
   font-family: var(--font-serif);
-  font-size: 24px;
-  color: var(--cream-pure);
+  font-size: 26px;
+  color: var(--navy-deep);
   margin-bottom: 6px;
 }
 
 .unlocked-desc {
   font-size: 13px;
-  color: var(--cream-muted);
+  color: #475569;
   margin-bottom: 16px;
+  line-height: 1.5;
 }
 
 .unlocked-stats-grid {
@@ -587,37 +604,38 @@ header.site-header {
 }
 
 .unlocked-stat-item {
-  padding: 8px 10px;
-  background: var(--navy-surface);
-  border: 1px solid var(--navy-border-subtle);
+  padding: 10px 12px;
+  background: var(--cream-card-inset);
+  border: 1px solid var(--cream-card-border);
   border-radius: var(--radius-sm);
 }
 
 .unlocked-stat-label {
   font-size: 10px;
-  color: var(--cream-dim);
+  color: #64748b;
   text-transform: uppercase;
   font-family: var(--font-mono);
+  font-weight: 600;
 }
 
 .unlocked-stat-value {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 700;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  color: var(--cream-pure);
+  color: var(--navy-deep);
   margin-top: 2px;
 }
 
 .btn-authorize-rebalance {
   width: 100%;
-  background: var(--cream-base);
-  color: var(--navy-deep);
-  border: 1px solid var(--cream-pure);
+  background: var(--navy-deep);
+  color: var(--cream-light);
+  border: 1px solid var(--navy-deep);
   font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 600;
-  padding: 10px 18px;
+  padding: 11px 18px;
   border-radius: var(--radius-md);
   cursor: pointer;
   display: flex;
@@ -628,7 +646,7 @@ header.site-header {
 }
 
 .btn-authorize-rebalance:hover {
-  background: var(--cream-pure);
+  background: var(--navy-card);
 }
 
 /* =============================================================================
@@ -655,7 +673,7 @@ header.site-header {
 }
 
 /* =============================================================================
-   Feature Showcase Rows with Floating UI Mockups (Horizon-style)
+   Feature Showcase Rows with Floating Warm Cream UI Mockups (Horizon-style)
    ============================================================================= */
 .showcase-section {
   max-width: 1180px;
@@ -712,14 +730,15 @@ header.site-header {
   line-height: 1.6;
 }
 
-/* Floating UI Mockup Card */
+/* Floating Warm Cream UI Mockup Card */
 .mockup-card-container {
   position: relative;
-  background: linear-gradient(145deg, rgba(13, 26, 54, 0.8), rgba(8, 16, 34, 0.95));
-  border: 1px solid var(--navy-border);
+  background: var(--cream-card); /* Warm cream canvas */
+  border: 1px solid var(--cream-card-border);
   border-radius: var(--radius-xl);
   padding: 24px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  color: var(--navy-deep);
 }
 
 .mockup-header {
@@ -727,7 +746,7 @@ header.site-header {
   justify-content: space-between;
   align-items: center;
   padding-bottom: 14px;
-  border-bottom: 1px solid var(--navy-border-subtle);
+  border-bottom: 1px solid var(--cream-card-border);
   margin-bottom: 16px;
 }
 
@@ -740,18 +759,19 @@ header.site-header {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: rgba(245, 240, 232, 0.2);
+  background: #d8cebe;
 }
 
 .mockup-inner-box {
-  background: var(--navy-deep);
-  border: 1px solid var(--navy-border-subtle);
+  background: var(--cream-card-inset);
+  border: 1px solid #dfd5c4;
   border-radius: var(--radius-md);
-  padding: 16px;
+  padding: 18px;
+  color: var(--navy-deep);
 }
 
 /* =============================================================================
-   Integration Row: Horizontal Process Cards (Horizon-style)
+   Integration Row: Horizontal Warm Cream Process Cards (Horizon-style)
    ============================================================================= */
 .integration-section {
   max-width: 1180px;
@@ -774,38 +794,40 @@ header.site-header {
 }
 
 .integration-card {
-  background: var(--navy-surface);
-  border: 1px solid var(--navy-border);
+  background: var(--cream-card); /* Warm cream process card */
+  border: 1px solid var(--cream-card-border);
   border-radius: var(--radius-lg);
-  padding: 24px 20px;
+  padding: 26px 22px;
   text-align: left;
-  transition: background-color 150ms ease, border-color 150ms ease;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+  transition: transform 150ms ease, box-shadow 150ms ease;
 }
 
 .integration-card:hover {
-  background: var(--navy-card);
-  border-color: var(--navy-border-focus);
+  transform: translateY(-2px);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+  border-color: var(--accent-gold);
 }
 
 .integration-num {
   font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 600;
-  color: var(--accent-gold);
+  font-weight: 700;
+  color: #8c7355;
   margin-bottom: 10px;
 }
 
 .integration-title {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--cream-pure);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--navy-deep); /* Midnight Navy text */
   margin-bottom: 8px;
 }
 
 .integration-desc {
   font-size: 13px;
-  color: var(--cream-muted);
-  line-height: 1.5;
+  color: #4a5568;
+  line-height: 1.55;
 }
 
 /* =============================================================================
@@ -866,9 +888,42 @@ header.site-header {
   border-color: var(--navy-border-focus);
 }
 
+/* Featured Warm Cream Pricing Card */
 .pricing-card-popular {
   border-color: var(--accent-gold);
-  background: linear-gradient(180deg, var(--navy-card), var(--navy-surface));
+  background: var(--cream-card); /* Warm Cream card */
+  color: var(--navy-deep);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+}
+
+.pricing-card-popular .pricing-tier-badge {
+  color: #8c7355;
+}
+
+.pricing-card-popular .pricing-name {
+  color: var(--navy-deep);
+}
+
+.pricing-card-popular .pricing-rate {
+  color: var(--navy-deep);
+}
+
+.pricing-card-popular .pricing-rate span {
+  color: #5a6478;
+}
+
+.pricing-card-popular .pricing-feature-list {
+  color: #334155;
+}
+
+.pricing-card-popular .btn-pricing-cta {
+  background: var(--navy-deep);
+  color: var(--cream-light);
+  border-color: var(--navy-deep);
+}
+
+.pricing-card-popular .btn-pricing-cta:hover {
+  background: var(--navy-card);
 }
 
 .pricing-tier-badge {
@@ -1043,9 +1098,9 @@ header.site-header {
 }
 
 .btn-final-action {
-  background: var(--cream-base);
+  background: var(--cream-card);
   color: var(--navy-deep);
-  border: 1px solid var(--cream-pure);
+  border: 1px solid var(--cream-card-border);
   border-radius: var(--radius-md);
   font-family: var(--font-sans);
   font-size: 14px;
@@ -1055,11 +1110,13 @@ header.site-header {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
   transition: background-color 150ms ease, transform 100ms ease;
 }
 
 .btn-final-action:hover {
-  background: var(--cream-pure);
+  background: #ffffff;
+  transform: translateY(-1px);
 }
 
 .btn-final-action:active {
@@ -1590,8 +1647,6 @@ footer.site-footer {
       </div>
     </div>
   </footer>
-
-  
   <script src="app.js"></script>
   <script src="/static/app.js"></script>
   <script>
