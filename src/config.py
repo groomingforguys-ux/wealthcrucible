@@ -28,14 +28,24 @@ class Settings(BaseSettings):
     app_env: Literal["development", "staging", "production"] = "development"
     log_level: str = "INFO"
 
-    # ── OpenRouter (LLM) ─────────────────────────────────────────
+    # ── LLM Provider & Settings ──────────────────────────────────
+    llm_provider: Literal["openrouter", "azure_openai"] = "azure_openai"
+
+    # OpenRouter (Fallback)
     openrouter_api_key: str = ""
     openrouter_base_url: str = "https://openrouter.ai/api/v1"
-
-    # Model routing: primary (high reasoning) → secondary (cost-opt) → triage (cheapest)
     llm_primary_model: str = "anthropic/claude-3.5-sonnet"
     llm_secondary_model: str = "deepseek/deepseek-chat"
     llm_triage_model: str = "openai/gpt-4o-mini"
+
+    # Azure OpenAI & AI Foundry (Microsoft for Startups - 100% Free Credits)
+    azure_openai_api_key: str = ""
+    azure_openai_endpoint: str = ""
+    azure_openai_api_version: str = "2024-08-01-preview"
+    azure_openai_primary_deployment: str = "grok-4.6"
+    azure_openai_secondary_deployment: str = "deepseek-v4-pro"
+    azure_openai_tertiary_deployment: str = "kimi-k2.7-code"
+    azure_openai_triage_deployment: str = "deepseek-v4-pro"
 
     # ── Database ─────────────────────────────────────────────────
     database_url: str = "sqlite:///wealthcrucible.db"

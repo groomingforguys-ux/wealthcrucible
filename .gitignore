@@ -50,3 +50,7 @@ Thumbs.db
 *.pickle
 *.pkl
 graph_data/
+
+# Local tools & scratch
+cloudflared.exe
+scratch/

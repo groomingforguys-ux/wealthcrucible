@@ -132,23 +132,76 @@
         "nifty_alpha_pct": 9.41
       },
       "sector_allocation": {
-        "Financials": 29.0,
-        "Consumer": 17.0,
-        "Automobile": 17.0,
-        "Capital Goods": 14.0,
-        "Telecom": 13.0,
+        "Financials": 26.0,
+        "Consumer": 15.0,
+        "Automobile": 14.0,
+        "Information Technology": 12.0,
+        "Capital Goods": 12.0,
+        "Telecom": 11.0,
         "Healthcare": 10.0
       },
       "holdings": [
-        {"ticker": "SHRIRAMFIN", "name": "Shriram Finance Ltd", "weight_pct": 17.0, "sector": "Financials"},
-        {"ticker": "TITAN", "name": "Titan Company Ltd", "weight_pct": 17.0, "sector": "Consumer"},
-        {"ticker": "BAJAJ-AUTO", "name": "Bajaj Auto Ltd", "weight_pct": 17.0, "sector": "Automobile"},
-        {"ticker": "HINDALCO", "name": "Hindalco Industries Ltd", "weight_pct": 14.0, "sector": "Capital Goods"},
-        {"ticker": "BHARTIARTL", "name": "Bharti Airtel Ltd", "weight_pct": 13.0, "sector": "Telecom"},
-        {"ticker": "ICICIBANK", "name": "ICICI Bank Ltd", "weight_pct": 12.0, "sector": "Financials"},
+        {"ticker": "SHRIRAMFIN", "name": "Shriram Finance Ltd", "weight_pct": 15.0, "sector": "Financials"},
+        {"ticker": "TITAN", "name": "Titan Company Ltd", "weight_pct": 15.0, "sector": "Consumer"},
+        {"ticker": "BAJAJ-AUTO", "name": "Bajaj Auto Ltd", "weight_pct": 14.0, "sector": "Automobile"},
+        {"ticker": "TCS", "name": "Tata Consultancy Services Ltd", "weight_pct": 12.0, "sector": "Information Technology"},
+        {"ticker": "HINDALCO", "name": "Hindalco Industries Ltd", "weight_pct": 12.0, "sector": "Capital Goods"},
+        {"ticker": "BHARTIARTL", "name": "Bharti Airtel Ltd", "weight_pct": 11.0, "sector": "Telecom"},
+        {"ticker": "ICICIBANK", "name": "ICICI Bank Ltd", "weight_pct": 11.0, "sector": "Financials"},
         {"ticker": "SUNPHARMA", "name": "Sun Pharmaceutical", "weight_pct": 10.0, "sector": "Healthcare"}
+      ]
+    },
+    "MUTUAL_FUND_BASKET": {
+      "name": "Mutual Fund Core & Satellite Basket",
+      "tagline": "Institutional Multi-Cap Core with Growth & Satellite Alpha",
+      "risk_profile": "BALANCED_GROWTH",
+      "min_investment_inr": 100000,
+      "benchmark": "NIFTY 500 TRI",
+      "rebalance_frequency": "Quarterly Review",
+      "metrics": {
+        "backtested_cagr_pct": 22.4,
+        "annualized_volatility_pct": 14.1,
+        "sharpe_ratio": 1.42,
+        "max_drawdown_pct": -13.6,
+        "core_allocation_pct": 50.0,
+        "growth_allocation_pct": 25.0,
+        "satellite_alpha_pct": 25.0
+      },
+      "holdings": [
+        {
+          "name": "HDFC Flexicap Fund",
+          "plan": "Direct Plan - Growth",
+          "category": "Flexi Cap",
+          "role": "Core",
+          "weight_pct": 50.0,
+          "rationale": "Core Anchor: Large & multi-cap compounding pillar providing broad-market stability and drawdown defense."
+        },
+        {
+          "name": "Invesco India Mid Cap Fund",
+          "plan": "Direct Plan - Growth",
+          "category": "Mid Cap",
+          "role": "Growth",
+          "weight_pct": 25.0,
+          "rationale": "Growth Engine: High ROE mid-caps capturing capital expenditure cycles and operating leverage."
+        },
+        {
+          "name": "Bandhan Small Cap Fund",
+          "plan": "Direct Plan - Growth",
+          "category": "Small Cap",
+          "role": "Satellite Alpha",
+          "weight_pct": 15.0,
+          "rationale": "Satellite Alpha: Asymmetric high-growth small-cap frontier capitalizing on domestic expansion."
+        },
+        {
+          "name": "Quant Momentum Fund",
+          "plan": "Direct Plan - Growth",
+          "category": "Factor Momentum",
+          "role": "Satellite Alpha",
+          "weight_pct": 10.0,
+          "rationale": "Satellite Alpha: Algorithmic momentum and relative strength factor overlay for rapid trend capture."
+        }
       ]
     }
   },
-  "compliance_disclaimer": "Crucible Wealth is an applicant for SEBI Registered Investment Adviser (RIA) registration. All securities listed are for simulation and illustrative purposes under non-discretionary advisory mandates. Past performance is no guarantee of future returns."
+  "compliance_disclaimer": "Crucible Technologies Private Limited is an applicant for SEBI Registered Research Analyst (RA) and AMFI Mutual Fund Distributor (MFD) registrations. All securities, model portfolios, and algorithmic strategies shown are for research, educational, and systematic simulation purposes. Direct Demat execution is carried out by clients via registered exchange brokers. Past performance is no guarantee of future returns."
 }

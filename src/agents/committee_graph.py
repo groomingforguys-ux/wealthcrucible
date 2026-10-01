@@ -45,7 +45,7 @@ from typing import Any, Literal
 
 import instructor
 from langgraph.graph import StateGraph, END
-from openai import OpenAI
+from openai import OpenAI, AzureOpenAI
 from pydantic import BaseModel
 
 from src.agents.prompts import (
@@ -121,12 +121,35 @@ class CommitteeState(BaseModel):
 # Instructor Client (structured output from OpenRouter)
 # =============================================================================
 
-def _get_instructor_client(tier: Literal["primary", "secondary", "triage"]) -> instructor.Instructor:
+def _get_instructor_client(tier: Literal["primary", "secondary", "triage"]) -> tuple[instructor.Instructor, str]:
     """
-    Create an Instructor-patched OpenAI client routed through OpenRouter.
+    Create an Instructor-patched client (routed through Azure OpenAI or OpenRouter).
     Instructor forces the LLM to output valid Pydantic models.
     """
     settings = get_settings()
+
+    if settings.llm_provider == "azure_openai":
+        deployment_map = {
+            "primary": settings.azure_openai_primary_deployment,
+            "secondary": settings.azure_openai_secondary_deployment,
+            "triage": settings.azure_openai_triage_deployment,
+        }
+        model_or_deployment = deployment_map[tier]
+
+        # Azure AI Foundry Project endpoint (OpenAI compatible)
+        if "services.ai.azure.com" in settings.azure_openai_endpoint or settings.azure_openai_endpoint.rstrip("/").endswith("/v1"):
+            client = OpenAI(
+                api_key=settings.azure_openai_api_key,
+                base_url=settings.azure_openai_endpoint,
+            )
+            return instructor.from_openai(client), model_or_deployment
+
+        client = AzureOpenAI(
+            api_key=settings.azure_openai_api_key,
+            azure_endpoint=settings.azure_openai_endpoint,
+            api_version=settings.azure_openai_api_version,
+        )
+        return instructor.from_openai(client), model_or_deployment
 
     tier_models = {
         "primary": settings.llm_primary_model,
@@ -142,6 +165,9 @@ def _get_instructor_client(tier: Literal["primary", "secondary", "triage"]) -> i
     return instructor.from_openai(client), tier_models[tier]
 
 
+logger = logging.getLogger(__name__)
+
+
 def _call_agent(
     system_prompt: str,
     user_message: str,
@@ -153,33 +179,114 @@ def _call_agent(
     """
     Call an LLM agent via Instructor and return a validated Pydantic model.
 
-    If the LLM output doesn't match the schema, Instructor automatically
-    retries with error feedback (up to max_retries).
+    Implements automatic self-healing multi-tier fallback:
+      1. Primary Azure model (Grok-4.6 / DeepSeek-V4-Pro)
+      2. Secondary Azure model (DeepSeek-V4-Pro / Kimi-K2.7-Code)
+      3. Tertiary Azure model (Kimi-K2.7-Code / Grok-4.6)
+      4. OpenRouter gateway (last resort fallback)
 
-    max_tokens is set to 2048 by default — structured JSON responses
-    are typically <1K tokens. Setting this low prevents OpenRouter from
-    reserving excessive credit headroom (the 64K default was causing
-    402 errors even with sufficient balance).
+    If a model hits rate limits or capacity constraints, it automatically
+    cascades to the next model in the priority list.
     """
-    client, model = _get_instructor_client(tier)
+    settings = get_settings()
 
-    result = client.chat.completions.create(
-        model=model,
-        response_model=response_model,
-        max_retries=max_retries,
-        temperature=0.0,
-        max_tokens=max_tokens,
-        messages=[
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_message},
-        ],
-        extra_headers={
-            "HTTP-Referer": "https://wealthcrucible.in",
-            "X-Title": "WealthCrucible",
-        },
-    )
+    # Determine candidate order based on tier
+    if tier == "primary":
+        azure_models = [
+            settings.azure_openai_primary_deployment,     # grok-4.6
+            settings.azure_openai_secondary_deployment,   # deepseek-v4-pro
+            settings.azure_openai_tertiary_deployment,    # kimi-k2.7-code
+        ]
+        openrouter_model = settings.llm_primary_model
+    elif tier == "secondary":
+        azure_models = [
+            settings.azure_openai_secondary_deployment,   # deepseek-v4-pro
+            settings.azure_openai_tertiary_deployment,    # kimi-k2.7-code
+            settings.azure_openai_primary_deployment,     # grok-4.6
+        ]
+        openrouter_model = settings.llm_secondary_model
+    else:  # triage
+        azure_models = [
+            settings.azure_openai_triage_deployment,      # deepseek-v4-pro
+            settings.azure_openai_primary_deployment,     # grok-4.6
+            settings.azure_openai_tertiary_deployment,    # kimi-k2.7-code
+        ]
+        openrouter_model = settings.llm_triage_model
 
-    return result
+    candidates: list[tuple[Literal["azure", "openrouter"], str]] = []
+
+    # Azure AI Foundry models (Preferred — burns $5k startup credits)
+    if settings.azure_openai_api_key and settings.azure_openai_endpoint:
+        for m in azure_models:
+            if m:
+                candidates.append(("azure", m))
+
+    # OpenRouter fallback
+    if settings.openrouter_api_key:
+        candidates.append(("openrouter", openrouter_model))
+
+    if settings.llm_provider == "openrouter":
+        # Invert priority if openrouter explicitly selected
+        candidates.reverse()
+
+    if not candidates:
+        raise RuntimeError("No LLM providers configured in .env (Azure and OpenRouter both missing)")
+
+    errors: list[str] = []
+
+    for provider, model_name in candidates:
+        try:
+            if provider == "azure":
+                if "services.ai.azure.com" in settings.azure_openai_endpoint or settings.azure_openai_endpoint.rstrip("/").endswith("/v1"):
+                    raw = OpenAI(
+                        api_key=settings.azure_openai_api_key,
+                        base_url=settings.azure_openai_endpoint,
+                    )
+                else:
+                    raw = AzureOpenAI(
+                        api_key=settings.azure_openai_api_key,
+                        azure_endpoint=settings.azure_openai_endpoint,
+                        api_version=settings.azure_openai_api_version,
+                    )
+                client = instructor.from_openai(raw)
+                return client.chat.completions.create(
+                    model=model_name,
+                    response_model=response_model,
+                    max_retries=max_retries,
+                    temperature=0.0,
+                    max_tokens=max_tokens,
+                    messages=[
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": user_message},
+                    ],
+                )
+            else:
+                raw = OpenAI(
+                    api_key=settings.openrouter_api_key,
+                    base_url=settings.openrouter_base_url,
+                )
+                client = instructor.from_openai(raw)
+                return client.chat.completions.create(
+                    model=model_name,
+                    response_model=response_model,
+                    max_retries=max_retries,
+                    temperature=0.0,
+                    max_tokens=max_tokens,
+                    messages=[
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": user_message},
+                    ],
+                    extra_headers={
+                        "HTTP-Referer": "https://wealthcrucible.in",
+                        "X-Title": "WealthCrucible",
+                    },
+                )
+        except Exception as e:
+            err_msg = f"{provider}:{model_name} -> {type(e).__name__}: {str(e)[:150]}"
+            logger.warning("Agent execution on %s failed. Cascading to next fallback candidate... (%s)", model_name, err_msg)
+            errors.append(err_msg)
+
+    raise RuntimeError(f"All LLM agent providers and fallbacks exhausted: {'; '.join(errors)}")
 
 
 # =============================================================================

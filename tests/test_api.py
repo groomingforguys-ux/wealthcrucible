@@ -13,7 +13,7 @@ client = TestClient(app)
 def test_root_and_health():
     res_root = client.get("/")
     assert res_root.status_code == 200
-    assert "Crucible Wealth" in res_root.text
+    assert "Sapt Alpha" in res_root.text or "Crucible Wealth" in res_root.text
 
     res_sample = client.get("/sample-portfolio")
     assert res_sample.status_code == 200
@@ -56,3 +56,79 @@ def test_governance_seed_and_query():
     assert gov["ticker"] == "INFY"
     assert gov["governance_score"] >= 80
     assert gov["risk_level"] == "LOW"
+
+
+def test_market_status_endpoint():
+    res = client.get("/api/v1/market-status")
+    assert res.status_code == 200
+    data = res.json()
+    assert "is_open" in data
+    assert "current_time_ist" in data
+    assert "market_session" in data
+
+
+def test_personalize_dual_engine_with_tcs():
+    payload = {
+        "capital": 2500000.0,
+        "scenario_reaction": "HOLD_AND_REBALANCE",
+        "runway_months": "12+ Months",
+        "horizon": "3-7 Years",
+        "excluded_sectors": [],
+        "excluded_tickers": []
+    }
+    res = client.post("/api/v1/personalize-client", json=payload)
+    assert res.status_code == 200
+    data = res.json()
+
+    # Verify 4 Direct Mutual Funds
+    mf_basket = data["mutual_fund_basket"]
+    assert len(mf_basket) == 4
+    assert sum(f["weight_pct"] for f in mf_basket) == 100.0
+
+    # Verify 8 Conviction Stocks including TCS
+    eq_basket = data["direct_equity_basket"]
+    assert len(eq_basket) == 8
+    tickers = [s["ticker"] for s in eq_basket]
+    assert "TCS" in tickers
+    tcs = next(s for s in eq_basket if s["ticker"] == "TCS")
+    assert tcs["target_weight_pct"] == 12.0
+    assert tcs["shares"] > 0
+    assert tcs["sector"] == "Information Technology"
+
+    # Verify discrete integer share arithmetic
+    total_eq_val = sum(s["actual_value_inr"] for s in eq_basket)
+    assert total_eq_val <= 2500000.0
+    assert data["residual_cash_sweep_inr"] >= 0.0
+
+
+def test_execute_mandate_simulation():
+    payload = {
+        "mandate_id": "MANDATE_TEST_101",
+        "broker": "Zerodha Kite",
+        "capital": 2500000.0,
+        "confirmed_by_client": True
+    }
+    res = client.post("/api/v1/execute-mandate-simulation", json=payload)
+    assert res.status_code == 200
+    data = res.json()
+    assert "order_id" in data
+    assert data["equity_orders_status"] == "8/8 LOTS SLICED & CONFIRMED"
+    assert data["demat_custody"]["depository"] == "CDSL"
+    assert data["demat_custody"]["client_pan_verified"] is True
+
+
+def test_ca_copilot_regime_and_privacy():
+    # Tax regime comparison query
+    res = client.post("/api/v1/ca-copilot", json={"query": "New vs Old tax regime comparison for FY 2025-26"})
+    assert res.status_code == 200
+    data = res.json()
+    assert data["category"] == "INCOME_TAX_REGIMES"
+    assert "Section 115BAC" in data["applicable_sections"]
+    assert "Ephemeral In-Memory Advisory" in data["confidentiality_guarantee"]
+
+    # Fiduciary advisory query
+    res2 = client.post("/api/v1/ca-copilot", json={"query": "Direct Demat vs distributor regular plan commission bleed"})
+    assert res2.status_code == 200
+    data2 = res2.json()
+    assert "Direct Demat" in data2["answer_markdown"]
+
