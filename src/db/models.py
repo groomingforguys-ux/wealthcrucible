@@ -8,12 +8,12 @@ Core tables for WealthCrucible:
   4. agent_outputs   — Full agent debate results (append-only audit)
   5. basket_holdings — Current portfolio holdings per basket
   6. decision_log    — Immutable audit trail of every buy/sell decision
+  7. client_accounts / suitability / tax lots / proposals / client_audit_log
 """
 
 from __future__ import annotations
 
-from datetime import date, datetime
-from typing import Any
+from datetime import datetime
 
 from sqlalchemy import (
     Boolean,
@@ -30,6 +30,19 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, relationship
+from sqlalchemy.types import JSON, TypeDecorator
+
+
+class PortableJSON(TypeDecorator):
+    """JSONB on Postgres, JSON on SQLite."""
+
+    impl = JSON
+    cache_ok = True
+
+    def load_dialect_impl(self, dialect):
+        if dialect.name == "postgresql":
+            return dialect.type_descriptor(JSONB())
+        return dialect.type_descriptor(JSON())
 
 
 class Base(DeclarativeBase):
@@ -126,7 +139,7 @@ class FactorScore(Base):
 
     # Regime context
     active_regime = Column(String(30), nullable=True)
-    factor_weights_used = Column(JSONB, nullable=True)
+    factor_weights_used = Column(PortableJSON, nullable=True)
 
     # Relationships
     stock = relationship("Stock", back_populates="factors")
@@ -150,17 +163,17 @@ class AgentOutput(Base):
     pipeline_run_id = Column(String(36), nullable=False, index=True)
 
     # Triage
-    triage_result = Column(JSONB, nullable=True)
+    triage_result = Column(PortableJSON, nullable=True)
     passes_triage = Column(Boolean, nullable=True)
 
     # Debate outputs
-    bull_case = Column(JSONB, nullable=True)
-    bear_case = Column(JSONB, nullable=True)
-    forensic_result = Column(JSONB, nullable=True)
-    conviction = Column(JSONB, nullable=True)
+    bull_case = Column(PortableJSON, nullable=True)
+    bear_case = Column(PortableJSON, nullable=True)
+    forensic_result = Column(PortableJSON, nullable=True)
+    conviction = Column(PortableJSON, nullable=True)
 
     # Verification
-    verification_result = Column(JSONB, nullable=True)
+    verification_result = Column(PortableJSON, nullable=True)
     all_quotes_verified = Column(Boolean, nullable=True)
     final_decision = Column(String(20), nullable=True)
 
@@ -218,7 +231,7 @@ class DecisionLog(Base):
     composite_score = Column(Float, nullable=True)
     regime_adjusted_score = Column(Float, nullable=True)
     active_regime = Column(String(30), nullable=True)
-    factor_weights_used = Column(JSONB, nullable=True)
+    factor_weights_used = Column(PortableJSON, nullable=True)
 
     # Agent layer
     bull_confidence = Column(Integer, nullable=True)
@@ -230,17 +243,107 @@ class DecisionLog(Base):
 
     # Verification
     all_quotes_verified = Column(Boolean, nullable=True)
-    verification_failures = Column(JSONB, nullable=True)
+    verification_failures = Column(PortableJSON, nullable=True)
 
     # Portfolio optimizer
     pre_optimization_weight = Column(Float, nullable=True)
     post_optimization_weight = Column(Float, nullable=True)
-    optimizer_constraints_binding = Column(JSONB, nullable=True)
+    optimizer_constraints_binding = Column(PortableJSON, nullable=True)
 
     # Risk
-    risk_overrides_applied = Column(JSONB, nullable=True)
+    risk_overrides_applied = Column(PortableJSON, nullable=True)
     drawdown_at_decision_pct = Column(Float, nullable=True)
 
     __table_args__ = (
         Index("ix_decision_basket_date", "basket", "timestamp"),
+    )
+
+
+class ClientAccount(Base):
+    __tablename__ = "client_accounts"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    client_id = Column(String(64), unique=True, nullable=False, index=True)
+    broker = Column(String(32), nullable=True)
+    capital_band = Column(String(20), nullable=True)
+    last_risk_profile = Column(String(20), nullable=True)
+    last_basket = Column(String(16), nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+
+class SuitabilityAssessment(Base):
+    __tablename__ = "suitability_assessments"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    client_id = Column(String(64), nullable=False, index=True)
+    assessed_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    answers = Column(PortableJSON, nullable=False)
+    answers_hash = Column(String(64), nullable=False)
+    capacity_score = Column(Float, nullable=False)
+    tolerance_score = Column(Float, nullable=False)
+    capacity_band = Column(String(20), nullable=False)
+    tolerance_band = Column(String(20), nullable=False)
+    risk_profile = Column(String(20), nullable=False)
+    assigned_basket = Column(String(16), nullable=False)
+    gates_applied = Column(PortableJSON, nullable=True)
+    allocation = Column(PortableJSON, nullable=False)
+    rationale = Column(Text, nullable=False)
+    review_due_on = Column(Date, nullable=False)
+    retention_until = Column(Date, nullable=False)
+
+    __table_args__ = (
+        Index("ix_suitability_client_date", "client_id", "assessed_at"),
+    )
+
+
+class ClientTaxLotRow(Base):
+    __tablename__ = "client_tax_lots"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    client_id = Column(String(64), nullable=False, index=True)
+    lot_id = Column(String(64), nullable=False)
+    ticker = Column(String(20), nullable=False)
+    quantity = Column(Integer, nullable=False)
+    purchase_price = Column(Float, nullable=False)
+    purchase_date = Column(Date, nullable=False)
+    source = Column(String(20), default="MANUAL")
+    is_exhausted = Column(Boolean, default=False)
+
+    __table_args__ = (
+        UniqueConstraint("client_id", "lot_id", name="uq_client_lot"),
+        Index("ix_client_lot_ticker", "client_id", "ticker"),
+    )
+
+
+class AdvisoryProposal(Base):
+    __tablename__ = "advisory_proposals"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    proposal_id = Column(String(80), unique=True, nullable=False)
+    client_id = Column(String(64), nullable=False, index=True)
+    assessment_id = Column(Integer, ForeignKey("suitability_assessments.id"), nullable=True)
+    model_tier = Column(String(16), nullable=False)
+    status = Column(String(32), nullable=False, default="PROPOSED")
+    payload = Column(PortableJSON, nullable=False)
+    hash_signature = Column(String(64), nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+    __table_args__ = (
+        Index("ix_proposal_client_date", "client_id", "created_at"),
+    )
+
+
+class ClientAuditLog(Base):
+    __tablename__ = "client_audit_log"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    client_id = Column(String(64), nullable=False, index=True)
+    event_type = Column(String(40), nullable=False)
+    timestamp = Column(DateTime, default=datetime.utcnow, nullable=False)
+    payload = Column(PortableJSON, nullable=True)
+    hash_signature = Column(String(64), nullable=False)
+
+    __table_args__ = (
+        Index("ix_client_audit_client_time", "client_id", "timestamp"),
     )

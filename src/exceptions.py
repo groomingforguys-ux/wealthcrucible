@@ -139,6 +139,11 @@ class DatabaseError(WealthCrucibleError):
     pass
 
 
+class SuitabilityError(WealthCrucibleError):
+    """SEBI RIA suitability gate failed or assessment is missing/expired."""
+    pass
+
+
 # ── Knowledge Graph & Governance ────────────────────────────────
 
 class GovernanceGraphError(WealthCrucibleError):

@@ -7,6 +7,7 @@ Initializes the FastAPI app with CORS middleware, static dashboard mounting, and
 from __future__ import annotations
 
 import logging
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -14,7 +15,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from src.api.crucible_routes import router as crucible_router
 from src.api.routes import router
+from src.db.session import init_db
 
 logging.basicConfig(
     level=logging.INFO,
@@ -24,10 +27,21 @@ logging.basicConfig(
 STATIC_DIR = Path(__file__).resolve().parent.parent.parent / "static"
 DATA_DIR = Path(__file__).resolve().parent.parent.parent / "data"
 
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    try:
+        init_db()
+    except Exception:
+        logging.getLogger(__name__).warning("Database init skipped or failed", exc_info=True)
+    yield
+
+
 app = FastAPI(
     title="WealthCrucible Institutional Engine API",
     description="Deterministic Quantitative Modeling & Autonomous Multi-Agent Red Teaming for Indian Equities",
     version="0.1.0",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
@@ -42,8 +56,8 @@ app.add_middleware(
 if STATIC_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
-# Mount API routes
 app.include_router(router)
+app.include_router(crucible_router)
 
 
 @app.get("/")
