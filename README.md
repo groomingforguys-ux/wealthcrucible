@@ -1,12 +1,12 @@
 # WealthCrucible (Crucible Wealth)
 ### Institutional Quantitative Engine & Multi-Agent Forensic Architecture for Indian Equities
-**Operating Model:** SEBI Registered Investment Adviser (RIA) Non-Discretionary Personalized Direct Indexing
+**Operating Model:** SEBI Registered Research Analyst (RA) Model-Basket Direct Indexing
 
 ---
 
 ## 🏛️ Executive Overview
 
-**WealthCrucible** is an institutional-grade investment platform specifically engineered for Indian capital markets (NSE/BSE). It shifts the paradigm from static retail baskets (e.g., Smallcase, mutual funds) to **dynamically personalized, tax-aware direct indexing** under a **SEBI Non-Discretionary RIA** framework.
+**WealthCrucible** is an institutional-grade investment platform specifically engineered for Indian capital markets (NSE/BSE). It shifts the paradigm from static retail baskets (e.g., Smallcase, mutual funds) to **dynamically personalized, tax-aware direct indexing** under a **SEBI Registered Research Analyst (RA)** framework.
 
 Clients retain 100% custody of their assets inside their own brokerage demat accounts (Zerodha, Dhan, Angel One). WealthCrucible computes individualized, integer-share rebalancing proposals incorporating:
 - **FIFO Tax-Lot Accounting** (Section 45(2A) of the Income Tax Act)
@@ -25,7 +25,7 @@ The technical and regulatory documentation is partitioned into specialized handb
 | :--- | :--- | :--- | :--- |
 | **Frontend Engineering** | Web & Mobile UI | [docs/FOR_FRONTEND_TEAM.md](file:///c:/Users/gupta/Desktop/wealthcrucible/docs/FOR_FRONTEND_TEAM.md) | FastAPI schema, Swagger docs, Broker OAuth 1-tap rebalance integration, UI widgets |
 | **Quantitative Research** | Factors & Risk Models | [docs/FOR_QUANT_TEAM.md](file:///c:/Users/gupta/Desktop/wealthcrucible/docs/FOR_QUANT_TEAM.md) | Factor definitions, Polars Z-scores, cvxpy formulation, backtest harness, `data/sample_portfolio_published.json` |
-| **Advisory & Compliance** | SEBI Regulatory | [docs/FOR_ADVISORY_TEAM.md](file:///c:/Users/gupta/Desktop/wealthcrucible/docs/FOR_ADVISORY_TEAM.md) | SEBI RIA vs PMS compliance, SHA-256 audit logs, client risk profiling, capital tier thresholds |
+| **Advisory & Compliance** | SEBI Regulatory | [docs/FOR_ADVISORY_TEAM.md](file:///c:/Users/gupta/Desktop/wealthcrucible/docs/FOR_ADVISORY_TEAM.md) | SEBI RA vs PMS compliance, SHA-256 audit logs, research model baskets, capital tier thresholds |
 | **Investor Relations** | Capital & Partnerships | [docs/FOR_INVESTOR_RELATIONS.md](file:///c:/Users/gupta/Desktop/wealthcrucible/docs/FOR_INVESTOR_RELATIONS.md) | Investor whitepaper, 4 uncopyable moats, 500-client empirical simulation proof, pitch Q&A defense |
 
 ---

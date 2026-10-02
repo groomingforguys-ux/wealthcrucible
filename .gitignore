@@ -54,3 +54,8 @@ graph_data/
 # Local tools & scratch
 cloudflared.exe
 scratch/
+opencode.json
+*.bak
+*.pdf
+.agents/
+skills-lock.json

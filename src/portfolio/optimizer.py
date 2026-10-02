@@ -29,6 +29,7 @@ import numpy as np
 
 from src.config import get_settings
 from src.exceptions import InfeasiblePortfolioError, TurnoverCapExceeded
+from src.portfolio.basket_config import BasketConstraints, get_basket_constraints
 
 logger = logging.getLogger(__name__)
 
@@ -43,6 +44,9 @@ class StockCandidate:
     judge_position_pct: float    # Judge's suggestion (input to optimizer, not binding)
     current_weight: float = 0.0  # Current portfolio weight (0 if new entry)
     is_incumbent: bool = False   # True if already in the basket
+    trailing_return_pct: float | None = None  # 12M price return (% as decimal, e.g. 0.24 = +24%)
+    #   Used for momentum rebalance: winners get more alpha, losers get less.
+    #   If None, falls back to pure conviction-weighted alpha.
 
 
 @dataclass
@@ -90,17 +94,21 @@ class PortfolioOptimizer:
         candidates: list[StockCandidate],
         basket: str,
         correlation_matrix: np.ndarray | None = None,
-        max_holdings: int = 15,
+        max_holdings: int | None = None,
     ) -> OptimizationResult:
         """
         Optimize portfolio weights for a single basket via cvxpy.
 
+        Uses per-basket constraints from the Core-Satellite architecture:
+          SHIELD/CORE (core layer)  → tight position caps, broad holdings
+          EDGE (satellite layer)    → looser caps, concentrated holdings
+
         Objective:
             maximize  alpha^T @ w - lambda * w^T @ Sigma @ w
         Subject to:
-            w_i <= max_position              (position cap)
-            sum(w_sector) <= max_sector      (sector cap)
-            sum(|w - w_prev|) <= max_turnover (turnover cap)
+            w_i <= basket_max_position       (position cap, per-basket)
+            sum(w_sector) <= basket_max_sector (sector cap, per-basket)
+            sum(|w - w_prev|) <= basket_max_turnover (turnover cap)
             sum(w) <= regime_multiplier      (regime cash buffer)
             w_i >= 0                         (long only)
 
@@ -113,14 +121,27 @@ class PortfolioOptimizer:
         correlation_matrix : np.ndarray, optional
             N×N correlation matrix for candidates. If None, assumes identity
             (no diversification penalty — used when historical data is insufficient).
-        max_holdings : int
-            Maximum number of stocks in the basket.
+        max_holdings : int, optional
+            Override for max stocks in basket. If None, uses basket config.
 
         Returns
         -------
         OptimizationResult
         """
-        binding_constraints: list[str] = []
+        # ── Load per-basket constraints from Core-Satellite config ──
+        basket_cfg = get_basket_constraints(basket)
+        eff_max_position = basket_cfg.max_position_weight
+        eff_max_sector = basket_cfg.max_sector_weight
+        eff_max_turnover = basket_cfg.max_turnover_per_rebalance
+        eff_max_holdings = max_holdings if max_holdings is not None else basket_cfg.max_holdings
+        eff_hysteresis = basket_cfg.hysteresis_delta_pct
+
+        logger.info(
+            f"[OPTIMIZER] {basket} ({basket_cfg.layer} layer): "
+            f"max_pos={eff_max_position:.0%}, max_sector={eff_max_sector:.0%}, "
+            f"max_holdings={eff_max_holdings}, universe={basket_cfg.universe.value}"
+        )
+        binding_constraints: list[str] = [f"layer:{basket_cfg.layer}"]
         dropped: dict[str, str] = {}
 
         # ── Filter to this basket + min conviction ───────────────
@@ -140,15 +161,18 @@ class PortfolioOptimizer:
                 dropped_stocks=dropped, turnover_pct=0.0, solver_status="trivial",
             )
 
-        # ── Apply hysteresis filter ──────────────────────────────
-        qualified = self._apply_hysteresis(qualified, dropped, binding_constraints)
+        # ── Apply hysteresis filter (using per-basket delta) ─────
+        qualified = self._apply_hysteresis(
+            qualified, dropped, binding_constraints,
+            hysteresis_override=eff_hysteresis,
+        )
 
         # ── Trim to max holdings by conviction ───────────────────
         qualified.sort(key=lambda x: x.conviction, reverse=True)
-        if len(qualified) > max_holdings:
-            for overflow in qualified[max_holdings:]:
+        if len(qualified) > eff_max_holdings:
+            for overflow in qualified[eff_max_holdings:]:
                 dropped[overflow.ticker] = f"rank overflow (#{qualified.index(overflow) + 1})"
-            qualified = qualified[:max_holdings]
+            qualified = qualified[:eff_max_holdings]
 
         n = len(qualified)
         if n == 0:
@@ -158,9 +182,36 @@ class PortfolioOptimizer:
                 dropped_stocks=dropped, turnover_pct=0.0, solver_status="trivial",
             )
 
-        # ── Build alpha vector (normalized conviction) ───────────
+        # ── Build alpha vector (conviction × momentum boost) ─────
+        # Momentum rebalance philosophy: add to winners, reduce losers.
+        # alpha_i = conviction_i × exp(k × z_momentum_i)
+        #   k = 0.25 (conservative tilt — bounded to ~1.28x/0.78x at ±1σ)
+        # If trailing_return_pct is not available, falls back to pure conviction.
         convictions = np.array([c.conviction for c in qualified], dtype=np.float64)
-        alpha = convictions / convictions.sum()  # Normalize to sum=1
+        returns = [c.trailing_return_pct for c in qualified]
+        has_returns = any(r is not None for r in returns)
+        if has_returns:
+            ret_vals = np.array([r if r is not None else 0.0 for r in returns], dtype=np.float64)
+            # Cross-sectional z-score of trailing returns (bounded at ±2σ)
+            mu_r = float(np.mean(ret_vals))
+            sd_r = float(np.std(ret_vals, ddof=1)) if len(ret_vals) > 1 else 1.0
+            if sd_r < 1e-8:
+                sd_r = 1.0
+            z_mom = np.clip((ret_vals - mu_r) / sd_r, -2.0, 2.0)
+            # Momentum multiplier: winners (z>0) get boosted, losers (z<0) get reduced
+            MOMENTUM_TILT_K = 0.25
+            mom_multiplier = np.exp(MOMENTUM_TILT_K * z_mom)
+            # Blend conviction with momentum: alpha = conviction × momentum_multiplier
+            raw_alpha = convictions * mom_multiplier
+            logger.info(
+                f"[OPTIMIZER] {basket}: momentum tilt applied. "
+                f"Top winner boost: {mom_multiplier.max():.3f}x, "
+                f"Biggest loser drag: {mom_multiplier.min():.3f}x"
+            )
+        else:
+            raw_alpha = convictions
+            logger.debug(f"[OPTIMIZER] {basket}: no trailing returns — pure conviction alpha")
+        alpha = raw_alpha / raw_alpha.sum()  # Normalize to sum=1
 
         # ── Build covariance proxy from correlation matrix ───────
         if correlation_matrix is not None and correlation_matrix.shape == (n, n):
@@ -197,9 +248,21 @@ class PortfolioOptimizer:
                     cash_weight=1.0, binding_constraints=binding_constraints,
                     dropped_stocks=dropped, turnover_pct=0.0, solver_status="correlation_filter",
                 )
-            # Rebuild alpha and sigma for remaining
+            # Rebuild alpha and sigma for remaining (preserve momentum tilt)
             convictions = np.array([c.conviction for c in qualified], dtype=np.float64)
-            alpha = convictions / convictions.sum()
+            returns = [c.trailing_return_pct for c in qualified]
+            has_returns = any(r is not None for r in returns)
+            if has_returns:
+                ret_vals = np.array([r if r is not None else 0.0 for r in returns], dtype=np.float64)
+                mu_r = float(np.mean(ret_vals))
+                sd_r = float(np.std(ret_vals, ddof=1)) if len(ret_vals) > 1 else 1.0
+                if sd_r < 1e-8:
+                    sd_r = 1.0
+                z_mom = np.clip((ret_vals - mu_r) / sd_r, -2.0, 2.0)
+                raw_alpha = convictions * np.exp(0.25 * z_mom)
+            else:
+                raw_alpha = convictions
+            alpha = raw_alpha / raw_alpha.sum()
             sigma = np.eye(n)  # Simplified after correlation filtering
 
         # ── Previous weights ─────────────────────────────────────
@@ -214,22 +277,22 @@ class PortfolioOptimizer:
 
         constraints = []
 
-        # 1. Position cap
-        constraints.append(w <= self.max_position)
+        # 1. Position cap (per-basket: EDGE=15%, CORE=10%, SHIELD=8%)
+        constraints.append(w <= eff_max_position)
 
         # 2. Total allocation <= regime multiplier (allows cash buffer)
         constraints.append(cp.sum(w) <= self.regime_multiplier)
 
-        # 3. Sector concentration caps
+        # 3. Sector concentration caps (per-basket: EDGE=35%, CORE=30%, SHIELD=25%)
         sector_map: dict[str, list[int]] = {}
         for idx, c in enumerate(qualified):
             sector_map.setdefault(c.sector, []).append(idx)
         for sector, indices in sector_map.items():
             if len(indices) > 1:
-                constraints.append(cp.sum(w[indices]) <= self.max_sector)
+                constraints.append(cp.sum(w[indices]) <= eff_max_sector)
 
-        # 4. Turnover cap: sum(|w - w_prev|) <= max_turnover
-        constraints.append(cp.norm(w - w_prev, 1) <= self.max_turnover)
+        # 4. Turnover cap (per-basket: EDGE=25%, SHIELD/CORE=20%)
+        constraints.append(cp.norm(w - w_prev, 1) <= eff_max_turnover)
 
         # Solve
         problem = cp.Problem(objective, constraints)
@@ -299,11 +362,17 @@ class PortfolioOptimizer:
         qualified: list[StockCandidate],
         dropped: dict[str, str],
         binding: list[str],
+        hysteresis_override: float | None = None,
     ) -> list[StockCandidate]:
         """
         Apply hysteresis: replacement must beat incumbent by hysteresis_delta %.
         Prevents excessive churn from marginal score improvements.
+
+        The hysteresis_override allows per-basket tuning:
+          EDGE (satellite) uses 20% — high bar to swap conviction names
+          SHIELD/CORE (core) uses 15% — standard institutional threshold
         """
+        delta = hysteresis_override if hysteresis_override is not None else self.hysteresis_delta
         incumbents = {c.ticker: c for c in qualified if c.is_incumbent}
         challengers = [c for c in qualified if not c.is_incumbent]
         result = list(incumbents.values())
@@ -314,7 +383,7 @@ class PortfolioOptimizer:
             ]
             if same_sector:
                 weakest = min(same_sector, key=lambda x: x.conviction)
-                threshold = weakest.conviction * (1 + self.hysteresis_delta / 100)
+                threshold = weakest.conviction * (1 + delta / 100)
                 if challenger.conviction > threshold:
                     result = [c for c in result if c.ticker != weakest.ticker]
                     result.append(challenger)

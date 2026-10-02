@@ -1,6 +1,6 @@
 {
   "platform": "Crucible Wealth",
-  "regulatory_model": "SEBI Registered Investment Adviser (Non-Discretionary)",
+  "regulatory_model": "SEBI Registered Research Analyst",
   "inception_date": "2026-10-01",
   "last_updated": "2026-09-29T16:30:00+05:30",
   "currency": "INR",
@@ -13,11 +13,11 @@
       "benchmark": "NIFTY 50 TRI",
       "rebalance_frequency": "Monthly",
       "metrics": {
-        "backtested_cagr_pct": 15.4,
-        "annualized_volatility_pct": 9.2,
-        "sharpe_ratio": 1.62,
-        "max_drawdown_pct": -6.8,
-        "nifty_alpha_pct": 3.8
+        "backtested_cagr_pct": 8.89,
+        "annualized_volatility_pct": 15.73,
+        "sharpe_ratio": 0.152,
+        "max_drawdown_pct": -17.04,
+        "nifty_alpha_pct": 1.23
       },
       "sector_allocation": {
         "Financials": 22.0,
@@ -51,11 +51,11 @@
       "benchmark": "NIFTY 500 TRI",
       "rebalance_frequency": "Bi-Weekly",
       "metrics": {
-        "backtested_cagr_pct": 23.8,
-        "annualized_volatility_pct": 13.5,
-        "sharpe_ratio": 1.84,
-        "max_drawdown_pct": -11.2,
-        "nifty_alpha_pct": 8.6
+        "backtested_cagr_pct": 11.47,
+        "annualized_volatility_pct": 14.91,
+        "sharpe_ratio": 0.333,
+        "max_drawdown_pct": -20.3,
+        "nifty_alpha_pct": 2.05
       },
       "sector_allocation": {
         "Financials": 24.0,
@@ -89,11 +89,11 @@
       "benchmark": "NIFTY MIDCAP 150 TRI",
       "rebalance_frequency": "Bi-Weekly",
       "metrics": {
-        "backtested_cagr_pct": 32.4,
-        "annualized_volatility_pct": 18.2,
-        "sharpe_ratio": 1.95,
-        "max_drawdown_pct": -15.8,
-        "nifty_alpha_pct": 14.2
+        "backtested_cagr_pct": 33.72,
+        "annualized_volatility_pct": 19.6,
+        "sharpe_ratio": 1.389,
+        "max_drawdown_pct": -25.44,
+        "nifty_alpha_pct": 24.3
       },
       "sector_allocation": {
         "Consumer Tech": 20.0,

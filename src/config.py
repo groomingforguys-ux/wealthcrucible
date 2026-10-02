@@ -67,6 +67,15 @@ class Settings(BaseSettings):
     # Maximum sector concentration in any basket (0-1)
     max_sector_weight: float = 0.30
 
+    # ── Core-Satellite Basket Architecture ──────────────────────
+    # Each basket has distinct universe, constraints, and rebalance cadence.
+    #   SHIELD / CORE = "Core Layer" (broad, diversified, institutional)
+    #   EDGE          = "Satellite Layer" (concentrated, Nifty 50 alpha)
+    #
+    # Default split: 65% Core (SHIELD+CORE) / 35% Satellite (EDGE)
+    core_satellite_core_pct: float = 0.65
+    core_satellite_satellite_pct: float = 0.35
+
     # ── Paths ────────────────────────────────────────────────────
     data_dir: Path = PROJECT_ROOT / "data"
     raw_data_dir: Path = PROJECT_ROOT / "data" / "raw"

@@ -2,7 +2,7 @@
 Personalization Domain Schemas & Models
 ========================================
 Pydantic schemas for client accounts, FIFO tax lots, institutional constraints,
-and broker-ready rebalancing proposals under SEBI RIA regulations.
+and broker-ready rebalancing proposals under SEBI RA regulations.
 """
 
 from __future__ import annotations
@@ -136,7 +136,7 @@ class ProposedTrade(BaseModel):
 
 class RebalanceProposal(BaseModel):
     """
-    SEBI RIA Fiduciary advice payload presented to the client for 1-tap approval.
+    SEBI RA research recommendation payload presented to the client for 1-tap approval.
     """
     proposal_id: str
     client_id: str

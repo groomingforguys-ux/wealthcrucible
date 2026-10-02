@@ -36,6 +36,11 @@ from src.quant.transaction_costs import (
     compute_transaction_cost,
     MarketCapTier,
 )
+from src.portfolio.basket_config import (
+    get_basket_constraints,
+    filter_universe_for_basket,
+    BASKET_CONFIG,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -48,6 +53,7 @@ def run_rebalance_pipeline(
     current_holdings: dict[str, dict[str, float]] | None = None,
     prices: dict[str, float] | None = None,
     portfolio_value: float = 10_000_000.0,
+    nifty_50_tickers: set[str] | None = None,
     dry_run: bool = True,
 ) -> dict[str, Any]:
     """
@@ -66,6 +72,9 @@ def run_rebalance_pipeline(
         Mapping of ticker → announcement summary for triage.
     current_holdings : dict[str, dict[str, float]], optional
         Current portfolio: {"SHIELD": {"TCS": 0.08, ...}, "CORE": {...}, "EDGE": {...}}
+    nifty_50_tickers : set[str], optional
+        Current Nifty 50 constituent tickers. Required for EDGE (satellite)
+        universe filtering. If not provided, EDGE will use the full universe.
     dry_run : bool
         If True, do not commit decisions to database. Just return results.
 
@@ -132,6 +141,20 @@ def run_rebalance_pipeline(
         conv = result.conviction
         stock_data = next((s for s in universe if s["ticker"] == ticker), {})
 
+        # Extract trailing 12M return for momentum rebalance tilt.
+        # Winners (high trailing return) get more alpha weight in optimizer.
+        # Falls back to None → pure conviction alpha if data unavailable.
+        trailing_return = (
+            stock_data.get("trailing_return_12m")
+            or stock_data.get("momentum_12m_pct")
+            or stock_data.get("price_return_12m")
+        )
+        if trailing_return is not None:
+            trailing_return = float(trailing_return)
+            # Normalize: convert from % (e.g. 24.5) to decimal (0.245) if needed
+            if abs(trailing_return) > 2.0:
+                trailing_return = trailing_return / 100.0
+
         candidates.append(StockCandidate(
             ticker=ticker,
             sector=stock_data.get("sector", "Unknown"),
@@ -144,21 +167,40 @@ def run_rebalance_pipeline(
             is_incumbent=ticker in current_holdings.get(
                 conv.get("target_basket", "NONE"), {}
             ),
+            trailing_return_pct=trailing_return,
         ))
+
 
     logger.info(f"[PIPELINE] Approved candidates: {len(candidates)}")
 
-    # ── Step 7: Portfolio Optimization per basket ─────────────────
+    # ── Step 7: Portfolio Optimization per basket (Core-Satellite) ─
     optimizer = PortfolioOptimizer(regime_multiplier=position_multiplier)
     basket_results: dict[str, OptimizationResult] = {}
 
     for basket in ["SHIELD", "CORE", "EDGE"]:
+        # Filter candidates by per-basket universe restriction
+        # EDGE (satellite) → only Nifty 50 tickers are eligible
+        basket_cfg = get_basket_constraints(basket)
         basket_candidates = [c for c in candidates if c.target_basket == basket]
+
+        if basket_cfg.universe.value == "NIFTY_50" and nifty_50_tickers:
+            pre_filter_count = len(basket_candidates)
+            basket_candidates = [
+                c for c in basket_candidates if c.ticker in nifty_50_tickers
+            ]
+            filtered_out = pre_filter_count - len(basket_candidates)
+            if filtered_out > 0:
+                logger.info(
+                    f"[PIPELINE] {basket} (satellite): Filtered {filtered_out} "
+                    f"non-Nifty-50 stocks from candidates"
+                )
+
         if basket_candidates:
             opt_result = optimizer.optimize(basket_candidates, basket)
             basket_results[basket] = opt_result
             logger.info(
-                f"[PIPELINE] {basket}: {len(opt_result.allocations)} holdings, "
+                f"[PIPELINE] {basket} ({basket_cfg.layer}): "
+                f"{len(opt_result.allocations)} holdings, "
                 f"allocated={opt_result.total_allocated:.1%}, "
                 f"cash={opt_result.cash_weight:.1%}"
             )

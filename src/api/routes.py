@@ -276,7 +276,7 @@ def get_market_status() -> MarketStatusResponse:
 def personalize_client_mandate(req: PersonalizeClientRequest) -> dict[str, Any]:
     """
     Synthesize dual-engine portfolio and fee calculation based on client input.
-    Complies with SEBI RIA Reg 15A fee caps.
+    Complies with SEBI RA fee and disclosure rules.
     """
     cap = req.capital
 
@@ -636,12 +636,12 @@ def query_ca_copilot(req: CACopilotRequest) -> dict[str, Any]:
     else:
         category = "FIDUCIARY_FINANCIAL_ADVISORY"
         summary = "Institutional Fiduciary Guidance"
-        applicable_sections = ["SEBI (Investment Advisers) Regulations, 2013", "Income Tax Act, 1961"]
+        applicable_sections = ["SEBI (Research Analysts) Regulations, 2014", "Income Tax Act, 1961"]
         answer = (
             f"### 💡 CA & Wealth Advisory Perspective\n\n"
             f"Regarding your query on: *\"{req.query}\"*\n\n"
             "1. **Direct Demat Wealth Compounding**: Direct equity and direct mutual fund holding ensures zero intermediary commissions, eliminating the ~1.5% annual distributor trail bleed.\n"
-            "2. **Tax Deductibility**: Investment advisory fees paid to SEBI Registered Investment Advisers for portfolio management are fiduciary services directly aligned with personal wealth protection.\n"
+            "2. **Tax Deductibility**: Research and subscription fees paid to SEBI Registered Research Analysts are distinct from discretionary management and sit alongside personal wealth planning.\n"
             "3. **Regulatory Security**: Your assets remain 100% in your own PAN Demat at CDSL/NSDL, safeguarding your capital from any third-party custody or trust commingling."
         )
 
@@ -653,4 +653,36 @@ def query_ca_copilot(req: CACopilotRequest) -> dict[str, Any]:
         "answer_markdown": answer,
         "confidentiality_guarantee": "🔒 Ephemeral In-Memory Advisory: 256-bit client-side isolation. Zero plain-text persistence on external servers."
     }
+
+
+@router.get("/backtest")
+def get_all_basket_backtests(refresh: bool = Query(False)) -> dict[str, Any]:
+    """Verifiable 1Y/3Y/5Y PIT backtests for SHIELD, CORE, and EDGE."""
+    from src.backtest.basket_harness import load_backtest_cache, run_all_basket_backtests
+
+    if refresh:
+        load_backtest_cache.cache_clear()
+        return run_all_basket_backtests()
+    return load_backtest_cache()
+
+
+@router.get("/backtest/{basket}")
+def get_one_basket_backtest(basket: str, refresh: bool = Query(False)) -> dict[str, Any]:
+    """
+    Point-in-time engine backtest for a published moat basket.
+
+    Returns 1Y, 3Y, and 5Y windows versus Nifty 50 TRI proxy (NIFTYBEES)
+    and Nifty 500 (CRSLDX), including daily hover series.
+    """
+    from src.backtest.basket_harness import get_basket_backtest
+
+    key = basket.upper()
+    if key not in {"SHIELD", "CORE", "EDGE"}:
+        raise HTTPException(status_code=404, detail="Basket must be SHIELD, CORE, or EDGE.")
+    try:
+        return get_basket_backtest(key, refresh=refresh)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=f"Unknown basket {key}") from exc
 

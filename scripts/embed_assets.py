@@ -18,8 +18,7 @@ html = re.sub(r'\s*<script\s+src=["\'][^"\']*app\.js["\']\s*></script>\s*', '\n'
 html = re.sub(r'\s*<script>.*?</script>\s*</body>', '\n</body>', html, flags=re.DOTALL)
 
 # Re-embed style cleanly before </head>
-style_block = f"""  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="/static/styles.css">
+style_block = f"""  <link rel="stylesheet" href="/static/styles.css">
   <style>
 {css}
   </style>
@@ -27,8 +26,7 @@ style_block = f"""  <link rel="stylesheet" href="styles.css">
 html = html.replace("</head>", style_block)
 
 # Re-embed script cleanly before </body>
-script_block = f"""  <script src="app.js"></script>
-  <script src="/static/app.js"></script>
+script_block = f"""  <script src="/static/app.js"></script>
   <script>
 {js}
   </script>

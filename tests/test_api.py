@@ -132,3 +132,22 @@ def test_ca_copilot_regime_and_privacy():
     data2 = res2.json()
     assert "Direct Demat" in data2["answer_markdown"]
 
+
+def test_basket_backtest_windows():
+    res = client.get("/api/v1/backtest/CORE")
+    assert res.status_code == 200
+    data = res.json()
+    assert data["basket"] == "CORE"
+    assert "PIT" in data["engine"]
+    for window in ("1Y", "3Y", "5Y"):
+        w = data["windows"][window]
+        assert w["trading_days"] > 10
+        assert w["hover"]["basket"][0] == 100.0
+        assert len(w["hover"]["dates"]) == len(w["hover"]["basket"])
+        assert "cagr_pct" in w["basket"]
+        assert "cagr_pct" in w["nifty50"]
+        assert "buyhold" in w["hover"]
+        assert "rebalance_alpha_pct" in w
+    bad = client.get("/api/v1/backtest/FOO")
+    assert bad.status_code == 404
+
