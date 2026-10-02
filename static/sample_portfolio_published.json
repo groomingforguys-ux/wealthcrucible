@@ -153,52 +153,158 @@
     },
     "MUTUAL_FUND_BASKET": {
       "name": "Mutual Fund Core & Satellite Basket",
-      "tagline": "Institutional Multi-Cap Core with Growth & Satellite Alpha",
+      "tagline": "Institutional Multi-Cap Core with Tactical Alpha, Gold & Real Assets",
       "risk_profile": "BALANCED_GROWTH",
       "min_investment_inr": 100000,
       "benchmark": "NIFTY 500 TRI",
-      "rebalance_frequency": "Quarterly Review",
+      "rebalance_frequency": "Annual / Trigger-Based",
       "metrics": {
-        "backtested_cagr_pct": 22.4,
-        "annualized_volatility_pct": 14.1,
-        "sharpe_ratio": 1.42,
-        "max_drawdown_pct": -13.6,
-        "core_allocation_pct": 50.0,
-        "growth_allocation_pct": 25.0,
-        "satellite_alpha_pct": 25.0
+        "backtested_cagr_pct": 14.99,
+        "annualized_volatility_pct": 8.31,
+        "sharpe_ratio": 0.894,
+        "sortino_ratio": 1.043,
+        "max_drawdown_pct": -15.7,
+        "core_allocation_pct": 52.0,
+        "satellite_alpha_pct": 20.0,
+        "real_assets_pct": 10.0,
+        "liquidity_buffer_pct": 12.0,
+        "simulation_period": "2020-01-01 to 2026-10-01 (6.65 Years)"
       },
       "holdings": [
         {
-          "name": "HDFC Flexicap Fund",
+          "name": "Parag Parikh Flexi Cap Fund",
           "plan": "Direct Plan - Growth",
           "category": "Flexi Cap",
-          "role": "Core",
-          "weight_pct": 50.0,
-          "rationale": "Core Anchor: Large & multi-cap compounding pillar providing broad-market stability and drawdown defense."
+          "role": "Core Pillar",
+          "weight_pct": 12.0,
+          "amfi_code": 122639,
+          "rationale": "Core Anchor: Large-cap and international quality compounders with disciplined value bias."
         },
         {
-          "name": "Invesco India Mid Cap Fund",
+          "name": "Edelweiss Nifty500 Multicap MomQual 50 Index",
+          "plan": "Direct Plan - Growth",
+          "category": "Factor Index",
+          "role": "Core Quant",
+          "weight_pct": 12.0,
+          "amfi_code": 152985,
+          "rationale": "Quant Factor Engine: Rule-based momentum and high ROE quality factor overlay across multi-caps."
+        },
+        {
+          "name": "ICICI Prudential Dividend Yield Fund",
+          "plan": "Direct Plan - Growth",
+          "category": "Dividend Yield",
+          "role": "Core Defensive",
+          "weight_pct": 10.0,
+          "amfi_code": 129312,
+          "rationale": "Defensive Compounding: Free cash flow generative market leaders providing downside cushion."
+        },
+        {
+          "name": "Motilal Oswal Nifty Midcap 150 Index Fund",
           "plan": "Direct Plan - Growth",
           "category": "Mid Cap",
-          "role": "Growth",
-          "weight_pct": 25.0,
-          "rationale": "Growth Engine: High ROE mid-caps capturing capital expenditure cycles and operating leverage."
+          "role": "Core Growth",
+          "weight_pct": 8.0,
+          "amfi_code": 147622,
+          "rationale": "Midcap Growth Engine: Exposure to emerging market leaders capturing India's capex cycle."
+        },
+        {
+          "name": "SBI Focused Fund",
+          "plan": "Direct Plan - Growth",
+          "category": "Focused Equity",
+          "role": "Core Conviction",
+          "weight_pct": 6.0,
+          "amfi_code": 119727,
+          "rationale": "High-Conviction Core: High-concentration portfolio focused on top structural secular themes."
+        },
+        {
+          "name": "Bajaj Finserv Flexi Cap Fund",
+          "plan": "Direct Plan - Growth",
+          "category": "Flexi Cap",
+          "role": "Core Growth",
+          "weight_pct": 6.0,
+          "amfi_code": 151895,
+          "rationale": "Megatrend Flexicap: Multi-cap exposure focused on digital adoption, demographics, and manufacturing."
+        },
+        {
+          "name": "Abakkus Flexi Cap Fund",
+          "plan": "Direct Plan - Growth",
+          "category": "Flexi Cap",
+          "role": "Core Alpha",
+          "weight_pct": 4.0,
+          "amfi_code": 154043,
+          "rationale": "Alpha Flexicap: Bottom-up fundamental stock selection with disciplined valuation thresholds."
+        },
+        {
+          "name": "HDFC Small Cap Fund",
+          "plan": "Direct Plan - Growth",
+          "category": "Small Cap",
+          "role": "Satellite Alpha",
+          "weight_pct": 6.0,
+          "amfi_code": 130503,
+          "rationale": "Small Cap Anchor: Institutional small-cap leader with deep research coverage across industrials."
+        },
+        {
+          "name": "ICICI Prudential Nifty Private Bank Index Fund",
+          "plan": "Direct Plan - Growth",
+          "category": "Sectoral / Thematic",
+          "role": "Tactical Satellite",
+          "weight_pct": 6.0,
+          "amfi_code": 153679,
+          "rationale": "Tactical Sector Tilt: High ROE private banking franchises at attractive cyclical risk-reward."
+        },
+        {
+          "name": "DSP Small Cap Fund",
+          "plan": "Direct Plan - Growth",
+          "category": "Small Cap",
+          "role": "Satellite Alpha",
+          "weight_pct": 4.0,
+          "amfi_code": 119212,
+          "rationale": "Niche Innovators: Small-cap exposure focused on structural growth niches with pricing power."
         },
         {
           "name": "Bandhan Small Cap Fund",
           "plan": "Direct Plan - Growth",
           "category": "Small Cap",
           "role": "Satellite Alpha",
-          "weight_pct": 15.0,
-          "rationale": "Satellite Alpha: Asymmetric high-growth small-cap frontier capitalizing on domestic expansion."
+          "weight_pct": 4.0,
+          "amfi_code": 147946,
+          "rationale": "High-Beta Expansion: Early-stage small-caps capitalizing on domestic economic expansion."
         },
         {
-          "name": "Quant Momentum Fund",
+          "name": "SBI Gold Fund",
           "plan": "Direct Plan - Growth",
-          "category": "Factor Momentum",
-          "role": "Satellite Alpha",
+          "category": "Commodity / Gold",
+          "role": "Real Asset Hedge",
+          "weight_pct": 5.0,
+          "amfi_code": 119788,
+          "rationale": "Macro Hedge: Sovereign-backed physical gold proxy for geopolitical and inflation risk protection."
+        },
+        {
+          "name": "Edelweiss Nifty REITs & Realty Index Fund",
+          "plan": "Direct Plan - Growth",
+          "category": "REITs / Real Estate",
+          "role": "Yield & Inflation Hedge",
+          "weight_pct": 5.0,
+          "amfi_code": 154548,
+          "rationale": "Real Estate Yield: Commercial grade office/retail rent compounding with inflation linkage."
+        },
+        {
+          "name": "Raajmarg InvIT",
+          "plan": "Direct / Unlisted",
+          "category": "Infrastructure Trust",
+          "role": "Infrastructure Yield",
+          "weight_pct": 2.0,
+          "amfi_code": null,
+          "rationale": "Infrastructure Annuity: Highway toll road cash flow distribution (capped until public listing)."
+        },
+        {
+          "name": "Cash & Liquid Reserve",
+          "plan": "Overnight / Liquid T-Bills",
+          "category": "Liquid Reserve",
+          "role": "Tactical Dry Powder",
           "weight_pct": 10.0,
-          "rationale": "Satellite Alpha: Algorithmic momentum and relative strength factor overlay for rapid trend capture."
+          "amfi_code": null,
+          "rationale": "Rebalance & Emergency Buffer: Risk-free yield (~6.5% p.a.) and dry powder for opportunistic dips."
         }
       ]
     }

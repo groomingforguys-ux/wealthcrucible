@@ -6,7 +6,7 @@
 <title>Sapt Alpha — Wealth Engineered for Generations</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{
     --cream:#FBF9F5;
@@ -32,8 +32,8 @@
     --inverse:#FAF8F5;
     --inverse-muted:#A3B0A9;
     --accent-emerald:#108A56;
-    --font-serif:'Instrument Serif',Georgia,"Times New Roman",serif;
-    --font-sans:'Plus Jakarta Sans',-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    --font-serif:'Newsreader',Iowan Old Style,Palatino Linotype,Palatino,serif;
+    --font-sans:'Sora',Avenir Next,"Segoe UI",sans-serif;
     --font-mono:'JetBrains Mono',ui-monospace,monospace;
     --ease-out:cubic-bezier(0.16,1,0.3,1);
     --ease-in-out:cubic-bezier(0.65,0,0.35,1);
@@ -50,23 +50,27 @@
     --shadow-card-hover:0 2px 4px rgba(13,22,20,.04),0 16px 36px -8px rgba(13,22,20,.12);
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html{scroll-behavior:smooth}
-  body{font-family:var(--font-sans);color:var(--body-text);background:var(--cream);background-image:radial-gradient(rgba(28,35,30,.035) 1px,transparent 0),repeating-linear-gradient(0deg,rgba(28,35,30,.015) 0px,transparent 1px,transparent 4px),repeating-linear-gradient(90deg,rgba(28,35,30,.015) 0px,transparent 1px,transparent 4px);background-size:16px 16px,4px 4px,4px 4px;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-size:15px;line-height:1.6}
+  html{scroll-behavior:smooth;scrollbar-color:var(--gold) var(--cream3);overflow-x:hidden}
+  body{font-family:var(--font-sans);color:var(--body-text);background-color:var(--cream);background-image:linear-gradient(180deg,rgba(251,249,245,.86),rgba(245,241,234,.88)),url('/static/luxury_ivory_gold.jpg');background-size:auto,560px;background-repeat:no-repeat,repeat;background-attachment:fixed,scroll;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-size:16px;line-height:1.65;font-optical-sizing:auto;overflow-x:hidden;width:100%;max-width:100vw}
+  body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.22;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  section,footer{position:relative;z-index:1}
+  ::selection{background:rgba(184,144,71,.28);color:var(--green)}
+  :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
   .serif{font-family:var(--font-serif)}
   a{color:inherit;text-decoration:none}
   .wrap{max-width:1180px;margin:0 auto;padding:0 36px}
 
   /* section spacing */
-  .section{padding:96px 0}
+  .section{padding:104px 0}
 
-  /* eye-brow — limited to key sections only */
+  /* eye-brow — used sparingly */
   .eyebrow{font-family:var(--font-sans);font-size:10.5px;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin-bottom:16px;font-weight:600}
 
   /* headline */
-  h2{font-family:var(--font-serif);font-size:40px;line-height:1.12;font-weight:400;color:var(--green);letter-spacing:-0.25px}
+  h2{font-family:var(--font-serif);font-size:42px;line-height:1.16;font-weight:500;color:var(--green);letter-spacing:-0.02em;text-wrap:balance}
 
   /* body lead */
-  .lead{margin:16px 0 20px;color:var(--body-text);font-size:15.5px;line-height:1.65;max-width:460px}
+  .lead{margin:16px 0 20px;color:var(--body-text);font-size:16px;line-height:1.7;max-width:42ch}
 
   /* inline link */
   .link{color:var(--green);font-size:13px;cursor:pointer;font-weight:500;position:relative;display:inline-block}
@@ -101,14 +105,9 @@
   .hero-arch-frieze{position:absolute;bottom:0;left:0;width:100%;height:240px;pointer-events:none;z-index:0;opacity:0.42}
   .hero::before{content:'';position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.025'/%3E%3C/svg%3E");pointer-events:none;z-index:0}
   .hero-in{display:grid;grid-template-columns:1fr 460px;gap:48px;padding:60px 0 40px;align-items:start;position:relative;z-index:1}
-  h1{font-family:var(--font-serif);font-size:56px;line-height:1.06;font-weight:400;max-width:540px;color:var(--green);letter-spacing:-.4px;text-wrap:balance}
-  .lead{margin:20px 0 28px;color:var(--body-text);font-size:16px;line-height:1.6;max-width:440px}
-  .cta-row{display:flex;gap:14px;margin-bottom:44px}
-  .badges{display:flex;gap:28px;flex-wrap:wrap}
-  .badge{display:flex;gap:10px;max-width:185px;padding:12px 14px;background:rgba(255,255,255,.55);border-radius:var(--radius-md);border:1px solid var(--line)}
-  .badge svg{color:var(--gold);flex-shrink:0;margin-top:2px}
-  .badge b{font-family:var(--font-sans);font-size:12.5px;display:block;color:var(--green);font-weight:600;line-height:1.3}
-  .badge span{font-size:11px;color:var(--muted);display:block;line-height:1.4}
+  h1{font-family:var(--font-serif);font-size:56px;line-height:1.1;font-weight:500;max-width:16ch;color:var(--green);letter-spacing:-0.02em;text-wrap:balance}
+  .hero .lead{margin:18px 0 28px}
+  .cta-row{display:flex;gap:14px;margin-bottom:36px;flex-wrap:wrap}
   .vwords{position:absolute;right:44px;top:80px;text-align:right;font-family:var(--font-serif);letter-spacing:4px;font-size:12.5px;color:rgba(24,34,29,.15);line-height:2.6;text-transform:uppercase;pointer-events:none;font-style:italic}
 
   /* hero card — elevated with refined shadow */
@@ -193,8 +192,10 @@
   .cards4{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:36px}
   .fcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden;transition:transform .35s var(--ease-out),box-shadow .35s var(--ease-out);display:flex;flex-direction:column}
   .fcard:hover{transform:translateY(-6px);box-shadow:var(--shadow-card-hover)}
-  .thumb{height:148px;background-size:cover;background-position:center;position:relative}
-  .thumb::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(13,22,20,.45),transparent 50%)}
+  .thumb{height:190px;background-size:cover;background-position:center;position:relative;isolation:isolate}
+  .thumb::after{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(to top,rgba(13,22,20,.82) 0%,rgba(13,22,20,.2) 48%,transparent 70%);pointer-events:none}
+  .thumb-cap{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:12px 14px 14px;font-family:var(--font-serif);font-style:italic;font-size:15px;line-height:1.35;color:#FBF9F5;text-wrap:balance}
+  .tag{z-index:3}
   .fcard .body{padding:18px 20px 20px;flex:1;display:flex;flex-direction:column}
   .fcard h3{font-family:var(--font-serif);font-weight:400;font-size:20px;line-height:1.2;margin-bottom:6px;color:var(--green)}
   .check{display:flex;gap:8px;align-items:center;font-family:var(--font-sans);font-size:12.5px;color:var(--body-text);margin:7px 0}.check svg{color:var(--accent-emerald);flex-shrink:0}
@@ -218,15 +219,18 @@
   .tag{position:absolute;left:12px;top:12px;font-family:var(--font-sans);font-size:9.5px;letter-spacing:1.2px;text-transform:uppercase;background:rgba(13,22,20,.55);color:var(--inverse);padding:4px 10px;border-radius:var(--radius-sm);font-weight:700;backdrop-filter:blur(4px)}
 
   /* performance section */
-  .perf-section{background:var(--cream);background-image:radial-gradient(rgba(28,35,30,.035) 1px,transparent 0),repeating-linear-gradient(0deg,rgba(28,35,30,.015) 0px,transparent 1px,transparent 4px),repeating-linear-gradient(90deg,rgba(28,35,30,.015) 0px,transparent 1px,transparent 4px);background-size:16px 16px,4px 4px,4px 4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .perf-section{background:transparent;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
   .perf-head{text-align:center;max-width:560px;margin:0 auto 40px}
   .perf-head .eyebrow{margin-bottom:10px}
   .perf-head h2{margin:0 auto 12px}
   .perf-head .lead{margin:0 auto 16px;max-width:440px}
   .perf-head .link{display:inline-block}
   .perf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
-  .pcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:22px 18px 18px;box-shadow:var(--shadow-card);display:flex;flex-direction:column;min-width:0;transition:box-shadow .25s var(--ease-out)}
-  .pcard:hover{box-shadow:var(--shadow-card-hover)}
+  .pcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:22px 18px 18px;box-shadow:var(--shadow-card);display:flex;flex-direction:column;min-width:0;transition:box-shadow .25s var(--ease-out),border-color .25s var(--ease-out);cursor:pointer}
+  .pcard:hover{box-shadow:var(--shadow-card-hover);border-color:rgba(184,144,71,.32)}
+  .pcard .tf,.pcard .chart,.pcard-alloc{cursor:auto}
+  .pcard-go{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;font-weight:600;color:var(--green);background:none;border-left:none;border-right:none;border-bottom:none;width:100%;text-align:left;cursor:pointer;font-family:var(--font-sans)}
+  .pcard-go:hover{color:var(--gold)}
   .pcard-kicker{font-family:var(--font-sans);font-size:9.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:8px}
   .pcard-name{font-family:var(--font-serif);font-size:24px;font-weight:400;color:var(--green);margin:0 0 6px;letter-spacing:-.3px}
   .pcard-tag{font-size:12.5px;color:var(--body-text);line-height:1.5;margin:0 0 14px;min-height:38px}
@@ -267,23 +271,33 @@
   .note{font-family:var(--font-sans);font-size:12.5px;color:var(--muted);line-height:1.6}
 
   /* agents — orbital diagram */
-  .agents-section{background:var(--deep);background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.02) 0px,rgba(255,255,255,.02) 1px,transparent 1px,transparent 14px),repeating-linear-gradient(45deg,rgba(184,144,71,.015) 0px,rgba(184,144,71,.015) 1px,transparent 1px,transparent 14px);background-size:28px 28px;border-top:1px solid rgba(255,255,255,.06)}
+  .agents-section{background:radial-gradient(ellipse 55% 70% at 72% 48%,rgba(184,144,71,.16),transparent 58%),radial-gradient(ellipse 40% 45% at 12% 18%,rgba(16,138,86,.07),transparent 50%),var(--deep);border-top:1px solid rgba(184,144,71,.18);overflow:hidden}
   .agents-section .eyebrow{color:var(--inverse-muted)}
   .agents-section h2,.agents-section .agrid h2{color:var(--inverse)}
-  .agents-section .lead{color:rgba(250,248,245,.82)}
+  .agents-section .lead{color:rgba(250,248,245,.78)}
   .agents-section .btn-dark{background:var(--gold);color:var(--inverse);box-shadow:0 4px 14px rgba(184,144,71,.24)}
   .agents-section .btn-dark:hover{background:var(--gold-hover)}
-  .agrid{display:grid;grid-template-columns:360px 1fr;gap:36px;align-items:center}
+  .agrid{display:grid;grid-template-columns:340px 1fr;gap:40px;align-items:center}
   .mini{font-family:var(--font-sans);font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-bottom:12px;font-weight:700}
-  .diagram{position:relative;height:470px}
-  .node{position:absolute;width:124px;text-align:center;transform:translate(-50%,-50%);cursor:pointer}
-  .node .dot{width:44px;height:44px;border-radius:50%;background:var(--surface);border:1.5px solid var(--gold);display:grid;place-items:center;margin:0 auto 7px;transition:all .3s var(--ease-out);color:var(--gold);font-size:15px;box-shadow:0 2px 8px rgba(13,22,20,.06)}
-  .node b{font-family:var(--font-sans);font-size:12px;display:block;color:var(--green);font-weight:600}
-  .node span{font-family:var(--font-sans);font-size:10px;color:var(--muted);line-height:1.35;display:block}
-  .node:hover .dot,.node.active .dot{transform:scale(1.18);box-shadow:0 8px 20px rgba(184,144,71,.25);background:var(--gold);color:var(--inverse);border-color:var(--gold)}
-  .center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:128px;height:128px;border-radius:50%;background:var(--green);color:var(--inverse);display:grid;place-items:center;text-align:center;font-family:var(--font-serif);font-size:16px;line-height:1.3;box-shadow:0 12px 36px rgba(13,22,20,.3);cursor:pointer;transition:transform .25s var(--ease-out)}
-  .center:hover{transform:translate(-50%,-50%) scale(1.06)}
-  .tagline{position:absolute;right:18px;bottom:18px;text-align:right;font-family:var(--font-serif);font-style:italic;letter-spacing:2.5px;font-size:11px;color:var(--dim);line-height:2;text-transform:uppercase;pointer-events:none}
+  .agent-detail{margin-top:28px;padding:18px 20px;background:rgba(251,249,245,.04);border:1px solid rgba(184,144,71,.28);border-radius:var(--radius-md);min-height:108px}
+  .agent-detail b{display:block;font-family:var(--font-serif);font-size:18px;font-weight:500;color:var(--gold-light);margin-bottom:8px}
+  .agent-detail p{margin:0;font-size:13.5px;line-height:1.6;color:rgba(250,248,245,.82)}
+  .diagram{position:relative;height:500px}
+  .diagram svg{position:absolute;inset:0;width:100%;height:100%}
+  .orbit-spin{transform-origin:230px 230px;animation:orbit-spin 64s linear infinite}
+  .orbit-spin-rev{transform-origin:230px 230px;animation:orbit-spin 92s linear infinite reverse}
+  @keyframes orbit-spin{to{transform:rotate(360deg)}}
+  @keyframes engine-pulse{0%,100%{box-shadow:0 0 0 10px rgba(184,144,71,.08),0 16px 40px rgba(0,0,0,.35)}50%{box-shadow:0 0 0 16px rgba(184,144,71,.14),0 16px 40px rgba(0,0,0,.35)}}
+  .spoke{stroke:rgba(223,200,148,.22);stroke-width:1;transition:stroke .25s var(--ease-out),stroke-width .25s var(--ease-out)}
+  .spoke.on{stroke:var(--gold);stroke-width:1.6}
+  .node{position:absolute;width:128px;text-align:center;transform:translate(-50%,-50%);cursor:pointer;z-index:2}
+  .node .dot{width:46px;height:46px;border-radius:50%;background:rgba(251,249,245,.96);border:1.5px solid var(--gold);display:grid;place-items:center;margin:0 auto 8px;transition:transform .3s var(--ease-out),background .3s var(--ease-out),box-shadow .3s var(--ease-out);color:var(--gold);font-size:14px;font-weight:600}
+  .node b{font-family:var(--font-sans);font-size:12px;display:block;color:var(--inverse);font-weight:600}
+  .node span{font-family:var(--font-sans);font-size:10.5px;color:var(--inverse-muted);line-height:1.4;display:block;margin-top:3px}
+  .node:hover .dot,.node.active .dot{transform:scale(1.12);background:var(--gold);color:var(--inverse);box-shadow:0 0 0 6px rgba(184,144,71,.18)}
+  .center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:132px;height:132px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#2c3c34,var(--green));color:var(--inverse);display:grid;place-items:center;text-align:center;font-family:var(--font-serif);font-size:16px;font-weight:500;line-height:1.25;border:1px solid rgba(184,144,71,.5);cursor:pointer;z-index:3;transition:transform .25s var(--ease-out);animation:engine-pulse 5s var(--ease-in-out) infinite}
+  .center:hover,.center.active{transform:translate(-50%,-50%) scale(1.05);border-color:var(--gold-light)}
+  .tagline{position:absolute;right:8px;bottom:8px;text-align:right;font-family:var(--font-serif);font-style:italic;letter-spacing:2.5px;font-size:11px;color:rgba(163,176,169,.55);line-height:2;text-transform:uppercase;pointer-events:none}
 
   /* research section */
   .rquote{font-family:var(--font-serif);font-size:22px;line-height:1.35;color:var(--green);max-width:280px;text-align:right;font-style:italic}
@@ -368,6 +382,80 @@
   .broker-item b{display:block;margin-bottom:2px;font-size:13px}
   .broker-item span{font-size:10px;color:var(--muted);font-weight:500}
 
+  body.bd-lock{overflow:hidden}
+  .bdrawer{position:fixed;inset:0;z-index:1000;visibility:hidden;pointer-events:none}
+  .bdrawer.open{visibility:visible;pointer-events:auto}
+  .bdrawer-scrim{position:absolute;inset:0;background:rgba(13,22,20,.52);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .35s var(--ease-out)}
+  .bdrawer.open .bdrawer-scrim{opacity:1}
+  .bdrawer-panel{position:absolute;right:0;top:0;bottom:0;width:min(960px,100%);background:var(--cream);background-image:linear-gradient(180deg,rgba(251,249,245,.95),rgba(245,241,234,.96));overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;transform:translateX(100%);transition:transform .42s var(--ease-out);box-shadow:-28px 0 64px -18px rgba(13,22,20,.28);border-left:1px solid var(--line);padding:24px 36px 32px;scrollbar-width:thin;scrollbar-color:rgba(184,144,71,0.35) transparent}
+  .bdrawer-panel::-webkit-scrollbar{width:6px}
+  .bdrawer-panel::-webkit-scrollbar-track{background:transparent}
+  .bdrawer-panel::-webkit-scrollbar-thumb{background:rgba(184,144,71,0.35);border-radius:4px}
+  .bdrawer-panel::-webkit-scrollbar-thumb:hover{background:rgba(184,144,71,0.6)}
+  .bdrawer.open .bdrawer-panel{transform:translateX(0)}
+  .bdrawer-panel:focus,.bdrawer-panel:focus-visible{outline:none}
+  .bdrawer-top-bar{position:sticky;top:-24px;z-index:30;display:flex;justify-content:space-between;align-items:center;background:rgba(251,249,245,0.96);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line);margin:-24px -36px 20px -36px;padding:12px 36px}
+  .bdrawer-top-brand{display:flex;align-items:center;gap:12px}
+  .bd-top-pill{font-family:var(--font-sans);font-size:9.5px;letter-spacing:1px;font-weight:700;text-transform:uppercase;color:var(--gold);background:rgba(184,144,71,0.12);border:1px solid rgba(184,144,71,0.28);padding:3px 9px;border-radius:12px}
+  .bd-top-title{font-family:var(--font-serif);font-size:18px;font-weight:500;color:var(--green)}
+  .bdrawer-close{position:static;float:none;margin:0;width:38px;height:38px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:16px;line-height:1;cursor:pointer;color:var(--muted);font-family:var(--font-sans);transition:all .2s var(--ease-out);flex-shrink:0}
+  .bdrawer-close:hover{color:var(--green);border-color:var(--gold);transform:scale(1.05)}
+  .bd-head{padding:4px 52px 22px 0;border-bottom:1px solid var(--line);margin-bottom:22px}
+  .bd-head h2{font-size:40px;margin:0 0 8px;letter-spacing:-.02em}
+  .bd-tag{font-size:15px;color:var(--green);font-weight:500;margin:0 0 10px}
+  .bd-phil{font-size:15px;line-height:1.65;color:var(--body-text);max-width:52ch;margin:0}
+  .bd-chart-block{margin:0 0 8px}
+  .bd-chart-block .legend{margin:8px 0 10px}
+  .bd-chart-block .chart svg{display:block;height:252px}
+  .bd-metrics{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius-md);overflow:hidden;margin:24px 0}
+  .bd-m{background:var(--surface);padding:18px 20px}
+  .bd-m h4{font-family:var(--font-sans);font-size:10.5px;letter-spacing:.9px;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 8px}
+  .bd-m p{font-family:var(--font-serif);font-size:20px;line-height:1.35;color:var(--green);margin:0;font-variant-numeric:tabular-nums}
+  .bd-m small{display:block;margin-top:8px;font-size:12.5px;line-height:1.5;color:var(--body-text);font-family:var(--font-sans)}
+  .bd-sleeve{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,0.88fr);gap:32px;margin:12px 0 28px;padding-top:8px}
+  .bd-sleeve > div{min-width:0}
+  .bd-sleeve h3{font-family:var(--font-serif);font-size:20px;font-weight:400;color:var(--green);margin:0}
+  .sleeve-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+  .badge-locked{display:inline-flex;align-items:center;gap:5px;font-family:var(--font-sans);font-size:9.5px;font-weight:600;letter-spacing:0.6px;text-transform:uppercase;color:var(--gold);background:rgba(184,144,71,0.12);border:1px solid rgba(184,144,71,0.28);padding:3px 9px;border-radius:20px;white-space:nowrap;flex-shrink:0}
+  .holdings-sub{font-size:12px;line-height:1.5;color:var(--muted);margin-bottom:14px}
+  .bd-row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:9px 0;border-bottom:1px solid var(--line);min-width:0}
+  .bd-row:last-child{border-bottom:none}
+  .bd-row b{font-size:13.5px;font-weight:500;color:var(--green);display:block}
+  .bd-row span{font-size:11.5px;color:var(--muted)}
+  .bd-row i{font-style:normal;font-family:var(--font-mono);font-size:13px;font-variant-numeric:tabular-nums;font-weight:500;color:var(--green);white-space:nowrap}
+  .bd-row-locked{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--radius-sm);background:rgba(251,249,245,0.7);border:1px solid rgba(28,35,30,0.07);margin-bottom:6px;transition:background 0.2s var(--ease-out);min-width:0}
+  .bd-row-locked:hover{background:rgba(255,255,255,0.95)}
+  .bd-row-left{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+  .lock-glyph{font-size:13px;color:var(--gold);opacity:0.9;flex-shrink:0}
+  .masked-text{font-size:13px;font-weight:600;color:var(--green);display:block;letter-spacing:-0.15px;line-height:1.35;white-space:normal;word-break:break-word}
+  .locked-pill{font-family:var(--font-sans);font-size:9.5px;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;color:var(--muted);background:rgba(28,35,30,0.06);padding:3px 8px;border-radius:12px;white-space:nowrap;flex-shrink:0}
+  .unlocked-weight{font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--green);flex-shrink:0}
+  .sleeve-lock-cta{margin-top:14px;padding:14px 16px;background:linear-gradient(135deg,rgba(16,138,86,0.06),rgba(184,144,71,0.08));border:1px solid rgba(184,144,71,0.28);border-radius:var(--radius-md);display:flex;flex-direction:column;gap:10px}
+  .slc-top{display:flex;align-items:flex-start;gap:10px}
+  .slc-icon{font-size:18px;line-height:1;margin-top:2px}
+  .slc-text b{font-size:13px;font-weight:600;color:var(--green);display:block;margin-bottom:3px}
+  .slc-text p{font-size:11.5px;line-height:1.45;color:var(--body-text);margin:0}
+  .btn-sm{padding:9px 16px!important;font-size:12px!important;letter-spacing:0.4px!important;align-self:flex-start}
+  .quality-strip{margin-top:16px;padding:12px 14px;background:var(--cream2);border-radius:var(--radius-sm);border:1px solid var(--line);display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .qs-item b{display:block;font-size:13px;font-weight:600;color:var(--green);font-family:var(--font-mono)}
+  .qs-item span{display:block;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.6px}
+  .bd-srow{display:grid;grid-template-columns:minmax(0,1fr) 72px 42px;align-items:center;gap:10px;margin:8px 0;min-width:0}
+  .bd-srow span{font-size:12px;color:var(--body-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bd-srow b{font-family:var(--font-mono);font-size:12px;font-variant-numeric:tabular-nums;font-weight:600;text-align:right;color:var(--green);padding-right:2px}
+  .bd-next{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:24px 24px 22px;margin-top:8px}
+  .bd-next > h3{font-family:var(--font-serif);font-size:22px;font-weight:400;color:var(--green);margin:0 0 6px}
+  .bd-next > p{font-size:13.5px;color:var(--body-text);margin:0 0 20px}
+  .bd-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:22px}
+  .bd-step{min-width:0}
+  .bd-num{font-family:var(--font-serif);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:500;margin-bottom:8px}
+  .bd-step h4{font-family:var(--font-sans);font-size:14px;font-weight:600;color:var(--green);margin:0 0 6px}
+  .bd-step p{font-size:12.5px;line-height:1.55;color:var(--body-text);margin:0}
+  .bd-price{font-variant-numeric:tabular-nums;color:var(--green);font-weight:600}
+  .bd-foot{position:sticky;bottom:0;padding:18px 0 4px;background:linear-gradient(180deg,rgba(251,249,245,0),var(--cream) 28%)}
+  .bd-foot .btn{width:100%;padding:14px 24px}
+  .bd-note{margin:10px 0 0;font-size:11.5px;line-height:1.5;color:var(--muted);text-align:center}
+  .bd-brokers{margin:0 0 8px}
+
   .fcol a{font-family:var(--font-sans);font-size:13px;line-height:2.1;color:var(--inverse-muted);transition:color .2s var(--ease-out),transform .2s var(--ease-out);display:block}
   .fcol a:hover{color:var(--inverse);transform:translateX(3px)}
 
@@ -380,6 +468,7 @@
   @media(max-width:1024px){
     .hero-in{grid-template-columns:1fr;gap:36px}
     .perf-grid{grid-template-columns:1fr;max-width:560px;margin:0 auto}
+    .bd-steps{grid-template-columns:1fr}
     .agrid{grid-template-columns:1fr}
     .tgrid{grid-template-columns:1fr;gap:44px}
     .fgrid{grid-template-columns:1fr}
@@ -393,7 +482,46 @@
     .diagram{height:360px}
   }
 
+  @media(max-width:768px){
+    body{background-size:auto,360px}
+    .hero-mandala-tr{right:-120px;top:-60px}
+    .hero-mandala-tr svg{width:320px;height:320px}
+    .hero-arch-frieze{height:160px}
+    .hero-arch-frieze svg{height:160px}
+    .footer-mandala-tr{right:-120px;top:-80px}
+    .footer-mandala-tr svg{width:280px;height:280px}
+    .footer-arch-frieze{height:150px}
+    .footer-arch-frieze svg{height:150px}
+    .basket-tabs{grid-template-columns:repeat(3,1fr)}
+    .basket-tab{padding:10px 4px 8px}
+    .basket-tab span{font-size:11px}
+    .basket-tab small{font-size:8.5px}
+    .basket-content{padding:16px}
+    .basket-name{font-size:19px}
+    .basket-metrics{gap:6px;padding:10px}
+    .basket-metric b{font-size:18px}
+    .stats-in{gap:28px;justify-content:space-between}
+    .perf-grid{max-width:100%}
+    .diagram{height:320px}
+    .bd-sleeve{grid-template-columns:1fr;gap:24px}
+    .fgridcols{grid-template-columns:repeat(2,1fr)}
+    .cta{min-height:360px}
+    .cta h2{font-size:36px}
+    .cta .inner{padding:48px 20px}
+    .mtn{height:140px}
+    .cta-tag{left:24px;bottom:18px;font-size:9.5px}
+    .cta .eyebrow{left:24px;top:18px}
+    .bigquote{font-size:24px}
+    .stat b{font-size:24px}
+    .node{width:100px}
+    .node .dot{width:38px;height:38px;font-size:12px}
+    .node b{font-size:11px}
+    .node span{font-size:9.5px}
+    .center{width:110px;height:110px;font-size:14px}
+  }
+
   @media(max-width:640px){
+    body{background-size:auto,280px}
     .wrap{padding:0 20px}
     .section{padding:64px 0}
     .cards3,.cards4,.mini-cards{grid-template-columns:1fr}
@@ -406,6 +534,173 @@
     .badges{flex-direction:column;gap:12px}
     .broker-row{grid-template-columns:repeat(2,1fr)}
     .fbottom{flex-direction:column}
+    h1{font-size:40px}
+    .bdrawer-panel{padding:24px 20px 36px;width:100%}
+    .bd-head h2{font-size:30px}
+    .bd-metrics,.bd-sleeve,.bd-steps{grid-template-columns:1fr}
+    .bd-chart-block .chart svg{height:200px}
+    .hero-mandala-tr{opacity:0.18;right:-140px;top:-80px}
+    .hero-arch-frieze{height:120px;opacity:0.28}
+    .footer-mandala-tr{opacity:0.22}
+    .footer-arch-frieze{height:110px;opacity:0.28}
+    .stats-in{gap:20px}
+    .diagram{height:420px}
+    .node{width:90px}
+    .node .dot{width:34px;height:34px;font-size:11px}
+    .node b{font-size:10.5px}
+    .node span{font-size:9px}
+    .center{width:96px;height:96px;font-size:13px}
+    .basket-content{padding:14px}
+    .basket-name{font-size:18px}
+    .basket-metrics{padding:8px 10px;gap:4px}
+    .basket-metric b{font-size:16px}
+    .basket-metric span{font-size:8.5px}
+    .basket-benchmark{font-size:10px}
+    .basket-meta-row{gap:8px;font-size:9.5px}
+    .pcard{padding:16px 14px 14px}
+    .pcard-name{font-size:20px}
+    .pcard .chart svg{height:160px}
+    .cta{min-height:320px}
+    .cta h2{font-size:30px}
+    .cta p{font-size:14px;max-width:320px}
+    .cta .eyebrow{left:20px;top:18px;font-size:9.5px}
+    .cta-tag{left:20px;bottom:16px;font-size:9.5px}
+    .mtn{height:110px}
+    .modal{padding:12px}
+    .modal-box{padding:24px 18px}
+    .modal-close{right:12px;top:12px}
+    .broker-row{grid-template-columns:repeat(2,1fr)}
+    .bdrawer-panel{padding:20px 16px 28px}
+    .bdrawer-top-bar{margin:-20px -16px 16px -16px;padding:10px 16px}
+    .bd-head{padding:2px 0 16px 0}
+    .nav-in{padding:12px 20px}
+    .nav-right{gap:8px}
+    .btn{padding:9px 16px;font-size:12px}
+    .btn-gold{padding:12px 24px;font-size:13px}
+    .quality-strip{grid-template-columns:1fr}
+    .perf-head{margin:0 auto 28px}
+  }
+
+  @media(max-width:480px){
+    body{background-size:auto,220px}
+    .wrap{padding:0 16px}
+    .section{padding:52px 0}
+    h1{font-size:32px}
+    h2{font-size:24px}
+    .hero-in{padding:32px 0 22px;gap:28px}
+    .hero-mandala-tr{opacity:0.12;right:-160px;top:-100px}
+    .hero-arch-frieze{height:90px;opacity:0.2}
+    .footer-mandala-tr{opacity:0.16}
+    .footer-arch-frieze{height:80px;opacity:0.2}
+    .basket-tab span{font-size:10px}
+    .basket-tab small{font-size:8px}
+    .basket-content{padding:12px}
+    .basket-name{font-size:16px}
+    .basket-tagline{font-size:11px}
+    .basket-metrics{padding:8px;gap:2px}
+    .basket-metric b{font-size:15px}
+    .basket-metric span{font-size:8px}
+    .basket-benchmark{flex-direction:column;gap:2px;font-size:10px}
+    .basket-meta-row{gap:6px;font-size:9px}
+    .drawer-bar-label{min-width:80px;font-size:11px}
+    .stats-in{gap:16px;padding:20px 0}
+    .stats-in .lbl{max-width:80px;font-size:9px}
+    .stat b{font-size:20px}
+    .stat span{font-size:10px}
+    .perf-head .lead{font-size:14px}
+    .perf-grid{gap:14px}
+    .pcard{padding:14px 12px 12px}
+    .pcard-name{font-size:18px}
+    .pcard-tag{font-size:11px}
+    .pcard .chart svg{height:140px}
+    .pcard-metrics{padding:10px 8px;gap:6px}
+    .pem b{font-size:16px}
+    .pcard-kicker{font-size:8.5px}
+    .cards3,.cards4{margin-top:28px;gap:16px}
+    .fcard .body{padding:14px 16px 16px}
+    .fcard h3{font-size:17px}
+    .thumb{height:150px}
+    .thumb-cap{font-size:13px}
+    .diagram{height:380px}
+    .node{width:80px}
+    .node .dot{width:30px;height:30px;font-size:10px;margin:0 auto 6px}
+    .node b{font-size:10px}
+    .node span{font-size:8px}
+    .center{width:84px;height:84px;font-size:12px}
+    .agrid{gap:28px}
+    .tgrid{gap:32px}
+    .bigquote{font-size:22px}
+    .bigquote::before{font-size:40px}
+    .rating .num{font-size:44px}
+    .rating .den{font-size:16px}
+    .stars{font-size:14px}
+    .mini-cards{gap:14px}
+    .mc{padding:14px 16px}
+    .mc p{font-size:12px;margin-bottom:12px}
+    .fgrid{gap:32px}
+    .fgridcols{grid-template-columns:1fr 1fr;gap:20px}
+    .fcol h4{font-size:9px;margin-bottom:10px}
+    .footer a,.fcol a{font-size:11px;line-height:1.9}
+    .fbrand b{font-size:18px}
+    .cta{min-height:280px}
+    .cta h2{font-size:26px}
+    .cta p{font-size:13px;max-width:280px;margin:14px auto 22px}
+    .cta .inner{padding:40px 16px}
+    .cta-tag{left:16px;bottom:14px;font-size:9px}
+    .cta .eyebrow{left:16px;top:14px;font-size:9px}
+    .mtn{height:90px}
+    .btn-gold{padding:11px 22px;font-size:12px}
+    .modal-box{padding:20px 14px;max-width:100%}
+    .modal-box h2{font-size:22px}
+    .broker-row{gap:6px}
+    .broker-item{padding:10px 6px;font-size:10px}
+    .broker-item b{font-size:11px}
+    .broker-item span{font-size:8.5px}
+    .bd-head h2{font-size:24px}
+    .bd-tag{font-size:13px}
+    .bd-phil{font-size:13px}
+    .bd-m{padding:14px 16px}
+    .bd-m p{font-size:17px}
+    .bd-srow{grid-template-columns:minmax(0,1fr) 56px 36px;gap:6px}
+    .bd-next{padding:18px}
+    .bd-next>h3{font-size:18px}
+    .bd-step h4{font-size:13px}
+    .bdrawer-panel{padding:16px 14px 24px;width:100%}
+    .bdrawer-top-bar{margin:-16px -14px 14px -14px;padding:8px 14px}
+    .bdrawer-close{width:32px;height:32px;font-size:14px}
+    .bd-top-title{font-size:16px}
+    .nav-in{padding:10px 16px}
+    .brand b{font-size:18px}
+    .brand small{font-size:6.5px}
+    .btn{padding:8px 14px;font-size:11.5px}
+    .nav-right{gap:6px}
+    input,select{padding:9px 10px;font-size:12px}
+    label{font-size:9.5px}
+    .toggle button{padding:7px 4px;font-size:11px}
+    .tabs{gap:16px}
+    .tabs button{font-size:11.5px}
+    .q{padding:14px 16px;font-size:13px}
+    .ans{padding:0 16px;font-size:12.5px}
+    .item.open .ans{padding:0 16px 16px}
+    .pillar{height:140px;margin-top:24px}
+    .rquote{font-size:17px;max-width:240px}
+    .cagr b{font-size:26px}
+    .cagr span{font-size:9.5px}
+    .desc{font-size:12px}
+    .meta{font-size:10.5px}
+    .bd-chart-block .chart svg{height:160px}
+    .quality-strip{padding:10px;gap:8px}
+    .qs-item b{font-size:11px}
+    .perf-foot{font-size:10px;margin:16px auto 0}
+    .engine-note{font-size:10px}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    .reveal{opacity:1;transform:none;transition:none}
+    .fcard:hover,.pcard:hover{transform:none}
+    .orbit-spin,.orbit-spin-rev,.center{animation:none}
+    .bdrawer-panel,.bdrawer-scrim{transition:none}
   }
 </style>
 </head>
@@ -503,26 +798,11 @@
   <div class="vwords">Discipline<br>Compounds<br>Freedom</div>
   <div class="wrap hero-in">
     <div>
-      <div class="eyebrow reveal">01 / Hero</div>
-      <h1 class="serif reveal reveal-delay-1">Sovereign wealth, engineered by quant intelligence.</h1>
-      <p class="lead reveal reveal-delay-2">Multi-agent investing. Your Demat account. Institutional discipline.</p>
+      <h1 class="serif reveal reveal-delay-1">Wealth that remains yours.</h1>
+      <p class="lead reveal reveal-delay-2">Your shares stay in your Demat. We publish SEBI RA research and rebalance on a schedule.</p>
       <div class="cta-row reveal reveal-delay-3">
-        <button class="btn btn-dark" onclick="openPortfolioModal()">Build My Portfolio →</button>
-        <a href="#why" class="btn btn-ghost">See How It Works</a>
-      </div>
-      <div class="badges reveal reveal-delay-3">
-        <div class="badge">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/></svg>
-          <div><b>Your assets stay in your Demat</b><span>You remain in control</span></div>
-        </div>
-        <div class="badge">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><path d="M5 8v2a7 7 0 007 7 7 7 0 007-7V8"/></svg>
-          <div><b>Multi-Agent Quant Engine</b><span>Diverse assets, better outcomes</span></div>
-        </div>
-        <div class="badge">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l8 3v5c0 5-3 8-8 10-5-2-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
-          <div><b>SEBI Registered RA</b><span>Transparent, Compliant, Trusted</span></div>
-        </div>
+        <a href="#performance" class="btn btn-dark">See performance</a>
+        <button class="btn btn-ghost" onclick="openPortfolioModal()">Get started</button>
       </div>
     </div>
     
@@ -597,13 +877,12 @@
 <!-- 02 WHY -->
 <section class="section" id="why">
   <div class="wrap">
-    <div class="eyebrow reveal">02 / Why Sapt Alpha</div>
     <h2 class="serif reveal reveal-delay-1">Your capital. Greater protection. Smarter outcomes.</h2>
-    <p class="lead reveal reveal-delay-1">Sapt Alpha combines advanced quantitative intelligence with institutional discipline, while ensuring you retain full ownership of your assets.</p>
+    <p class="lead reveal reveal-delay-1">Quantitative research with institutional discipline — while you keep full ownership of your assets.</p>
     <div class="reveal reveal-delay-2"><a href="#solutions" class="link">Learn more about our approach →</a></div>
     <div class="cards3">
       <div class="fcard reveal reveal-delay-1">
-        <div class="thumb" style="background:url('/static/images/shield_stone_sculpture.jpg') center/cover no-repeat, linear-gradient(135deg,#5b7a63,#9fb49a)"></div>
+        <div class="thumb" style="background:url('/static/images/story_custody.jpg?v=3') center/cover no-repeat, linear-gradient(135deg,#5b7a63,#9fb49a)"><span class="thumb-cap">Your Demat. Your name on the shares.</span></div>
         <div class="body">
           <h3>Your Assets Stay Yours</h3>
           <p class="meta">Invest through your own Demat account.</p>
@@ -613,7 +892,7 @@
         </div>
       </div>
       <div class="fcard">
-        <div class="thumb" style="background:url('/static/images/quant_neural_lattice.jpg') center/cover no-repeat, linear-gradient(135deg,#4a5f52,#c7b48a)"></div>
+        <div class="thumb" style="background:url('/static/images/story_engine.jpg?v=3') center/cover no-repeat, linear-gradient(135deg,#4a5f52,#c7b48a)"><span class="thumb-cap">Six agents. One coordinated book.</span></div>
         <div class="body">
           <h3>Multi-Agent Quant Intelligence</h3>
           <p class="meta">Multiple specialised AI models working together.</p>
@@ -624,7 +903,7 @@
         </div>
       </div>
       <div class="fcard">
-        <div class="thumb" style="background:url('/static/images/indian_stone_arch.jpg') center/cover no-repeat, linear-gradient(135deg,#8aa391,#d6e0d2)"></div>
+        <div class="thumb" style="background:url('/static/images/story_risk.jpg?v=3') center/cover no-repeat, linear-gradient(135deg,#8aa391,#d6e0d2)"><span class="thumb-cap">Limits first. Then the return.</span></div>
         <div class="body">
           <h3>Institutional-Grade Risk Management</h3>
           <p class="meta">Rules-based, transparent and disciplined processes.</p>
@@ -642,9 +921,8 @@
 <section class="section perf-section" id="performance">
   <div class="wrap">
     <header class="perf-head">
-      <div class="eyebrow reveal">03 / Performance</div>
       <h2 class="serif reveal reveal-delay-1">Performance that speaks with discipline.</h2>
-      <p class="lead reveal reveal-delay-1">Consistent. Transparent. Risk-adjusted.</p>
+      <p class="lead reveal reveal-delay-1">Each basket versus Nifty 50 and Nifty 500. Switch 1Y, 3Y, or 5Y. Hover for daily returns.</p>
       <span class="link reveal reveal-delay-2" onclick="openPortfolioModal()">View performance methodology →</span>
     </header>
     <div class="perf-grid" id="perf-grid"></div>
@@ -655,7 +933,7 @@
 <!-- 04 SOLUTIONS -->
 <section class="section" id="solutions">
   <div class="wrap">
-    <div class="eyebrow reveal">04 / Investment Solutions</div>
+      <div class="eyebrow reveal">Solutions</div>
     <div class="top">
       <div>
         <h2 class="serif reveal reveal-delay-1">Designed for every investor.</h2>
@@ -667,7 +945,7 @@
     </div>
     <div class="cards4">
       <div class="fcard reveal reveal-delay-1">
-        <div class="thumb" style="background:url('/static/images/leaf_core_equity.jpg') center/cover no-repeat, linear-gradient(135deg,#4a5f52,#8aa391)"></div>
+        <div class="thumb" style="background:url('/static/images/story_mumbai.jpg?v=3') center/cover no-repeat, linear-gradient(135deg,#4a5f52,#8aa391)"><span class="thumb-cap">India’s listed compounders.</span></div>
         <div class="body">
           <h3>Core Equity Strategy</h3>
           <div class="meta">Equity | Moderate Risk</div>
@@ -677,7 +955,7 @@
         </div>
       </div>
       <div class="fcard">
-        <div class="thumb" style="background:url('/static/images/sandstone_curve.jpg') center/cover no-repeat, linear-gradient(135deg,#6b7d68,#cdd3c0)"></div>
+        <div class="thumb" style="background:url('/static/images/story_balanced.jpg?v=3') center/cover no-repeat, linear-gradient(135deg,#6b7d68,#cdd3c0)"><span class="thumb-cap">Equity and cash, in balance.</span></div>
         <div class="body">
           <h3>Balanced Advantage</h3>
           <div class="meta">Hybrid | Moderate Risk</div>
@@ -687,7 +965,7 @@
         </div>
       </div>
       <div class="fcard">
-        <div class="thumb" style="background:url('/static/images/india_jali_carving.jpg') center/cover no-repeat, linear-gradient(135deg,#b89b6e,#e0d2b2)"></div>
+        <div class="thumb" style="background:url('/static/images/story_india.jpg?v=3') center/cover no-repeat, linear-gradient(135deg,#b89b6e,#e0d2b2)"><span class="thumb-cap">India’s growth, in your Demat.</span></div>
         <div class="body">
           <h3>India Opportunities</h3>
           <div class="meta">Equity | High Risk</div>
@@ -697,13 +975,13 @@
         </div>
       </div>
       <div class="fcard">
-        <div class="thumb" style="background:url('/static/images/global_portal.jpg') center/cover no-repeat, linear-gradient(135deg,#5b7a63,#aebfa6)"></div>
+        <div class="thumb" style="background:url('/static/images/story_global.jpg?v=3') center/cover no-repeat, linear-gradient(135deg,#5b7a63,#aebfa6)"><span class="thumb-cap">Multi-manager alpha, zero commission bias.</span></div>
         <div class="body">
-          <h3>Global Select</h3>
-          <div class="meta">Global | Moderate Risk</div>
-          <div class="cagr"><b>11.6%</b><span>CAGR (5Y)</span></div>
-          <p class="desc">Access global opportunities with local expertise.</p>
-          <span class="link" onclick="openPortfolioModal('Global Select')">Explore strategy →</span>
+          <h3>Mutual Fund Core &amp; Satellite</h3>
+          <div class="meta">Multi-Asset | Balanced Growth</div>
+          <div class="cagr"><b>15.0%</b><span>CAGR (6.7Y)</span></div>
+          <p class="desc">Institutional multi-cap core paired with small-cap alpha, gold, and infrastructure yield.</p>
+          <span class="link" onclick="openPortfolioModal('Mutual Fund Core &amp; Satellite')">Explore strategy →</span>
         </div>
       </div>
     </div>
@@ -715,31 +993,40 @@
 <section class="section agents-section" id="agents">
   <div class="wrap agrid">
     <div>
-      <div class="eyebrow reveal">05 / Multi-Agent Intelligence</div>
+      <div class="eyebrow reveal">How it works</div>
       <div class="mini reveal reveal-delay-1">The Sapt Alpha Engine</div>
-      <h2 class="serif reveal reveal-delay-1">Many specialized agents. One coordinated portfolio.</h2>
-      <p class="lead reveal reveal-delay-2">Our multi-agent system brings together specialized AI models to research, allocate, manage risk, and execute — working in harmony for better outcomes.</p>
-      <div class="reveal reveal-delay-3"><button class="btn btn-dark" onclick="openPortfolioModal()">Learn more →</button></div>
-      <div id="agent-detail-card" style="margin-top:20px;padding:14px;background:#fff;border-radius:10px;border:1px solid #ece8da;font-size:12px;line-height:1.5;display:none"></div>
+      <h2 class="serif reveal reveal-delay-1">Six specialists. One engine.</h2>
+      <p class="lead reveal reveal-delay-2">Each agent has one job. The engine coordinates them. You approve every order in your own Demat.</p>
+      <div id="agent-detail-card" class="agent-detail reveal reveal-delay-2"></div>
     </div>
     <div class="diagram reveal reveal-delay-2">
-      <svg width="100%" height="460" viewBox="0 0 460 460" style="position:absolute;inset:0">
-        <g stroke="#c9c3ad" stroke-width="1.2" fill="none">
-          <line x1="230" y1="230" x2="230" y2="70"/>
-          <line x1="230" y1="230" x2="390" y2="150"/>
-          <line x1="230" y1="230" x2="390" y2="310"/>
-          <line x1="230" y1="230" x2="230" y2="390"/>
-          <line x1="230" y1="230" x2="70" y2="310"/>
-          <line x1="230" y1="230" x2="70" y2="150"/>
+      <svg viewBox="0 0 460 460" aria-hidden="true">
+        <g class="orbit-spin" fill="none" stroke="#B89047" stroke-opacity=".22">
+          <circle cx="230" cy="230" r="168" stroke-dasharray="3 7"/>
+        </g>
+        <g class="orbit-spin-rev" fill="none" stroke="#DFC894" stroke-opacity=".16">
+          <circle cx="230" cy="230" r="118" stroke-dasharray="1 5"/>
+        </g>
+        <circle cx="230" cy="230" r="78" fill="none" stroke="rgba(184,144,71,.35)" stroke-width="1"/>
+        <g fill="none" stroke="#B89047" stroke-opacity=".28" stroke-width=".8">
+          <circle cx="230" cy="230" r="88"/>
+        </g>
+        <g id="agent-spokes">
+          <line class="spoke on" data-spoke="research" x1="230" y1="230" x2="230" y2="70"/>
+          <line class="spoke" data-spoke="risk" x1="230" y1="230" x2="390" y2="150"/>
+          <line class="spoke" data-spoke="allocation" x1="230" y1="230" x2="390" y2="310"/>
+          <line class="spoke" data-spoke="execution" x1="230" y1="230" x2="230" y2="390"/>
+          <line class="spoke" data-spoke="tax" x1="230" y1="230" x2="70" y2="310"/>
+          <line class="spoke" data-spoke="monitoring" x1="230" y1="230" x2="70" y2="150"/>
         </g>
       </svg>
-      <div class="center" onclick="showAgentInfo('engine')">AI<br>Investment<br>Engine</div>
-      <div class="node" style="left:50%;top:15%" onclick="showAgentInfo('research')"><div class="dot">◎</div><b>Research Agent</b><span>Analyses markets, sectors and companies</span></div>
-      <div class="node" style="left:85%;top:33%" onclick="showAgentInfo('risk')"><div class="dot">⚠</div><b>Risk Agent</b><span>Monitors exposure and volatility</span></div>
-      <div class="node" style="left:85%;top:67%" onclick="showAgentInfo('allocation')"><div class="dot">▦</div><b>Allocation Agent</b><span>Builds optimal portfolios</span></div>
-      <div class="node" style="left:50%;top:85%" onclick="showAgentInfo('execution')"><div class="dot">⚙</div><b>Execution Agent</b><span>Implements through your Demat</span></div>
-      <div class="node" style="left:15%;top:67%" onclick="showAgentInfo('tax')"><div class="dot">%</div><b>Tax Agent</b><span>Optimises for tax efficiency</span></div>
-      <div class="node" style="left:15%;top:33%" onclick="showAgentInfo('monitoring')"><div class="dot">◷</div><b>Monitoring Agent</b><span>Tracks performance and adapts</span></div>
+      <div class="center" data-agent="engine" onclick="showAgentInfo('engine')">Sapt<br>Engine</div>
+      <div class="node active" data-agent="research" style="left:50%;top:15%" onclick="showAgentInfo('research')"><div class="dot">R</div><b>Research</b><span>Markets and companies</span></div>
+      <div class="node" data-agent="risk" style="left:85%;top:33%" onclick="showAgentInfo('risk')"><div class="dot">V</div><b>Risk</b><span>Exposure and drawdown</span></div>
+      <div class="node" data-agent="allocation" style="left:85%;top:67%" onclick="showAgentInfo('allocation')"><div class="dot">A</div><b>Allocation</b><span>Builds the weights</span></div>
+      <div class="node" data-agent="execution" style="left:50%;top:85%" onclick="showAgentInfo('execution')"><div class="dot">E</div><b>Execution</b><span>Your Demat, your order</span></div>
+      <div class="node" data-agent="tax" style="left:15%;top:67%" onclick="showAgentInfo('tax')"><div class="dot">T</div><b>Tax</b><span>Harvests and holds</span></div>
+      <div class="node" data-agent="monitoring" style="left:15%;top:33%" onclick="showAgentInfo('monitoring')"><div class="dot">M</div><b>Monitoring</b><span>Watches and adapts</span></div>
       <div class="tagline">Discipline<br>Intelligence<br>Better Outcomes</div>
     </div>
   </div>
@@ -748,7 +1035,7 @@
 <!-- 06 RESEARCH -->
 <section class="section" id="research">
   <div class="wrap">
-    <div class="eyebrow reveal">06 / Research &amp; Insights</div>
+      <div class="eyebrow reveal">Research</div>
     <div class="top reveal reveal-delay-1" style="align-items:flex-start">
       <div>
         <h2 class="serif">Ideas for a brighter tomorrow.</h2>
@@ -762,8 +1049,9 @@
     </div>
     <div class="cards4 reveal reveal-delay-2" style="margin-top:0">
       <div class="fcard">
-        <div class="thumb" style="background:url('/static/images/research_mountains.jpg') center/cover no-repeat, linear-gradient(135deg,#5b7a63,#9fb49a);position:relative">
+        <div class="thumb" style="background:url('/static/images/story_manufacturing.jpg?v=3') center/cover no-repeat, linear-gradient(135deg,#5b7a63,#9fb49a)">
           <span class="tag">Macro Outlook</span>
+          <span class="thumb-cap">India’s manufacturing decade.</span>
         </div>
         <div class="body">
           <h3 style="font-size:16px;line-height:1.3">India's Next Decade: The Manufacturing Opportunity</h3>
@@ -771,8 +1059,9 @@
         </div>
       </div>
       <div class="fcard">
-        <div class="thumb" style="background:url('/static/images/research_courtyard.jpg') center/cover no-repeat, linear-gradient(135deg,#8a8f7c,#d0d3bf);position:relative">
+        <div class="thumb" style="background:url('/static/images/story_quality.jpg?v=3') center/cover no-repeat, linear-gradient(135deg,#8a8f7c,#d0d3bf)">
           <span class="tag">Investing</span>
+          <span class="thumb-cap">Quality businesses, held for years.</span>
         </div>
         <div class="body">
           <h3 style="font-size:16px;line-height:1.3">Why Quality Compounds in Uncertain Markets</h3>
@@ -780,8 +1069,9 @@
         </div>
       </div>
       <div class="fcard">
-        <div class="thumb" style="background:url('/static/images/leaf_core_equity.jpg') center/cover no-repeat, linear-gradient(135deg,#4a6350,#86a287);position:relative">
+        <div class="thumb" style="background:url('/static/images/story_tax.jpg?v=3') center/cover no-repeat, linear-gradient(135deg,#4a6350,#86a287)">
           <span class="tag">Tax &amp; Wealth</span>
+          <span class="thumb-cap">Keep more of what you earn.</span>
         </div>
         <div class="body">
           <h3 style="font-size:16px;line-height:1.3">A Practical Guide to Tax-Efficient Investing</h3>
@@ -789,8 +1079,9 @@
         </div>
       </div>
       <div class="fcard">
-        <div class="thumb" style="background:url('/static/images/research_bridge_arch.jpg') center/cover no-repeat, linear-gradient(135deg,#6b7d68,#c7cdb6);position:relative">
+        <div class="thumb" style="background:url('/static/images/story_diversify.jpg?v=3') center/cover no-repeat, linear-gradient(135deg,#6b7d68,#c7cdb6)">
           <span class="tag">Perspective</span>
+          <span class="thumb-cap">More than one market, one name.</span>
         </div>
         <div class="body">
           <h3 style="font-size:16px;line-height:1.3">The New Age of Diversification</h3>
@@ -805,7 +1096,7 @@
 <!-- 07 TESTIMONIALS -->
 <section class="section testimonial-section" id="testimonials">
   <div class="wrap">
-    <div class="eyebrow reveal">07 / Trusted by Investors</div>
+      <div class="eyebrow reveal">Trusted by investors</div>
     <div class="tgrid">
       <div>
         <p class="bigquote reveal reveal-delay-1" id="main-quote">Sapt Alpha brings institutional-grade discipline while allowing me to retain full control of my assets.</p>
@@ -845,7 +1136,7 @@
 <section class="section" id="faq">
   <div class="wrap fgrid">
     <div>
-      <div class="eyebrow reveal">08 / Frequently Asked Questions</div>
+      <div class="eyebrow reveal">Questions</div>
       <h2 class="serif reveal reveal-delay-1">Common questions. Clear answers.</h2>
       <p class="lead reveal reveal-delay-1">Everything you need to know about investing with Sapt Alpha.</p>
       <p class="reveal reveal-delay-2" style="font-size:13px;color:var(--muted)">Still have a question?<br><a href="mailto:contact@saptalpha.com" class="link">Contact our support team →</a></p>
@@ -882,7 +1173,7 @@
 
 <!-- 09 CTA -->
 <section class="cta" id="cta">
-  <div class="eyebrow" style="position:absolute;left:32px;top:24px;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#5a5440;font-weight:600">09 / Final CTA</div>
+  <div class="eyebrow" style="position:absolute;left:32px;top:24px;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#5a5440;font-weight:600">Next step</div>
   <div class="mtn"></div>
   <div class="inner">
     <h2 class="serif reveal reveal-delay-1">What kind of wealth<br>are we engineering?</h2>
@@ -957,7 +1248,7 @@
   </div>
 
   <div class="wrap" style="padding:56px 32px 24px">
-    <div class="eyebrow" style="color:#8ba08f">10 / Footer</div>
+    <div class="eyebrow" style="color:#8ba08f">Sapt Alpha</div>
     <div class="fgridcols">
       <div class="fbrand">
         <div class="brand-stacked">
@@ -994,39 +1285,154 @@
   </div>
 </footer>
 
-<!-- Portfolio Reveal Modal -->
-<div class="modal" id="pmodal">
-  <div class="modal-box">
-    <button class="modal-close" onclick="closePortfolioModal()">×</button>
-    <div class="eyebrow" style="margin-bottom:6px;color:var(--gold)">QUANT ARCHITECT MANDATE</div>
-    <h3 class="serif" id="modal-title" style="font-size:26px;color:var(--green);margin-bottom:6px">Sapt CORE Mandate</h3>
-    <p style="font-size:13px;color:var(--muted);margin-bottom:16px" id="modal-desc">Goal: Retirement in 15 years with ₹5 Cr corpus</p>
-    
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:var(--cream2);padding:14px;border-radius:10px;margin-bottom:18px">
-      <div><span style="font-size:10px;color:var(--muted);text-transform:uppercase">Target CAGR</span><b style="display:block;font-size:18px;color:var(--green)" class="serif" id="modal-cagr">14.8% - 17.2%</b></div>
-      <div><span style="font-size:10px;color:var(--muted);text-transform:uppercase">Sharpe Ratio</span><b style="display:block;font-size:18px;color:var(--ink)" class="serif">1.84</b></div>
-      <div><span style="font-size:10px;color:var(--muted);text-transform:uppercase">Max Drawdown</span><b style="display:block;font-size:18px;color:#c2410c" class="serif">-11.2%</b></div>
+<!-- Basket decision drawer -->
+<div class="bdrawer" id="bdrawer" role="dialog" aria-modal="true" aria-labelledby="bd-name" aria-hidden="true">
+  <div class="bdrawer-scrim" onclick="closeBasketDrawer()"></div>
+  <div class="bdrawer-panel" id="bdrawer-panel" tabindex="-1">
+    <div class="bdrawer-top-bar">
+      <div class="bdrawer-top-brand">
+        <span class="bd-top-pill" id="bd-top-pill">SEBI RA MODEL BASKET</span>
+        <span class="bd-top-title" id="bd-top-title">Sapt CORE</span>
+      </div>
+      <button class="bdrawer-close" type="button" onclick="closeBasketDrawer()" aria-label="Close">✕</button>
+    </div>
+    <header class="bd-head">
+      <h2 class="serif" id="bd-name">Sapt CORE</h2>
+      <p class="bd-tag" id="bd-tag">Structural Growth &amp; Quality Compounders</p>
+      <p class="bd-phil" id="bd-phil"></p>
+    </header>
+
+    <div class="bd-chart-block">
+      <div class="tf tf-windows" id="bd-windows">
+        <button type="button" data-window="1Y">1Y</button>
+        <button type="button" data-window="3Y">3Y</button>
+        <button type="button" data-window="5Y" class="active">5Y</button>
+      </div>
+      <div class="legend pcard-legend">
+        <span><i class="sw" style="background:#108A56"></i><span id="bd-leg-name">CORE</span></span>
+        <span><i class="sw" style="background:#78857E"></i>Nifty 50 TRI</span>
+        <span><i class="sw" style="background:#A3B0A9"></i>Nifty 500</span>
+      </div>
+      <div class="chart" id="chart-drawer" tabindex="0" aria-label="Basket backtest. Hover or use arrow keys.">
+        <svg viewBox="0 0 720 280" width="100%" height="252" id="svg-drawer">
+          <g stroke="rgba(28,35,30,.07)" stroke-width="1">
+            <line x1="48" y1="28" x2="704" y2="28"/>
+            <line x1="48" y1="88" x2="704" y2="88"/>
+            <line x1="48" y1="148" x2="704" y2="148"/>
+            <line x1="48" y1="208" x2="704" y2="208"/>
+            <line x1="48" y1="236" x2="704" y2="236"/>
+          </g>
+          <g id="axis-drawer" fill="var(--dim)" font-family="var(--font-sans)" font-size="11"></g>
+          <path id="line-n500-drawer" d="" fill="none" stroke="#A3B0A9" stroke-width="2" stroke-dasharray="2 3" stroke-linecap="round"/>
+          <path id="line-n50-drawer" d="" fill="none" stroke="#78857E" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round"/>
+          <path id="line-b-drawer" d="" fill="none" stroke="#108A56" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <g id="marks-drawer" stroke="#B89047" stroke-width="1" opacity="0.5"></g>
+          <g id="hover-drawer" opacity="0">
+            <line id="hx-drawer" x1="48" y1="20" x2="48" y2="236" stroke="rgba(28,35,30,.28)" stroke-width="1"/>
+            <circle id="h500-drawer" r="3.5" fill="#A3B0A9"/>
+            <circle id="h50-drawer" r="3.5" fill="#78857E"/>
+            <circle id="hb-drawer" r="5" fill="#108A56" stroke="#FBF9F5" stroke-width="1.4"/>
+          </g>
+        </svg>
+        <div class="chart-tooltip" id="tip-drawer">
+          <div class="tt-date" id="ttd-drawer">—</div>
+          <div class="tt-row tt-basket"><span id="ttn-drawer">Basket</span><b id="ttb-drawer">—</b></div>
+          <div class="tt-row tt-n50"><span>Nifty 50 TRI</span><b id="tt50-drawer">—</b></div>
+          <div class="tt-row tt-n500"><span>Nifty 500</span><b id="tt500-drawer">—</b></div>
+          <div class="tt-row tt-spread"><span>Spread vs 50</span><b id="tts-drawer">—</b></div>
+        </div>
+      </div>
     </div>
 
-    <div style="font-size:12px;font-weight:600;margin-bottom:6px">Sapt Momentum Direct Equity Sleeve:</div>
-    <div style="background:var(--cream);border-radius:8px;padding:10px;font-size:12px;margin-bottom:18px">
-      <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)"><span>TITAN Company Ltd</span><b>15.0%</b></div>
-      <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)"><span>Shriram Finance Ltd</span><b>15.0%</b></div>
-      <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)"><span>Bajaj Auto Ltd</span><b>14.0%</b></div>
-      <div style="display:flex;justify-content:space-between;padding:4px 0"><span>Tata Consultancy Services</span><b>12.0%</b></div>
+    <div class="bd-metrics">
+      <div class="bd-m">
+        <h4>Wealth Growth</h4>
+        <p id="bd-wealth">—</p>
+        <small id="bd-wealth-sub">Illustrated on ₹25 Lakhs. Current-composition backtest, not a live track record.</small>
+      </div>
+      <div class="bd-m">
+        <h4>Downside Shield</h4>
+        <p id="bd-down">—</p>
+        <small id="bd-down-sub">Worst peak-to-trough fall versus the benchmark in this window.</small>
+      </div>
+      <div class="bd-m">
+        <h4>Outperformance</h4>
+        <p id="bd-alpha">—</p>
+        <small id="bd-alpha-sub">Annualised edge versus the basket’s stated benchmark.</small>
+      </div>
+      <div class="bd-m">
+        <h4>100% Demat Custody</h4>
+        <p>Your broker. Your name.</p>
+        <small>Shares sit in your own Demat — Zerodha, Groww, Angel One, or Upstox. Zero lock-in. You can sell any day.</small>
+      </div>
     </div>
 
-    <div style="font-size:12px;font-weight:600;margin-bottom:6px">Select Broker for 1-Click Demat Order Routing:</div>
-    <div class="broker-row">
-      <div class="broker-item sel" onclick="selectBroker(this, 'Zerodha')"><b>Zerodha</b><br><span style="color:var(--green)">Kite API</span></div>
-      <div class="broker-item" onclick="selectBroker(this, 'Groww')"><b>Groww</b><br><span>Direct</span></div>
-      <div class="broker-item" onclick="selectBroker(this, 'AngelOne')"><b>AngelOne</b><br><span>SmartAPI</span></div>
-      <div class="broker-item" onclick="selectBroker(this, 'Upstox')"><b>Upstox</b><br><span>OAuth</span></div>
+    <div class="bd-sleeve">
+      <div>
+        <div class="sleeve-head">
+          <h3 id="bd-sleeve-title">Constituent Holdings</h3>
+          <span class="badge-locked" id="bd-sleeve-badge">🔒 SEBI RA Protected</span>
+        </div>
+        <p class="holdings-sub" id="bd-sleeve-sub">Constituent tickers and exact weights are protected to prevent front-running. Live execution triggers route directly into your Demat upon mandate activation.</p>
+        <div id="bd-holdings"></div>
+        <div class="sleeve-lock-cta" id="bd-lock-cta">
+          <div class="slc-top">
+            <div class="slc-icon">🛡️</div>
+            <div class="slc-text">
+              <b>Direct Demat Execution Mandate</b>
+              <p>Approved subscribers receive real-time execution orders directly into Zerodha, Groww, Angel One, or Upstox. You retain 100% custody.</p>
+            </div>
+          </div>
+          <button type="button" class="btn btn-dark btn-sm" onclick="scrollToBrokerStep()">Select Broker to Subscribe →</button>
+        </div>
+      </div>
+      <div>
+        <div class="sleeve-head">
+          <h3>Asset &amp; Sector Allocation</h3>
+          <span class="badge-locked" style="color:var(--green);background:rgba(16,138,86,0.08);border-color:rgba(16,138,86,0.2)">Institutional Rigor</span>
+        </div>
+        <p class="holdings-sub">Systematic multi-factor risk budgeting across macro sectors.</p>
+        <div id="bd-sectors"></div>
+        <div class="quality-strip" id="bd-quality-strip">
+          <div class="qs-item"><b>AAA / Net Cash</b><span>Balance Sheet Standard</span></div>
+          <div class="qs-item"><b>22.4% Average</b><span>Return on Capital (ROCE)</span></div>
+          <div class="qs-item"><b>0.0% Pledged</b><span>Promoter Integrity Filter</span></div>
+          <div class="qs-item"><b id="bd-qs-rebalance">Bi-Weekly Review</b><span>Rebalancing Protocol</span></div>
+        </div>
+      </div>
     </div>
 
-    <button class="btn btn-dark" style="width:100%;padding:12px" onclick="alert('Routing verified allocation to connected Demat account.')">
-      Authorize &amp; Execute in Demat →
-    </button>
+    <div class="bd-next">
+      <h3>What’s next</h3>
+      <p>Research in your Demat. You approve every order.</p>
+      <div class="bd-steps">
+        <div class="bd-step">
+          <div class="bd-num">Step 1</div>
+          <h4>Connect broker</h4>
+          <p>Link Zerodha Kite, Groww, Angel One SmartAPI, or Upstox. Nothing moves until you tap.</p>
+        </div>
+        <div class="bd-step">
+          <div class="bd-num">Step 2</div>
+          <h4>Subscribe to the mandate</h4>
+          <p>SEBI RA research, not PMS. <span class="bd-price">₹49,999 a year</span>, capped. No share of profits. Cancel any month.</p>
+        </div>
+        <div class="bd-step">
+          <div class="bd-num">Step 3</div>
+          <h4>Execute in Demat</h4>
+          <p id="bd-step3">One tap sends the sleeve to your linked account. Rebalance alerts follow on the basket’s schedule.</p>
+        </div>
+      </div>
+      <div class="broker-row bd-brokers">
+        <div class="broker-item sel" data-broker="Zerodha" onclick="selectBroker(this)"><b>Zerodha</b><span>Kite</span></div>
+        <div class="broker-item" data-broker="Groww" onclick="selectBroker(this)"><b>Groww</b><span>Direct</span></div>
+        <div class="broker-item" data-broker="AngelOne" onclick="selectBroker(this)"><b>Angel One</b><span>SmartAPI</span></div>
+        <div class="broker-item" data-broker="Upstox" onclick="selectBroker(this)"><b>Upstox</b><span>OAuth</span></div>
+      </div>
+      <div class="bd-foot">
+        <button class="btn btn-dark" type="button" id="bd-cta" onclick="subscribeAndExecute()">Subscribe &amp; Execute in Demat →</button>
+        <p class="bd-note" id="bd-min">Starts in your own Demat. Past figures are not a promise of future returns.</p>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1040,7 +1446,7 @@
     <input placeholder="+91 98765 43210" style="margin-bottom:12px">
     <label>Broker PIN / OTP</label>
     <input type="password" placeholder="••••••" style="margin-bottom:18px">
-    <button class="btn btn-dark" style="width:100%" onclick="closeLogin();alert('Authenticated session.')">Log In →</button>
+    <button class="btn btn-dark" style="width:100%" onclick="handleClientLogin()">Log In &amp; Authorise Mandate →</button>
   </div>
 </div>
 
@@ -1050,6 +1456,7 @@
     shield: {
       name: 'Sapt SHIELD',
       tagline: 'Defensive Quality & Downside Preservation',
+      philosophy: 'Built to keep more of your money when markets fall. Large, steady companies, cash on the side, and slower changes. For the part of wealth you cannot afford to see halved.',
       badge: 'shield',
       cagr: '8.9%',
       sharpe: '0.15',
@@ -1057,16 +1464,41 @@
       benchmark: 'Nifty 50 TRI',
       alpha: '+1.2%',
       rebalance: 'Monthly',
-      minimum: '₹ 1,50,000',
+      minimum: '₹1,50,000',
+      fee: '₹49,999 / year',
       allocBars: [
         { label: 'Large-Cap Bluechips', pct: 65, color: '#108A56' },
         { label: 'Sovereign G-Secs & High-Grade Debt', pct: 18, color: '#B89047' },
         { label: 'Liquid Cash & Arbitrage Buffer', pct: 17, color: '#78857E' }
+      ],
+      sectors: [
+        { label: 'Financials', pct: 22 },
+        { label: 'FMCG', pct: 18 },
+        { label: 'Cash & liquid ETF', pct: 17 },
+        { label: 'Information Technology', pct: 16 },
+        { label: 'Healthcare', pct: 10 },
+        { label: 'Energy', pct: 9 },
+        { label: 'Telecom', pct: 8 }
+      ],
+      holdings: [
+        { name: 'Nippon India Liquid BeES', sector: 'Cash & liquid ETF', weight_pct: 17, descriptor: 'Cash & Sovereign Arbitrage Floor' },
+        { name: 'Tata Consultancy Services', sector: 'Information Technology', weight_pct: 8, descriptor: 'Low-Beta AAA Technology Anchor' },
+        { name: 'Hindustan Unilever', sector: 'FMCG', weight_pct: 8, descriptor: 'Essential FMCG & Rural Distribution Moat' },
+        { name: 'ITC', sector: 'FMCG', weight_pct: 8, descriptor: 'High Free Cash Flow Dividend Pillar' },
+        { name: 'HDFC Bank', sector: 'Financials', weight_pct: 8, descriptor: 'Systemically Important Financial Institution' },
+        { name: 'ICICI Bank', sector: 'Financials', weight_pct: 8, descriptor: 'Tier-1 Private Banking Market Leader' },
+        { name: 'Sun Pharmaceutical', sector: 'Healthcare', weight_pct: 8, descriptor: 'Defensive Healthcare & Specialty Pipeline' },
+        { name: 'Bharti Airtel', sector: 'Telecom', weight_pct: 8, descriptor: 'Essential Infrastructure & Digital Utility' },
+        { name: 'Reliance Industries', sector: 'Energy', weight_pct: 7, descriptor: 'Core Energy & Petrochemicals Giant' },
+        { name: 'Larsen & Toubro', sector: 'Capital Goods', weight_pct: 7, descriptor: 'National Infrastructure Engineering Moat' },
+        { name: 'Kotak Mahindra Bank', sector: 'Financials', weight_pct: 6, descriptor: 'Conservative Balance Sheet & Asset Quality' },
+        { name: 'Titan Company', sector: 'Consumer Durables', weight_pct: 5, descriptor: 'Luxury Lifestyle Compounding Monopoly' }
       ]
     },
     core: {
       name: 'Sapt CORE',
       tagline: 'Structural Growth & Quality Compounders',
+      philosophy: 'The long-term engine of the book. India’s best businesses, sized with a 10% name cap, rebalanced every two weeks. Built to compound through cycles — not to chase the last winner.',
       badge: 'core',
       cagr: '11.5%',
       sharpe: '0.33',
@@ -1074,34 +1506,129 @@
       benchmark: 'Nifty 500 TRI',
       alpha: '+2.1%',
       rebalance: 'Bi-Weekly',
-      minimum: '₹ 2,00,000',
+      minimum: '₹2,00,000',
+      fee: '₹49,999 / year',
       allocBars: [
         { label: 'Large-Cap Compounders', pct: 72, color: '#108A56' },
         { label: 'Mid-Cap Moats', pct: 18, color: '#B89047' },
         { label: 'Liquid Cash Sweep', pct: 10, color: '#78857E' }
+      ],
+      sectors: [
+        { label: 'Financials', pct: 24 },
+        { label: 'Information Technology', pct: 18 },
+        { label: 'Energy & Telecom', pct: 17 },
+        { label: 'Consumer & Retail', pct: 16 },
+        { label: 'Automobile & Capital Goods', pct: 15 },
+        { label: 'Cash buffer', pct: 10 }
+      ],
+      holdings: [
+        { name: 'Tata Consultancy Services', sector: 'Information Technology', weight_pct: 9, descriptor: 'Tier-1 Technology & Global AI.Cloud Leader' },
+        { name: 'ICICI Bank', sector: 'Financials', weight_pct: 9, descriptor: 'Clean Underwriting Private Banking Franchise' },
+        { name: 'Reliance Industries', sector: 'Energy', weight_pct: 8.5, descriptor: 'Energy Transition & Consumer Digital Platform' },
+        { name: 'Bharti Airtel', sector: 'Telecom', weight_pct: 8.5, descriptor: 'National Telecom & Cloud Infrastructure Compounder' },
+        { name: 'Larsen & Toubro', sector: 'Capital Goods', weight_pct: 8, descriptor: 'India Infrastructure & Capex Renaissance Leader' },
+        { name: 'HDFC Bank', sector: 'Financials', weight_pct: 8, descriptor: 'Premier Retail & Wholesale Banking Conglomerate' },
+        { name: 'Bajaj Finance', sector: 'Financials', weight_pct: 7, descriptor: 'Omnichannel NBFC & High-ROIC Consumer Lending' },
+        { name: 'Trent', sector: 'Consumer & Retail', weight_pct: 7, descriptor: 'Hyper-Growth Discretionary Fashion & Retail Moat' },
+        { name: 'Tata Motors', sector: 'Automobile', weight_pct: 7, descriptor: 'Commercial Vehicle & EV Transformation Leader' },
+        { name: 'Sun Pharmaceutical', sector: 'Healthcare', weight_pct: 6, descriptor: 'Global Specialty Pharma Pipeline & Cash Engine' },
+        { name: 'HCL Technologies', sector: 'Information Technology', weight_pct: 6, descriptor: 'High-Dividend Engineering & Digital Services' },
+        { name: 'Titan Company', sector: 'Consumer & Retail', weight_pct: 5, descriptor: 'Luxury Lifestyle & Formalization Monopoly' },
+        { name: 'Liquid cash reserve', sector: 'Cash buffer', weight_pct: 10, descriptor: 'Overnight Liquidity & Rebalancing Buffer' }
       ]
     },
     edge: {
       name: 'Sapt EDGE',
       tagline: 'High-Momentum Leaders & Sector Disruptors',
+      philosophy: 'For the slice of wealth you can let run. Faster names, more movement, higher highs and deeper dips. Sized as a satellite — not the whole family book.',
       badge: 'edge',
       cagr: '33.7%',
       sharpe: '1.39',
       maxDD: '–25.4%',
-      benchmark: 'Nifty Midcap 150 TRI',
+      benchmark: 'Nifty 500 TRI',
       alpha: '+24.3%',
       rebalance: 'Bi-Weekly',
-      minimum: '₹ 2,50,000',
+      minimum: '₹2,50,000',
+      fee: '₹49,999 / year',
       allocBars: [
         { label: 'Mid/Small Cap Momentum', pct: 74, color: '#108A56' },
         { label: 'Emerging Sector Leaders', pct: 18, color: '#B89047' },
         { label: 'Tactical Cash Buffer', pct: 8, color: '#78857E' }
+      ],
+      sectors: [
+        { label: 'Capital Goods & Defence', pct: 24 },
+        { label: 'Consumer Tech', pct: 20 },
+        { label: 'Electronics & EMS', pct: 18 },
+        { label: 'Energy Transition', pct: 16 },
+        { label: 'Specialty Tech', pct: 14 },
+        { label: 'Cash', pct: 8 }
+      ],
+      holdings: [
+        { name: 'Trent', sector: 'Consumer & Retail', weight_pct: 9.5, descriptor: 'High-Velocity Discretionary Retail Outperformer' },
+        { name: 'Zomato (Eternal)', sector: 'Consumer Tech', weight_pct: 9, descriptor: 'Hyperlocal Commerce & Quick-Commerce Network Moat' },
+        { name: 'Dixon Technologies', sector: 'Electronics & EMS', weight_pct: 9, descriptor: 'Domestic Electronics Manufacturing (EMS) Leader' },
+        { name: 'Bharat Electronics', sector: 'Capital Goods & Defence', weight_pct: 8.5, descriptor: 'Indigenized Defence Electronics & Radar Monopoly' },
+        { name: 'Tata Power', sector: 'Energy Transition', weight_pct: 8.5, descriptor: 'Green Capex & Clean Energy Transition Engine' },
+        { name: 'Persistent Systems', sector: 'Specialty Tech', weight_pct: 8, descriptor: 'AI Engineering & Enterprise Software Outlier' },
+        { name: 'Suzlon Energy', sector: 'Energy Transition', weight_pct: 7.5, descriptor: 'Domestic Wind Turbine & Renewable Turnaround' },
+        { name: 'Kaynes Technology', sector: 'Electronics & EMS', weight_pct: 7.5, descriptor: 'Specialized IoT & Aerospace EMS Manufacturer' },
+        { name: 'Hindustan Aeronautics', sector: 'Capital Goods & Defence', weight_pct: 7.5, descriptor: 'Strategic Aerospace & Defence Multi-Year Order Book' },
+        { name: 'Indian Hotels', sector: 'Hospitality', weight_pct: 7, descriptor: 'Domestic Luxury Hospitality Upcycle Leader' },
+        { name: 'Cash sweep buffer', sector: 'Cash', weight_pct: 8, descriptor: 'Tactical Volatility Rebalancing Buffer' }
+      ]
+    },
+    mf: {
+      name: 'Sapt MF Core & Satellite',
+      tagline: 'Institutional Multi-Cap Core with Tactical Alpha & Real Assets',
+      philosophy: 'A multi-manager, curated direct mutual fund portfolio balancing high-ROIC flexicap compounding, structural mid-cap growth, and satellite alpha, cushioned by gold and infrastructure yield.',
+      badge: 'core',
+      cagr: '15.0%',
+      sharpe: '0.89',
+      maxDD: '–15.7%',
+      benchmark: 'Nifty 500 TRI',
+      alpha: '+1.5%',
+      rebalance: 'Annual / Trigger-Based',
+      minimum: '₹1,00,000',
+      fee: '₹0 Advisory Fee (Direct Demat Execution)',
+      allocBars: [
+        { label: 'Core Multi-Cap & Flexicap', pct: 52, color: '#108A56' },
+        { label: 'Satellite High-Beta Alpha', pct: 20, color: '#B89047' },
+        { label: 'Gold & Real Asset Hedges', pct: 10, color: '#3d5244' },
+        { label: 'Liquid Cash & InvIT Buffer', pct: 12, color: '#78857E' }
+      ],
+      sectors: [
+        { label: 'Multi-Cap Core Equity', pct: 52 },
+        { label: 'Small-Cap & Private Bank Alpha', pct: 20 },
+        { label: 'Liquid Cash Buffer', pct: 10 },
+        { label: 'Physical Gold Hedge', pct: 5 },
+        { label: 'REITs & Real Estate', pct: 5 },
+        { label: 'Infrastructure InvIT', pct: 2 }
+      ],
+      holdings: [
+        { name: 'Parag Parikh Flexi Cap Fund', sector: 'Multi-Cap Core Equity', weight_pct: 12.0, descriptor: 'Core Multi-Cap Quality & International Anchor' },
+        { name: 'Edelweiss Nifty500 MomQual 50 Index', sector: 'Multi-Cap Core Equity', weight_pct: 12.0, descriptor: 'Quant Factor Engine (Momentum + Quality)' },
+        { name: 'ICICI Prudential Dividend Yield Fund', sector: 'Multi-Cap Core Equity', weight_pct: 10.0, descriptor: 'Defensive Cash Flow Compounder' },
+        { name: 'Motilal Oswal Nifty Midcap 150 Index', sector: 'Multi-Cap Core Equity', weight_pct: 8.0, descriptor: 'Structural Midcap Growth Engine' },
+        { name: 'SBI Focused Fund', sector: 'Multi-Cap Core Equity', weight_pct: 6.0, descriptor: 'High-Conviction Secular Multi-Cap' },
+        { name: 'Bajaj Finserv Flexi Cap Fund', sector: 'Multi-Cap Core Equity', weight_pct: 6.0, descriptor: 'Megatrend Multi-Cap Growth Strategy' },
+        { name: 'Abakkus Flexi Cap Fund', sector: 'Multi-Cap Core Equity', weight_pct: 4.0, descriptor: 'Fundamental Alpha Stock Selection' },
+        { name: 'HDFC Small Cap Fund', sector: 'Small-Cap & Private Bank Alpha', weight_pct: 6.0, descriptor: 'Institutional Small-Cap Leader' },
+        { name: 'ICICI Nifty Private Bank Index', sector: 'Small-Cap & Private Bank Alpha', weight_pct: 6.0, descriptor: 'Tactical Private Banking Franchise' },
+        { name: 'DSP Small Cap Fund', sector: 'Small-Cap & Private Bank Alpha', weight_pct: 4.0, descriptor: 'Niche Manufacturing & Domestic Capex' },
+        { name: 'Bandhan Small Cap Fund', sector: 'Small-Cap & Private Bank Alpha', weight_pct: 4.0, descriptor: 'High-Beta Scale Satellite' },
+        { name: 'SBI Gold Fund', sector: 'Physical Gold Hedge', weight_pct: 5.0, descriptor: 'Sovereign Physical Gold Macro Hedge' },
+        { name: 'Edelweiss Nifty REITs & Realty Index', sector: 'REITs & Real Estate', weight_pct: 5.0, descriptor: 'Commercial Real Estate Rent Yield' },
+        { name: 'Raajmarg InvIT', sector: 'Infrastructure InvIT', weight_pct: 2.0, descriptor: 'National Highway Toll Annuity Stream' },
+        { name: 'Liquid Cash & T-Bills', sector: 'Liquid Cash Buffer', weight_pct: 10.0, descriptor: 'Risk-Free Dry Powder Buffer (6.5% Yield)' }
       ]
     }
   };
 
   const CHART_BOX = { x0: 42, x1: 548, y0: 16, y1: 186 };
+  const DRAWER_BOX = { x0: 48, x1: 704, y0: 20, y1: 236 };
   const LINE = { basket: '#108A56', n50: '#78857E', n500: '#A3B0A9' };
+  const SLEEVE_COLORS = ['#108A56', '#B89047', '#3d5244', '#78857E', '#8aa391', '#9E7A35', '#5c7360'];
+  const ILLUSTRATION_LAKHS = 25;
   const PERF_KEYS = ['shield', 'core', 'edge'];
   const PERF_KICKER = {
     shield: '01 · Capital Preservation',
@@ -1115,6 +1642,19 @@
   PERF_KEYS.forEach(function (k) {
     chartState[k] = { window: '5Y', hoverIndex: null, scale: null };
   });
+  chartState.drawer = { window: '5Y', hoverIndex: null, scale: null };
+  let drawerBasket = 'core';
+  let drawerWindow = '5Y';
+  let selectedBroker = 'Zerodha';
+  const TITLE_TO_BASKET = {
+    'Core Equity Strategy': 'core',
+    'Balanced Advantage': 'shield',
+    'India Opportunities': 'edge',
+    'Global Select': 'mf',
+    'Mutual Fund Core & Satellite': 'mf',
+    'Mutual Fund Basket': 'mf',
+    'MF Basket': 'mf'
+  };
 
   // Basket tab switching
   function switchBasketTab(tab) {
@@ -1294,6 +1834,7 @@
         '<svg viewBox="0 0 120 120" id="donut-' + key + '"><circle cx="60" cy="60" r="46" fill="none" stroke="#eee" stroke-width="18"/></svg>' +
         '<div class="leg2" id="leg-' + key + '"></div>' +
       '</div>' +
+      '<button type="button" class="pcard-go" data-open="' + key + '">Explore Full Details →</button>' +
     '</article>';
   }
 
@@ -1303,12 +1844,19 @@
     grid.innerHTML = PERF_KEYS.map(cardMarkup).join('');
     PERF_KEYS.forEach(function (key) {
       grid.querySelectorAll('[data-windows="' + key + '"] button').forEach(function (btn) {
-        btn.addEventListener('click', function () {
+        btn.addEventListener('click', function (evt) {
+          evt.stopPropagation();
           setCardWindow(key, btn.getAttribute('data-window'));
         });
       });
       bindBasketChart(key);
       rebuildBasketDonut(key);
+    });
+    grid.querySelectorAll('.pcard').forEach(function (card) {
+      card.addEventListener('click', function (evt) {
+        if (evt.target.closest('.tf-windows, .pcard-alloc')) return;
+        openBasketDrawer(card.getAttribute('data-basket'));
+      });
     });
   }
 
@@ -1334,8 +1882,14 @@
     syncHeroMetrics();
   }
 
-  function renderBasketChart(key) {
-    const winKey = chartState[key].window;
+  function chartBasketKey(slot) {
+    return slot === 'drawer' ? drawerBasket : slot;
+  }
+  function renderBasketChart(slot) {
+    const key = chartBasketKey(slot);
+    const st = chartState[slot];
+    const winKey = slot === 'drawer' ? drawerWindow : st.window;
+    const box = slot === 'drawer' ? DRAWER_BOX : CHART_BOX;
     const w = engineWindow(key, winKey);
     if (!w || !w.hover) return;
     const hover = w.hover;
@@ -1345,18 +1899,18 @@
     const maxV = Math.max.apply(null, all);
     const pad = Math.max(4, (maxV - minV) * 0.08);
     const scale = {
-      x0: CHART_BOX.x0, x1: CHART_BOX.x1, y0: CHART_BOX.y0, y1: CHART_BOX.y1,
+      x0: box.x0, x1: box.x1, y0: box.y0, y1: box.y1,
       min: minV - pad, max: maxV + pad, span: (maxV + pad) - (minV - pad) || 1,
       n: hover.dates.length, hover: hover, ser: ser
     };
-    chartState[key].scale = scale;
-    const lineB = document.getElementById('line-b-' + key);
-    const line50 = document.getElementById('line-n50-' + key);
-    const line500 = document.getElementById('line-n500-' + key);
+    st.scale = scale;
+    const lineB = document.getElementById('line-b-' + slot);
+    const line50 = document.getElementById('line-n50-' + slot);
+    const line500 = document.getElementById('line-n500-' + slot);
     if (lineB) lineB.setAttribute('d', seriesToPath(ser.a, scale));
     if (line50) line50.setAttribute('d', seriesToPath(ser.b, scale));
     if (line500) line500.setAttribute('d', seriesToPath(ser.c, scale));
-    const marks = document.getElementById('marks-' + key);
+    const marks = document.getElementById('marks-' + slot);
     if (marks) {
       const dates = hover.dates;
       const events = w.rebalance_events || [];
@@ -1367,32 +1921,37 @@
         const idx = dates.indexOf(ev.date);
         if (idx < 0) return;
         const x = xOf(idx, scale.n, scale);
-        html += '<line x1="' + x.toFixed(1) + '" y1="182" x2="' + x.toFixed(1) + '" y2="190"/>';
+        html += '<line x1="' + x.toFixed(1) + '" y1="' + (box.y1 - 4).toFixed(1) + '" x2="' + x.toFixed(1) + '" y2="' + (box.y1 + 8).toFixed(1) + '"/>';
       });
       marks.innerHTML = html;
     }
-    const axis = document.getElementById('axis-' + key);
+    const axis = document.getElementById('axis-' + slot);
     if (axis) {
       const yTicks = [scale.max, (scale.min + scale.max) / 2, 100, scale.min];
       const xTicks = [0, Math.floor((scale.n - 1) / 2), scale.n - 1];
+      const xLabelY = box.y1 + 26;
       axis.innerHTML = yTicks.map(function (v) {
         return '<text x="8" y="' + (yOf(v, scale) + 3).toFixed(1) + '">' + Math.round(v) + '</text>';
       }).join('') + xTicks.map(function (i) {
-        return '<text x="' + xOf(i, scale.n, scale).toFixed(1) + '" y="212">' + (hover.dates[i] || '').slice(0, 4) + '</text>';
+        return '<text x="' + xOf(i, scale.n, scale).toFixed(1) + '" y="' + xLabelY + '">' + (hover.dates[i] || '').slice(0, 4) + '</text>';
       }).join('');
     }
-    const emCagr = document.getElementById('em-cagr-' + key);
-    const emLabel = document.getElementById('em-cagr-label-' + key);
-    const emSharpe = document.getElementById('em-sharpe-' + key);
-    const emDd = document.getElementById('em-dd-' + key);
-    const emAlpha = document.getElementById('em-alpha-' + key);
-    if (emCagr) emCagr.textContent = fmtPct(w.basket.cagr_pct);
-    if (emLabel) emLabel.textContent = winKey + ' CAGR';
-    if (emSharpe) emSharpe.textContent = fmtNum(w.basket.sharpe_ratio, 2);
-    if (emDd) emDd.textContent = fmtPct(w.basket.max_drawdown_pct);
-    if (emAlpha) emAlpha.textContent = fmtPct(primaryAlpha(key, w));
-    chartState[key].hoverIndex = scale.n - 1;
-    paintBasketHover(key, scale.n - 1, false);
+    if (slot !== 'drawer') {
+      const emCagr = document.getElementById('em-cagr-' + key);
+      const emLabel = document.getElementById('em-cagr-label-' + key);
+      const emSharpe = document.getElementById('em-sharpe-' + key);
+      const emDd = document.getElementById('em-dd-' + key);
+      const emAlpha = document.getElementById('em-alpha-' + key);
+      if (emCagr) emCagr.textContent = fmtPct(w.basket.cagr_pct);
+      if (emLabel) emLabel.textContent = winKey + ' CAGR';
+      if (emSharpe) emSharpe.textContent = fmtNum(w.basket.sharpe_ratio, 2);
+      if (emDd) emDd.textContent = fmtPct(w.basket.max_drawdown_pct);
+      if (emAlpha) emAlpha.textContent = fmtPct(primaryAlpha(key, w));
+    } else {
+      fillDrawerMetrics(key, winKey);
+    }
+    st.hoverIndex = scale.n - 1;
+    paintBasketHover(slot, scale.n - 1, false);
   }
 
   function paintBasketHover(key, index, showTip) {
@@ -1431,9 +1990,11 @@
     document.getElementById('tts-' + key).textContent = fmtPct(bRet - n50);
     const svg = document.getElementById('svg-' + key);
     const box = svg.getBoundingClientRect();
-    const left = (x / 560) * box.width;
+    const vbW = (svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.width) || 560;
+    const vbH = (svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.height) || 220;
+    const left = (x / vbW) * box.width;
     tip.style.left = Math.min(Math.max(left - 16, 6), box.width - 176) + 'px';
-    tip.style.top = Math.max(yOf(ser.a[i], scale) * (box.height / 220) - 78, 6) + 'px';
+    tip.style.top = Math.max(yOf(ser.a[i], scale) * (box.height / vbH) - 78, 6) + 'px';
     tip.classList.add('visible');
   }
 
@@ -1442,7 +2003,8 @@
     if (!scale) return 0;
     const svg = document.getElementById('svg-' + key);
     const box = svg.getBoundingClientRect();
-    const x = (evt.clientX - box.left) * (560 / box.width);
+    const vbW = (svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.width) || 560;
+    const x = (evt.clientX - box.left) * (vbW / box.width);
     const t = (x - scale.x0) / (scale.x1 - scale.x0);
     return Math.round(Math.max(0, Math.min(1, t)) * (scale.n - 1));
   }
@@ -1469,13 +2031,22 @@
   }
 
   document.addEventListener('keydown', function (evt) {
+    if (evt.key === 'Escape') {
+      closeBasketDrawer();
+      closeLogin();
+      return;
+    }
     if (evt.key !== 'ArrowLeft' && evt.key !== 'ArrowRight') return;
     if (['INPUT', 'TEXTAREA'].indexOf((document.activeElement || {}).tagName) >= 0) return;
     let key = null;
-    PERF_KEYS.forEach(function (k) {
-      const wrap = document.getElementById('chart-' + k);
-      if (document.activeElement === wrap) key = k;
-    });
+    const drawerOpen = document.getElementById('bdrawer') && document.getElementById('bdrawer').classList.contains('open');
+    if (drawerOpen) key = 'drawer';
+    if (!key) {
+      PERF_KEYS.forEach(function (k) {
+        const wrap = document.getElementById('chart-' + k);
+        if (document.activeElement === wrap) key = k;
+      });
+    }
     if (!key) {
       PERF_KEYS.forEach(function (k) {
         const wrap = document.getElementById('chart-' + k);
@@ -1502,6 +2073,9 @@
       if (!res.ok) throw new Error('HTTP ' + res.status);
       enginePayload = await res.json();
       renderAllPerfCards();
+      if (document.getElementById('bdrawer') && document.getElementById('bdrawer').classList.contains('open')) {
+        renderBasketChart('drawer');
+      }
       const src = engineBasket('core');
       if (note && src) {
         note.innerHTML = '<b>PIT rebalance engine</b> · portfolio vs Nifty 50 TRI and Nifty 500 · 10% name cap · 25% turnover · hover any chart or ← → · cutoff ' +
@@ -1549,25 +2123,244 @@
     });
   }
 
-  // ===== MODAL =====
-  function openPortfolioModal(customTitle) {
-    const modal = document.getElementById('pmodal');
-    const b = BASKETS[activeBasket] || BASKETS['core'];
-    document.getElementById('modal-title').textContent = customTitle || (b.name + ' Mandate');
-    document.getElementById('modal-desc').textContent = b.tagline + ' · ' + b.rebalance + ' Rebalance';
-    document.getElementById('modal-cagr').textContent = b.cagr;
-    modal.classList.add('open');
+  function fmtLakhs(lakhs) {
+    const n = Number(lakhs);
+    if (!isFinite(n)) return '—';
+    if (Math.abs(n) >= 100) {
+      const cr = n / 100;
+      return '₹' + cr.toFixed(cr >= 10 ? 1 : 2) + ' Cr';
+    }
+    const rounded = Math.abs(n - Math.round(n)) < 0.05 ? String(Math.round(n)) : n.toFixed(1);
+    return '₹' + rounded + ' Lakh' + (rounded === '1' ? '' : 's');
   }
-  function closePortfolioModal() {
-    document.getElementById('pmodal').classList.remove('open');
+  function windowYears(win) {
+    return win === '1Y' ? 1 : win === '3Y' ? 3 : 5;
+  }
+  function benchKey(key) {
+    return key === 'shield' ? 'nifty50' : 'nifty500';
+  }
+  function benchLabel(key) {
+    return key === 'shield' ? 'Nifty 50 TRI' : 'Nifty 500';
   }
 
-  // Login + broker
+  function fillDrawerMetrics(key, winKey) {
+    const w = engineWindow(key, winKey);
+    const years = windowYears(winKey);
+    const yearPhrase = years === 1 ? 'in 1 year' : 'in ' + years + ' years';
+    const wealthEl = document.getElementById('bd-wealth');
+    const wealthSub = document.getElementById('bd-wealth-sub');
+    const downEl = document.getElementById('bd-down');
+    const downSub = document.getElementById('bd-down-sub');
+    const alphaEl = document.getElementById('bd-alpha');
+    const alphaSub = document.getElementById('bd-alpha-sub');
+    if (w && w.basket) {
+      const ret = Number(w.basket.total_return_pct);
+      const end = ILLUSTRATION_LAKHS * (1 + ret / 100);
+      const grew = ret >= 0;
+      if (wealthEl) {
+        wealthEl.textContent = fmtLakhs(ILLUSTRATION_LAKHS) + (grew ? ' grew to ' : ' became ') + fmtLakhs(end);
+      }
+      if (wealthSub) {
+        wealthSub.textContent = yearPhrase + ' · ' + fmtPct(w.basket.cagr_pct) + ' a year. Illustrated on ₹25 Lakhs. Current-composition backtest, not a live track record.';
+      }
+      const bk = benchKey(key);
+      const bench = w[bk] || {};
+      const dd = Number(w.basket.max_drawdown_pct);
+      const bdd = Number(bench.max_drawdown_pct);
+      if (downEl) downEl.textContent = 'Fell ' + fmtPct(dd).replace(/^–/, '') + ' at worst';
+      if (downSub) {
+        const bl = benchLabel(key);
+        if (isFinite(bdd)) {
+          const quieter = dd > bdd;
+          downSub.textContent = bl + ' fell ' + fmtPct(bdd).replace(/^–/, '') + (quieter ? ' — this sleeve fell less.' : ' — this sleeve did not fully shield.');
+        } else {
+          downSub.textContent = 'Worst peak-to-trough fall in this window.';
+        }
+      }
+      const a = primaryAlpha(key, w);
+      if (alphaEl) alphaEl.textContent = (a >= 0 ? 'Ahead of ' : 'Behind ') + benchLabel(key) + ' by ' + fmtPct(Math.abs(a)).replace(/^\+/, '');
+      if (alphaSub) alphaSub.textContent = 'Annualised edge versus ' + benchLabel(key) + ' over ' + winKey + '.';
+    } else {
+      const b = BASKETS[key];
+      if (wealthEl) wealthEl.textContent = b.cagr + ' a year';
+      if (wealthSub) wealthSub.textContent = 'Engine figures loading. Illustrated on ₹25 Lakhs.';
+      if (downEl) downEl.textContent = 'Worst fall ' + b.maxDD;
+      if (alphaEl) alphaEl.textContent = 'Alpha ' + b.alpha;
+    }
+  }
+
+  let isClientAuthenticated = false;
+
+  function scrollToBrokerStep() {
+    const el = document.querySelector('.bd-next');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function handleClientLogin() {
+    isClientAuthenticated = true;
+    closeLogin();
+    if (drawerBasket) fillDrawerSleeve(drawerBasket);
+    alert('Authenticated: SEBI RA client session verified. Portfolio holdings unlocked in your view.');
+  }
+
+  function fillDrawerSleeve(key) {
+    const b = BASKETS[key];
+    const hold = document.getElementById('bd-holdings');
+    const sec = document.getElementById('bd-sectors');
+    const badge = document.getElementById('bd-sleeve-badge');
+    const sub = document.getElementById('bd-sleeve-sub');
+    const lockCta = document.getElementById('bd-lock-cta');
+    const qsRebal = document.getElementById('bd-qs-rebalance');
+
+    if (qsRebal && b.rebalance) {
+      qsRebal.textContent = b.rebalance + ' Review';
+    }
+
+    if (hold) {
+      if (isClientAuthenticated) {
+        // Unlocked Authenticated View for verified subscribers
+        if (badge) {
+          badge.textContent = '✓ Unlocked · Active Client';
+          badge.style.color = 'var(--accent-emerald)';
+          badge.style.background = 'rgba(16,138,86,0.12)';
+          badge.style.borderColor = 'rgba(16,138,86,0.3)';
+        }
+        if (sub) {
+          sub.textContent = 'Active Mandate: Live constituent holdings and target portfolio execution weights.';
+        }
+        if (lockCta) lockCta.style.display = 'none';
+
+        const rows = (b.holdings || []).slice().sort(function (a, c) {
+          const ac = /cash/i.test(a.sector) ? 1 : 0;
+          const cc = /cash/i.test(c.sector) ? 1 : 0;
+          if (ac !== cc) return ac - cc;
+          return c.weight_pct - a.weight_pct;
+        });
+        hold.innerHTML = rows.map(function (h) {
+          return '<div class="bd-row"><div><b>' + h.name + '</b><span>' + h.sector + (h.descriptor ? ' · ' + h.descriptor : '') + '</span></div><i>' + h.weight_pct.toFixed(1) + '%</i></div>';
+        }).join('');
+      } else {
+        // Locked Proprietary Research View (Public Mode)
+        if (badge) {
+          badge.innerHTML = '🔒 SEBI RA Protected';
+          badge.style.color = 'var(--gold)';
+          badge.style.background = 'rgba(184,144,71,0.12)';
+          badge.style.borderColor = 'rgba(184,144,71,0.28)';
+        }
+        if (sub) {
+          sub.textContent = 'To protect model alpha and prevent front-running, specific constituent holdings and live weights are reserved for active mandate subscribers.';
+        }
+        if (lockCta) lockCta.style.display = 'flex';
+
+        const rows = (b.holdings || []).slice().sort(function (a, c) {
+          const ac = /cash/i.test(a.sector) ? 1 : 0;
+          const cc = /cash/i.test(c.sector) ? 1 : 0;
+          if (ac !== cc) return ac - cc;
+          return c.weight_pct - a.weight_pct;
+        });
+
+        hold.innerHTML = rows.map(function (h, idx) {
+          const isCash = /cash/i.test(h.sector);
+          if (isCash) {
+            return '<div class="bd-row-locked" style="background:rgba(16,138,86,0.05);border-color:rgba(16,138,86,0.2)">' +
+              '<div class="bd-row-left">' +
+                '<span class="lock-glyph" style="color:var(--accent-emerald)">✓</span>' +
+                '<div><b class="masked-text" style="color:var(--green)">' + h.name + '</b><span style="font-size:11px;color:var(--muted)">' + (h.descriptor || 'Liquid yield & tactical buffer') + '</span></div>' +
+              '</div>' +
+              '<span class="unlocked-weight">' + h.weight_pct.toFixed(1) + '%</span>' +
+            '</div>';
+          }
+          const descriptor = h.descriptor || (h.sector + ' Core Compounder');
+          const posNum = (idx + 1 < 10 ? '0' : '') + (idx + 1);
+          return '<div class="bd-row-locked">' +
+            '<div class="bd-row-left">' +
+              '<span class="lock-glyph">🔒</span>' +
+              '<div>' +
+                '<b class="masked-text">Position ' + posNum + ' · ' + descriptor + '</b>' +
+                '<span style="font-size:11px;color:var(--muted)">' + h.sector + ' · Proprietary Quality Filter</span>' +
+              '</div>' +
+            '</div>' +
+            '<span class="locked-pill">Subscribers Only</span>' +
+          '</div>';
+        }).join('');
+      }
+    }
+
+    if (sec) {
+      sec.innerHTML = (b.sectors || []).map(function (s, i) {
+        return '<div class="bd-srow"><span>' + s.label + '</span><div class="drawer-bar-track"><div class="drawer-bar-fill" style="width:' + s.pct + '%;background:' + SLEEVE_COLORS[i % SLEEVE_COLORS.length] + '"></div></div><b>' + s.pct.toFixed(0) + '%</b></div>';
+      }).join('');
+    }
+  }
+
+  function setDrawerWindow(win) {
+    drawerWindow = win;
+    chartState.drawer.window = win;
+    document.querySelectorAll('#bd-windows button').forEach(function (btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-window') === win);
+    });
+    renderBasketChart('drawer');
+  }
+
+  function openBasketDrawer(key) {
+    const k = BASKETS[key] ? key : 'core';
+    drawerBasket = k;
+    const b = BASKETS[k];
+    activeBasket = k;
+    drawerWindow = (chartState[k] && chartState[k].window) || '5Y';
+    chartState.drawer.window = drawerWindow;
+    document.getElementById('bd-name').textContent = b.name;
+    const topTitle = document.getElementById('bd-top-title');
+    if (topTitle) topTitle.textContent = b.name;
+    const topPill = document.getElementById('bd-top-pill');
+    if (topPill) topPill.textContent = b.badge === 'shield' ? 'SEBI RA CAPITAL PRESERVATION' : (b.badge === 'edge' ? 'SEBI RA HIGH ALPHA' : 'SEBI RA MODEL BASKET');
+    document.getElementById('bd-tag').textContent = b.tagline;
+    document.getElementById('bd-phil').textContent = b.philosophy;
+    document.getElementById('bd-leg-name').textContent = b.name.replace('Sapt ', '');
+    document.getElementById('ttn-drawer').textContent = b.name;
+    document.getElementById('bd-step3').textContent = 'One tap sends the sleeve to your linked account. ' + b.rebalance + ' rebalance alerts follow. You approve every order.';
+    document.getElementById('bd-min').textContent = 'Starts at ' + b.minimum + ' in your own Demat. Past figures are not a promise of future returns.';
+    document.querySelectorAll('#bd-windows button').forEach(function (btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-window') === drawerWindow);
+    });
+    fillDrawerSleeve(k);
+    fillDrawerMetrics(k, drawerWindow);
+    const drawer = document.getElementById('bdrawer');
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('bd-lock');
+    renderBasketChart('drawer');
+    const panel = document.getElementById('bdrawer-panel');
+    if (panel) panel.focus({ preventScroll: true });
+  }
+  function closeBasketDrawer() {
+    const drawer = document.getElementById('bdrawer');
+    if (!drawer || !drawer.classList.contains('open')) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('bd-lock');
+  }
+  function openPortfolioModal(customTitle) {
+    const mapped = TITLE_TO_BASKET[customTitle] || (BASKETS[customTitle] ? customTitle : null);
+    openBasketDrawer(mapped || activeBasket || 'core');
+  }
+  function closePortfolioModal() { closeBasketDrawer(); }
+
+  function subscribeAndExecute() {
+    const name = document.getElementById('bd-name').textContent;
+    closeBasketDrawer();
+    openLogin();
+    const title = document.querySelector('#lmodal h3');
+    if (title) title.textContent = 'Authorise ' + name;
+  }
+
   function openLogin() { document.getElementById('lmodal').classList.add('open'); }
   function closeLogin() { document.getElementById('lmodal').classList.remove('open'); }
-  function selectBroker(el, name) {
-    document.querySelectorAll('.broker-item').forEach(b => b.classList.remove('sel'));
+  function selectBroker(el) {
+    const root = el.closest('.broker-row') || document;
+    root.querySelectorAll('.broker-item').forEach(function (b) { b.classList.remove('sel'); });
     el.classList.add('sel');
+    selectedBroker = el.getAttribute('data-broker') || el.textContent.trim();
   }
 
   // Audience tabs (solutions section)
@@ -1605,18 +2398,25 @@
 
   // Agent info
   const agentInfo = {
-    engine: '<b>AI Investment Engine</b><br>Central deterministic quant model combining Black-Litterman and Hierarchical Risk Parity to synthesize multi-agent signals.',
-    research: '<b>Research Agent</b><br>Scans fundamental metrics, cash flows, and balance-sheet health across 1,200+ listed Indian equities with zero promoter pledge filter.',
-    risk: '<b>Risk Agent</b><br>Continuous real-time Value at Risk (VaR 99%) monitoring, position-sizing boundaries (15% max), and drawdown controls.',
-    allocation: '<b>Allocation Agent</b><br>Mean-variance optimization and factor momentum tilts to generate optimal Sharpe-ratio portfolios.',
-    execution: '<b>Execution Agent</b><br>Direct API smart order routing into your linked personal Demat account (Zerodha, Groww, AngelOne, Upstox).',
-    tax: '<b>Tax Agent</b><br>Optimizes for Section 112A annual Long-Term Capital Gains exemption and tax-loss harvesting (+1.8% annual tax alpha).',
-    monitoring: '<b>Monitoring Agent</b><br>24/7 tracking of quarterly concall transcripts, exchange corporate disclosures, and earnings rebalancing signals.'
+    engine: '<b>Sapt Engine</b><p>Coordinates the six agents into one rebalance proposal. You approve it. Nothing leaves your Demat without that tap.</p>',
+    research: '<b>Research</b><p>Reads cash flows, balance sheets, and filings across listed Indian equities. Flags weak promoters and crowded names.</p>',
+    risk: '<b>Risk</b><p>Caps position size and sector weight. Watches drawdown so one name cannot take the book.</p>',
+    allocation: '<b>Allocation</b><p>Turns research and risk into weights. Tilts toward what is compounding, trims what is breaking.</p>',
+    execution: '<b>Execution</b><p>Routes the approved order into your linked broker — Zerodha, Groww, Angel One, or Upstox.</p>',
+    tax: '<b>Tax</b><p>Uses lot-level holding periods and harvests losses where the rules allow. No scheme wrapping.</p>',
+    monitoring: '<b>Monitoring</b><p>Watches earnings, filings, and basket drift after the trade. Signals the next rebalance.</p>'
   };
   function showAgentInfo(k) {
     const el = document.getElementById('agent-detail-card');
-    if (el && agentInfo[k]) { el.innerHTML = agentInfo[k]; el.style.display = 'block'; }
+    if (el && agentInfo[k]) el.innerHTML = agentInfo[k];
+    document.querySelectorAll('#agents [data-agent]').forEach(function (n) {
+      n.classList.toggle('active', n.getAttribute('data-agent') === k);
+    });
+    document.querySelectorAll('#agent-spokes .spoke').forEach(function (s) {
+      s.classList.toggle('on', s.getAttribute('data-spoke') === k);
+    });
   }
+  showAgentInfo('research');
 
   // Scroll to hero baskets
   function scrollToHeroBaskets() {
@@ -1645,6 +2445,13 @@
   document.addEventListener('DOMContentLoaded', () => {
     buildPerfCards();
     document.querySelectorAll('#perf-grid .reveal').forEach(el => revealObserver.observe(el));
+    document.querySelectorAll('#bd-windows button').forEach(function (btn) {
+      btn.addEventListener('click', function (evt) {
+        evt.stopPropagation();
+        setDrawerWindow(btn.getAttribute('data-window'));
+      });
+    });
+    bindBasketChart('drawer');
     loadEngineBacktests();
   });
 </script>

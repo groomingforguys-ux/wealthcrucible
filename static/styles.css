@@ -46,8 +46,8 @@
   --accent-benchmark: #64748B;       /* Nifty 50 benchmark gray */
 
   /* Fonts */
-  --font-serif: 'Instrument Serif', Georgia, serif;
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: 'Newsreader', Iowan Old Style, Palatino, serif;
+  --font-sans: 'Sora', Avenir Next, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   --font-sanskrit: 'Noto Serif Devanagari', serif;
 

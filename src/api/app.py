@@ -51,7 +51,7 @@ def get_dashboard():
     """Serve the interactive client meeting dashboard."""
     index_file = STATIC_DIR / "index.html"
     if index_file.exists():
-        return FileResponse(index_file)
+        return FileResponse(index_file, headers={"Cache-Control": "no-store, max-age=0"})
     return {
         "engine": "WealthCrucible",
         "documentation": "/docs",

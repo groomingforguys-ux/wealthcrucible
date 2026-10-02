@@ -18,7 +18,7 @@ This workspace enforces high-craft, agency-tier design standards while fiercely 
    - Tabular figures (`tabular-nums`) for all portfolio metrics, tickers, and financial figures.
 2. **Typography**:
    - High editorial readability with graceful line heights and balanced text measures (< 70 characters).
-   - Thoughtful hierarchy using `Instrument Serif` and `Plus Jakarta Sans`.
+   - Thoughtful hierarchy using `Newsreader` (display) and `Sora` (UI/body). Do not use Instrument Serif or Plus Jakarta Sans.
 3. **Micro-Interactions**:
    - Tactile button press feedback (`scale(0.98)`).
    - Smooth, natural transitions that feel fluid and refined rather than abrupt.

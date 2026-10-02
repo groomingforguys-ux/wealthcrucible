@@ -52,46 +52,49 @@ logging.basicConfig(
 logger = logging.getLogger("MFBacktest")
 
 # ─── Fund → AMFI Scheme Code mapping ──────────────────────────────────────────
-# AMFI scheme codes can be looked up at: https://www.amfiindia.com/nav-history-download
-# These are the EXACT scheme codes (direct growth plans wherever available)
+# Verified AMFI scheme codes from mfapi.in
 FUND_CODES: dict[str, int] = {
-    # CORE (60%)
-    "Bajaj Finserv Flexicap":           159278,  # Bajaj Finserv Flexi Cap Fund - Direct Growth
-    "Edelweiss N500 MomQual50":         147622,  # Edelweiss Nifty500 Momentum Quality 50 Index - Direct Growth
-    "Parag Parikh Flexicap":            122639,  # Parag Parikh Flexi Cap Fund - Direct Growth
-    "ICICI Pru Dividend Yield":         120586,  # ICICI Pru Dividend Yield Equity Fund - Direct Growth
-    "SBI Focused":                      119598,  # SBI Focused Equity Fund - Direct Growth
-    "Abakkus Flexicap":                 151630,  # Abakkus Focused Value 30 (closest available) - Direct Growth
+    # CORE (54%)
+    "Parag Parikh Flexicap":            122639,  # Parag Parikh Flexi Cap Fund - Direct Plan - Growth
+    "Edelweiss N500 MomQual50":         152985,  # Edelweiss Nifty500 Multicap Momentum Quality 50 Index - Direct Plan - Growth
+    "ICICI Pru Dividend Yield":         129312,  # ICICI Prudential Dividend Yield Fund - Direct Plan - Growth
+    "Motilal Oswal Midcap":             147622,  # Motilal Oswal Nifty Midcap 150 Index Fund - Direct Plan - Growth
+    "SBI Focused":                      119727,  # SBI FOCUSED FUND - Direct Plan - Growth
+    "Bajaj Finserv Flexicap":           151895,  # Bajaj Finserv Flexi Cap Fund - Direct Plan - Growth
+    "Abakkus Flexicap":                 154043,  # Abakkus Flexi Cap Fund - Direct Plan - Growth
 
-    # SATELLITE (25%)
-    "Bandhan Small Cap":                119610,  # Bandhan Small Cap Fund - Direct Growth
-    "ICICI Nifty Pvt Bank":             149399,  # ICICI Pru Nifty Private Bank Index Fund - Direct Growth
-    "HDFC Small Cap":                   118989,  # HDFC Small Cap Fund - Direct Growth
-    "DSP Small Cap":                    119010,  # DSP Small Cap Fund - Direct Growth
+    # SATELLITE (20%)
+    "HDFC Small Cap":                   130503,  # HDFC Small Cap Fund - Direct Plan - Growth Option
+    "DSP Small Cap":                    119212,  # DSP Small Cap Fund - Direct Plan - Growth
+    "Bandhan Small Cap":                147946,  # BANDHAN Small Cap Fund - Direct Plan - Growth
+    "ICICI Nifty Pvt Bank":             153679,  # ICICI Prudential Nifty Private Bank Index Fund - Direct Plan - Growth
 
-    # OTHER (15%)
-    "SBI Gold Fund":                    119230,  # SBI Gold Fund - Direct Growth
-    "Edelweiss REITs Realty":           148909,  # Edelweiss Nifty REITs & Inv IT Index - Direct Growth
-    # Raajmarg INVIT → very new / unlisted, treated as 0% until NAV data available
+    # ALTERNATIVES & HEDGES (12%)
+    "SBI Gold Fund":                    119788,  # SBI GOLD FUND - Direct Plan - Growth
+    "Edelweiss REITs Realty":           154548,  # Edelweiss Nifty REITs & Realty Index Fund - Direct Plan - Growth
+    # Raajmarg INVIT (2%) + Cash Buffer (10%) remain as liquid yield buffer (12% total)
 }
 
-# Target portfolio weights (must sum to ≤ 1.0; remainder stays cash)
+# Target portfolio weights (sums to 0.88; remainder 12% is 10% Cash + 2% Raajmarg InvIT)
 TARGET_WEIGHTS: dict[str, float] = {
-    # CORE 60%
-    "Bajaj Finserv Flexicap":  0.12,
-    "Edelweiss N500 MomQual50": 0.12,
-    "Parag Parikh Flexicap":   0.12,
-    "ICICI Pru Dividend Yield": 0.12,
-    "SBI Focused":             0.06,
-    "Abakkus Flexicap":        0.06,
-    # SATELLITE 25%
-    "Bandhan Small Cap":       0.07,
-    "ICICI Nifty Pvt Bank":    0.06,
-    "HDFC Small Cap":          0.06,
-    "DSP Small Cap":           0.06,
-    # OTHER 11% (Raajmarg INVIT excluded — no NAV data)
-    "SBI Gold Fund":           0.06,
-    "Edelweiss REITs Realty":  0.05,
+    # CORE (52%)
+    "Parag Parikh Flexicap":    0.12,
+    "Edelweiss N500 MomQual50":  0.12,
+    "ICICI Pru Dividend Yield":  0.10,
+    "Motilal Oswal Midcap":      0.08,
+    "SBI Focused":               0.06,
+    "Bajaj Finserv Flexicap":    0.06,
+    "Abakkus Flexicap":          0.04,
+
+    # SATELLITE (20%)
+    "HDFC Small Cap":            0.06,
+    "ICICI Nifty Pvt Bank":      0.06,
+    "DSP Small Cap":             0.04,
+    "Bandhan Small Cap":         0.04,
+
+    # ALTERNATIVES / HEDGES (10%)
+    "SBI Gold Fund":             0.05,
+    "Edelweiss REITs Realty":    0.05,
 }
 
 INITIAL_CAPITAL = 10_000_000.0       # ₹1 Crore for clean scaling
