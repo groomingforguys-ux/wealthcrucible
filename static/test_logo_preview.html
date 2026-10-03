@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Crucible Brand Logo Verification</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      margin: 0;
+      padding: 40px;
+      background: #141a29;
+      color: #FAF8F5;
+    }
+    .panel {
+      margin-bottom: 32px;
+      padding: 24px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .dark-bg {
+      background: #0B0F19; /* Exact midnight navy background from uploaded image */
+    }
+    .light-bg {
+      background: #FBF9F5; /* Warm linen canvas */
+      color: #18221D;
+      border: 1px solid #E5DFD5;
+    }
+    h2 {
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-top: 0;
+      margin-bottom: 16px;
+      opacity: 0.7;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+    .item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .label {
+      font-size: 0.75rem;
+      opacity: 0.6;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Crucible Logo &amp; Typography Verification</h1>
+
+  <!-- Direct Side-by-Side Comparison -->
+  <div class="panel dark-bg">
+    <h2>1. Side-by-Side Fidelity Comparison (Exact #0B0F19 Navy Background)</h2>
+    <div class="row">
+      <div class="item">
+        <div class="label">User Reference (Raster PNG)</div>
+        <img src="/static/images/crucible_logo_reference.png" alt="Reference Logo" height="42">
+      </div>
+      <div class="item">
+        <div class="label">Vector SVG (crucible_logo_dark.svg) - 1:1 Scale</div>
+        <img src="/static/images/crucible_logo_dark.svg" alt="New Vector Dark Logo" height="42">
+      </div>
+    </div>
+  </div>
+
+  <!-- Scaled Displays -->
+  <div class="panel dark-bg">
+    <h2>2. Dark Mode Responsive Scales</h2>
+    <div class="row" style="align-items: flex-end;">
+      <div class="item">
+        <div class="label">Navbar / Header (height 22px)</div>
+        <img src="/static/images/crucible_logo_dark.svg" height="22">
+      </div>
+      <div class="item">
+        <div class="label">Endorsement / Badge (height 28px)</div>
+        <img src="/static/images/crucible_logo_dark.svg" height="28">
+      </div>
+      <div class="item">
+        <div class="label">Standard Display (height 40px)</div>
+        <img src="/static/images/crucible_logo_dark.svg" height="40">
+      </div>
+      <div class="item">
+        <div class="label">Hero / Showcase (height 64px)</div>
+        <img src="/static/images/crucible_logo_dark.svg" height="64">
+      </div>
+    </div>
+  </div>
+
+  <!-- Light Mode -->
+  <div class="panel light-bg">
+    <h2>3. Light Mode (Warm Linen / Cream Canvas #FBF9F5)</h2>
+    <div class="row" style="align-items: flex-end;">
+      <div class="item">
+        <div class="label">Navbar (height 22px)</div>
+        <img src="/static/images/crucible_logo_light.svg" height="22">
+      </div>
+      <div class="item">
+        <div class="label">Card / Badge (height 28px)</div>
+        <img src="/static/images/crucible_logo_light.svg" height="28">
+      </div>
+      <div class="item">
+        <div class="label">Standard Display (height 40px)</div>
+        <img src="/static/images/crucible_logo_light.svg" height="40">
+      </div>
+      <div class="item">
+        <div class="label">Hero / Showcase (height 64px)</div>
+        <img src="/static/images/crucible_logo_light.svg" height="64">
+      </div>
+    </div>
+  </div>
+
+  <!-- Standalone Marks -->
+  <div class="panel dark-bg">
+    <h2>4. Standalone Crucible Symbol / Favicon / Avatar Mark</h2>
+    <div class="row" style="align-items: center;">
+      <div class="item">
+        <div class="label">Dark 24px</div>
+        <img src="/static/images/crucible_mark_dark.svg" width="24" height="24">
+      </div>
+      <div class="item">
+        <div class="label">Dark 36px</div>
+        <img src="/static/images/crucible_mark_dark.svg" width="36" height="36">
+      </div>
+      <div class="item">
+        <div class="label">Dark 48px</div>
+        <img src="/static/images/crucible_mark_dark.svg" width="48" height="48">
+      </div>
+      <div class="item">
+        <div class="label">Dark 64px</div>
+        <img src="/static/images/crucible_mark_dark.svg" width="64" height="64">
+      </div>
+      <div class="item" style="background:#FBF9F5; padding:8px; border-radius:8px;">
+        <div class="label" style="color:#18221D">Light 36px</div>
+        <img src="/static/images/crucible_mark_light.svg" width="36" height="36">
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

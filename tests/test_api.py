@@ -13,7 +13,7 @@ client = TestClient(app)
 def test_root_and_health():
     res_root = client.get("/")
     assert res_root.status_code == 200
-    assert "Sapt Alpha" in res_root.text or "Crucible Wealth" in res_root.text
+    assert "Sapt Alpha" in res_root.text or "सप्त" in res_root.text or "Crucible Wealth" in res_root.text
 
     res_sample = client.get("/sample-portfolio")
     assert res_sample.status_code == 200
@@ -150,4 +150,37 @@ def test_basket_backtest_windows():
         assert "rebalance_alpha_pct" in w
     bad = client.get("/api/v1/backtest/FOO")
     assert bad.status_code == 404
+
+
+def test_legal_and_trust_pages():
+    pages = {
+        "/about": "About Us",
+        "/terms": "Terms",
+        "/privacy": "Privacy",
+        "/cookies": "Cookie",
+        "/security": "Security",
+        "/refunds": "Refund",
+        "/compliance": "SEBI",
+        "/support": "Support",
+        "/status": "Telemetry",
+    }
+    css = client.get("/static/legal.css")
+    assert css.status_code == 200
+    assert b"--gold-dark" in css.content
+
+    for logo_path in [
+        "/static/images/crucible_logo_dark.svg",
+        "/static/images/crucible_logo_light.svg",
+        "/static/images/crucible_mark_dark.svg",
+        "/static/images/crucible_mark_light.svg",
+    ]:
+        logo = client.get(logo_path)
+        assert logo.status_code == 200
+        assert b"<svg" in logo.content
+
+    for path, needle in pages.items():
+        res = client.get(path)
+        assert res.status_code == 200, path
+        assert "legal.css" in res.text
+        assert needle.lower() in res.text.lower() or "सप्त" in res.text
 

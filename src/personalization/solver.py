@@ -18,8 +18,12 @@ import math
 from datetime import datetime
 from typing import Any
 
-import cvxpy as cp
+try:
+    import cvxpy as cp
+except ImportError:
+    cp = None
 import numpy as np
+
 
 from src.exceptions import InfeasiblePortfolioError
 from src.personalization.models import (
@@ -120,60 +124,48 @@ class PersonalizationSolver:
             sigma = np.eye(n)
 
         # ── 2. Phase 1: Continuous Convex Optimization ───────────
-        w = cp.Variable(n, nonneg=True)
-
-        # Objective: minimize tracking error to model + turnover penalty
-        te_risk = cp.quad_form(w - w_target, sigma)
-        turnover_cost = self.turnover_lambda * cp.norm(w - w_prev, 1)
-        objective = cp.Minimize(te_risk + turnover_cost)
-
-        constraints = []
-
-        # Budget constraint
-        constraints.append(cp.sum(w) <= (1.0 - self.cash_buffer_pct))
-
-        # Position limits
-        for i, t in enumerate(tickers):
-            # Check custom max weight constraint
-            custom_cap = next(
-                (c.max_weight_cap for c in client.constraints
-                 if c.constraint_type == ConstraintType.MAX_WEIGHT and c.ticker == t),
-                self.max_pos_weight
-            )
-            constraints.append(w[i] <= custom_cap)
-
-            # ESOP / Exclude Buy lock
-            if t in client.excluded_tickers:
-                constraints.append(w[i] == 0)
-
-            # Lock Sell constraint (cannot sell existing shares)
-            if t in client.locked_sell_tickers:
-                constraints.append(w[i] >= w_prev[i])
-
-        # Sector limits (accounting for held-away outside exposure)
-        sectors: dict[str, list[int]] = {}
-        for i, t in enumerate(tickers):
-            sec = sector_map.get(t, "Other")
-            sectors.setdefault(sec, []).append(i)
-
-        held_away_sectors = client.held_away_sector_exposures
-        for sec, indices in sectors.items():
-            held_away_val = held_away_sectors.get(sec, 0.0)
-            held_away_wt = held_away_val / portfolio_val
-            effective_cap = max(0.05, self.max_sector_weight - held_away_wt)
-            constraints.append(cp.sum(w[indices]) <= effective_cap)
-
-        problem = cp.Problem(objective, constraints)
-        try:
-            problem.solve(solver=cp.OSQP, warm_start=True)
-        except Exception:
-            problem.solve(solver=cp.CLARABEL)
-
-        if problem.status not in ("optimal", "optimal_inaccurate"):
-            logger.warning(f"[SOLVER] Client {client.client_id} status={problem.status}. Falling back to w_target.")
+        if cp is None:
+            logger.warning("[SOLVER] cvxpy unavailable; using target-weight fallback")
             w_opt = w_target
         else:
-            w_opt = np.maximum(0.0, w.value)
+            w = cp.Variable(n, nonneg=True)
+            te_risk = cp.quad_form(w - w_target, sigma)
+            turnover_cost = self.turnover_lambda * cp.norm(w - w_prev, 1)
+            objective = cp.Minimize(te_risk + turnover_cost)
+            constraints = [cp.sum(w) <= (1.0 - self.cash_buffer_pct)]
+
+            for i, t in enumerate(tickers):
+                custom_cap = next(
+                    (c.max_weight_cap for c in client.constraints
+                     if c.constraint_type == ConstraintType.MAX_WEIGHT and c.ticker == t),
+                    self.max_pos_weight
+                )
+                constraints.append(w[i] <= custom_cap)
+                if t in client.excluded_tickers:
+                    constraints.append(w[i] == 0)
+                if t in client.locked_sell_tickers:
+                    constraints.append(w[i] >= w_prev[i])
+
+            sectors: dict[str, list[int]] = {}
+            for i, t in enumerate(tickers):
+                sectors.setdefault(sector_map.get(t, "Other"), []).append(i)
+
+            held_away_sectors = client.held_away_sector_exposures
+            for sec, indices in sectors.items():
+                held_away_wt = held_away_sectors.get(sec, 0.0) / portfolio_val
+                constraints.append(cp.sum(w[indices]) <= max(0.05, self.max_sector_weight - held_away_wt))
+
+            problem = cp.Problem(objective, constraints)
+            try:
+                problem.solve(solver=cp.OSQP, warm_start=True)
+            except Exception:
+                problem.solve(solver=cp.CLARABEL)
+
+            if problem.status not in ("optimal", "optimal_inaccurate"):
+                logger.warning(f"[SOLVER] Client {client.client_id} status={problem.status}. Falling back to w_target.")
+                w_opt = w_target
+            else:
+                w_opt = np.maximum(0.0, w.value)
 
         # ── 3. Phase 2 & 3: Integer Floor Rounding & Knapsack Repair
         allocated_shares: dict[str, int] = {}

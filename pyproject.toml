@@ -26,6 +26,9 @@ dependencies = [
     "asyncpg>=0.29",                 # Async PostgreSQL driver
     "alembic>=1.13",                 # DB migrations
 
+    # --- Caching & Session Store ---
+    "redis>=5.0",                    # Distributed session/OTP/idempotency store
+
     # --- Portfolio Optimization ---
     "pyportfolioopt>=1.5",
     "scipy>=1.13",
@@ -36,6 +39,8 @@ dependencies = [
 
     # --- Scheduling (replaces Celery+Redis for MVP) ---
     "apscheduler>=3.10",
+    "python-multipart>=0.0.9",       # Form data parsing for CAS PDF upload
+    "holidays>=0.50",                # NSE/BSE holiday calendar
 ]
 
 [project.optional-dependencies]
@@ -49,6 +54,10 @@ graph = [
 ]
 regime = [
     "hmmlearn>=0.3",                 # HMM regime detection (Phase 2)
+]
+workers = [
+    "celery>=5.4",                   # Distributed task queue for async operations
+    "redis>=5.0",                    # Broker and result backend for Celery
 ]
 
 [tool.ruff]

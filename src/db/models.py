@@ -268,6 +268,14 @@ class ClientAccount(Base):
     capital_band = Column(String(20), nullable=True)
     last_risk_profile = Column(String(20), nullable=True)
     last_basket = Column(String(16), nullable=True)
+    pipeline_phase = Column(
+        String(32), nullable=False, default="ANONYMOUS",
+        doc="Formal state machine phase: ANONYMOUS, AUTHENTICATED, MANDATE_ASSIGNED, "
+            "KYC_VERIFIED, DEMAT_INGESTED, AGREEMENT_SIGNED, PORTFOLIO_SYNTHESIZED, "
+            "EXECUTED, ACTIVE, SUSPENDED"
+    )
+    ltcg_exemption_used = Column(Float, default=0.0)
+    ltcg_exemption_fy = Column(String(9), nullable=True, doc="FY year string, e.g. FY2025-26")
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
 
@@ -346,4 +354,78 @@ class ClientAuditLog(Base):
 
     __table_args__ = (
         Index("ix_client_audit_client_time", "client_id", "timestamp"),
+    )
+
+
+class IdempotencyLog(Base):
+    __tablename__ = "idempotency_log"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    idempotency_key = Column(String(64), unique=True, nullable=False, index=True)
+    client_id = Column(String(64), nullable=False, index=True)
+    pipeline_phase = Column(String(32), nullable=False)
+    response_payload = Column(PortableJSON, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+    __table_args__ = (
+        Index("ix_idempotency_client_phase", "client_id", "pipeline_phase"),
+    )
+
+
+class BrokerGatewaySession(Base):
+    __tablename__ = "broker_gateway_sessions"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    gateway_session_id = Column(String(64), unique=True, nullable=False, index=True)
+    client_id = Column(String(64), nullable=False, index=True)
+    broker = Column(String(32), nullable=False)
+    proposal_id = Column(String(80), nullable=True)
+    token_expires_at = Column(DateTime, nullable=False)
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+    __table_args__ = (
+        Index("ix_broker_session_client", "client_id", "is_active"),
+    )
+
+
+class BrokerFillLog(Base):
+    __tablename__ = "broker_fill_logs"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    client_id = Column(String(64), nullable=False, index=True)
+    exchange_batch_id = Column(String(64), nullable=False, index=True)
+    exchange_order_id = Column(String(64), unique=True, nullable=False)
+    trading_symbol = Column(String(20), nullable=False)
+    side = Column(String(10), nullable=False)
+    ordered_qty = Column(Integer, nullable=False)
+    filled_qty = Column(Integer, nullable=False)
+    ordered_price = Column(Float, nullable=False)
+    filled_price = Column(Float, nullable=False)
+    fill_status = Column(String(20), nullable=False, default="PENDING")
+    settlement_date = Column(Date, nullable=True)
+    corporate_action_adjusted = Column(Boolean, default=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+    __table_args__ = (
+        Index("ix_fill_batch", "exchange_batch_id"),
+        Index("ix_fill_client_status", "client_id", "fill_status"),
+    )
+
+
+class WebhookEvent(Base):
+    __tablename__ = "webhook_events"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    event_id = Column(String(64), unique=True, nullable=False, index=True)
+    event_source = Column(String(40), nullable=False, index=True)
+    event_type = Column(String(40), nullable=False)
+    client_id = Column(String(64), nullable=True, index=True)
+    payload = Column(PortableJSON, nullable=False)
+    processing_status = Column(String(20), nullable=False, default="RECEIVED")
+    processed_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+    __table_args__ = (
+        Index("ix_webhook_source_status", "event_source", "processing_status"),
     )

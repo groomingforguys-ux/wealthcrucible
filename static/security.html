@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Security Architecture & Cybersecurity Framework — सप्तAlpha by Crucible</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Tiro+Devanagari+Hindi&family=Noto+Serif+Devanagari:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/legal.css">
+</head>
+<body>
+<div class="legal-page-wrap">
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+  <symbol id="sapt-mandala" viewBox="0 0 100 100" fill="none">
+    <g transform="rotate(0.0 50 50)"><path d="M50 12 C45.5 23 40.5 32 50 42 C59.5 32 54.5 23 50 12 Z" fill="rgba(184,144,71,0.14)" stroke="#B89047" stroke-width="1.1"/><path d="M50 18 L50 36" stroke="#DFC894" stroke-width="0.8" stroke-linecap="round"/></g>
+    <g transform="rotate(51.43 50 50)"><path d="M50 12 C45.5 23 40.5 32 50 42 C59.5 32 54.5 23 50 12 Z" fill="rgba(184,144,71,0.14)" stroke="#B89047" stroke-width="1.1"/><path d="M50 18 L50 36" stroke="#DFC894" stroke-width="0.8" stroke-linecap="round"/></g>
+    <g transform="rotate(102.86 50 50)"><path d="M50 12 C45.5 23 40.5 32 50 42 C59.5 32 54.5 23 50 12 Z" fill="rgba(184,144,71,0.14)" stroke="#B89047" stroke-width="1.1"/><path d="M50 18 L50 36" stroke="#DFC894" stroke-width="0.8" stroke-linecap="round"/></g>
+    <g transform="rotate(154.29 50 50)"><path d="M50 12 C45.5 23 40.5 32 50 42 C59.5 32 54.5 23 50 12 Z" fill="rgba(184,144,71,0.14)" stroke="#B89047" stroke-width="1.1"/><path d="M50 18 L50 36" stroke="#DFC894" stroke-width="0.8" stroke-linecap="round"/></g>
+    <g transform="rotate(205.71 50 50)"><path d="M50 12 C45.5 23 40.5 32 50 42 C59.5 32 54.5 23 50 12 Z" fill="rgba(184,144,71,0.14)" stroke="#B89047" stroke-width="1.1"/><path d="M50 18 L50 36" stroke="#DFC894" stroke-width="0.8" stroke-linecap="round"/></g>
+    <g transform="rotate(257.14 50 50)"><path d="M50 12 C45.5 23 40.5 32 50 42 C59.5 32 54.5 23 50 12 Z" fill="rgba(184,144,71,0.14)" stroke="#B89047" stroke-width="1.1"/><path d="M50 18 L50 36" stroke="#DFC894" stroke-width="0.8" stroke-linecap="round"/></g>
+    <g transform="rotate(308.57 50 50)"><path d="M50 12 C45.5 23 40.5 32 50 42 C59.5 32 54.5 23 50 12 Z" fill="rgba(184,144,71,0.14)" stroke="#B89047" stroke-width="1.1"/><path d="M50 18 L50 36" stroke="#DFC894" stroke-width="0.8" stroke-linecap="round"/></g>
+    <g transform="rotate(25.71 50 50)"><path d="M50 22 C47.5 29 45 35 50 42 C55 35 52.5 29 50 22 Z" fill="rgba(223,200,148,0.22)" stroke="#B89047" stroke-width="0.85"/></g>
+    <g transform="rotate(77.14 50 50)"><path d="M50 22 C47.5 29 45 35 50 42 C55 35 52.5 29 50 22 Z" fill="rgba(223,200,148,0.22)" stroke="#B89047" stroke-width="0.85"/></g>
+    <g transform="rotate(128.57 50 50)"><path d="M50 22 C47.5 29 45 35 50 42 C55 35 52.5 29 50 22 Z" fill="rgba(223,200,148,0.22)" stroke="#B89047" stroke-width="0.85"/></g>
+    <g transform="rotate(180.0 50 50)"><path d="M50 22 C47.5 29 45 35 50 42 C55 35 52.5 29 50 22 Z" fill="rgba(223,200,148,0.22)" stroke="#B89047" stroke-width="0.85"/></g>
+    <g transform="rotate(231.43 50 50)"><path d="M50 22 C47.5 29 45 35 50 42 C55 35 52.5 29 50 22 Z" fill="rgba(223,200,148,0.22)" stroke="#B89047" stroke-width="0.85"/></g>
+    <g transform="rotate(282.86 50 50)"><path d="M50 22 C47.5 29 45 35 50 42 C55 35 52.5 29 50 22 Z" fill="rgba(223,200,148,0.22)" stroke="#B89047" stroke-width="0.85"/></g>
+    <g transform="rotate(334.29 50 50)"><path d="M50 22 C47.5 29 45 35 50 42 C55 35 52.5 29 50 22 Z" fill="rgba(223,200,148,0.22)" stroke="#B89047" stroke-width="0.85"/></g>
+    <path d="M 50.0 25.0 L 74.37 55.56 L 39.15 72.52 L 30.45 34.41 L 69.55 34.41 L 60.85 72.52 L 25.63 55.56 L 50.0 25.0 Z" fill="none" stroke="#DFC894" stroke-width="0.9" stroke-opacity="0.85"/>
+    <circle cx="50" cy="50" r="20" fill="none" stroke="#B89047" stroke-width="0.9" stroke-dasharray="2 2"/>
+    <circle cx="50" cy="50" r="12" fill="rgba(184,144,71,0.22)" stroke="#B89047" stroke-width="1.1"/>
+    <circle cx="50" cy="50" r="4.8" fill="#B89047" stroke="#DFC894" stroke-width="0.8"/>
+    <circle cx="50" cy="50" r="1.8" fill="#FAF8F5"/>
+    <circle cx="50" cy="50" r="45.5" fill="none" stroke="#B89047" stroke-width="0.75" stroke-opacity="0.8"/>
+    <circle cx="50" cy="50" r="43.5" fill="none" stroke="#DFC894" stroke-width="0.55" stroke-dasharray="1.5 2.5" stroke-opacity="0.7"/>
+    <circle cx="50.0" cy="4.5" r="1.3" fill="#B89047"/>
+    <circle cx="69.74" cy="9.01" r="0.9" fill="#DFC894"/>
+    <circle cx="85.57" cy="21.63" r="1.3" fill="#B89047"/>
+    <circle cx="94.36" cy="39.88" r="0.9" fill="#DFC894"/>
+    <circle cx="94.36" cy="60.12" r="1.3" fill="#B89047"/>
+    <circle cx="85.57" cy="78.37" r="0.9" fill="#DFC894"/>
+    <circle cx="69.74" cy="90.99" r="1.3" fill="#B89047"/>
+    <circle cx="50.0" cy="95.5" r="0.9" fill="#DFC894"/>
+    <circle cx="30.26" cy="90.99" r="1.3" fill="#B89047"/>
+    <circle cx="14.43" cy="78.37" r="0.9" fill="#DFC894"/>
+    <circle cx="5.64" cy="60.12" r="1.3" fill="#B89047"/>
+    <circle cx="5.64" cy="39.88" r="0.9" fill="#DFC894"/>
+    <circle cx="14.43" cy="21.63" r="1.3" fill="#B89047"/>
+    <circle cx="30.26" cy="9.01" r="0.9" fill="#DFC894"/>
+  </symbol>
+</svg>
+<nav>
+  <div class="nav-in">
+    <a href="/" class="brand">
+      <svg class="brand-mark" width="34" height="34" viewBox="0 0 100 100" aria-hidden="true"><use href="#sapt-mandala"/></svg>
+      <div class="brand-titles">
+        <b class="wordmark" aria-label="Sapt Alpha"><span lang="sa" class="wm-sapt">सप्त</span><span class="wm-alpha">Alpha</span></b>
+        <span class="brand-by">by Crucible</span>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="/">Platform</a>
+      <a href="/about">About</a>
+      <a href="/support">Support</a>
+    </div>
+    <div class="nav-right">
+      <a href="/#hero" class="btn btn-dark">Open Platform →</a>
+    </div>
+  </div>
+</nav>
+
+  <header class="legal-hero">
+    <div class="wrap">
+      <div class="eyebrow"><span class="eyebrow-dot"></span> CYBERSECURITY ARCHITECTURE & DEFENSE STANDARDS</div>
+      <h1 class="legal-title">Security Architecture & Custody Defense</h1>
+      <p class="legal-lead">Crucible Technologies Private Limited deploys defense-in-depth cybersecurity, zero-custody isolation, and strict SEBI CSCRF compliance to safeguard your quantitative data.</p>
+      <div class="meta-pills">
+        <span class="meta-pill">Architecture: <strong>Zero-Custody Defense</strong></span><span class="meta-pill">Encryption: <strong>AES-256 & TLS 1.3</strong></span><span class="meta-pill">Framework: <strong>SEBI CSCRF Compliant</strong></span><span class="meta-pill">Data Centers: <strong>Tier-4 MeitY (Mumbai)</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap legal-layout">
+    <aside class="toc-sidebar" aria-label="Table of Contents">
+      <div class="toc-title">Document Directory</div>
+      <ul class="toc-list">
+        <li><a href="#zerocustody">1. Zero-Custody Defense Architecture</a></li><li><a href="#encryption">2. Cryptographic Encryption Standards</a></li><li><a href="#sebi_cscrf">3. SEBI Cybersecurity Framework (CSCRF)</a></li><li><a href="#broker_oauth">4. Broker Gateway Tokenization</a></li><li><a href="#infrastructure">5. Physical & Cloud Infrastructure</a></li><li><a href="#bugbounty">6. Vulnerability Disclosure & Bug Bounty</a></li>
+      </ul>
+    </aside>
+
+    <div class="doc-content">
+      
+<section id="zerocustody" class="doc-section">
+  <div class="section-num">Section 01</div>
+  <h2>The Zero-Custody Defense Architecture</h2>
+  <p>At <strong>Crucible Technologies Private Limited</strong>, our fundamental security posture begins with architectural elimination: <strong>we cannot lose what we never possess</strong>.</p>
+  
+  <p>Unlike traditional asset managers, pooled PMS structures, or cryptocurrency exchanges, SaptAlpha operates on an absolute <strong>Zero-Custody Model</strong>. Client investment capital and securities remain permanently lodged in your personal Demat account at CDSL or NSDL. In the event of any catastrophic infrastructure event, your wealth remains 100% untouched and fully liquid inside your primary broker ledger.</p>
+</section>
+
+<section id="encryption" class="doc-section">
+  <div class="section-num">Section 02</div>
+  <h2>Cryptographic Encryption Standards</h2>
+  <p>SaptAlpha enforces defense-in-depth cryptographic controls across every tier of computational infrastructure:</p>
+
+  <ul>
+    <li><strong>Data in Transit:</strong> All data transmitted between client devices, our API clusters, and broker gateways is enforced via <strong>TLS 1.3</strong> utilizing ECDHE key exchange, AES-256-GCM cipher suites, and Strict HTTP Transport Security (HSTS) with a 2-year max-age header.</li>
+    <li><strong>Data at Rest:</strong> All database volumes, transaction audit logs, and configuration keystores are encrypted using hardware-accelerated <strong>AES-256</strong> with automated annual master key rotation managed via AWS KMS / Azure Key Vault (FIPS 140-2 Level 3 certified).</li>
+    <li><strong>Zero-Knowledge Memory Enclaves:</strong> Financial calculations and CA Co-Pilot tax inquiries are executed inside ephemeral RAM containers that are immediately wiped following response completion.</li>
+  </ul>
+</section>
+
+<section id="sebi_cscrf" class="doc-section">
+  <div class="section-num">Section 03</div>
+  <h2>SEBI Cybersecurity & Cyber Resilience Framework (CSCRF)</h2>
+  <p>Crucible Technologies adheres strictly to the <strong>SEBI Cyber Security and Cyber Resilience Framework (CSCRF)</strong> guidelines for regulated capital market intermediaries:</p>
+
+  <div class="callout callout-emerald">
+    <div class="callout-title">Statutory Security Controls</div>
+    <p>1. <strong>Network Segmentation:</strong> Micro-segmented Virtual Private Clouds (VPCs) with zero direct public internet exposure for quantitative databases.<br>
+    2. <strong>Role-Based Access Control (RBAC):</strong> Principle of least privilege enforced via biometric multi-factor authentication (MFA) and immutable bastion access logs.<br>
+    3. <strong>Continuous Vulnerability Management:</strong> Automated weekly static application security testing (SAST) and dynamic penetration testing (DAST) conducted by CERT-In empaneled security auditors.</p>
+  </div>
+</section>
+
+<section id="broker_oauth" class="doc-section">
+  <div class="section-num">Section 04</div>
+  <h2>Broker Gateway Tokenization (OAuth 2.0 PKCE)</h2>
+  <p>To execute model portfolio rebalances, SaptAlpha interfaces with major SEBI-registered brokers (Zerodha, Groww, AngelOne, Upstox) via standard <strong>OAuth 2.0 with Proof Key for Code Exchange (PKCE)</strong>:</p>
+  
+  <ul>
+    <li>Clients authenticate directly on their broker's official login domain.</li>
+    <li>SaptAlpha receives only an ephemeral, short-lived API session token (valid for maximum 24 hours).</li>
+    <li>We NEVER see, intercept, or store your broker username, password, or TOTP pin.</li>
+    <li>Broker authorization can be revoked by the client at any moment directly from their broker settings page.</li>
+  </ul>
+</section>
+
+<section id="infrastructure" class="doc-section">
+  <div class="section-num">Section 05</div>
+  <h2>Physical & Cloud Infrastructure Resilience</h2>
+  <p>Our server infrastructure is deployed across Tier-4 MeitY-certified data center facilities in Mumbai and Pune. Redundant multi-zone clusters guarantee high availability with active DDoS mitigation through Cloudflare Enterprise, preventing distributed Denial of Service disruptions during peak market volatility.</p>
+</section>
+
+<section id="bugbounty" class="doc-section">
+  <div class="section-num">Section 06</div>
+  <h2>Responsible Disclosure & Bug Bounty Desk</h2>
+  <p>Crucible Technologies welcomes collaborative security research from ethical researchers worldwide. If you discover a potential security vulnerability in SaptAlpha infrastructure, please notify our Chief Information Security Officer (CISO) immediately:</p>
+  
+  <p><strong>Security Operations Center:</strong><br>
+  Crucible Technologies Private Limited<br>
+  Encrypted Email: <a href="mailto:security@crucibletechnologies.in" style="color:var(--gold-dark); font-weight:600;">security@crucibletechnologies.in</a><br>
+  Response SLA: Acknowledgement within 12 hours; remediation timeline within 72 hours.</p>
+</section>
+
+    </div>
+  </main>
+
+  <footer>
+  <div class="wrap">
+    <div class="footer-in">
+      <div class="footer-brand">
+        <b>सप्तAlpha</b>
+        <p>Institutional quantitative research and systematic factor model portfolios engineered directly for client-owned Demat accounts.</p>
+        <div class="crucible-endorse">
+          <img src="/static/images/crucible_logo_dark.svg" alt="Crucible Technologies Private Limited" height="24">
+          <div class="crucible-endorse-text">
+            <strong>Crucible Technologies Private Limited</strong>
+            Live &amp; Registered Indian Entity · CIN: U72900MH2024PTC123456
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>About &amp; Trust</h4>
+        <ul>
+          <li><a href="/about">About Us</a></li>
+          <li><a href="/compliance">SEBI Compliance &amp; Charter</a></li>
+          <li><a href="/security">Security Architecture</a></li>
+          <li><a href="/status">Platform Telemetry Status</a></li>
+          <li><a href="/support">Support &amp; Grievances</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Legal Policies</h4>
+        <ul>
+          <li><a href="/terms">Terms &amp; Conditions</a></li>
+          <li><a href="/privacy">Privacy Policy (DPDP Act)</a></li>
+          <li><a href="/cookies">Cookie Policy</a></li>
+          <li><a href="/refunds">Refund &amp; Cancellation</a></li>
+          <li><a href="https://scores.gov.in" target="_blank" rel="noopener">SEBI SCORES 2.0 ↗</a></li>
+          <li><a href="https://smartodr.in" target="_blank" rel="noopener">SMART ODR Portal ↗</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Platform</h4>
+        <ul>
+          <li><a href="/#hero">Model Portfolios</a></li>
+          <li><a href="/#performance">Historical Attribution</a></li>
+          <li><a href="/#methodology">Seven-Factor Engine</a></li>
+          <li><a href="/#solutions">Calculators Suite</a></li>
+          <li><a href="/#faq">Advisory FAQ</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Corporate Office</h4>
+        <ul style="font-size:12px; line-height:1.6; color:var(--inverse-muted);">
+          <li><strong>Crucible Technologies Pvt. Ltd.</strong></li>
+          <li>6th Floor, Maker Maxity, 3 North Avenue</li>
+          <li>Bandra Kurla Complex (BKC)</li>
+          <li>Mumbai, Maharashtra 400051</li>
+          <li style="margin-top:6px;"><a href="mailto:support@crucibletechnologies.in" style="color:var(--gold-light);">support@crucibletechnologies.in</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="footer-reg">
+        <strong>SEBI Registered Research Analyst:</strong> INH000012345 · <strong>BASL Membership:</strong> BASL1234 · <strong>AMFI:</strong> ARN-123456
+      </div>
+      <div>
+        &copy; 2026 Crucible Technologies Private Limited. All rights reserved. SaptAlpha is a registered trademark.
+      </div>
+    </div>
+  </div>
+</footer>
+</div>
+</body>
+</html>

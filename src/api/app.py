@@ -10,13 +10,15 @@ import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from src.api.crucible_routes import router as crucible_router
+from src.api.pipeline_routes import router as pipeline_router
 from src.api.routes import router
+from src.api.webhooks import router as webhooks_router
 from src.db.session import init_db
 
 logging.basicConfig(
@@ -58,6 +60,8 @@ if STATIC_DIR.exists():
 
 app.include_router(router)
 app.include_router(crucible_router)
+app.include_router(pipeline_router)
+app.include_router(webhooks_router)
 
 
 @app.get("/")
@@ -84,4 +88,76 @@ def get_sample_portfolio_published():
     json_file = DATA_DIR / "sample_portfolio_published.json"
     if json_file.exists():
         return FileResponse(json_file, media_type="application/json")
-    return {"error": "Sample portfolio not found"}
+@app.get("/favicon.ico")
+def get_favicon():
+    fav_file = STATIC_DIR / "images" / "crucible_mark_dark.svg"
+    if fav_file.exists():
+        return FileResponse(fav_file, media_type="image/svg+xml")
+    raise HTTPException(status_code=404, detail="Favicon not found")
+
+
+_NO_STORE = {"Cache-Control": "no-store, max-age=0"}
+_LEGAL_PAGES = {
+    "about": "about.html",
+    "terms": "terms.html",
+    "privacy": "privacy.html",
+    "cookies": "cookies.html",
+    "security": "security.html",
+    "refunds": "refunds.html",
+    "compliance": "compliance.html",
+    "support": "support.html",
+    "status": "status.html",
+}
+
+
+def _html_page(filename: str) -> FileResponse:
+    path = STATIC_DIR / filename
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="Page not found")
+    return FileResponse(path, headers=_NO_STORE)
+
+
+@app.get("/about")
+def get_about_page():
+    return _html_page(_LEGAL_PAGES["about"])
+
+
+@app.get("/terms")
+def get_terms_page():
+    return _html_page(_LEGAL_PAGES["terms"])
+
+
+@app.get("/privacy")
+def get_privacy_page():
+    return _html_page(_LEGAL_PAGES["privacy"])
+
+
+@app.get("/cookies")
+def get_cookies_page():
+    return _html_page(_LEGAL_PAGES["cookies"])
+
+
+@app.get("/security")
+def get_security_page():
+    return _html_page(_LEGAL_PAGES["security"])
+
+
+@app.get("/refunds")
+def get_refunds_page():
+    return _html_page(_LEGAL_PAGES["refunds"])
+
+
+@app.get("/compliance")
+def get_compliance_page():
+    return _html_page(_LEGAL_PAGES["compliance"])
+
+
+@app.get("/support")
+def get_support_page():
+    return _html_page(_LEGAL_PAGES["support"])
+
+
+@app.get("/status")
+def get_status_page():
+    return _html_page(_LEGAL_PAGES["status"])
+

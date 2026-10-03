@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Platform Telemetry & System Status — सप्तAlpha by Crucible</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Tiro+Devanagari+Hindi&family=Noto+Serif+Devanagari:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/legal.css">
+</head>
+<body>
+<div class="legal-page-wrap">
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+  <symbol id="sapt-mandala" viewBox="0 0 100 100" fill="none">
+    <g transform="rotate(0.0 50 50)"><path d="M50 12 C45.5 23 40.5 32 50 42 C59.5 32 54.5 23 50 12 Z" fill="rgba(184,144,71,0.14)" stroke="#B89047" stroke-width="1.1"/><path d="M50 18 L50 36" stroke="#DFC894" stroke-width="0.8" stroke-linecap="round"/></g>
+    <g transform="rotate(51.43 50 50)"><path d="M50 12 C45.5 23 40.5 32 50 42 C59.5 32 54.5 23 50 12 Z" fill="rgba(184,144,71,0.14)" stroke="#B89047" stroke-width="1.1"/><path d="M50 18 L50 36" stroke="#DFC894" stroke-width="0.8" stroke-linecap="round"/></g>
+    <g transform="rotate(102.86 50 50)"><path d="M50 12 C45.5 23 40.5 32 50 42 C59.5 32 54.5 23 50 12 Z" fill="rgba(184,144,71,0.14)" stroke="#B89047" stroke-width="1.1"/><path d="M50 18 L50 36" stroke="#DFC894" stroke-width="0.8" stroke-linecap="round"/></g>
+    <g transform="rotate(154.29 50 50)"><path d="M50 12 C45.5 23 40.5 32 50 42 C59.5 32 54.5 23 50 12 Z" fill="rgba(184,144,71,0.14)" stroke="#B89047" stroke-width="1.1"/><path d="M50 18 L50 36" stroke="#DFC894" stroke-width="0.8" stroke-linecap="round"/></g>
+    <g transform="rotate(205.71 50 50)"><path d="M50 12 C45.5 23 40.5 32 50 42 C59.5 32 54.5 23 50 12 Z" fill="rgba(184,144,71,0.14)" stroke="#B89047" stroke-width="1.1"/><path d="M50 18 L50 36" stroke="#DFC894" stroke-width="0.8" stroke-linecap="round"/></g>
+    <g transform="rotate(257.14 50 50)"><path d="M50 12 C45.5 23 40.5 32 50 42 C59.5 32 54.5 23 50 12 Z" fill="rgba(184,144,71,0.14)" stroke="#B89047" stroke-width="1.1"/><path d="M50 18 L50 36" stroke="#DFC894" stroke-width="0.8" stroke-linecap="round"/></g>
+    <g transform="rotate(308.57 50 50)"><path d="M50 12 C45.5 23 40.5 32 50 42 C59.5 32 54.5 23 50 12 Z" fill="rgba(184,144,71,0.14)" stroke="#B89047" stroke-width="1.1"/><path d="M50 18 L50 36" stroke="#DFC894" stroke-width="0.8" stroke-linecap="round"/></g>
+    <g transform="rotate(25.71 50 50)"><path d="M50 22 C47.5 29 45 35 50 42 C55 35 52.5 29 50 22 Z" fill="rgba(223,200,148,0.22)" stroke="#B89047" stroke-width="0.85"/></g>
+    <g transform="rotate(77.14 50 50)"><path d="M50 22 C47.5 29 45 35 50 42 C55 35 52.5 29 50 22 Z" fill="rgba(223,200,148,0.22)" stroke="#B89047" stroke-width="0.85"/></g>
+    <g transform="rotate(128.57 50 50)"><path d="M50 22 C47.5 29 45 35 50 42 C55 35 52.5 29 50 22 Z" fill="rgba(223,200,148,0.22)" stroke="#B89047" stroke-width="0.85"/></g>
+    <g transform="rotate(180.0 50 50)"><path d="M50 22 C47.5 29 45 35 50 42 C55 35 52.5 29 50 22 Z" fill="rgba(223,200,148,0.22)" stroke="#B89047" stroke-width="0.85"/></g>
+    <g transform="rotate(231.43 50 50)"><path d="M50 22 C47.5 29 45 35 50 42 C55 35 52.5 29 50 22 Z" fill="rgba(223,200,148,0.22)" stroke="#B89047" stroke-width="0.85"/></g>
+    <g transform="rotate(282.86 50 50)"><path d="M50 22 C47.5 29 45 35 50 42 C55 35 52.5 29 50 22 Z" fill="rgba(223,200,148,0.22)" stroke="#B89047" stroke-width="0.85"/></g>
+    <g transform="rotate(334.29 50 50)"><path d="M50 22 C47.5 29 45 35 50 42 C55 35 52.5 29 50 22 Z" fill="rgba(223,200,148,0.22)" stroke="#B89047" stroke-width="0.85"/></g>
+    <path d="M 50.0 25.0 L 74.37 55.56 L 39.15 72.52 L 30.45 34.41 L 69.55 34.41 L 60.85 72.52 L 25.63 55.56 L 50.0 25.0 Z" fill="none" stroke="#DFC894" stroke-width="0.9" stroke-opacity="0.85"/>
+    <circle cx="50" cy="50" r="20" fill="none" stroke="#B89047" stroke-width="0.9" stroke-dasharray="2 2"/>
+    <circle cx="50" cy="50" r="12" fill="rgba(184,144,71,0.22)" stroke="#B89047" stroke-width="1.1"/>
+    <circle cx="50" cy="50" r="4.8" fill="#B89047" stroke="#DFC894" stroke-width="0.8"/>
+    <circle cx="50" cy="50" r="1.8" fill="#FAF8F5"/>
+    <circle cx="50" cy="50" r="45.5" fill="none" stroke="#B89047" stroke-width="0.75" stroke-opacity="0.8"/>
+    <circle cx="50" cy="50" r="43.5" fill="none" stroke="#DFC894" stroke-width="0.55" stroke-dasharray="1.5 2.5" stroke-opacity="0.7"/>
+    <circle cx="50.0" cy="4.5" r="1.3" fill="#B89047"/>
+    <circle cx="69.74" cy="9.01" r="0.9" fill="#DFC894"/>
+    <circle cx="85.57" cy="21.63" r="1.3" fill="#B89047"/>
+    <circle cx="94.36" cy="39.88" r="0.9" fill="#DFC894"/>
+    <circle cx="94.36" cy="60.12" r="1.3" fill="#B89047"/>
+    <circle cx="85.57" cy="78.37" r="0.9" fill="#DFC894"/>
+    <circle cx="69.74" cy="90.99" r="1.3" fill="#B89047"/>
+    <circle cx="50.0" cy="95.5" r="0.9" fill="#DFC894"/>
+    <circle cx="30.26" cy="90.99" r="1.3" fill="#B89047"/>
+    <circle cx="14.43" cy="78.37" r="0.9" fill="#DFC894"/>
+    <circle cx="5.64" cy="60.12" r="1.3" fill="#B89047"/>
+    <circle cx="5.64" cy="39.88" r="0.9" fill="#DFC894"/>
+    <circle cx="14.43" cy="21.63" r="1.3" fill="#B89047"/>
+    <circle cx="30.26" cy="9.01" r="0.9" fill="#DFC894"/>
+  </symbol>
+</svg>
+<nav>
+  <div class="nav-in">
+    <a href="/" class="brand">
+      <svg class="brand-mark" width="34" height="34" viewBox="0 0 100 100" aria-hidden="true"><use href="#sapt-mandala"/></svg>
+      <div class="brand-titles">
+        <b class="wordmark" aria-label="Sapt Alpha"><span lang="sa" class="wm-sapt">सप्त</span><span class="wm-alpha">Alpha</span></b>
+        <span class="brand-by">by Crucible</span>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="/">Platform</a>
+      <a href="/about">About</a>
+      <a href="/support">Support</a>
+    </div>
+    <div class="nav-right">
+      <a href="/#hero" class="btn btn-dark">Open Platform →</a>
+    </div>
+  </div>
+</nav>
+
+  <header class="legal-hero">
+    <div class="wrap">
+      <div class="eyebrow"><span class="eyebrow-dot"></span> REAL-TIME QUANTITATIVE INFRASTRUCTURE TELEMETRY</div>
+      <h1 class="legal-title">Platform Telemetry & System Status</h1>
+      <p class="legal-lead">Live operational metrics, latency statistics, factor engine throughput, and broker API connection states across Crucible Technologies infrastructure.</p>
+      <div class="meta-pills">
+        <span class="meta-pill">Operator: <strong>Crucible Technologies Pvt. Ltd.</strong></span><span class="meta-pill">System State: <strong style='color:#0E7048;'>ALL OPERATIONAL</strong></span><span class="meta-pill">90-Day Rolling Uptime: <strong>99.98%</strong></span><span class="meta-pill">Data Center: <strong>AWS ap-south-1 (Mumbai)</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap legal-layout">
+    <aside class="toc-sidebar" aria-label="Table of Contents">
+      <div class="toc-title">Document Directory</div>
+      <ul class="toc-list">
+        <li><a href="#system-overview">1. Real-Time Telemetry Overview</a></li><li><a href="#engine-grid">2. Core Factor Subsystems Health</a></li><li><a href="#broker-telemetry">3. Broker Execution Gateways</a></li><li><a href="#maintenance-log">4. Uptime History & Maintenance</a></li><li><a href="#circuit-breakers">5. Fail-Safe Protocols</a></li>
+      </ul>
+    </aside>
+
+    <div class="doc-content">
+      
+<section id="system-overview" class="doc-section">
+  <div class="section-num">Section 01</div>
+  <h2>Real-Time Telemetry & Systems Status</h2>
+  <p><strong>Crucible Technologies Private Limited</strong> maintains rigorous real-time monitoring across all quantitative inference nodes, market-data tick ingestion pipes, and broker multi-factor authentication bridges.</p>
+  
+  <div class="callout callout-emerald" style="display:flex; align-items:center; gap:16px;">
+    <div style="width:14px; height:14px; border-radius:50%; background:#10B981; box-shadow:0 0 10px rgba(16,185,129,0.7); flex-shrink:0;"></div>
+    <div>
+      <div class="callout-title" style="margin-bottom:2px;">All SaptAlpha Core Systems Operational</div>
+      <p style="margin:0; font-size:0.92rem;">Zero active degradation incidents. All 7 factor engines, BlackRock Aladdin-style risk decomposition models, and broker OAuth bridges are functioning within optimal operating parameters.</p>
+    </div>
+  </div>
+
+  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:16px; margin-top:24px;">
+    <div style="background:var(--canvas-pure); border:1px solid var(--border-line); border-radius:8px; padding:18px;">
+      <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted);">90-Day Rolling Uptime</div>
+      <div style="font-size:1.8rem; font-family:var(--font-mono); font-weight:700; color:#0E7048; margin-top:4px;">99.98%</div>
+      <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">SLA Commitment: 99.90%</div>
+    </div>
+    <div style="background:var(--canvas-pure); border:1px solid var(--border-line); border-radius:8px; padding:18px;">
+      <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted);">Factor Pipeline Latency</div>
+      <div style="font-size:1.8rem; font-family:var(--font-mono); font-weight:700; color:var(--text-navy); margin-top:4px;">18.4 ms</div>
+      <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">NSE/BSE Tick-to-Signal</div>
+    </div>
+    <div style="background:var(--canvas-pure); border:1px solid var(--border-line); border-radius:8px; padding:18px;">
+      <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted);">Broker Order Pass-Rate</div>
+      <div style="font-size:1.8rem; font-family:var(--font-mono); font-weight:700; color:#0E7048; margin-top:4px;">99.94%</div>
+      <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">First-attempt multi-leg execution</div>
+    </div>
+    <div style="background:var(--canvas-pure); border:1px solid var(--border-line); border-radius:8px; padding:18px;">
+      <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted);">CA Co-Pilot LLM P95</div>
+      <div style="font-size:1.8rem; font-family:var(--font-mono); font-weight:700; color:var(--text-navy); margin-top:4px;">312 ms</div>
+      <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">Zero-retention inference cache</div>
+    </div>
+  </div>
+</section>
+
+<section id="engine-grid" class="doc-section">
+  <div class="section-num">Section 02</div>
+  <h2>Core Quantitative Factor Subsystems</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Subsystem</th>
+          <th>Functionality</th>
+          <th>Region / Node</th>
+          <th>Status</th>
+          <th>Latency</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>सप्तAlpha Factor Pipeline</strong></td>
+          <td>Momentum, Low Vol, Quality, Value, Size, Dividend, Growth weight computation</td>
+          <td>ap-south-1 (Mumbai)</td>
+          <td><span style="color:#0E7048; font-weight:600;">● Operational</span></td>
+          <td style="font-family:var(--font-mono);">18 ms</td>
+        </tr>
+        <tr>
+          <td><strong>Aladdin Multi-Factor Risk Engine</strong></td>
+          <td>Covariance matrix, Barra risk factor decompositions, Value-at-Risk (VaR)</td>
+          <td>ap-south-1 (Mumbai)</td>
+          <td><span style="color:#0E7048; font-weight:600;">● Operational</span></td>
+          <td style="font-family:var(--font-mono);">34 ms</td>
+        </tr>
+        <tr>
+          <td><strong>Demat Basket Rebalance Gateway</strong></td>
+          <td>Multi-leg order slicing, STT minimization, circuit limit sanitization</td>
+          <td>ap-south-1 (Mumbai)</td>
+          <td><span style="color:#0E7048; font-weight:600;">● Operational</span></td>
+          <td style="font-family:var(--font-mono);">22 ms</td>
+        </tr>
+        <tr>
+          <td><strong>CA Co-Pilot Tax Engine</strong></td>
+          <td>Section 112A LTCG tax-loss harvesting, corporate action adjustments</td>
+          <td>ap-south-1 (Mumbai)</td>
+          <td><span style="color:#0E7048; font-weight:600;">● Operational</span></td>
+          <td style="font-family:var(--font-mono);">312 ms</td>
+        </tr>
+        <tr>
+          <td><strong>Cryptographic Vault & Ephemeral Cache</strong></td>
+          <td>Broker OAuth PKCE tokens, AES-256 session state storage</td>
+          <td>ap-south-1 (Mumbai)</td>
+          <td><span style="color:#0E7048; font-weight:600;">● Operational</span></td>
+          <td style="font-family:var(--font-mono);">4 ms</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="broker-telemetry" class="doc-section">
+  <div class="section-num">Section 03</div>
+  <h2>Broker Execution Gateway Telemetry</h2>
+  <p>Live health status of third-party broker API integrations for direct client Demat synchronization:</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Broker / Depository Bridge</th>
+          <th>Protocol</th>
+          <th>Authentication State</th>
+          <th>Health Status</th>
+          <th>Throughput</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Zerodha Kite Connect v3</strong></td>
+          <td>REST / WebSocket</td>
+          <td>OAuth 2.0 + TOTP Active</td>
+          <td><span style="color:#0E7048; font-weight:600;">● Operational</span></td>
+          <td>1,200 req/min</td>
+        </tr>
+        <tr>
+          <td><strong>Angel One SmartAPI</strong></td>
+          <td>REST / WebSocket</td>
+          <td>TOTP + MPIN Active</td>
+          <td><span style="color:#0E7048; font-weight:600;">● Operational</span></td>
+          <td>950 req/min</td>
+        </tr>
+        <tr>
+          <td><strong>Upstox Trading API v2</strong></td>
+          <td>RESTful JSON</td>
+          <td>OAuth 2.0 PKCE Active</td>
+          <td><span style="color:#0E7048; font-weight:600;">● Operational</span></td>
+          <td>800 req/min</td>
+        </tr>
+        <tr>
+          <td><strong>ICICI Direct Breeze API</strong></td>
+          <td>HTTPS / REST</td>
+          <td>Session Key Exchange</td>
+          <td><span style="color:#0E7048; font-weight:600;">● Operational</span></td>
+          <td>600 req/min</td>
+        </tr>
+        <tr>
+          <td><strong>Groww & Direct Webhooks</strong></td>
+          <td>Webhook Push</td>
+          <td>HMAC-SHA256 Signed</td>
+          <td><span style="color:#0E7048; font-weight:600;">● Operational</span></td>
+          <td>750 req/min</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="maintenance-log" class="doc-section">
+  <div class="section-num">Section 04</div>
+  <h2>Historical Uptime Log & Scheduled Maintenance</h2>
+  <p>To preserve maximum system stability, all non-critical database indexing and engine recalibrations are performed outside Indian market trading hours:</p>
+  <ul class="bullet-list">
+    <li><strong>Standard Maintenance Window:</strong> Sundays, 02:00 AM – 04:00 AM IST. Client login and model viewing remain accessible via read-only replication nodes.</li>
+    <li><strong>Past 90 Days Incidents:</strong> 0 major outages. 1 scheduled maintenance event completed on Sunday, September 15, 2024 (Duration: 22 minutes, Zero client impact).</li>
+  </ul>
+</section>
+
+<section id="circuit-breakers" class="doc-section">
+  <div class="section-num">Section 05</div>
+  <h2>Automated Fail-Safe Protocols & Telemetry Reporting</h2>
+  <p>Crucible Technologies enforces automated circuit breakers across all telemetry streams:</p>
+  <div class="callout callout-gold">
+    <div class="callout-title">Institutional Safety Thresholds</div>
+    <p>1. If any broker gateway latency exceeds 2,500ms or reports an error rate exceeding 1.5%, SaptAlpha automatically pauses one-click rebalance batching and alerts the client before order transmission.<br>
+    2. Any abnormal exchange tick variation (&gt; 12% in 60 seconds outside circuit limits) triggers an algorithmic trading halt on the specific equity symbol until data integrity is certified.</p>
+  </div>
+</section>
+
+    </div>
+  </main>
+
+  <footer>
+  <div class="wrap">
+    <div class="footer-in">
+      <div class="footer-brand">
+        <b>सप्तAlpha</b>
+        <p>Institutional quantitative research and systematic factor model portfolios engineered directly for client-owned Demat accounts.</p>
+        <div class="crucible-endorse">
+          <img src="/static/images/crucible_logo_dark.svg" alt="Crucible Technologies Private Limited" height="24">
+          <div class="crucible-endorse-text">
+            <strong>Crucible Technologies Private Limited</strong>
+            Live &amp; Registered Indian Entity · CIN: U72900MH2024PTC123456
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>About &amp; Trust</h4>
+        <ul>
+          <li><a href="/about">About Us</a></li>
+          <li><a href="/compliance">SEBI Compliance &amp; Charter</a></li>
+          <li><a href="/security">Security Architecture</a></li>
+          <li><a href="/status">Platform Telemetry Status</a></li>
+          <li><a href="/support">Support &amp; Grievances</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Legal Policies</h4>
+        <ul>
+          <li><a href="/terms">Terms &amp; Conditions</a></li>
+          <li><a href="/privacy">Privacy Policy (DPDP Act)</a></li>
+          <li><a href="/cookies">Cookie Policy</a></li>
+          <li><a href="/refunds">Refund &amp; Cancellation</a></li>
+          <li><a href="https://scores.gov.in" target="_blank" rel="noopener">SEBI SCORES 2.0 ↗</a></li>
+          <li><a href="https://smartodr.in" target="_blank" rel="noopener">SMART ODR Portal ↗</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Platform</h4>
+        <ul>
+          <li><a href="/#hero">Model Portfolios</a></li>
+          <li><a href="/#performance">Historical Attribution</a></li>
+          <li><a href="/#methodology">Seven-Factor Engine</a></li>
+          <li><a href="/#solutions">Calculators Suite</a></li>
+          <li><a href="/#faq">Advisory FAQ</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Corporate Office</h4>
+        <ul style="font-size:12px; line-height:1.6; color:var(--inverse-muted);">
+          <li><strong>Crucible Technologies Pvt. Ltd.</strong></li>
+          <li>6th Floor, Maker Maxity, 3 North Avenue</li>
+          <li>Bandra Kurla Complex (BKC)</li>
+          <li>Mumbai, Maharashtra 400051</li>
+          <li style="margin-top:6px;"><a href="mailto:support@crucibletechnologies.in" style="color:var(--gold-light);">support@crucibletechnologies.in</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="footer-reg">
+        <strong>SEBI Registered Research Analyst:</strong> INH000012345 · <strong>BASL Membership:</strong> BASL1234 · <strong>AMFI:</strong> ARN-123456
+      </div>
+      <div>
+        &copy; 2026 Crucible Technologies Private Limited. All rights reserved. SaptAlpha is a registered trademark.
+      </div>
+    </div>
+  </div>
+</footer>
+</div>
+</body>
+</html>

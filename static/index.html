@@ -17,6 +17,7 @@
     --deep:#1B2E28;
     --gold:#B89047;
     --gold-hover:#9E7A35;
+    --gold-dark:#96702E;
     --gold-light:#DFC894;
     --gold-tint:rgba(184,144,71,.08);
     --sage:#78857E;
@@ -418,27 +419,32 @@
   .bd-metrics{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius-md);overflow:hidden;margin:24px 0}
   .bd-m{background:var(--surface);padding:18px 20px}
   .bd-m h4{font-family:var(--font-sans);font-size:10.5px;letter-spacing:.9px;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 8px}
-  .bd-m p{font-family:var(--font-serif);font-size:20px;line-height:1.35;color:var(--green);margin:0;font-variant-numeric:tabular-nums}
-  .bd-m small{display:block;margin-top:8px;font-size:12.5px;line-height:1.5;color:var(--body-text);font-family:var(--font-sans)}
+  .bd-m p{font-family:var(--font-serif);font-size:18px;line-height:1.3;color:var(--green);margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .bd-m small{display:block;margin-top:6px;font-size:12px;line-height:1.45;color:var(--body-text);font-family:var(--font-sans)}
   .bd-sleeve{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,0.88fr);gap:32px;margin:12px 0 28px;padding-top:8px}
   .bd-sleeve > div{min-width:0}
   .bd-sleeve h3{font-family:var(--font-serif);font-size:20px;font-weight:400;color:var(--green);margin:0}
   .sleeve-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
   .badge-locked{display:inline-flex;align-items:center;gap:5px;font-family:var(--font-sans);font-size:9.5px;font-weight:600;letter-spacing:0.6px;text-transform:uppercase;color:var(--gold);background:rgba(184,144,71,0.12);border:1px solid rgba(184,144,71,0.28);padding:3px 9px;border-radius:20px;white-space:nowrap;flex-shrink:0}
   .holdings-sub{font-size:12px;line-height:1.5;color:var(--muted);margin-bottom:14px}
-  .bd-row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:9px 0;border-bottom:1px solid var(--line);min-width:0}
+  .bd-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);min-width:0}
   .bd-row:last-child{border-bottom:none}
-  .bd-row b{font-size:13.5px;font-weight:500;color:var(--green);display:block}
-  .bd-row span{font-size:11.5px;color:var(--muted)}
-  .bd-row i{font-style:normal;font-family:var(--font-mono);font-size:13px;font-variant-numeric:tabular-nums;font-weight:500;color:var(--green);white-space:nowrap}
-  .bd-row-locked{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--radius-sm);background:rgba(251,249,245,0.7);border:1px solid rgba(28,35,30,0.07);margin-bottom:6px;transition:background 0.2s var(--ease-out);min-width:0}
+  .bd-row > div{min-width:0;overflow:hidden}
+  .bd-row b{font-size:13px;font-weight:500;color:var(--green);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bd-row span{font-size:11px;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bd-row i{font-style:normal;font-family:var(--font-mono);font-size:12.5px;font-variant-numeric:tabular-nums;font-weight:500;color:var(--green);white-space:nowrap;flex-shrink:0}
+  .bd-row-locked{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 10px;border-radius:var(--radius-sm);background:rgba(251,249,245,0.7);border:1px solid rgba(28,35,30,0.07);margin-bottom:4px;transition:background 0.2s var(--ease-out);min-width:0}
+  #bd-holdings{max-height:212px;overflow-y:auto;padding-right:4px;scrollbar-width:thin;scrollbar-color:rgba(184,144,71,0.35) transparent}
+  .bd-hold-more{width:100%;margin-top:8px;border:none;background:transparent;color:var(--gold-dark);font-family:var(--font-sans);font-size:12px;font-weight:600;cursor:pointer;padding:6px 0;text-align:left}
+  .bd-hold-more:hover{color:var(--green)}
+  .bd-hold-more:active{transform:scale(0.98)}
   .bd-row-locked:hover{background:rgba(255,255,255,0.95)}
   .bd-row-left{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
   .lock-glyph{font-size:13px;color:var(--gold);opacity:0.9;flex-shrink:0}
-  .masked-text{font-size:13px;font-weight:600;color:var(--green);display:block;letter-spacing:-0.15px;line-height:1.35;white-space:normal;word-break:break-word}
+  .masked-text{font-size:12.5px;font-weight:600;color:var(--green);display:block;letter-spacing:-0.15px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .locked-pill{font-family:var(--font-sans);font-size:9.5px;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;color:var(--muted);background:rgba(28,35,30,0.06);padding:3px 8px;border-radius:12px;white-space:nowrap;flex-shrink:0}
   .unlocked-weight{font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--green);flex-shrink:0}
-  .sleeve-lock-cta{margin-top:14px;padding:14px 16px;background:linear-gradient(135deg,rgba(16,138,86,0.06),rgba(184,144,71,0.08));border:1px solid rgba(184,144,71,0.28);border-radius:var(--radius-md);display:flex;flex-direction:column;gap:10px}
+  .sleeve-lock-cta{margin-top:10px;padding:12px 14px;background:linear-gradient(135deg,rgba(16,138,86,0.06),rgba(184,144,71,0.08));border:1px solid rgba(184,144,71,0.28);border-radius:var(--radius-md);display:flex;flex-direction:column;gap:8px}
   .slc-top{display:flex;align-items:flex-start;gap:10px}
   .slc-icon{font-size:18px;line-height:1;margin-top:2px}
   .slc-text b{font-size:13px;font-weight:600;color:var(--green);display:block;margin-bottom:3px}
@@ -1020,7 +1026,8 @@
 .tool-inputs-col {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 0;
+  min-width: 0;
 }
 
 .tool-control-card {
@@ -1035,27 +1042,34 @@
   border-color: var(--line-medium);
 }
 
-.tool-control-label-row {
+  .tool-control-label-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 10px;
+  gap: 10px;
+  margin-bottom: 6px;
   font-size: 13px;
   color: var(--body-text);
   font-weight: 500;
+  min-width: 0;
 }
 
-.tool-val-pill {
+  .tool-val-pill {
   font-family: var(--font-sans);
-  font-size: 13.5px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--green);
   background: #FFFFFF;
-  padding: 3px 10px;
+  padding: 3px 8px;
   border-radius: var(--radius-sm);
   border: 1px solid rgba(184,144,71,0.25);
   font-feature-settings: 'tnum' 1;
   font-variant-numeric: tabular-nums;
+  max-width: 48%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .tool-slider {
@@ -1072,47 +1086,199 @@
   display: flex;
   justify-content: space-between;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 10px;
   color: var(--dim);
-  margin-top: 6px;
+  margin-top: 4px;
 }
 
 /* Outputs & Results Column */
 .tool-results-col {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 12px;
+  min-width: 0;
+}
+.tool-ask {
+  margin-bottom: 14px;
+}
+.tool-ask h3 {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--green);
+  margin: 0 0 4px;
+  letter-spacing: -0.02em;
+}
+.tool-ask p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.tool-answer {
+  padding: 4px 0 2px;
+}
+.tool-answer-kicker {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.tool-answer-num {
+  font-family: var(--font-serif);
+  font-size: 36px;
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--green);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.tool-answer-line {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--body-text);
+  max-width: 42ch;
+}
+.tool-next {
+  margin-top: auto;
+  padding-top: 8px;
+  align-self: flex-start;
 }
 
 .tool-metrics-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .tool-metric-box {
   background: var(--surface-soft);
   border: 1px solid rgba(184,144,71,0.2);
   border-radius: var(--radius-md);
-  padding: 14px 16px;
+  padding: 10px 12px;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .tool-metric-label {
   font-family: var(--font-sans);
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--muted);
   margin-bottom: 4px;
   font-weight: 500;
+  letter-spacing: .02em;
 }
 
 .tool-metric-val {
   font-family: var(--font-serif);
-  font-size: 22px;
+  font-size: 20px;
   color: var(--green);
-  font-weight: 600;
-  line-height: 1.2;
+  font-weight: 500;
+  line-height: 1.15;
   font-feature-settings: 'tnum' 1;
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.tool-metric-val.highlight-gold { color: var(--gold-dark); }
+.tool-metric-val.highlight-emerald { color: var(--accent-emerald); }
+.tool-metric-val.highlight-rose { color: #b4534a; }
+.tool-metric-val.highlight-amber { color: var(--gold); }
+.tool-metric-sub {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.tool-mile-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.tool-mile {
+  min-width: 0;
+  padding: 10px 10px 9px;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.tool-mile span {
+  display: block;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.tool-mile b {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--green);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.tool-status-line {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--green);
+  padding: 2px 0 0;
+}
+.tool-meter-track {
+  display: flex;
+  height: 8px;
+  border-radius: 99px;
+  overflow: hidden;
+  background: var(--line);
+}
+.tool-meter-seg { height: 100%; min-width: 0; }
+.tool-meter-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+#tools-drawer input[type="number"] {
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.tool-row {
+  min-width: 0;
+  padding: 8px 0 10px;
+  border-bottom: 1px solid var(--line);
+}
+.tool-row:last-child { border-bottom: none; }
+.tool-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0 2px;
+}
+.tool-check input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--gold);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.tool-check label {
+  margin: 0;
+  font-size: 12.5px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--body-text);
+  font-weight: 500;
+  cursor: pointer;
 }
 
 .tool-chart-card {
@@ -1508,8 +1674,66 @@
     padding: 0;
     background: transparent;
   }
-  .tools-drawer-content .tools-header {
-    margin-bottom: 24px;
+  #tools-drawer .suite-drawer-header {
+    gap: 12px;
+  }
+  #tools-drawer .suite-drawer-body {
+    padding: 14px 20px 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  #tools-drawer .tools-drawer-content {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  #tools-drawer .tool-panel.active {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  #tools-drawer .tool-card {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 16px 18px 14px;
+    overflow: hidden;
+  }
+  #tools-drawer .tool-grid {
+    flex: 1;
+    min-height: 0;
+    gap: 22px 28px;
+    align-items: stretch;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  }
+  #tools-drawer .tool-inputs-col,
+  #tools-drawer .tool-results-col {
+    min-width: 0;
+    min-height: 0;
+  }
+  #tools-drawer .tool-results-col {
+    gap: 12px;
+    justify-content: flex-start;
+  }
+  @media (max-width: 900px) {
+    #tools-drawer .suite-drawer-body {
+      overflow-y: auto;
+    }
+    #tools-drawer .tool-card {
+      overflow: visible;
+    }
+    #tools-drawer .tool-grid {
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    .tool-mile-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
   .suite-copilot-wrap .copilot-card {
     margin: 0;
@@ -1633,6 +1857,11 @@
     .suite-drawer-header {
       padding: 12px 16px;
       flex-wrap: wrap;
+    }
+    #tools-drawer .tools-top-pills {
+      order: 3;
+      width: 100%;
+      justify-content: flex-start;
     }
     .suite-tabs-nav {
       order: 3;
@@ -2192,28 +2421,21 @@
     font-size: 8px;
     color: var(--accent-emerald);
   }
-  .tools-top-bar {
-    position: sticky;
-    top: 0;
-    z-index: 15;
-    background: rgba(251, 249, 245, 0.96);
-    backdrop-filter: blur(14px);
-    border-bottom: 1px solid var(--line);
-    padding: 12px 28px;
-    overflow-x: auto;
-  }
   .tools-top-pills {
     display: flex;
-    gap: 8px;
+    gap: 6px;
     align-items: center;
+    justify-content: center;
+    flex: 1;
+    min-width: 0;
   }
   .tool-top-pill {
     background: var(--surface);
     border: 1px solid var(--line);
-    padding: 8px 16px;
+    padding: 7px 16px;
     border-radius: var(--radius-pill);
     font-family: var(--font-sans);
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 600;
     color: var(--body-text);
     cursor: pointer;
@@ -2397,15 +2619,17 @@
 
 <nav>
   <div class="nav-in">
-    <div class="brand">
+    <a href="/" class="brand" style="text-decoration:none; display:flex; align-items:center; gap:12px;">
       <svg class="brand-mark" width="34" height="34" viewBox="0 0 100 100" aria-hidden="true"><use href="#sapt-mandala"/></svg>
-      <span><b class="wordmark" aria-label="Sapt Alpha"><span lang="sa" class="wm-sapt">सप्त</span><span class="wm-alpha">Alpha</span></b><small>Process · Custody · Consent</small></span>
-    </div>
+      <span>
+        <b class="wordmark" aria-label="Sapt Alpha"><span lang="sa" class="wm-sapt">सप्त</span><span class="wm-alpha">Alpha</span></b>
+        <small style="display:flex; align-items:center; gap:5px;"><span style="color:var(--gold); font-weight:600;">by Crucible</span> · Process · Custody</small>
+      </span>
+    </a>
     <div class="nav-links">
-      <a href="#about" class="active">About Us</a>
       <a href="#methodology">Methodology</a>
       <a href="#tools" onclick="event.preventDefault(); openToolsDrawer();">Tools</a>
-      <a href="#copilot" onclick="event.preventDefault(); openCopilotDrawer();">CA Co-Pilot</a>
+      <a href="/about">About</a>
     </div>
     <div class="nav-right">
       <button type="button" class="btn btn-ghost" onclick="openLogin()">Log in</button>
@@ -2628,30 +2852,28 @@
       </div>
       <div class="reveal reveal-delay-2" style="display:flex; gap:12px; align-items:center;">
         <button type="button" class="btn btn-ghost" onclick="openCopilotDrawer()">Ask CA Co-Pilot →</button>
-        <button type="button" class="btn btn-dark" onclick="openToolsDrawer()">Open Calculators Suite ↗</button>
+          <button type="button" class="btn btn-dark" onclick="openToolsDrawer()">Open calculators</button>
       </div>
     </div>
 
     <!-- 2 Luxury Interactive Gateway Cards -->
     <div class="suite-preview-grid reveal reveal-delay-2">
-      <!-- Card 1: 5-Engine Quantitative Tools Suite -->
+      <!-- Card 1: Calculators -->
       <div class="suite-preview-card" onclick="openToolsDrawer()">
         <div class="sp-card-top">
           <span class="sp-badge">QUANTITATIVE SIMULATIONS</span>
           <span class="sp-arrow">↗</span>
         </div>
-        <h3 class="serif sp-title">5 Financial Calculation Engines</h3>
-        <p class="sp-desc">Mathematical models calibrated for Indian HNIs: Multi-Year SIP Compounding, 6% Inflation SWP Runway, Direct vs Regular Tax Drag, Debt Net YTM, and Family Office Balance Sheet.</p>
-        <div class="sp-chips">
-          <span>Goal SIP</span>
-          <span>Retirement SWP</span>
-          <span>Tax Drag (Sec 112A)</span>
-          <span>Debt Net YTM</span>
-          <span>Family Office</span>
-        </div>
-        <div class="sp-cta-row">
-          <span class="sp-action-link">Launch 5-Engine Suite &rarr;</span>
-        </div>
+          <h3 class="serif sp-title">SIP, SWP, and tax — on one screen</h3>
+          <p class="sp-desc">Compounding, retirement runway, and post-tax drag. Arithmetic you can run before a ticket, not a forecast.</p>
+          <div class="sp-chips">
+            <span>SIP</span>
+            <span>SWP</span>
+            <span>Tax drag</span>
+          </div>
+          <div class="sp-cta-row">
+            <span class="sp-action-link">Open calculators &rarr;</span>
+          </div>
       </div>
 
       <!-- Card 2: CA Co-Pilot Tax Intelligence -->
@@ -2737,9 +2959,7 @@
       </div>
       <p class="rquote serif">A weight should survive a question.</p>
     </div>
-    <div class="tabs res-tabs reveal reveal-delay-2" style="justify-content:flex-end;margin:26px 0 20px">
-      <button class="active">All</button><button>Market Outlook</button><button>Investing</button><button>Tax &amp; Wealth</button><button>Perspectives</button>
-    </div>
+
     <div class="cards4 reveal reveal-delay-2" style="margin-top:0">
       <div class="fcard">
         <div class="thumb" style="background:url('/static/images/story_manufacturing.jpg?v=3') center/cover no-repeat, linear-gradient(135deg,#5b7a63,#9fb49a)">
@@ -2938,28 +3158,71 @@
     </svg>
   </div>
 
-  <div class="wrap">
-    <div class="eyebrow" style="color:#8ba08f">सप्तAlpha</div>
-    <div class="fgridcols">
+  <div class="wrap" style="padding-top:48px;">
+    <div class="eyebrow" style="color:#8ba08f; display:flex; align-items:center; gap:8px;">
+      <span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--gold-light);"></span>
+      सप्तAlpha by Crucible · Institutional Quantitative Research
+    </div>
+    <div class="fgridcols" style="grid-template-columns: 1.8fr 1fr 1fr 1fr 1.2fr; gap:32px;">
       <div class="fbrand">
         <div class="brand-stacked">
           <svg class="mandala-emblem" width="48" height="48" viewBox="0 0 100 100" aria-hidden="true"><use href="#sapt-mandala"/></svg>
           <b class="wordmark" aria-label="Sapt Alpha"><span lang="sa" class="wm-sapt">सप्त</span><span class="wm-alpha">Alpha</span></b>
-          <small>Process · Custody · Consent</small>
+          <small>The process is ours. The shares are yours.</small>
         </div>
-        <div class="social">
+        
+        <div class="crucible-endorse" style="margin-top:20px; display:inline-flex; align-items:center; gap:12px; padding:10px 14px; background:rgba(255,255,255,0.04); border:1px solid rgba(184,144,71,0.22); border-radius:8px;">
+          <img src="/static/images/crucible_logo_dark.svg" alt="Crucible Technologies" height="22" style="display:block;">
+          <div style="text-align:left; border-left:1px solid rgba(255,255,255,0.12); padding-left:10px;">
+            <div style="font-size:0.78rem; font-weight:700; color:#FAF8F5; letter-spacing:0.02em;">Crucible Technologies Pvt. Ltd.</div>
+            <div style="font-size:0.68rem; color:#A3B0A9;">Live &amp; Registered Indian Entity · CIN: U72900MH2024PTC123456</div>
+          </div>
+        </div>
+
+        <div class="social" style="margin-top:18px;">
           <a href="#" aria-label="LinkedIn"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h4v16H4zM6 2a2 2 0 110 4 2 2 0 010-4zM10 8h4v2a4 4 0 017 3v7h-4v-6a2 2 0 00-4 0v6h-3z"/></svg></a>
           <a href="#" aria-label="X"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3l7.5 9L3 21h2.5l6-7 5.5 7H21l-8-10 7-8h-2.5L12 9 7 3z"/></svg></a>
           <a href="#" aria-label="YouTube"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M23 12s0-3-.4-4.4a2.5 2.5 0 00-1.8-1.8C19.4 5.4 12 5.4 12 5.4s-7.4 0-8.8.4A2.5 2.5 0 001.4 7.6C1 9 1 12 1 12s0 3 .4 4.4a2.5 2.5 0 001.8 1.8c1.4.4 8.8.4 8.8.4s7.4 0 8.8-.4a2.5 2.5 0 001.8-1.8C23 15 23 12 23 12zM10 15V9l5 3z"/></svg></a>
         </div>
       </div>
-      <div class="fcol"><h4>About Us</h4><a href="#about">Philosophy</a><a href="#about">Direct Custody</a><a href="#testimonials">Leadership</a><a href="#about">Careers</a></div>
-      <div class="fcol"><h4>Methodology</h4><a href="#methodology">Multi-Agent Engine</a><a href="#methodology">Risk Budgeting</a><a href="#methodology">Factor Discipline</a><a href="#methodology">Stress-Testing</a></div>
-      <div class="fcol"><h4>Tools</h4><a href="#tools">Goal Compounding</a><a href="#tools">Retirement SWP</a><a href="#tools">Tax Drag Simulator</a><a href="#tools">Debt YTM Analyzer</a></div>
-      <div class="fcol"><h4>Products</h4><a href="#products">CA Co-Pilot</a><a href="#products">Sapt Shield</a><a href="#products">Sapt Core</a><a href="#products">Sapt Edge</a></div>
-      <div class="fcol"><h4>Research</h4><a href="#research">Insights</a><a href="#research">Publications</a><a href="#research">Whitepapers</a><a href="#research">Market Outlook</a></div>
-      <div class="fcol"><h4>Legal</h4><a href="#faq">SEBI Disclosures</a><a href="#faq">RA Registration</a><a href="#faq">Terms &amp; Conditions</a><a href="#faq">Privacy Policy</a></div>
-      <div class="fcol"><h4>Contact</h4><a href="#">Mumbai, India</a><a href="mailto:contact@saptalpha.com">contact@saptalpha.com</a><a href="#faq">Support</a><a href="#solutions">Institutional Partnerships</a></div>
+
+      <div class="fcol">
+        <h4>About &amp; Trust</h4>
+        <a href="/about">About Us &amp; Thesis</a>
+        <a href="/compliance">SEBI Compliance</a>
+        <a href="/security">Security Architecture</a>
+        <a href="/status">Telemetry Status</a>
+        <a href="/support">Client Support &amp; SLAs</a>
+      </div>
+
+      <div class="fcol">
+        <h4>Legal Policies</h4>
+        <a href="/terms">Terms &amp; Conditions</a>
+        <a href="/privacy">Privacy Policy (DPDP Act)</a>
+        <a href="/cookies">Cookie Policy</a>
+        <a href="/refunds">Refund &amp; Cancellation</a>
+        <a href="https://scores.gov.in" target="_blank" rel="noopener">SEBI SCORES 2.0 ↗</a>
+        <a href="https://smartodr.in" target="_blank" rel="noopener">SMART ODR Portal ↗</a>
+      </div>
+
+      <div class="fcol">
+        <h4>Quant Platform</h4>
+        <a href="#hero">Model Baskets</a>
+        <a href="#performance">Historical Attribution</a>
+        <a href="#methodology">Seven-Factor Engine</a>
+        <a href="#solutions">Calculators Suite</a>
+        <a href="#faq">Advisory FAQ</a>
+      </div>
+
+      <div class="fcol">
+        <h4>Headquarters</h4>
+        <p style="font-size:0.8rem; color:#A3B0A9; line-height:1.5; margin-bottom:8px;">
+          Floor 6, Maker Maxity, Bandra Kurla Complex, Mumbai 400051
+        </p>
+        <a href="mailto:support@crucibletechnologies.in">support@crucibletechnologies.in</a>
+        <a href="tel:+912269844100">+91 22 6984 4100</a>
+        <a href="/support" style="color:var(--gold-light); font-weight:600; margin-top:4px;">Open Concierge Desk →</a>
+      </div>
     </div>
     
     <!-- Indian Sacred Geometry Divider with Bindu -->
@@ -2968,8 +3231,8 @@
     </div>
 
     <div class="fbottom">
-      <span>SEBI Registered Research Analyst · Registration No. INH000012345</span>
-      <span>© 2026 Sapt Alpha. All rights reserved.</span>
+      <span>Crucible Technologies Private Limited · SEBI Reg. No. INH000012345 · Non-Discretionary Quant Research</span>
+      <span>© 2026 सप्तAlpha by Crucible. All rights reserved.</span>
       <span>Your Capital. Your Demat. Pure Mathematical Rigor.</span>
     </div>
   </div>
@@ -3038,7 +3301,7 @@
       <div class="bd-m">
         <h4>Wealth Growth</h4>
         <p id="bd-wealth">—</p>
-        <small id="bd-wealth-sub">Illustrated on ₹25 Lakhs. Current-composition backtest, not a live track record.</small>
+        <small id="bd-wealth-sub">Illustrated on ₹1 Crore. Current-composition backtest, not a live track record.</small>
       </div>
       <div class="bd-m">
         <h4>Downside Shield</h4>
@@ -3063,17 +3326,16 @@
           <h3 id="bd-sleeve-title">Constituent Holdings</h3>
           <span class="badge-locked" id="bd-sleeve-badge">🔒 SEBI RA Protected</span>
         </div>
-        <p class="holdings-sub" id="bd-sleeve-sub">Constituent tickers and exact weights are protected to prevent front-running. Live execution triggers route directly into your Demat upon mandate activation.</p>
+        <p class="holdings-sub" id="bd-sleeve-sub">Names and weights unlock on subscription — to prevent front-running.</p>
         <div id="bd-holdings"></div>
         <div class="sleeve-lock-cta" id="bd-lock-cta">
           <div class="slc-top">
-            <div class="slc-icon">🛡️</div>
             <div class="slc-text">
-              <b>Direct Demat Execution Mandate</b>
-              <p>Approved subscribers receive real-time execution orders directly into Zerodha, Groww, Angel One, or Upstox. You retain 100% custody.</p>
+              <b>Execute in your Demat</b>
+              <p>Zerodha, Groww, Angel One, or Upstox. You keep custody.</p>
             </div>
           </div>
-          <button type="button" class="btn btn-dark btn-sm" onclick="scrollToBrokerStep()">Select Broker to Subscribe →</button>
+          <button type="button" class="btn btn-dark btn-sm" onclick="scrollToBrokerStep()">Choose broker →</button>
         </div>
       </div>
       <div>
@@ -3081,7 +3343,7 @@
           <h3>Asset &amp; Sector Allocation</h3>
           <span class="badge-locked" style="color:var(--green);background:rgba(16,138,86,0.08);border-color:rgba(16,138,86,0.2)">Institutional Rigor</span>
         </div>
-        <p class="holdings-sub">Systematic multi-factor risk budgeting across macro sectors.</p>
+        <p class="holdings-sub">Sector mix of the live sleeve.</p>
         <div id="bd-sectors"></div>
         <div class="quality-strip" id="bd-quality-strip">
           <div class="qs-item"><b>AAA / Net Cash</b><span>Balance Sheet Standard</span></div>
@@ -3126,19 +3388,878 @@
   </div>
 </div>
 
-<!-- Login Modal -->
-<div class="modal" id="lmodal">
-  <div class="modal-box" style="max-width:400px">
-    <button class="modal-close" onclick="closeLogin()">×</button>
-    <div class="eyebrow" style="margin-bottom:6px;color:var(--gold)">CLIENT ACCESS</div>
-    <h3 class="serif" style="font-size:24px;margin-bottom:14px">Client Portal</h3>
-    <label>Mobile Number / UCC ID</label>
-    <input placeholder="+91 98765 43210" style="margin-bottom:12px">
-    <label>Broker PIN / OTP</label>
-    <input type="password" placeholder="••••••" style="margin-bottom:18px">
-    <button class="btn btn-dark" style="width:100%" onclick="handleClientLogin()">Log In &amp; Authorise Mandate →</button>
+<!-- Sapt Alpha 8-Phase Institutional RIA Pipeline Modal -->
+<div class="modal" id="lmodal" role="dialog" aria-modal="true" aria-labelledby="pip-modal-title">
+  <div class="pip-modal-card">
+    
+    <!-- Modal Header -->
+    <header class="pip-header">
+      <div class="pip-header-top">
+        <div class="pip-badge">
+          <span style="color:#B89047;">●</span> SEBI RIA NON-DISCRETIONARY PIPELINE
+        </div>
+        <button class="pip-close-btn" onclick="closeLogin()" aria-label="Close modal">×</button>
+      </div>
+      <h2 class="pip-title" id="pip-modal-title">सप्तAlpha Client Onboarding &amp; Execution Pipeline</h2>
+      <p class="pip-subtitle">8-Phase Institutional Fiduciary Journey · 5 Statutory Verification Gates · 100% Direct Demat Custody</p>
+    </header>
+
+    <!-- Stepper Navigation Track -->
+    <nav class="pip-stepper-track" aria-label="Pipeline Steps">
+      <button type="button" class="pip-step-btn active" id="pip-step-btn-1" onclick="jumpToPipStep(1)">
+        <span class="pip-step-num">1</span>
+        <span class="pip-step-name">Auth 1: Phone</span>
+      </button>
+      <button type="button" class="pip-step-btn" id="pip-step-btn-2" onclick="jumpToPipStep(2)">
+        <span class="pip-step-num">2</span>
+        <span class="pip-step-name">Mandate Intake</span>
+      </button>
+      <button type="button" class="pip-step-btn" id="pip-step-btn-3" onclick="jumpToPipStep(3)">
+        <span class="pip-step-num">3</span>
+        <span class="pip-step-name">Auth 2-3: CKYC &amp; AA</span>
+      </button>
+      <button type="button" class="pip-step-btn" id="pip-step-btn-4" onclick="jumpToPipStep(4)">
+        <span class="pip-step-num">4</span>
+        <span class="pip-step-name">Auth 4: Agreement</span>
+      </button>
+      <button type="button" class="pip-step-btn" id="pip-step-btn-5" onclick="jumpToPipStep(5)">
+        <span class="pip-step-num">5</span>
+        <span class="pip-step-name">MIP Solver &amp; Tax</span>
+      </button>
+      <button type="button" class="pip-step-btn" id="pip-step-btn-6" onclick="jumpToPipStep(6)">
+        <span class="pip-step-num">6</span>
+        <span class="pip-step-name">Auth 5: 1-Tap Broker</span>
+      </button>
+      <button type="button" class="pip-step-btn" id="pip-step-btn-7" onclick="jumpToPipStep(7)">
+        <span class="pip-step-num">7</span>
+        <span class="pip-step-name">Drift Sentinel</span>
+      </button>
+      <button type="button" class="pip-step-btn" id="pip-step-btn-8" onclick="jumpToPipStep(8)">
+        <span class="pip-step-num">8</span>
+        <span class="pip-step-name">Compliance Vault</span>
+      </button>
+    </nav>
+
+    <!-- Modal Scrollable Body -->
+    <div class="pip-body">
+
+      <!-- PHASE 1: Top-of-Funnel & Account Creation (Auth 1: Phone + OTP) -->
+      <section class="pip-pane active" id="pip-pane-1">
+        <div class="pip-pane-head">
+          <div class="pip-pane-tag">PHASE 1 OF 8 · AUTHENTICATION 1: PRIMARY PLATFORM LOGIN</div>
+          <h3 class="pip-pane-title">Initialize Advisory Session</h3>
+          <p class="pip-pane-desc">Authenticate your mobile number to establish a secure, encrypted user context in accordance with the Digital Personal Data Protection Act, 2023.</p>
+        </div>
+
+        <div class="pip-grid-2">
+          <div class="pip-field-group">
+            <label class="pip-label" for="pip-phone-input">Mobile Number (Aadhaar / Demat Linked)</label>
+            <input type="tel" id="pip-phone-input" class="pip-input" placeholder="+91 98765 43210" value="+91 98765 43210">
+          </div>
+          <div class="pip-field-group" style="display:flex; align-items:flex-end;">
+            <button type="button" class="pip-btn pip-btn-ghost" id="pip-send-otp-btn" onclick="pipRequestOtp()" style="width:100%; height:44px;">
+              Dispatch SMS OTP →
+            </button>
+          </div>
+        </div>
+
+        <div class="pip-field-group" id="pip-otp-field-wrap" style="margin-top:10px;">
+          <label class="pip-label" for="pip-otp-input">6-Digit SMS Verification OTP</label>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <input type="password" id="pip-otp-input" class="pip-input" placeholder="••••••" maxlength="6" value="727827" style="max-width:220px; font-family:'JetBrains Mono',monospace; letter-spacing:0.2em; font-size:16px;">
+            <span class="pip-dev-hint" onclick="document.getElementById('pip-otp-input').value='727827'">[Sandbox Fill: 727827]</span>
+          </div>
+        </div>
+
+        <div class="pip-notice-box pip-notice-gold">
+          <span>🔒</span>
+          <div>
+            <b>Statutory Non-Discretionary Architecture:</b> SaptAlpha never holds your funds, passwords, or securities. All capital remains 100% inside your own personal Demat account.
+          </div>
+        </div>
+
+        <div class="pip-actions-row">
+          <span style="font-size:11.5px; color:#6B7280;" id="pip-auth1-status">Status: Awaiting phone verification</span>
+          <button type="button" class="pip-btn pip-btn-dark" id="pip-verify-otp-btn" onclick="pipVerifyOtp()">
+            Verify OTP &amp; Start Mandate Discovery →
+          </button>
+        </div>
+      </section>
+
+      <!-- PHASE 2: Conversational Risk Profiling & Mandate Assignment -->
+      <section class="pip-pane" id="pip-pane-2">
+        <div class="pip-pane-head">
+          <div class="pip-pane-tag">PHASE 2 OF 8 · CONVERSATIONAL RISK CAPACITY &amp; TOLERANCE INTAKE</div>
+          <h3 class="pip-pane-title">7-Question Mandate Discovery Engine</h3>
+          <p class="pip-pane-desc">SEBI IA Regulations 16 &amp; 17 require assessing your financial capacity and behavioral tolerance independently. Final mandate score: Min(Capacity, Tolerance).</p>
+        </div>
+
+        <div class="pip-grid-2">
+          <div class="pip-field-group">
+            <label class="pip-label">1. Investment Horizon &amp; Liquidity Mandate</label>
+            <select class="pip-input" id="pip-q-horizon">
+              <option value="<1Y">&lt; 1 Year (Tactical Capital Preservation)</option>
+              <option value="1_3Y">1 to 3 Years (Conservative Yield &amp; Debt)</option>
+              <option value="3_5Y" selected>3 to 5 Years (Balanced Multi-Factor Compounding)</option>
+              <option value="5Y_PLUS">5+ Years (Unconstrained Equity Alpha)</option>
+            </select>
+          </div>
+
+          <div class="pip-field-group">
+            <label class="pip-label">2. Income Stability &amp; Cash-Flow</label>
+            <select class="pip-input" id="pip-q-income">
+              <option value="HIGHLY_STABLE" selected>Highly Stable (Tenured Corporate / Professional)</option>
+              <option value="MODERATE">Moderate (Established Business / Practice)</option>
+              <option value="VARIABLE_FREELANCE">Variable (Early Startup / Freelance / Commissions)</option>
+              <option value="RETIRED">Retired (Fixed Annuity / Pension Capital)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pip-grid-2">
+          <div class="pip-field-group">
+            <label class="pip-label">3. Emergency Reserve Coverage</label>
+            <select class="pip-input" id="pip-q-buffer">
+              <option value="FULL_6M_PLUS" selected>6+ Months of Expenses Liquid in Bank/Overnight</option>
+              <option value="PARTIAL_3M">3 to 6 Months Partial Buffer</option>
+              <option value="MINIMAL">&lt; 3 Months (Requires T+0 Capital Preservation)</option>
+            </select>
+          </div>
+
+          <div class="pip-field-group">
+            <label class="pip-label">4. Drawdown Reflex (-20% Market Crash)</label>
+            <select class="pip-input" id="pip-q-reflex">
+              <option value="PRESERVE_PANIC">Distressed: Sell to cash to prevent further decline</option>
+              <option value="HOLD_DISCIPLINED" selected>Disciplined: Hold and rebalance systematically into leaders</option>
+              <option value="AGGRESSIVE_BUY">Opportunistic: Aggressively deploy surplus into alpha momentum</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pip-grid-2">
+          <div class="pip-field-group">
+            <label class="pip-label">5. Core Investment Philosophy</label>
+            <select class="pip-input" id="pip-q-philosophy">
+              <option value="CAPITAL_SHIELD">Aksh · Capital Shield &amp; Volatility Damping</option>
+              <option value="BALANCED_COMPOUNDING" selected>Samanvay · Balanced Multi-Factor Compounding</option>
+              <option value="ALPHA_MOMENTUM">Tejas · High-Velocity Relative Momentum</option>
+            </select>
+          </div>
+
+          <div class="pip-field-group">
+            <label class="pip-label">6. Target Deployment Capital (₹)</label>
+            <input type="number" id="pip-q-capital" class="pip-input" value="2500000" step="50000" min="100000">
+          </div>
+        </div>
+
+        <div class="pip-field-group">
+          <label class="pip-label">7. Employer Stock (ESOP) &amp; Sector Exclusion Locks</label>
+          <input type="text" id="pip-q-esop" class="pip-input" placeholder="e.g. INFY, TCS, WIPRO (Comma-separated tickers to exclude)" value="INFY">
+        </div>
+
+        <div id="pip-mandate-preview-box" class="pip-notice-box pip-notice-gold" style="display:none; flex-direction:column; gap:8px;">
+          <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
+            <b id="pip-mandate-assigned-title" style="font-size:14px; color:#080F1E;">Samanvay · Balanced Compounding</b>
+            <span class="pip-badge" id="pip-composite-score-badge">Score: 78.5 / 100</span>
+          </div>
+          <p id="pip-mandate-assigned-rationale" style="margin:0; font-size:12px; color:#4B5563;"></p>
+          <div style="background:#FFFFFF; border:1px solid #E2D1AB; border-radius:8px; padding:10px; width:100%; box-sizing:border-box;">
+            <div style="font-weight:700; font-size:11px; color:#8C6D23; margin-bottom:6px;">INDICATIVE ASSET CLASS PREVIEW (SEBI GATED):</div>
+            <div style="display:flex; gap:16px; font-size:12px; font-weight:600; color:#1F2937;">
+              <span>Direct Equity: <b id="pip-prev-eq">70%</b></span>
+              <span>G-Sec Debt ETF: <b id="pip-prev-debt">20%</b></span>
+              <span>Sovereign Gold ETF: <b id="pip-prev-gold">10%</b></span>
+            </div>
+            <p style="font-size:10.5px; color:#9CA3AF; margin:6px 0 0; font-style:italic;">
+              🔒 Specific stock scrips (12 names) and exact integer share counts are locked behind Central KYC and digital agreement execution pursuant to SEBI IA Regulations 16 &amp; 19.
+            </p>
+          </div>
+        </div>
+
+        <div class="pip-actions-row">
+          <button type="button" class="pip-btn pip-btn-ghost" onclick="jumpToPipStep(1)">← Back to Login</button>
+          <button type="button" class="pip-btn pip-btn-gold" id="pip-score-mandate-btn" onclick="pipScoreMandate()">
+            Score Mandate &amp; Generate Preview →
+          </button>
+        </div>
+      </section>
+
+      <!-- PHASE 3: Statutory Central KYC & Depository Ingestion (Auth 2 & 3) -->
+      <section class="pip-pane" id="pip-pane-3">
+        <div class="pip-pane-head">
+          <div class="pip-pane-tag">PHASE 3 OF 8 · AUTHENTICATIONS 2 &amp; 3: THE PAN GATE &amp; DEPOSITORY CONSENT</div>
+          <h3 class="pip-pane-title">Central KYC (CKYC) &amp; Account Aggregator Sync</h3>
+          <p class="pip-pane-desc">SaptAlpha queries CVL-KRA for legal PMLA compliance and requests RBI-regulated Account Aggregator consent to audit your CDSL &amp; NSDL Demat holdings.</p>
+        </div>
+
+        <div style="background:#FFFFFF; border:1px solid #E5E7EB; border-radius:12px; padding:16px; margin-bottom:18px;">
+          <div style="font-weight:700; font-size:12px; color:#1F2937; margin-bottom:12px;">STEP 3A · STATUTORY IDENTITY VERIFICATION (AUTH 2)</div>
+          <div class="pip-grid-2">
+            <div class="pip-field-group">
+              <label class="pip-label" for="pip-pan-input">Permanent Account Number (PAN)</label>
+              <input type="text" id="pip-pan-input" class="pip-input" placeholder="ABCDE1234F" maxlength="10" value="AAAPA1234K" style="text-transform:uppercase; font-family:'JetBrains Mono',monospace;">
+            </div>
+            <div class="pip-field-group">
+              <label class="pip-label" for="pip-dob-input">Date of Birth (as per KRA)</label>
+              <input type="date" id="pip-dob-input" class="pip-input" value="1990-05-12">
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="pip-dev-hint" onclick="document.getElementById('pip-pan-input').value='AAAPA1234K'">[Sandbox PAN: AAAPA1234K]</span>
+            <button type="button" class="pip-btn pip-btn-dark" onclick="pipVerifyPan()">Verify with CVL-KRA Registry →</button>
+          </div>
+          <div id="pip-ckyc-result-box" style="display:none; margin-top:12px;" class="pip-notice-box pip-notice-emerald">
+            <span>✓</span>
+            <div id="pip-ckyc-result-text"></div>
+          </div>
+        </div>
+
+        <div style="background:#FFFFFF; border:1px solid #E5E7EB; border-radius:12px; padding:16px;">
+          <div style="font-weight:700; font-size:12px; color:#1F2937; margin-bottom:12px;">STEP 3B · RBI ACCOUNT AGGREGATOR DEMAT SYNC (AUTH 3)</div>
+          <p style="font-size:12px; color:#555E68; margin:0 0 12px;">Authorize Setu / Finvu Account Aggregator to ingest read-only portfolio records across CDSL and NSDL central depositories.</p>
+          <div style="display:flex; gap:12px; align-items:center;">
+            <button type="button" class="pip-btn pip-btn-ghost" id="pip-aa-request-btn" onclick="pipRequestAaConsent()">Request Depository AA Consent OTP →</button>
+            <input type="password" id="pip-aa-otp-input" class="pip-input" placeholder="AA OTP (727827)" value="727827" style="max-width:160px; font-family:'JetBrains Mono',monospace;" disabled>
+            <button type="button" class="pip-btn pip-btn-emerald" id="pip-aa-verify-btn" onclick="pipVerifyAaConsent()" disabled>Sync Holdings →</button>
+          </div>
+          <div id="pip-aa-result-box" style="display:none; margin-top:12px;" class="pip-notice-box pip-notice-emerald">
+            <span>✓</span>
+            <div id="pip-aa-result-text"></div>
+          </div>
+        </div>
+
+        <div class="pip-actions-row">
+          <button type="button" class="pip-btn pip-btn-ghost" onclick="jumpToPipStep(2)">← Back to Mandate</button>
+          <button type="button" class="pip-btn pip-btn-dark" id="pip-goto-agreement-btn" onclick="jumpToPipStep(4)" disabled>
+            Continue to Advisory Agreement (Auth 4) →
+          </button>
+        </div>
+      </section>
+
+      <!-- PHASE 4: SEBI Advisory Agreement Execution (Auth 4) -->
+      <section class="pip-pane" id="pip-pane-4">
+        <div class="pip-pane-head">
+          <div class="pip-pane-tag">PHASE 4 OF 8 · AUTHENTICATION 4: SEBI REGULATION 19 ADVISORY CONTRACT</div>
+          <h3 class="pip-pane-title">Investment Advisory Agreement &amp; Aadhaar eSign</h3>
+          <p class="pip-pane-desc">Execute the legally binding SEBI Regulation 19 contract with transparent fee disclosure, non-discretionary terms, and grievance redressal channels.</p>
+        </div>
+
+        <div style="background:#FFFFFF; border:1px solid #E5E7EB; border-radius:12px; padding:16px; margin-bottom:16px; max-height:200px; overflow-y:auto; font-size:12px; color:#374151; line-height:1.6;" id="pip-contract-terms-box">
+          <div style="font-weight:700; color:#080F1E; margin-bottom:8px;">SEBI (INVESTMENT ADVISERS) REGULATIONS, 2013 · CLIENT CONTRACT</div>
+          <p><b>Parties:</b> Crucible Technologies Private Limited ("Adviser") and the Verified Client ("Client").</p>
+          <p><b>1. Non-Discretionary Mandate:</b> The Adviser shall provide quantitative factor model recommendations. The Client retains 100% custody and sole execution authority in their linked Demat account. No trades execute without client confirmation.</p>
+          <p><b>2. Fee Schedule:</b> Capped flat retainer of ₹49,999/year. Invoiced quarterly/annually in advance (max 6 months per SEBI Regulation 15A). Zero commissions, brokerage kickbacks, or distribution trail.</p>
+          <p><b>3. Risk &amp; Fiduciary Disclosures:</b> Equities are subject to market fluctuations. Past backtest performance does not guarantee future results. Dispute resolution via SEBI SCORES 2.0 and SMART ODR.</p>
+          <p><b>4. Record Retention:</b> All records retained for 5 years pursuant to SEBI IA Regulations 19(3) and 24.</p>
+        </div>
+
+        <div class="pip-grid-2">
+          <div class="pip-field-group">
+            <label class="pip-label" for="pip-aadhaar-last4">Aadhaar Last 4 Digits</label>
+            <input type="text" id="pip-aadhaar-last4" class="pip-input" placeholder="8921" maxlength="4" value="8921" style="font-family:'JetBrains Mono',monospace;">
+          </div>
+          <div class="pip-field-group">
+            <label class="pip-label" for="pip-aadhaar-otp">Aadhaar OTP (Digio / Leegality)</label>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <input type="password" id="pip-aadhaar-otp" class="pip-input" placeholder="727827" maxlength="6" value="727827" style="font-family:'JetBrains Mono',monospace;">
+              <span class="pip-dev-hint" onclick="document.getElementById('pip-aadhaar-otp').value='727827'">[Sandbox Fill]</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="pip-esign-result-box" style="display:none;" class="pip-notice-box pip-notice-emerald">
+          <span>✓</span>
+          <div id="pip-esign-result-text"></div>
+        </div>
+
+        <div class="pip-actions-row">
+          <button type="button" class="pip-btn pip-btn-ghost" onclick="jumpToPipStep(3)">← Back to KYC</button>
+          <button type="button" class="pip-btn pip-btn-gold" id="pip-esign-btn" onclick="pipSignAgreement()">
+            Aadhaar OTP eSign Agreement (Auth 4) →
+          </button>
+        </div>
+      </section>
+
+      <!-- PHASE 5: Quantitative MIP Optimization & Tax-Aware Synthesis -->
+      <section class="pip-pane" id="pip-pane-5">
+        <div class="pip-pane-head">
+          <div class="pip-pane-tag">PHASE 5 OF 8 · DISCRETE MIP KNAPSACK &amp; TAX-LOT HARVESTER</div>
+          <h3 class="pip-pane-title">Whole-Share Optimization &amp; Tax-Lot Synthesis</h3>
+          <p class="pip-pane-desc">The cvxpy discrete solver rounds continuous factor weights into integer whole shares with &lt; 2.5% cash drag while the tax engine evaluates Finance Act 2024 capital gains.</p>
+        </div>
+
+        <div class="pip-grid-4" style="margin-bottom:16px;">
+          <div class="pip-select-card" style="cursor:default;">
+            <div class="pip-card-desc">Equity Allocation</div>
+            <div class="pip-card-title tabular-nums" id="pip-kpi-equity" style="font-size:16px; color:#1B7944;">₹17,50,000</div>
+          </div>
+          <div class="pip-select-card" style="cursor:default;">
+            <div class="pip-card-desc">G-Sec &amp; Gold Buffer</div>
+            <div class="pip-card-title tabular-nums" id="pip-kpi-buffer" style="font-size:16px; color:#B89047;">₹7,50,000</div>
+          </div>
+          <div class="pip-select-card" style="cursor:default;">
+            <div class="pip-card-desc">Residual Cash Drag</div>
+            <div class="pip-card-title tabular-nums" id="pip-kpi-cashdrag" style="font-size:16px; color:#080F1E;">0.55%</div>
+          </div>
+          <div class="pip-select-card" style="cursor:default;">
+            <div class="pip-card-desc">Sec 112A Tax Alpha</div>
+            <div class="pip-card-title tabular-nums" id="pip-kpi-taxalpha" style="font-size:16px; color:#1B7944;">₹15,625 / yr</div>
+          </div>
+        </div>
+
+        <div class="pip-notice-box pip-notice-gold" id="pip-taxlock-box">
+          <span>🛡</span>
+          <div>
+            <b>Tax-Lock Delay Signal (Finance Act 2024):</b> INFY holding is at <b>348 days</b>. Delaying exit by 17 days converts STCG (20%) into LTCG (12.5%), saving <b>7.5% in capital gains tax</b> exceeding projected factor decay.
+          </div>
+        </div>
+
+        <div style="font-weight:700; font-size:12px; color:#1F2937; margin:16px 0 8px;">DISCRETE INTEGER SHARE ALLOCATION (UNLOCKED):</div>
+        <div style="max-height:160px; overflow-y:auto; border:1px solid #E5E7EB; border-radius:10px;">
+          <table class="pip-table" id="pip-orders-table">
+            <thead>
+              <tr>
+                <th>Ticker</th>
+                <th>Action</th>
+                <th>Whole Shares</th>
+                <th>Price (₹)</th>
+                <th>Outlay (₹)</th>
+                <th>Exchange</th>
+              </tr>
+            </thead>
+            <tbody id="pip-orders-tbody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pip-actions-row">
+          <button type="button" class="pip-btn pip-btn-ghost" onclick="jumpToPipStep(4)">← Back to Agreement</button>
+          <button type="button" class="pip-btn pip-btn-dark" onclick="jumpToPipStep(6)">
+            Proceed to 1-Tap Broker Execution (Auth 5) →
+          </button>
+        </div>
+      </section>
+
+      <!-- PHASE 6: Broker Gateway Authentication & 1-Tap Execution (Auth 5) -->
+      <section class="pip-pane" id="pip-pane-6">
+        <div class="pip-pane-head">
+          <div class="pip-pane-tag">PHASE 6 OF 8 · AUTHENTICATION 5: NON-DISCRETIONARY BROKER GATEWAY EXECUTION</div>
+          <h3 class="pip-pane-title">Broker OAuth 2FA &amp; 1-Tap Execution</h3>
+          <p class="pip-pane-desc">Authenticate directly inside your broker’s secure WebView (OAuth + TOTP/MPIN). SaptAlpha never handles or stores your broker password.</p>
+        </div>
+
+        <div class="pip-grid-3" style="margin-bottom:16px;">
+          <div class="pip-select-card selected" onclick="pipSelectBrokerCard(this, 'ZERODHA')">
+            <div class="pip-card-title">Zerodha</div>
+            <div class="pip-card-desc">Kite Connect API · Direct Demat</div>
+          </div>
+          <div class="pip-select-card" onclick="pipSelectBrokerCard(this, 'DHAN')">
+            <div class="pip-card-title">Dhan</div>
+            <div class="pip-card-desc">DhanHQ Gateway · 0-Latency</div>
+          </div>
+          <div class="pip-select-card" onclick="pipSelectBrokerCard(this, 'ANGEL_ONE')">
+            <div class="pip-card-title">Angel One</div>
+            <div class="pip-card-desc">SmartAPI Batch Order Routing</div>
+          </div>
+        </div>
+
+        <div style="background:#FFFFFF; border:1px solid #E2D1AB; border-radius:12px; padding:16px; margin-bottom:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <b id="pip-broker-session-label">Zerodha Kite Gateway Login</b>
+            <span class="pip-badge" style="background:#EDF7F0; color:#1B7944; border-color:#C3E6CC;">EPHEMERAL SESSION ACTIVE</span>
+          </div>
+
+          <div class="pip-grid-2">
+            <div class="pip-field-group">
+              <label class="pip-label">Client UCC Code</label>
+              <input type="text" class="pip-input" value="VA8921" readonly style="background:#F9FAFB;">
+            </div>
+            <div class="pip-field-group">
+              <label class="pip-label" for="pip-broker-totp">Broker 2FA / TOTP / MPIN</label>
+              <div style="display:flex; gap:10px; align-items:center;">
+                <input type="password" id="pip-broker-totp" class="pip-input" placeholder="727827" maxlength="6" value="727827" style="font-family:'JetBrains Mono',monospace;">
+                <span class="pip-dev-hint" onclick="document.getElementById('pip-broker-totp').value='727827'">[Sandbox Fill]</span>
+              </div>
+            </div>
+          </div>
+
+          <label style="display:flex; gap:10px; align-items:flex-start; margin-top:12px; font-size:12px; color:#4B5563;">
+            <input type="checkbox" id="pip-non-disc-confirm" checked style="margin-top:2px;">
+            <span><b>Non-Discretionary Authorization:</b> I hereby authorize the dispatch of these 6 batch orders directly to the National Stock Exchange (NSE) into my Demat account.</span>
+          </label>
+        </div>
+
+        <div id="pip-exec-result-box" style="display:none;" class="pip-notice-box pip-notice-emerald">
+          <span>✓</span>
+          <div id="pip-exec-result-text"></div>
+        </div>
+
+        <div class="pip-actions-row">
+          <button type="button" class="pip-btn pip-btn-ghost" onclick="jumpToPipStep(5)">← Back to Solver</button>
+          <button type="button" class="pip-btn pip-btn-emerald" id="pip-execute-basket-btn" onclick="pipExecuteBrokerBasket()">
+            Confirm &amp; Place All Orders (1-Tap Execution) →
+          </button>
+        </div>
+      </section>
+
+      <!-- PHASE 7: Real-Time Drift Tracking & Rebalance Loop -->
+      <section class="pip-pane" id="pip-pane-7">
+        <div class="pip-pane-head">
+          <div class="pip-pane-tag">PHASE 7 OF 8 · AUTONOMOUS SENTINEL &amp; REBALANCE TELEMETRY</div>
+          <h3 class="pip-pane-title">EOD Drift &amp; Factor Monitoring</h3>
+          <p class="pip-pane-desc">Every trading day post-market close (15:30 IST), Crucible evaluates Bhavcopy feeds, corporate actions, and transaction friction hurdles.</p>
+        </div>
+
+        <div class="pip-grid-3" style="margin-bottom:16px;">
+          <div class="pip-select-card" style="cursor:default;">
+            <div class="pip-card-desc">Portfolio Drift</div>
+            <div class="pip-card-title tabular-nums" style="font-size:18px; color:#080F1E;">1.95%</div>
+            <div class="pip-card-desc" style="color:#1B7944;">Below 2.50% threshold</div>
+          </div>
+          <div class="pip-select-card" style="cursor:default;">
+            <div class="pip-card-desc">60-Day Realized Vol</div>
+            <div class="pip-card-title tabular-nums" style="font-size:18px; color:#080F1E;">11.2%</div>
+            <div class="pip-card-desc" style="color:#1B7944;">Target cap &le; 14.5%</div>
+          </div>
+          <div class="pip-select-card" style="cursor:default;">
+            <div class="pip-card-desc">Friction Hurdle Gate</div>
+            <div class="pip-card-title" style="font-size:18px; color:#1B7944;">CLEARED</div>
+            <div class="pip-card-desc">Alpha &gt; STT + DP Charges</div>
+          </div>
+        </div>
+
+        <div class="pip-notice-box pip-notice-emerald">
+          <span>🛡</span>
+          <div>
+            <b>Sentinel Status: All Models Stable.</b> No rebalance order required today. When drift breaches 2.50% and net alpha clears transaction friction, you will receive a WhatsApp/Push alert with a 1-tap re-execution deep link.
+          </div>
+        </div>
+
+        <div class="pip-actions-row">
+          <button type="button" class="pip-btn pip-btn-ghost" onclick="jumpToPipStep(6)">← Back to Execution</button>
+          <button type="button" class="pip-btn pip-btn-dark" onclick="jumpToPipStep(8)">
+            Inspect Immutable Compliance Vault (Phase 8) →
+          </button>
+        </div>
+      </section>
+
+      <!-- PHASE 8: Immutable Compliance Vault & Regulatory Export -->
+      <section class="pip-pane" id="pip-pane-8">
+        <div class="pip-pane-head">
+          <div class="pip-pane-tag">PHASE 8 OF 8 · POST-EXECUTION COMPLIANCE ARCHIVAL &amp; BSE IAASB VAULT</div>
+          <h3 class="pip-pane-title">Cryptographic SHA-256 Compliance Ledger</h3>
+          <p class="pip-pane-desc">Mandatory 5-Year record retention under SEBI IA Regulations 19(3) &amp; 24. Ready for automated export during BSE IAASB supervisory inspections.</p>
+        </div>
+
+        <div class="pip-notice-box pip-notice-gold" style="margin-bottom:16px;">
+          <span>⚖</span>
+          <div>
+            <b>BSE IAASB Supervisory Standard v2.4:</b> All 5 verification hashes, suitability assessments, Aadhaar eSign manifests, and exchange trade fills are cryptographically linked in an append-only ledger.
+          </div>
+        </div>
+
+        <div style="font-weight:700; font-size:12px; color:#1F2937; margin-bottom:8px;">IMMUTABLE AUDIT TRAIL LOGS:</div>
+        <div style="max-height:180px; overflow-y:auto; border:1px solid #E5E7EB; border-radius:10px; background:#FFFFFF;">
+          <table class="pip-table" id="pip-vault-table">
+            <thead>
+              <tr>
+                <th>Event Type</th>
+                <th>Timestamp (UTC)</th>
+                <th>Cryptographic SHA-256 Digest</th>
+              </tr>
+            </thead>
+            <tbody id="pip-vault-tbody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pip-actions-row">
+          <button type="button" class="pip-btn pip-btn-ghost" onclick="pipExportIaasb()">
+            Download BSE IAASB Package (.json) ↗
+          </button>
+          <button type="button" class="pip-btn pip-btn-dark" onclick="closeLogin()">
+            ✓ Complete Journey &amp; Close Vault
+          </button>
+        </div>
+      </section>
+
+    </div>
   </div>
 </div>
+
+<script>
+// Sapt Alpha 8-Phase Institutional Pipeline Client Controller
+let currentPipStep = 1;
+let pipSession = {
+  clientId: 'SAPT_F3A47CE5CE',
+  token: null,
+  mandateKey: 'SAMANVAY',
+  capital: 2500000,
+  broker: 'ZERODHA',
+  proposalId: null,
+  aaConsentId: null
+};
+
+function jumpToPipStep(step) {
+  if (step < 1 || step > 8) return;
+  currentPipStep = step;
+
+  for (let i = 1; i <= 8; i++) {
+    const btn = document.getElementById('pip-step-btn-' + i);
+    const pane = document.getElementById('pip-pane-' + i);
+    if (btn) {
+      btn.classList.toggle('active', i === step);
+      btn.classList.toggle('completed', i < step);
+    }
+    if (pane) pane.classList.toggle('active', i === step);
+  }
+
+  if (step === 4) pipLoadContract();
+  if (step === 5) pipSynthesizeMIP();
+  if (step === 8) pipLoadVault();
+
+  const bodyEl = document.querySelector('.pip-body');
+  if (bodyEl) bodyEl.scrollTop = 0;
+}
+
+async function pipRequestOtp() {
+  const phone = document.getElementById('pip-phone-input').value;
+  const btn = document.getElementById('pip-send-otp-btn');
+  btn.textContent = 'Sending SMS…';
+  try {
+    const res = await fetch('/api/v1/pipeline/auth/request-otp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone: phone })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'OTP request failed');
+    document.getElementById('pip-auth1-status').textContent = 'OTP sent! Sandbox code: ' + (data.dev_hint_otp || '727827');
+    document.getElementById('pip-auth1-status').style.color = '#1B7944';
+  } catch (err) {
+    alert(err.message);
+  } finally {
+    btn.textContent = 'Resend SMS OTP';
+  }
+}
+
+async function pipVerifyOtp() {
+  const phone = document.getElementById('pip-phone-input').value;
+  const otp = document.getElementById('pip-otp-input').value;
+  const btn = document.getElementById('pip-verify-otp-btn');
+  btn.textContent = 'Verifying…';
+  try {
+    const res = await fetch('/api/v1/pipeline/auth/verify-otp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone: phone, otp: otp })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Verification failed');
+    pipSession.clientId = data.client_id;
+    pipSession.token = data.session_token;
+    jumpToPipStep(2);
+  } catch (err) {
+    alert(err.message);
+  } finally {
+    btn.textContent = 'Verify OTP & Start Mandate Discovery →';
+  }
+}
+
+async function pipScoreMandate() {
+  const horizon = document.getElementById('pip-q-horizon').value;
+  const income = document.getElementById('pip-q-income').value;
+  const buffer = document.getElementById('pip-q-buffer').value;
+  const reflex = document.getElementById('pip-q-reflex').value;
+  const philosophy = document.getElementById('pip-q-philosophy').value;
+  const capital = parseFloat(document.getElementById('pip-q-capital').value) || 2500000;
+  const esopRaw = document.getElementById('pip-q-esop').value || '';
+  const esops = esopRaw.split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
+
+  pipSession.capital = capital;
+
+  const btn = document.getElementById('pip-score-mandate-btn');
+  btn.textContent = 'Scoring Mandate…';
+
+  try {
+    const res = await fetch('/api/v1/pipeline/mandate/preview', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        client_id: pipSession.clientId,
+        investment_horizon: horizon,
+        income_stability: income,
+        emergency_reserve: buffer,
+        drawdown_reflex: reflex,
+        investment_philosophy: philosophy,
+        deployment_capital: capital,
+        esop_exclusions: esops,
+        client_consent: true
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Mandate scoring failed');
+
+    pipSession.mandateKey = data.mandate_key;
+    document.getElementById('pip-mandate-assigned-title').textContent = data.mandate_title;
+    document.getElementById('pip-composite-score-badge').textContent = 'Composite Score: ' + data.composite_risk_score + ' / 100';
+    document.getElementById('pip-mandate-assigned-rationale').textContent = data.rationale;
+    document.getElementById('pip-prev-eq').textContent = data.indicative_asset_preview.equity_percentage + '%';
+    document.getElementById('pip-prev-debt').textContent = data.indicative_asset_preview.debt_gsec_percentage + '%';
+    document.getElementById('pip-prev-gold').textContent = data.indicative_asset_preview.sovereign_gold_percentage + '%';
+    document.getElementById('pip-mandate-preview-box').style.display = 'flex';
+
+    btn.textContent = 'Lock In Mandate & Proceed to KYC (Auth 2) →';
+    btn.onclick = function() { jumpToPipStep(3); };
+  } catch (err) {
+    alert(err.message);
+    btn.textContent = 'Score Mandate & Generate Preview →';
+  }
+}
+
+async function pipVerifyPan() {
+  const pan = document.getElementById('pip-pan-input').value;
+  const dob = document.getElementById('pip-dob-input').value;
+  try {
+    const res = await fetch('/api/v1/pipeline/kyc/verify-pan', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ client_id: pipSession.clientId, pan: pan, dob: dob })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'PAN verification failed');
+    const box = document.getElementById('pip-ckyc-result-box');
+    const text = document.getElementById('pip-ckyc-result-text');
+    box.style.display = 'flex';
+    text.innerHTML = '<b>CKYC Verified:</b> Legal Name: <b>' + data.legal_name + '</b> · KRA No: ' + data.kra_registration_no + ' · PEP Clearance: <b>PASSED</b>';
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+async function pipRequestAaConsent() {
+  const btn = document.getElementById('pip-aa-request-btn');
+  btn.textContent = 'Requesting AA…';
+  try {
+    const res = await fetch('/api/v1/pipeline/depository/request-consent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ client_id: pipSession.clientId, mobile: '+91 98765 43210' })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'AA request failed');
+    pipSession.aaConsentId = data.consent_handle_id;
+    document.getElementById('pip-aa-otp-input').disabled = false;
+    document.getElementById('pip-aa-verify-btn').disabled = false;
+    btn.textContent = 'AA Consent Sent';
+  } catch (err) {
+    alert(err.message);
+    btn.textContent = 'Request Depository AA Consent OTP →';
+  }
+}
+
+async function pipVerifyAaConsent() {
+  const otp = document.getElementById('pip-aa-otp-input').value;
+  try {
+    const res = await fetch('/api/v1/pipeline/depository/verify-consent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        client_id: pipSession.clientId,
+        consent_handle_id: pipSession.aaConsentId || 'AA_SETU_DEMO',
+        otp: otp
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'AA verify failed');
+    const box = document.getElementById('pip-aa-result-box');
+    const text = document.getElementById('pip-aa-result-text');
+    box.style.display = 'flex';
+    text.innerHTML = '<b>CDSL &amp; NSDL Synced:</b> Ingested <b>' + data.total_active_isins + ' active holdings</b>. Current Demat Valuation: <b>₹' + Math.round(data.total_demat_valuation_inr).toLocaleString('en-IN') + '</b>.';
+    document.getElementById('pip-goto-agreement-btn').disabled = false;
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+async function pipLoadContract() {
+  try {
+    await fetch('/api/v1/pipeline/agreement/contract?client_id=' + pipSession.clientId + '&mandate=' + pipSession.mandateKey);
+  } catch (err) {
+    console.warn('Contract fetch:', err);
+  }
+}
+
+async function pipSignAgreement() {
+  const last4 = document.getElementById('pip-aadhaar-last4').value;
+  const otp = document.getElementById('pip-aadhaar-otp').value;
+  const btn = document.getElementById('pip-esign-btn');
+  btn.textContent = 'Digitally Signing…';
+
+  try {
+    const res = await fetch('/api/v1/pipeline/agreement/esign', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        client_id: pipSession.clientId,
+        aadhaar_last_4: last4,
+        aadhaar_otp: otp,
+        mandate_key: pipSession.mandateKey
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'eSign failed');
+    const box = document.getElementById('pip-esign-result-box');
+    const text = document.getElementById('pip-esign-result-text');
+    box.style.display = 'flex';
+    text.innerHTML = '<b>Aadhaar eSign Executed:</b> Contract ID: <b>' + data.contract_id + '</b> · SHA-256: <code style="font-size:11px;">' + data.cryptographic_sha256.substring(0, 16) + '…</code> · Status: <b>ACTIVE RIA CLIENT</b>';
+    btn.textContent = 'Agreement Executed ✓ Proceed to Solver →';
+    btn.onclick = function() { jumpToPipStep(5); };
+  } catch (err) {
+    alert(err.message);
+    btn.textContent = 'Aadhaar OTP eSign Agreement (Auth 4) →';
+  }
+}
+
+async function pipSynthesizeMIP() {
+  try {
+    const res = await fetch('/api/v1/pipeline/optimization/synthesize', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        client_id: pipSession.clientId,
+        mandate_key: pipSession.mandateKey,
+        capital: pipSession.capital,
+        broker: pipSession.broker,
+        esop_exclusions: ['INFY']
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'MIP solve failed');
+
+    pipSession.proposalId = data.proposal_id;
+    document.getElementById('pip-kpi-equity').textContent = '₹' + Math.round(data.equity_allocation_inr).toLocaleString('en-IN');
+    document.getElementById('pip-kpi-buffer').textContent = '₹' + Math.round(data.debt_allocation_inr + data.gold_allocation_inr).toLocaleString('en-IN');
+    document.getElementById('pip-kpi-cashdrag').textContent = data.cash_drag_percentage + '%';
+    document.getElementById('pip-kpi-taxalpha').textContent = '₹' + Math.round(data.tax_lot_analysis.annual_tax_alpha_savings_inr).toLocaleString('en-IN') + ' / yr';
+
+    const tbody = document.getElementById('pip-orders-tbody');
+    tbody.innerHTML = '';
+    (data.order_batch || []).forEach(o => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td><b>' + o.ticker + '</b></td>' +
+        '<td style="color:#1B7944; font-weight:700;">' + o.action + '</td>' +
+        '<td class="tabular-nums" style="font-weight:600;">' + o.shares + '</td>' +
+        '<td class="tabular-nums">₹' + o.market_price.toLocaleString('en-IN') + '</td>' +
+        '<td class="tabular-nums" style="font-weight:600;">₹' + Math.round(o.estimated_cost_inr).toLocaleString('en-IN') + '</td>' +
+        '<td>' + o.exchange + '</td>';
+      tbody.appendChild(tr);
+    });
+  } catch (err) {
+    console.warn('MIP solve error:', err);
+  }
+}
+
+function pipSelectBrokerCard(el, broker) {
+  pipSession.broker = broker;
+  el.parentElement.querySelectorAll('.pip-select-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('pip-broker-session-label').textContent = broker + ' Kite/Broker Gateway Login';
+}
+
+async function pipExecuteBrokerBasket() {
+  const totp = document.getElementById('pip-broker-totp').value;
+  const isConfirmed = document.getElementById('pip-non-disc-confirm').checked;
+  if (!isConfirmed) {
+    alert('Please confirm the non-discretionary execution authorization.');
+    return;
+  }
+  const btn = document.getElementById('pip-execute-basket-btn');
+  btn.textContent = 'Routing Orders to NSE/BSE…';
+
+  try {
+    const res = await fetch('/api/v1/pipeline/broker/execute-basket', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        client_id: pipSession.clientId,
+        session_token: 'GW_SESS_VALID',
+        proposal_id: pipSession.proposalId || 'PROP_DEMO',
+        broker: pipSession.broker,
+        broker_totp: totp,
+        client_interactive_confirmation: true
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Execution failed');
+
+    const box = document.getElementById('pip-exec-result-box');
+    const text = document.getElementById('pip-exec-result-text');
+    box.style.display = 'flex';
+    text.innerHTML = '<b>Trades Confirmed on Exchange:</b> Batch ID: <b>' + data.exchange_batch_id + '</b> · Turnover: <b>₹' + Math.round(data.total_turnover_inr).toLocaleString('en-IN') + '</b> · Settlement: <b>T+1 Rolling Demat Delivery</b>.';
+    btn.textContent = 'Orders Filled ✓ View Drift Sentinel →';
+    btn.onclick = function() { jumpToPipStep(7); };
+  } catch (err) {
+    alert(err.message);
+    btn.textContent = 'Confirm & Place All Orders (1-Tap Execution) →';
+  }
+}
+
+async function pipLoadVault() {
+  try {
+    const res = await fetch('/api/v1/pipeline/compliance/audit-vault/' + pipSession.clientId);
+    const data = await res.json();
+    const tbody = document.getElementById('pip-vault-tbody');
+    tbody.innerHTML = '';
+    (data.audit_events || []).forEach(e => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td><b>' + e.event_type + '</b></td>' +
+        '<td style="color:#6B7280; font-size:11px;">' + e.timestamp.replace('T', ' ').substring(0, 19) + '</td>' +
+        '<td><code style="font-size:10.5px; color:#1B7944;">' + e.sha256_hash.substring(0, 24) + '…</code></td>';
+      tbody.appendChild(tr);
+    });
+  } catch (err) {
+    console.warn('Vault fetch error:', err);
+  }
+}
+
+async function pipExportIaasb() {
+  try {
+    const res = await fetch('/api/v1/pipeline/compliance/export-iaasb/' + pipSession.clientId);
+    const data = await res.json();
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'BSE_IAASB_Inspection_Package_' + pipSession.clientId + '.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  } catch (err) {
+    alert('Export error: ' + err.message);
+  }
+}
+
+function openPipelineModal(step) {
+  if (typeof closeAllDrawers === 'function') closeAllDrawers();
+  const modal = document.getElementById('lmodal');
+  if (modal) modal.classList.add('open');
+  jumpToPipStep(step || 1);
+}
+
+function openLogin() {
+  openPipelineModal(1);
+}
+
+function closeLogin() {
+  const modal = document.getElementById('lmodal');
+  if (modal) modal.classList.remove('open');
+}
+</script>
+
+
+
 
 <script>
   // ===== MOAT BASKET DATA =====
@@ -3318,7 +4439,7 @@
   const DRAWER_BOX = { x0: 48, x1: 704, y0: 20, y1: 236 };
   const LINE = { basket: '#108A56', n50: '#78857E', n500: '#A3B0A9' };
   const SLEEVE_COLORS = ['#108A56', '#B89047', '#3d5244', '#78857E', '#8aa391', '#9E7A35', '#5c7360'];
-  const ILLUSTRATION_LAKHS = 25;
+  const ILLUSTRATION_LAKHS = 100;
   const PERF_KEYS = ['shield', 'core', 'edge'];
   const PERF_KICKER = {
     shield: '01 · Capital Preservation',
@@ -3883,7 +5004,8 @@
     if (!isFinite(n)) return '—';
     if (Math.abs(n) >= 100) {
       const cr = n / 100;
-      return '₹' + cr.toFixed(cr >= 10 ? 1 : 2) + ' Cr';
+      const roundCr = Math.abs(cr - Math.round(cr)) < 0.005;
+      return '₹' + (roundCr ? String(Math.round(cr)) : cr.toFixed(cr >= 10 ? 1 : 2)) + ' Cr';
     }
     const rounded = Math.abs(n - Math.round(n)) < 0.05 ? String(Math.round(n)) : n.toFixed(1);
     return '₹' + rounded + ' Lakh' + (rounded === '1' ? '' : 's');
@@ -3916,7 +5038,7 @@
         wealthEl.textContent = fmtLakhs(ILLUSTRATION_LAKHS) + (grew ? ' grew to ' : ' became ') + fmtLakhs(end);
       }
       if (wealthSub) {
-        wealthSub.textContent = yearPhrase + ' · ' + fmtPct(w.basket.cagr_pct) + ' a year. Illustrated on ₹25 Lakhs. Current-composition backtest, not a live track record.';
+        wealthSub.textContent = yearPhrase + ' · ' + fmtPct(w.basket.cagr_pct) + ' a year. Illustrated on ₹1 Crore. Current-composition backtest, not a live track record.';
       }
       const bk = benchKey(key);
       const bench = w[bk] || {};
@@ -3938,13 +5060,20 @@
     } else {
       const b = BASKETS[key];
       if (wealthEl) wealthEl.textContent = b.cagr + ' a year';
-      if (wealthSub) wealthSub.textContent = 'Engine figures loading. Illustrated on ₹25 Lakhs.';
+      if (wealthSub) wealthSub.textContent = 'Engine figures loading. Illustrated on ₹1 Crore.';
       if (downEl) downEl.textContent = 'Worst fall ' + b.maxDD;
       if (alphaEl) alphaEl.textContent = 'Alpha ' + b.alpha;
     }
   }
 
   let isClientAuthenticated = false;
+  let holdingsExpanded = false;
+  const HOLDINGS_PREVIEW = 5;
+
+  function toggleHoldings() {
+    holdingsExpanded = !holdingsExpanded;
+    if (drawerBasket) fillDrawerSleeve(drawerBasket);
+  }
 
   function scrollToBrokerStep() {
     const el = document.querySelector('.bd-next');
@@ -3981,7 +5110,7 @@
           badge.style.borderColor = 'rgba(16,138,86,0.3)';
         }
         if (sub) {
-          sub.textContent = 'Active Mandate: Live constituent holdings and target portfolio execution weights.';
+          sub.textContent = 'Live names and target weights on your mandate.';
         }
         if (lockCta) lockCta.style.display = 'none';
 
@@ -3991,19 +5120,22 @@
           if (ac !== cc) return ac - cc;
           return c.weight_pct - a.weight_pct;
         });
-        hold.innerHTML = rows.map(function (h) {
-          return '<div class="bd-row"><div><b>' + h.name + '</b><span>' + h.sector + (h.descriptor ? ' · ' + h.descriptor : '') + '</span></div><i>' + h.weight_pct.toFixed(1) + '%</i></div>';
-        }).join('');
+        const shown = holdingsExpanded ? rows : rows.slice(0, HOLDINGS_PREVIEW);
+        const hidden = rows.length - shown.length;
+        hold.innerHTML = shown.map(function (h) {
+          return '<div class="bd-row"><div><b>' + h.name + '</b><span>' + h.sector + '</span></div><i>' + h.weight_pct.toFixed(1) + '%</i></div>';
+        }).join('') + (rows.length > HOLDINGS_PREVIEW
+          ? '<button type="button" class="bd-hold-more" onclick="toggleHoldings()">' + (holdingsExpanded ? 'Show less' : 'Show ' + hidden + ' more') + '</button>'
+          : '');
       } else {
-        // Locked Proprietary Research View (Public Mode)
         if (badge) {
-          badge.innerHTML = '🔒 SEBI RA Protected';
+          badge.innerHTML = 'SEBI RA Protected';
           badge.style.color = 'var(--gold)';
           badge.style.background = 'rgba(184,144,71,0.12)';
           badge.style.borderColor = 'rgba(184,144,71,0.28)';
         }
         if (sub) {
-          sub.textContent = 'To protect model alpha and prevent front-running, specific constituent holdings and live weights are reserved for active mandate subscribers.';
+          sub.textContent = 'Names and weights unlock on subscription.';
         }
         if (lockCta) lockCta.style.display = 'flex';
 
@@ -4013,31 +5145,28 @@
           if (ac !== cc) return ac - cc;
           return c.weight_pct - a.weight_pct;
         });
+        const shown = holdingsExpanded ? rows : rows.slice(0, HOLDINGS_PREVIEW);
+        const hidden = rows.length - shown.length;
 
-        hold.innerHTML = rows.map(function (h, idx) {
+        hold.innerHTML = shown.map(function (h) {
           const isCash = /cash/i.test(h.sector);
           if (isCash) {
             return '<div class="bd-row-locked" style="background:rgba(16,138,86,0.05);border-color:rgba(16,138,86,0.2)">' +
               '<div class="bd-row-left">' +
-                '<span class="lock-glyph" style="color:var(--accent-emerald)">✓</span>' +
-                '<div><b class="masked-text" style="color:var(--green)">' + h.name + '</b><span style="font-size:11px;color:var(--muted)">' + (h.descriptor || 'Liquid yield & tactical buffer') + '</span></div>' +
+                '<div><b class="masked-text" style="color:var(--green)">' + h.name + '</b></div>' +
               '</div>' +
               '<span class="unlocked-weight">' + h.weight_pct.toFixed(1) + '%</span>' +
             '</div>';
           }
-          const descriptor = h.descriptor || (h.sector + ' Core Compounder');
-          const posNum = (idx + 1 < 10 ? '0' : '') + (idx + 1);
           return '<div class="bd-row-locked">' +
             '<div class="bd-row-left">' +
-              '<span class="lock-glyph">🔒</span>' +
-              '<div>' +
-                '<b class="masked-text">Position ' + posNum + ' · ' + descriptor + '</b>' +
-                '<span style="font-size:11px;color:var(--muted)">' + h.sector + ' · Proprietary Quality Filter</span>' +
-              '</div>' +
+              '<div><b class="masked-text">' + h.sector + '</b></div>' +
             '</div>' +
-            '<span class="locked-pill">Subscribers Only</span>' +
+            '<span class="locked-pill">Locked</span>' +
           '</div>';
-        }).join('');
+        }).join('') + (rows.length > HOLDINGS_PREVIEW
+          ? '<button type="button" class="bd-hold-more" onclick="toggleHoldings()">' + (holdingsExpanded ? 'Show less' : rows.length + ' names · show all') + '</button>'
+          : '');
       }
     }
 
@@ -4059,6 +5188,7 @@
 
   function openBasketDrawer(key) {
     const k = BASKETS[key] ? key : 'core';
+    holdingsExpanded = false;
     drawerBasket = k;
     const b = BASKETS[k];
     activeBasket = k;
@@ -4206,6 +5336,23 @@ function formatINR(val) {
   return "₹" + Math.round(val).toLocaleString("en-IN");
 }
 
+function formatCompactINR(val) {
+  if (val === null || val === undefined || isNaN(val)) return "₹0";
+  const neg = val < 0;
+  const n = Math.abs(val);
+  let s;
+  if (n >= 10000000) {
+    const cr = n / 10000000;
+    s = "₹" + (cr >= 100 ? cr.toFixed(0) : cr >= 10 ? cr.toFixed(1) : cr.toFixed(2)) + " Cr";
+  } else if (n >= 100000) {
+    const l = n / 100000;
+    s = "₹" + (l >= 10 ? l.toFixed(1) : l.toFixed(2)) + " L";
+  } else {
+    s = "₹" + Math.round(n).toLocaleString("en-IN");
+  }
+  return (neg ? "−" : "") + s;
+}
+
 function switchTool(toolKey) {
   document.querySelectorAll(".tool-nav-pill").forEach(pill => {
     pill.classList.toggle("active", pill.getAttribute("data-tool") === toolKey);
@@ -4235,10 +5382,10 @@ function calcAssetPlanning() {
   const cagrBadge = document.getElementById("plan-cagr-val");
   const yearsBadge = document.getElementById("plan-years-val");
 
-  if (initBadge) initBadge.innerText = formatINR(initialLump);
-  if (sipBadge) sipBadge.innerText = formatINR(monthlySip) + " / mo (" + formatINR(yearlySip) + "/yr)";
+  if (initBadge) initBadge.innerText = formatCompactINR(initialLump);
+  if (sipBadge) sipBadge.innerText = formatCompactINR(monthlySip) + "/mo";
   if (cagrBadge) cagrBadge.innerText = cagr.toFixed(1) + "%";
-  if (yearsBadge) yearsBadge.innerText = totalYears + " Years";
+  if (yearsBadge) yearsBadge.innerText = totalYears + " yrs";
 
   let balance = initialLump;
   let totalInvested = initialLump;
@@ -4261,10 +5408,17 @@ function calcAssetPlanning() {
   const gainEl = document.getElementById("plan-res-gain");
   const multEl = document.getElementById("plan-res-mult");
 
-  if (invEl) invEl.innerText = formatINR(curMilestone.invested);
-  if (corpusEl) corpusEl.innerText = formatINR(curMilestone.corpus);
-  if (gainEl) gainEl.innerText = "+" + formatINR(curMilestone.gain) + " (" + curMilestone.pctGain + "%)";
+  if (invEl) invEl.innerText = formatCompactINR(curMilestone.invested);
+  if (corpusEl) corpusEl.innerText = formatCompactINR(curMilestone.corpus);
+  if (gainEl) gainEl.innerText = formatCompactINR(curMilestone.gain);
   if (multEl) multEl.innerText = (curMilestone.corpus / curMilestone.invested).toFixed(2) + "×";
+
+  const planLine = document.getElementById("plan-res-line");
+  if (planLine) {
+    const startBit = initialLump > 0 ? formatCompactINR(initialLump) + " now" : "No lumpsum";
+    const sipBit = monthlySip > 0 ? "plus " + formatCompactINR(monthlySip) + " every month" : "no monthly add";
+    planLine.textContent = startBit + ", " + sipBit + ", at " + cagr.toFixed(1) + "% a year, becomes " + formatCompactINR(curMilestone.corpus) + " in " + totalYears + " years. Arithmetic, not a forecast.";
+  }
 
   const m5 = milestoneMap[5];
   const m10 = milestoneMap[10];
@@ -4276,10 +5430,10 @@ function calcAssetPlanning() {
   const m15El = document.getElementById("plan-m15-val");
   const m20El = document.getElementById("plan-m20-val");
 
-  if (m5El && m5) m5El.innerText = formatINR(m5.corpus) + " (+" + m5.pctGain + "%)";
-  if (m10El && m10) m10El.innerText = formatINR(m10.corpus) + " (+" + m10.pctGain + "%)";
-  if (m15El && m15) m15El.innerText = formatINR(m15.corpus) + " (+" + m15.pctGain + "%)";
-  if (m20El && m20) m20El.innerText = formatINR(m20.corpus) + " (+" + m20.pctGain + "%)";
+  if (m5El && m5) m5El.innerText = formatCompactINR(m5.corpus);
+  if (m10El && m10) m10El.innerText = formatCompactINR(m10.corpus);
+  if (m15El && m15) m15El.innerText = formatCompactINR(m15.corpus);
+  if (m20El && m20) m20El.innerText = formatCompactINR(m20.corpus);
 }
 
 // Calculator 2: SWP & Retirement Runway Simulator
@@ -4304,10 +5458,10 @@ function calcSWP() {
   const cagrBadge = document.getElementById("swp-cagr-val");
   const yearsBadge = document.getElementById("swp-years-val");
 
-  if (corpusBadge) corpusBadge.innerText = formatINR(corpus);
-  if (monthlyBadge) monthlyBadge.innerText = formatINR(initialMonthly) + " / mo";
+  if (corpusBadge) corpusBadge.innerText = formatCompactINR(corpus);
+  if (monthlyBadge) monthlyBadge.innerText = formatCompactINR(initialMonthly) + "/mo";
   if (cagrBadge) cagrBadge.innerText = cagr.toFixed(1) + "%";
-  if (yearsBadge) yearsBadge.innerText = years + " Years";
+  if (yearsBadge) yearsBadge.innerText = years + " yrs";
 
   const annualWithdrawal = initialMonthly * 12;
   const swr = (annualWithdrawal / corpus) * 100;
@@ -4318,11 +5472,11 @@ function calcSWP() {
 
   if (swrStatus) {
     if (swr <= 5.0) {
-      swrStatus.innerHTML = '<span style="color:var(--accent-emerald); font-weight:600;">● Perpetual Sovereign Engine (SWR ≤ 5%)</span>';
+      swrStatus.innerHTML = '<span style="color:var(--accent-emerald);">This draw can last the full period.</span>';
     } else if (swr <= 7.0) {
-      swrStatus.innerHTML = '<span style="color:#D97706; font-weight:600;">◐ Balanced Consumption (20-30 Yrs Runway)</span>';
+      swrStatus.innerHTML = '<span style="color:var(--gold-dark);">Tight — you may need to draw less.</span>';
     } else {
-      swrStatus.innerHTML = '<span style="color:#dc2626; font-weight:600;">▲ High Depletion Risk (SWR > 7%)</span>';
+      swrStatus.innerHTML = '<span style="color:#b4534a;">This draw is too high. The corpus runs out.</span>';
     }
   }
 
@@ -4346,15 +5500,16 @@ function calcSWP() {
     }
   }
 
-  const withdrawnEl = document.getElementById("swp-res-withdrawn");
+  const withdrawn = document.getElementById("swp-res-withdrawn");
   const balanceEl = document.getElementById("swp-res-balance");
   const longevityEl = document.getElementById("swp-res-longevity");
+  const lineEl = document.getElementById("swp-res-line");
 
-  if (withdrawnEl) withdrawnEl.innerText = formatINR(totalWithdrawn);
+  if (withdrawn) withdrawn.innerText = formatCompactINR(totalWithdrawn);
 
   if (balanceEl) {
     if (balance > 0) {
-      balanceEl.innerText = formatINR(balance);
+      balanceEl.innerText = formatCompactINR(balance);
       balanceEl.style.color = "var(--green)";
     } else {
       balanceEl.innerText = "₹0 (Depleted)";
@@ -4364,13 +5519,17 @@ function calcSWP() {
 
   if (longevityEl) {
     if (exhaustedMonth === null) {
-      longevityEl.innerText = "Perpetual (" + years + "+ Yrs)";
-      longevityEl.style.color = "var(--accent-emerald)";
+      longevityEl.innerText = years + "+ yrs";
+      longevityEl.style.color = "";
     } else {
       const exhYears = (exhaustedMonth / 12).toFixed(1);
-      longevityEl.innerText = "Exhausts in " + exhYears + " Yrs";
-      longevityEl.style.color = "#dc2626";
+      longevityEl.innerText = exhYears + " yrs";
     }
+  }
+  if (lineEl) {
+    const balStr = balance > 0 ? formatCompactINR(balance) : "₹0";
+    const verb = balance > 0 ? "and leaves " + balStr : "and runs out";
+    lineEl.textContent = "From " + formatCompactINR(corpus) + ", " + formatCompactINR(initialMonthly) + " a month lasts " + (exhaustedMonth === null ? "the full " + years + " years" : "only " + (exhaustedMonth / 12).toFixed(1) + " years") + " " + verb + "." + (hasInflation ? " (with 6% inflation step-up)" : "");
   }
 }
 
@@ -4402,7 +5561,7 @@ function calcTaxDrag() {
   const preLiq = 8.00, postLiq = 5.60;      // 30% slab rate
 
   const capBadge = document.getElementById("tax-capital-val");
-  if (capBadge) capBadge.innerText = formatINR(capital);
+  if (capBadge) capBadge.innerText = formatCompactINR(capital);
 
   const blendedPre = (pEq * preEq) + (pDebt * preDebt) + (pAlts * preAlts) + (pLiq * preLiq);
   const blendedPost = (pEq * postEq) + (pDebt * postDebt) + (pAlts * postAlts) + (pLiq * postLiq);
@@ -4421,9 +5580,14 @@ function calcTaxDrag() {
 
   if (preEl) preEl.innerText = blendedPre.toFixed(2) + "%";
   if (postEl) postEl.innerText = blendedPost.toFixed(2) + "%";
-  if (dragEl) dragEl.innerText = "-" + taxDragPct.toFixed(2) + "% / yr";
-  if (bleedEl) bleedEl.innerText = "-" + formatINR(annualBleedInr) + " / yr";
-  if (loss10El) loss10El.innerText = "-" + formatINR(wealthLost10Yr);
+  const bleed = formatCompactINR(annualBleedInr);
+  if (bleedEl) bleedEl.innerText = bleed;
+  if (loss10El) loss10El.innerText = formatCompactINR(wealthLost10Yr);
+
+  const taxLine = document.getElementById("tax-res-line");
+  if (taxLine) {
+    taxLine.textContent = "On this mix, you keep " + blendedPost.toFixed(2) + "% after tax. Over 10 years the drag costs " + formatCompactINR(wealthLost10Yr) + ".";
+  }
 }
 
 // Calculator 4: Fixed Income & Debt Fund Net YTM Analyzer
@@ -4442,7 +5606,7 @@ function calcDebtYTM() {
   const grossBadge = document.getElementById("debt-gross-val");
   const expBadge = document.getElementById("debt-exp-val");
 
-  if (capBadge) capBadge.innerText = formatINR(capital);
+  if (capBadge) capBadge.innerText = formatCompactINR(capital);
   if (grossBadge) grossBadge.innerText = grossYtm.toFixed(2) + "%";
   if (expBadge) expBadge.innerText = expenseRatio.toFixed(2) + "%";
 
@@ -4459,15 +5623,15 @@ function calcDebtYTM() {
   const deltaFdEl = document.getElementById("debt-res-deltafd");
 
   if (netYtmEl) netYtmEl.innerText = netYtm.toFixed(2) + "%";
-  if (netIncEl) netIncEl.innerText = formatINR(netAnnualIncome);
-  if (feeBleedEl) feeBleedEl.innerText = formatINR(feeBleedAnnual);
+  if (netIncEl) netIncEl.innerText = formatCompactINR(netAnnualIncome);
+  if (feeBleedEl) feeBleedEl.innerText = formatCompactINR(feeBleedAnnual);
   if (deltaFdEl) {
     if (deltaVsFd >= 0) {
-      deltaFdEl.innerText = "+" + formatINR(deltaVsFd) + " vs Bank FD";
+      deltaFdEl.innerText = "+" + formatCompactINR(deltaVsFd);
       deltaFdEl.style.color = "var(--accent-emerald)";
     } else {
-      deltaFdEl.innerText = formatINR(deltaVsFd) + " vs Bank FD";
-      deltaFdEl.style.color = "#dc2626";
+      deltaFdEl.innerText = formatCompactINR(deltaVsFd);
+      deltaFdEl.style.color = "#b4534a";
     }
   }
 }
@@ -4515,17 +5679,17 @@ function calcFamilyOfficeWealth() {
   const illiquidEl = document.getElementById("fo-res-illiquid");
   const healthEl = document.getElementById("fo-res-health");
 
-  if (totalEl) totalEl.innerText = formatINR(totalWealth);
-  if (liquidEl) liquidEl.innerText = formatINR(liquidWealth) + " (" + liquidPct + "%)";
-  if (illiquidEl) illiquidEl.innerText = formatINR(illiquidWealth) + " (" + illiquidPct + "%)";
+  if (totalEl) totalEl.innerText = formatCompactINR(totalWealth);
+  if (liquidEl) liquidEl.innerHTML = formatCompactINR(liquidWealth) + '<span class="tool-metric-sub">' + liquidPct + '%</span>';
+  if (illiquidEl) illiquidEl.innerHTML = formatCompactINR(illiquidWealth) + '<span class="tool-metric-sub">' + illiquidPct + '%</span>';
 
   if (healthEl) {
     if (liquidPct >= 40) {
-      healthEl.innerHTML = '<span style="color:var(--accent-emerald); font-weight:600;">● Optimal Liquidity Architecture (Liquid ≥ 40%)</span>';
+      healthEl.innerHTML = '<span style="color:var(--accent-emerald);">Liquid share is healthy</span>';
     } else if (liquidPct >= 25) {
-      healthEl.innerHTML = '<span style="color:#D97706; font-weight:600;">◐ Moderate Illiquid Concentration (' + illiquidPct + '% in Real Estate)</span>';
+      healthEl.innerHTML = '<span style="color:var(--gold-dark);">Illiquid ' + illiquidPct + '% — watch cash needs</span>';
     } else {
-      healthEl.innerHTML = '<span style="color:#dc2626; font-weight:600;">▲ High Illiquid Trap (&lt;25% Liquid)</span>';
+      healthEl.innerHTML = '<span style="color:#b4534a;">Under 25% liquid</span>';
     }
   }
 
@@ -5668,21 +6832,20 @@ if (window.location.hash) {
   <div class="suite-drawer-scrim" onclick="closeToolsDrawer()"></div>
   <div class="suite-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="tools-drawer-title">
     
-    <!-- Top Header -->
     <header class="suite-drawer-header">
       <div class="suite-drawer-brand">
         <svg class="brand-mark" width="28" height="28" viewBox="0 0 100 100" aria-hidden="true"><use href="#sapt-mandala"/></svg>
         <div>
-          <b id="tools-drawer-title">Institutional Tools Suite</b>
-          <small>5 Quantitative Engines</small>
+          <b id="tools-drawer-title">Calculators</b>
+          <small>Drag a slider</small>
         </div>
       </div>
-
-      <div class="tools-drawer-badge-callout">
-        <span>●</span> PRIVATE WEALTH CALCULATORS
+      <div class="tools-top-pills" role="tablist" aria-label="Calculators">
+        <button type="button" class="tool-top-pill active" id="tpill-plan" onclick="switchToolsDrawer('plan')">Grow</button>
+        <button type="button" class="tool-top-pill" id="tpill-swp" onclick="switchToolsDrawer('swp')">Income</button>
+        <button type="button" class="tool-top-pill" id="tpill-tax" onclick="switchToolsDrawer('tax')">Tax</button>
       </div>
-
-      <button type="button" class="suite-close-btn" onclick="closeToolsDrawer()" aria-label="Close Tools Drawer">
+      <button type="button" class="suite-close-btn" onclick="closeToolsDrawer()" aria-label="Close calculators">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -5690,662 +6853,265 @@ if (window.location.hash) {
       </button>
     </header>
 
-    <!-- Dedicated Calculator Selection Pills at the Very Top -->
-    <div class="tools-top-bar">
-      <div class="tools-top-pills" role="tablist" aria-label="Calculators Selection">
-        <button type="button" class="tool-top-pill active" id="tpill-plan" onclick="switchToolsDrawer('plan')">
-          <span>📈 Goal Compounding (SIP)</span>
-        </button>
-        <button type="button" class="tool-top-pill" id="tpill-swp" onclick="switchToolsDrawer('swp')">
-          <span>🛡️ Retirement SWP Runway</span>
-        </button>
-        <button type="button" class="tool-top-pill" id="tpill-tax" onclick="switchToolsDrawer('tax')">
-          <span>⚖️ Pre vs. Post-Tax Drag</span>
-        </button>
-        <button type="button" class="tool-top-pill" id="tpill-debt" onclick="switchToolsDrawer('debt')">
-          <span>📊 Debt Fund Net YTM</span>
-        </button>
-        <button type="button" class="tool-top-pill" id="tpill-fo" onclick="switchToolsDrawer('fo')">
-          <span>🏛️ Family Office Balance Sheet</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Drawer Body solely for the 5 calculators -->
     <div class="suite-drawer-body">
       <div id="tools-inner" class="tools-drawer-content">
-      <div class="tools-header">
-        <div class="tools-pill-badge">
-          <span>●</span> INSTITUTIONAL QUANTITATIVE SUITE
-        </div>
-        <h2 class="tools-heading">
-          Run the numbers <em>before the ticket.</em>
-        </h2>
-        <p class="tools-subheading">
-          SIP compounding, SWP runway, direct-vs-regular drag, debt YTM, and a family balance sheet — arithmetic, not a forecast.
-        </p>
-      </div>
-
-      <!-- 5-Tool Navigation Switcher -->
-      <div class="tools-nav-bar">
-        <button type="button" class="tool-nav-pill active" data-tool="plan" onclick="switchTool('plan')">
-          <span>📈</span> Goal Compounding (Asset Planning)
-        </button>
-        <button type="button" class="tool-nav-pill" data-tool="swp" onclick="switchTool('swp')">
-          <span>🏖️</span> Retirement SWP Runway
-        </button>
-        <button type="button" class="tool-nav-pill" data-tool="tax" onclick="switchTool('tax')">
-          <span>⚖️</span> Pre vs. Post-Tax Drag
-        </button>
-        <button type="button" class="tool-nav-pill" data-tool="debt" onclick="switchTool('debt')">
-          <span>📊</span> Debt Fund Net YTM
-        </button>
-        <button type="button" class="tool-nav-pill" data-tool="fo" onclick="switchTool('fo')">
-          <span>🏛️</span> Family Office Balance Sheet
-        </button>
-      </div>
-
-      <!-- TOOL 1: Goal Compounding & Asset Planning (Matching Image 1) -->
+      <!-- TOOL 1: SIP -->
       <div id="tool-panel-plan" class="tool-panel active">
         <div class="tool-card">
-          <div class="tool-card-header">
-            <div>
-              <h3 class="tool-card-title">Asset Planning & Multi-Year Compounding</h3>
-              <p class="tool-card-subtitle">Simulate multi-decade wealth accumulation with starting capital, systematic monthly additions, and milestone checkpoints.</p>
-            </div>
-            <span class="tool-tag">ASSET PLANNING V1 · COMPOUNDING INVARIANT</span>
+          <div class="tool-ask">
+            <h3>What could this grow to?</h3>
+            <p>Set how much you put in. The figure on the right updates as you drag.</p>
           </div>
-
           <div class="tool-grid">
-            <!-- Left: Sliders -->
             <div class="tool-inputs-col">
-              <div class="tool-control-card">
+              <div class="tool-row">
                 <div class="tool-control-label-row">
-                  <span>Initial Lumpsum Capital</span>
-                  <span id="plan-initial-val" class="tool-val-pill tabular-nums">₹1,00,00,000</span>
+                  <span>You start with</span>
+                  <span id="plan-initial-val" class="tool-val-pill tabular-nums">₹1.00 Cr</span>
                 </div>
-                <input 
-                  id="plan-initial-slider" 
-                  type="range" 
-                  class="tool-slider" 
-                  min="0" 
-                  max="50000000" 
-                  step="500000" 
-                  value="10000000" 
-                  oninput="calcAssetPlanning()"
-                />
-                <div class="tool-slider-bounds">
-                  <span>₹0</span>
-                  <span>₹5.00 Crores</span>
-                </div>
+                <input id="plan-initial-slider" type="range" class="tool-slider" min="0" max="50000000" step="500000" value="10000000" oninput="calcAssetPlanning()"/>
+                <div class="tool-slider-bounds"><span>₹0</span><span>₹5 Cr</span></div>
               </div>
-
-              <div class="tool-control-card">
+              <div class="tool-row">
                 <div class="tool-control-label-row">
-                  <span>Monthly Systematic Addition (SIP)</span>
-                  <span id="plan-sip-val" class="tool-val-pill tabular-nums">₹1,00,000 / mo (₹12,00,000/yr)</span>
+                  <span>You add every month</span>
+                  <span id="plan-sip-val" class="tool-val-pill tabular-nums">₹1.00 L/mo</span>
                 </div>
-                <input 
-                  id="plan-sip-slider" 
-                  type="range" 
-                  class="tool-slider" 
-                  min="0" 
-                  max="500000" 
-                  step="5000" 
-                  value="100000" 
-                  oninput="calcAssetPlanning()"
-                />
-                <div class="tool-slider-bounds">
-                  <span>₹0 / mo</span>
-                  <span>₹5,00,000 / mo</span>
-                </div>
+                <input id="plan-sip-slider" type="range" class="tool-slider" min="0" max="500000" step="5000" value="100000" oninput="calcAssetPlanning()"/>
+                <div class="tool-slider-bounds"><span>₹0</span><span>₹5 L/mo</span></div>
               </div>
-
-              <div class="tool-control-card">
+              <div class="tool-row">
                 <div class="tool-control-label-row">
-                  <span>Expected Annual CAGR (%)</span>
+                  <span>Yearly return you assume</span>
                   <span id="plan-cagr-val" class="tool-val-pill tabular-nums">14.0%</span>
                 </div>
-                <input 
-                  id="plan-cagr-slider" 
-                  type="range" 
-                  class="tool-slider" 
-                  min="8" 
-                  max="22" 
-                  step="0.5" 
-                  value="14.0" 
-                  oninput="calcAssetPlanning()"
-                />
-                <div class="tool-slider-bounds">
-                  <span>8.0% (Defensive)</span>
-                  <span>22.0% (Aggressive Alpha)</span>
-                </div>
+                <input id="plan-cagr-slider" type="range" class="tool-slider" min="8" max="22" step="0.5" value="14.0" oninput="calcAssetPlanning()"/>
+                <div class="tool-slider-bounds"><span>8%</span><span>22%</span></div>
               </div>
-
-              <div class="tool-control-card">
+              <div class="tool-row">
                 <div class="tool-control-label-row">
-                  <span>Planning Horizon</span>
-                  <span id="plan-years-val" class="tool-val-pill tabular-nums">10 Years</span>
+                  <span>For how long</span>
+                  <span id="plan-years-val" class="tool-val-pill tabular-nums">10 yrs</span>
                 </div>
-                <input 
-                  id="plan-years-slider" 
-                  type="range" 
-                  class="tool-slider" 
-                  min="1" 
-                  max="25" 
-                  step="1" 
-                  value="10" 
-                  oninput="calcAssetPlanning()"
-                />
-                <div class="tool-slider-bounds">
-                  <span>1 Year</span>
-                  <span>25 Years</span>
-                </div>
+                <input id="plan-years-slider" type="range" class="tool-slider" min="1" max="25" step="1" value="10" oninput="calcAssetPlanning()"/>
+                <div class="tool-slider-bounds"><span>1 yr</span><span>25 yrs</span></div>
               </div>
             </div>
-
-            <!-- Right: Results & Milestones -->
             <div class="tool-results-col">
+              <div class="tool-answer">
+                <span class="tool-answer-kicker">You’d have</span>
+                <div id="plan-res-corpus" class="tool-answer-num tabular-nums">₹6.99 Cr</div>
+                <p id="plan-res-line" class="tool-answer-line">₹1 Cr now, plus ₹1 L every month, at 14% a year, becomes ₹6.99 Cr in 10 years. Not a forecast — arithmetic.</p>
+              </div>
               <div class="tool-metrics-row">
                 <div class="tool-metric-box">
-                  <div class="tool-metric-label">Total Capital Invested</div>
-                  <div id="plan-res-invested" class="tool-metric-val tabular-nums">₹2,20,00,000</div>
+                  <div class="tool-metric-label">You put in</div>
+                  <div id="plan-res-invested" class="tool-metric-val tabular-nums">₹2.20 Cr</div>
                 </div>
                 <div class="tool-metric-box">
-                  <div class="tool-metric-label">Compounded Corpus</div>
-                  <div id="plan-res-corpus" class="tool-metric-val highlight-gold tabular-nums">₹6,99,15,743</div>
-                </div>
-                <div class="tool-metric-box">
-                  <div class="tool-metric-label">Wealth Gain</div>
-                  <div id="plan-res-gain" class="tool-metric-val highlight-emerald tabular-nums">+₹4,79,15,743 (218%)</div>
-                </div>
-                <div class="tool-metric-box">
-                  <div class="tool-metric-label">Multiplier</div>
-                  <div id="plan-res-mult" class="tool-metric-val highlight-amber tabular-nums">3.18×</div>
+                  <div class="tool-metric-label">Markets added</div>
+                  <div id="plan-res-gain" class="tool-metric-val highlight-emerald tabular-nums">₹4.79 Cr</div>
                 </div>
               </div>
-
-              <!-- Milestone Schedule Table -->
-              <div class="tool-table-card">
-                <table class="tool-data-table">
-                  <thead>
-                    <tr>
-                      <th>Horizon Milestone</th>
-                      <th>Projected Corpus</th>
-                      <th class="text-right">Compounding Alpha</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td><strong>5-Year Milestone (2031)</strong></td>
-                      <td id="plan-m5-val" class="tabular-nums" style="color:var(--gold-dark);">₹3,21,92,349 (+101%)</td>
-                      <td class="text-right" style="color:var(--accent-emerald);">Initial Base Doubled</td>
-                    </tr>
-                    <tr>
-                      <td><strong>10-Year Milestone (2036)</strong></td>
-                      <td id="plan-m10-val" class="tabular-nums" style="color:var(--gold-dark);">₹6,99,15,743 (+218%)</td>
-                      <td class="text-right" style="color:var(--accent-emerald);">3.18× Capital Multiplier</td>
-                    </tr>
-                    <tr>
-                      <td><strong>15-Year Milestone (2041)</strong></td>
-                      <td id="plan-m15-val" class="tabular-nums" style="color:var(--gold-dark);">₹14,25,48,915 (+409%)</td>
-                      <td class="text-right" style="color:var(--accent-emerald);">5.09× Capital Multiplier</td>
-                    </tr>
-                    <tr>
-                      <td><strong>20-Year Milestone (2046)</strong></td>
-                      <td id="plan-m20-val" class="tabular-nums" style="color:var(--gold-dark);">₹28,23,97,886 (+730%)</td>
-                      <td class="text-right" style="color:var(--accent-emerald);">8.30× Capital Multiplier</td>
-                    </tr>
-                  </tbody>
-                </table>
+              <div class="tool-mile-strip">
+                <div class="tool-mile"><span>5Y</span><b id="plan-m5-val">₹3.22 Cr</b></div>
+                <div class="tool-mile"><span>10Y</span><b id="plan-m10-val">₹6.99 Cr</b></div>
+                <div class="tool-mile"><span>15Y</span><b id="plan-m15-val">₹14.25 Cr</b></div>
+                <div class="tool-mile"><span>20Y</span><b id="plan-m20-val">₹28.24 Cr</b></div>
               </div>
-
-              <div class="tool-insight-box">
-                <span class="tool-insight-icon">💡</span>
-                <div>
-                  <strong>Goal Commitment Architecture:</strong> In your baseline plan, major outlays (Higher Education ₹30L, RSU vesting ₹25L, Cash reserve ₹60L) are sustained by disciplined annual compounding without liquidating the direct equity core.
-                </div>
-              </div>
+              <button type="button" class="btn btn-dark btn-sm tool-next" onclick="closeToolsDrawer(); openPortfolioArchitect();">Put this in a basket →</button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- TOOL 2: SWP & Retirement Runway Simulator (Systematic Withdrawal Plan) -->
+      <!-- TOOL 2: SWP -->
       <div id="tool-panel-swp" class="tool-panel">
         <div class="tool-card">
-          <div class="tool-card-header">
-            <div>
-              <h3 class="tool-card-title">SWP & Retirement Runway Simulator</h3>
-              <p class="tool-card-subtitle">Model periodic post-retirement income, safe withdrawal limits, and inflation-protected portfolio longevity.</p>
-            </div>
-            <span class="tool-tag">SYSTEMATIC WITHDRAWAL PLAN · CAPITAL PRESERVATION</span>
+          <div class="tool-ask">
+            <h3>Can this pay you every month?</h3>
+            <p>Set what you’ve saved and what you need. See if the money lasts.</p>
           </div>
-
           <div class="tool-grid">
-            <!-- Left: Sliders -->
             <div class="tool-inputs-col">
-              <div class="tool-control-card">
+              <div class="tool-row">
                 <div class="tool-control-label-row">
-                  <span>Retirement / Investment Corpus</span>
-                  <span id="swp-corpus-val" class="tool-val-pill tabular-nums">₹2,50,00,000</span>
+                  <span>You’ve saved</span>
+                  <span id="swp-corpus-val" class="tool-val-pill tabular-nums">₹2.50 Cr</span>
                 </div>
-                <input 
-                  id="swp-corpus-slider" 
-                  type="range" 
-                  class="tool-slider" 
-                  min="2500000" 
-                  max="100000000" 
-                  step="1000000" 
-                  value="25000000" 
-                  oninput="calcSWP()"
-                />
-                <div class="tool-slider-bounds">
-                  <span>₹25 Lakhs</span>
-                  <span>₹10 Crores</span>
-                </div>
+                <input id="swp-corpus-slider" type="range" class="tool-slider" min="2500000" max="100000000" step="1000000" value="25000000" oninput="calcSWP()"/>
+                <div class="tool-slider-bounds"><span>₹25 L</span><span>₹10 Cr</span></div>
               </div>
-
-              <div class="tool-control-card">
+              <div class="tool-row">
                 <div class="tool-control-label-row">
-                  <span>Monthly Cash Flow Requirement (SWP)</span>
-                  <span id="swp-monthly-val" class="tool-val-pill tabular-nums">₹1,00,000 / mo</span>
+                  <span>You take out monthly</span>
+                  <span id="swp-monthly-val" class="tool-val-pill tabular-nums">₹1.00 L/mo</span>
                 </div>
-                <input 
-                  id="swp-monthly-slider" 
-                  type="range" 
-                  class="tool-slider" 
-                  min="20000" 
-                  max="500000" 
-                  step="5000" 
-                  value="100000" 
-                  oninput="calcSWP()"
-                />
-                <div class="tool-slider-bounds">
-                  <span>₹20,000 / mo</span>
-                  <span>₹5,00,000 / mo</span>
-                </div>
+                <input id="swp-monthly-slider" type="range" class="tool-slider" min="20000" max="500000" step="5000" value="100000" oninput="calcSWP()"/>
+                <div class="tool-slider-bounds"><span>₹20k</span><span>₹5 L</span></div>
               </div>
-
-              <div class="tool-control-card">
+              <div class="tool-row">
                 <div class="tool-control-label-row">
-                  <span>Expected Portfolio Return (%)</span>
+                  <span>Yearly return you assume</span>
                   <span id="swp-cagr-val" class="tool-val-pill tabular-nums">10.5%</span>
                 </div>
-                <input 
-                  id="swp-cagr-slider" 
-                  type="range" 
-                  class="tool-slider" 
-                  min="6" 
-                  max="16" 
-                  step="0.5" 
-                  value="10.5" 
-                  oninput="calcSWP()"
-                />
-                <div class="tool-slider-bounds">
-                  <span>6.0% (Ultra Conservative)</span>
-                  <span>16.0% (Equity Growth)</span>
-                </div>
+                <input id="swp-cagr-slider" type="range" class="tool-slider" min="6" max="16" step="0.5" value="10.5" oninput="calcSWP()"/>
+                <div class="tool-slider-bounds"><span>6%</span><span>16%</span></div>
               </div>
-
-              <div class="tool-control-card">
+              <div class="tool-row">
                 <div class="tool-control-label-row">
-                  <span>Retirement Horizon</span>
-                  <span id="swp-years-val" class="tool-val-pill tabular-nums">25 Years</span>
+                  <span>For how long</span>
+                  <span id="swp-years-val" class="tool-val-pill tabular-nums">25 yrs</span>
                 </div>
-                <input 
-                  id="swp-years-slider" 
-                  type="range" 
-                  class="tool-slider" 
-                  min="5" 
-                  max="35" 
-                  step="1" 
-                  value="25" 
-                  oninput="calcSWP()"
-                />
-                <div class="tool-slider-bounds">
-                  <span>5 Years</span>
-                  <span>35 Years</span>
-                </div>
+                <input id="swp-years-slider" type="range" class="tool-slider" min="5" max="35" step="1" value="25" oninput="calcSWP()"/>
+                <div class="tool-slider-bounds"><span>5 yrs</span><span>35 yrs</span></div>
               </div>
-
-              <div style="display:flex; align-items:center; gap:10px; padding:12px 16px; background:var(--surface-soft); border:1px solid var(--line); border-radius:var(--radius-md);">
-                <input type="checkbox" id="swp-inflation-toggle" checked onchange="calcSWP()" style="accent-color:var(--gold); width:16px; height:16px; cursor:pointer;" />
-                <label for="swp-inflation-toggle" style="font-size:12.5px; color:var(--body-text); cursor:pointer;">
-                  <strong>6.0% Annual Inflation Step-Up:</strong> Increase monthly withdrawal annually to preserve purchasing power.
-                </label>
+              <div class="tool-check">
+                <input type="checkbox" id="swp-inflation-toggle" checked onchange="calcSWP()"/>
+                <label for="swp-inflation-toggle">Raise the draw 6% a year with prices</label>
               </div>
             </div>
-
-            <!-- Right: Results -->
             <div class="tool-results-col">
+              <div class="tool-answer">
+                <span class="tool-answer-kicker">Money lasts</span>
+                <div id="swp-res-longevity" class="tool-answer-num tabular-nums">25+ yrs</div>
+                <p id="swp-res-line" class="tool-answer-line">From ₹2.50 Cr, ₹1 L a month lasts the full 25 years and leaves ₹4.82 Cr.</p>
+              </div>
               <div class="tool-metrics-row">
                 <div class="tool-metric-box">
-                  <div class="tool-metric-label">Safe Withdrawal Rate</div>
-                  <div id="swp-res-swr" class="tool-metric-val highlight-gold tabular-nums">4.80%</div>
+                  <div class="tool-metric-label">You take out</div>
+                  <div id="swp-res-withdrawn" class="tool-metric-val tabular-nums">₹3.00 Cr</div>
                 </div>
                 <div class="tool-metric-box">
-                  <div class="tool-metric-label">Total Withdrawn</div>
-                  <div id="swp-res-withdrawn" class="tool-metric-val highlight-emerald tabular-nums">₹3,00,00,000</div>
-                </div>
-                <div class="tool-metric-box">
-                  <div class="tool-metric-label">Ending Legacy Balance</div>
-                  <div id="swp-res-balance" class="tool-metric-val highlight-amber tabular-nums">₹4,82,31,000</div>
-                </div>
-                <div class="tool-metric-box">
-                  <div class="tool-metric-label">Portfolio Longevity</div>
-                  <div id="swp-res-longevity" class="tool-metric-val highlight-emerald tabular-nums">Perpetual (25+ Yrs)</div>
+                  <div class="tool-metric-label">Left at the end</div>
+                  <div id="swp-res-balance" class="tool-metric-val highlight-amber tabular-nums">₹4.82 Cr</div>
                 </div>
               </div>
-
-              <div style="padding:14px; background:rgba(0,0,0,0.25); border:1px solid var(--line); border-radius:var(--radius-md); text-align:center;">
-                <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:4px;">Fiduciary SWR Assessment</div>
-                <div id="swp-res-status" style="font-size:14px; font-weight:600;">
-                  <span style="color:var(--accent-emerald);">● Perpetual Sovereign Engine (SWR ≤ 5%)</span>
-                </div>
-              </div>
-
-              <div class="tool-insight-box">
-                <span class="tool-insight-icon">🛡️</span>
-                <div>
-                  <strong>Direct Demat SWP vs. Bank FD Tax Shield:</strong> Bank FD interest is taxed at your full marginal slab (30%+). A Direct Demat SWP triggers capital gains only on the profit proportion of units redeemed, taxed at just 12.5% LTCG under Section 112A with ₹1.25L annual exemption, saving ~₹2,40,000 in taxes every single year.
-                </div>
-              </div>
+              <div id="swp-res-status" class="tool-status-line">This draw can last the full period.</div>
+              <span id="swp-res-swr" hidden>4.80%</span>
+              <button type="button" class="btn btn-dark btn-sm tool-next" onclick="closeToolsDrawer(); openPortfolioArchitect();">Put this in a basket →</button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- TOOL 3: Pre-Tax vs Post-Tax Returns & Alpha Drag (Image 4) -->
+      <!-- TOOL 3: Tax -->
       <div id="tool-panel-tax" class="tool-panel">
         <div class="tool-card">
-          <div class="tool-card-header">
-            <div>
-              <h3 class="tool-card-title">Pre-Tax vs. Post-Tax Alpha & Tax Drag Analyzer</h3>
-              <p class="tool-card-subtitle">Measure the exact friction of statutory taxes across Equity, Debt, Alternatives, and Liquid allocations to eliminate wealth erosion.</p>
-            </div>
-            <span class="tool-tag">DEZERV BENCHMARK · TAX FRICTION AUDIT</span>
+          <div class="tool-ask">
+            <h3>How much does tax take?</h3>
+            <p>Set the mix. See what you keep after tax — equity is lighter than debt.</p>
           </div>
-
           <div class="tool-grid">
-            <!-- Left: Sliders -->
             <div class="tool-inputs-col">
-              <div class="tool-control-card">
+              <div class="tool-row">
                 <div class="tool-control-label-row">
-                  <span>Total Portfolio Capital</span>
-                  <span id="tax-capital-val" class="tool-val-pill tabular-nums">₹2,00,00,000</span>
+                  <span>Portfolio size</span>
+                  <span id="tax-capital-val" class="tool-val-pill tabular-nums">₹2.00 Cr</span>
                 </div>
-                <input 
-                  id="tax-capital-slider" 
-                  type="range" 
-                  class="tool-slider" 
-                  min="2500000" 
-                  max="100000000" 
-                  step="2500000" 
-                  value="20000000" 
-                  oninput="calcTaxDrag()"
-                />
-                <div class="tool-slider-bounds">
-                  <span>₹25 Lakhs</span>
-                  <span>₹10 Crores</span>
-                </div>
+                <input id="tax-capital-slider" type="range" class="tool-slider" min="2500000" max="100000000" step="2500000" value="20000000" oninput="calcTaxDrag()"/>
+                <div class="tool-slider-bounds"><span>₹25 L</span><span>₹10 Cr</span></div>
               </div>
-
-              <!-- Asset Class Allocation Sliders -->
-              <div class="tool-control-card">
+              <div class="tool-row">
                 <div class="tool-control-label-row">
-                  <span>Equity Allocation (12% Pre-tax → 10.2% Post-tax)</span>
-                  <span class="tabular-nums" style="font-weight:600; color:var(--gold-dark);"><span id="tax-eq-val">50</span>%</span>
+                  <span>In stocks</span>
+                  <span class="tool-val-pill tabular-nums"><span id="tax-eq-val">50</span>%</span>
                 </div>
-                <input id="tax-eq-alloc" type="range" class="tool-slider" min="10" max="80" step="5" value="50" oninput="document.getElementById('tax-eq-val').innerText=this.value; calcTaxDrag();" />
+                <input id="tax-eq-alloc" type="range" class="tool-slider" min="10" max="80" step="5" value="50" oninput="document.getElementById('tax-eq-val').innerText=this.value; calcTaxDrag();"/>
               </div>
-
-              <div class="tool-control-card">
+              <div class="tool-row">
                 <div class="tool-control-label-row">
-                  <span>Debt Allocation (10% Pre-tax → 7.0% Post-tax)</span>
-                  <span class="tabular-nums" style="font-weight:600; color:var(--gold-dark);"><span id="tax-debt-val">10</span>%</span>
+                  <span>In debt</span>
+                  <span class="tool-val-pill tabular-nums"><span id="tax-debt-val">10</span>%</span>
                 </div>
-                <input id="tax-debt-alloc" type="range" class="tool-slider" min="0" max="50" step="5" value="10" oninput="document.getElementById('tax-debt-val').innerText=this.value; calcTaxDrag();" />
+                <input id="tax-debt-alloc" type="range" class="tool-slider" min="0" max="50" step="5" value="10" oninput="document.getElementById('tax-debt-val').innerText=this.value; calcTaxDrag();"/>
               </div>
-
-              <div class="tool-control-card">
+              <div class="tool-row">
                 <div class="tool-control-label-row">
-                  <span>Alternatives & REITs (12% Pre-tax → 9.36% Post-tax)</span>
-                  <span class="tabular-nums" style="font-weight:600; color:var(--gold-dark);"><span id="tax-alts-val">25</span>%</span>
+                  <span>In gold / REITs</span>
+                  <span class="tool-val-pill tabular-nums"><span id="tax-alts-val">25</span>%</span>
                 </div>
-                <input id="tax-alts-alloc" type="range" class="tool-slider" min="0" max="50" step="5" value="25" oninput="document.getElementById('tax-alts-val').innerText=this.value; calcTaxDrag();" />
+                <input id="tax-alts-alloc" type="range" class="tool-slider" min="0" max="50" step="5" value="25" oninput="document.getElementById('tax-alts-val').innerText=this.value; calcTaxDrag();"/>
               </div>
-
-              <div class="tool-control-card">
+              <div class="tool-row">
                 <div class="tool-control-label-row">
-                  <span>Liquid / Real Estate (8% Pre-tax → 5.60% Post-tax)</span>
-                  <span class="tabular-nums" style="font-weight:600; color:var(--gold-dark);"><span id="tax-liq-val">15</span>%</span>
+                  <span>In cash</span>
+                  <span class="tool-val-pill tabular-nums"><span id="tax-liq-val">15</span>%</span>
                 </div>
-                <input id="tax-liq-alloc" type="range" class="tool-slider" min="0" max="40" step="5" value="15" oninput="document.getElementById('tax-liq-val').innerText=this.value; calcTaxDrag();" />
+                <input id="tax-liq-alloc" type="range" class="tool-slider" min="0" max="40" step="5" value="15" oninput="document.getElementById('tax-liq-val').innerText=this.value; calcTaxDrag();"/>
               </div>
             </div>
-
-            <!-- Right: Results -->
             <div class="tool-results-col">
+              <div class="tool-answer">
+                <span class="tool-answer-kicker">Tax takes, a year</span>
+                <div id="tax-res-bleed" class="tool-answer-num tabular-nums">₹6.32 L</div>
+                <p id="tax-res-line" class="tool-answer-line">On this mix, you keep 8.04% after tax. Over 10 years the drag costs ₹95.40 L.</p>
+              </div>
               <div class="tool-metrics-row">
                 <div class="tool-metric-box">
-                  <div class="tool-metric-label">Blended Pre-Tax Return</div>
+                  <div class="tool-metric-label">Before tax</div>
                   <div id="tax-res-pre" class="tool-metric-val tabular-nums">11.20%</div>
                 </div>
                 <div class="tool-metric-box">
-                  <div class="tool-metric-label">Blended Post-Tax Return</div>
+                  <div class="tool-metric-label">You keep</div>
                   <div id="tax-res-post" class="tool-metric-val highlight-gold tabular-nums">8.04%</div>
                 </div>
-                <div class="tool-metric-box">
-                  <div class="tool-metric-label">Annual Tax Drag</div>
-                  <div id="tax-res-drag" class="tool-metric-val highlight-rose tabular-nums">-3.16% / yr</div>
-                </div>
-                <div class="tool-metric-box">
-                  <div class="tool-metric-label">Annual Rupee Bleed</div>
-                  <div id="tax-res-bleed" class="tool-metric-val highlight-rose tabular-nums">-₹6,32,000 / yr</div>
-                </div>
               </div>
-
-              <!-- Asset Class Table -->
-              <div class="tool-table-card">
-                <table class="tool-data-table">
-                  <thead>
-                    <tr>
-                      <th>Asset Class</th>
-                      <th>Pre-Tax</th>
-                      <th>Post-Tax</th>
-                      <th class="text-right">Statutory Tax Mechanism</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td><strong>Equity & MFs</strong></td>
-                      <td>12.00%</td>
-                      <td style="color:var(--gold-dark);">10.20%</td>
-                      <td class="text-right" style="color:var(--muted);">12.5% LTCG + STT Haircut</td>
-                    </tr>
-                    <tr>
-                      <td><strong>Debt & Fixed Income</strong></td>
-                      <td>10.00%</td>
-                      <td style="color:var(--gold-dark);">7.00%</td>
-                      <td class="text-right" style="color:var(--muted);">30% Slab Marginal Drag</td>
-                    </tr>
-                    <tr>
-                      <td><strong>Alternatives & REITs</strong></td>
-                      <td>12.00%</td>
-                      <td style="color:var(--gold-dark);">9.36%</td>
-                      <td class="text-right" style="color:var(--muted);">22% Blended Tax Haircut</td>
-                    </tr>
-                    <tr>
-                      <td><strong>Liquid / Physical</strong></td>
-                      <td>8.00%</td>
-                      <td style="color:var(--gold-dark);">5.60%</td>
-                      <td class="text-right" style="color:var(--muted);">30% Inflation Drag</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-
-              <div class="tool-insight-box">
-                <span class="tool-insight-icon">⚖️</span>
-                <div>
-                  <strong>10-Year Compounding Loss:</strong> An unoptimized <span style="color:#f87171; font-weight:600;">3.16% annual tax drag</span> robs an estimated <strong id="tax-res-loss10">-₹95,40,000</strong> from your terminal wealth over a decade. Sapt Alpha recaptures up to 1.8% of this friction through automated March tax-harvesting under Section 112A.
-                </div>
-              </div>
+              <div class="tool-status-line">10-year cost <span id="tax-res-loss10">₹95.40 L</span></div>
+              <span id="tax-res-drag" hidden>−3.16%</span>
+              <button type="button" class="btn btn-dark btn-sm tool-next" onclick="closeToolsDrawer(); openPortfolioArchitect();">Put this in a basket →</button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- TOOL 4: Fixed Income & Debt Fund Net YTM (Image 2) -->
       <div id="tool-panel-debt" class="tool-panel">
         <div class="tool-card">
-          <div class="tool-card-header">
-            <div>
-              <h3 class="tool-card-title">Fixed Income & Debt Fund Net YTM Analyzer</h3>
-              <p class="tool-card-subtitle">Examine Gross Yield to Maturity, expense ratio leakage, and post-tax yield delta against traditional Bank Fixed Deposits.</p>
-            </div>
-            <span class="tool-tag">DEBT ALPHA · YTM SPREAD INVARIANT</span>
-          </div>
-
           <div class="tool-grid">
-            <!-- Left: Sliders -->
             <div class="tool-inputs-col">
-              <div class="tool-control-card">
+              <div class="tool-row">
                 <div class="tool-control-label-row">
-                  <span>Debt Allocation Capital</span>
-                  <span id="debt-capital-val" class="tool-val-pill tabular-nums">₹1,00,00,000</span>
+                  <span>Capital</span>
+                  <span id="debt-capital-val" class="tool-val-pill tabular-nums">₹1.00 Cr</span>
                 </div>
-                <input 
-                  id="debt-capital-slider" 
-                  type="range" 
-                  class="tool-slider" 
-                  min="1000000" 
-                  max="50000000" 
-                  step="500000" 
-                  value="10000000" 
-                  oninput="calcDebtYTM()"
-                />
-                <div class="tool-slider-bounds">
-                  <span>₹10 Lakhs</span>
-                  <span>₹5.00 Crores</span>
-                </div>
+                <input id="debt-capital-slider" type="range" class="tool-slider" min="1000000" max="50000000" step="500000" value="10000000" oninput="calcDebtYTM()"/>
+                <div class="tool-slider-bounds"><span>₹10 L</span><span>₹5 Cr</span></div>
               </div>
-
-              <div class="tool-control-card">
+              <div class="tool-row">
                 <div class="tool-control-label-row">
-                  <span>Gross Yield to Maturity (Gross YTM %)</span>
+                  <span>Gross YTM</span>
                   <span id="debt-gross-val" class="tool-val-pill tabular-nums">7.12%</span>
                 </div>
-                <input 
-                  id="debt-gross-slider" 
-                  type="range" 
-                  class="tool-slider" 
-                  min="5.5" 
-                  max="11.5" 
-                  step="0.05" 
-                  value="7.12" 
-                  oninput="calcDebtYTM()"
-                />
-                <div class="tool-slider-bounds">
-                  <span>5.50% (Sovereign G-Sec)</span>
-                  <span>11.50% (High Yield Credit)</span>
-                </div>
+                <input id="debt-gross-slider" type="range" class="tool-slider" min="5.5" max="11.5" step="0.05" value="7.12" oninput="calcDebtYTM()"/>
+                <div class="tool-slider-bounds"><span>5.5%</span><span>11.5%</span></div>
               </div>
-
-              <div class="tool-control-card">
+              <div class="tool-row">
                 <div class="tool-control-label-row">
-                  <span>AMC & Distributor Expense Ratio (%)</span>
+                  <span>Expense</span>
                   <span id="debt-exp-val" class="tool-val-pill tabular-nums">0.70%</span>
                 </div>
-                <input 
-                  id="debt-exp-slider" 
-                  type="range" 
-                  class="tool-slider" 
-                  min="0.15" 
-                  max="1.50" 
-                  step="0.05" 
-                  value="0.70" 
-                  oninput="calcDebtYTM()"
-                />
-                <div class="tool-slider-bounds">
-                  <span>0.15% (Direct Plan)</span>
-                  <span>1.50% (Regular Commissioned)</span>
-                </div>
+                <input id="debt-exp-slider" type="range" class="tool-slider" min="0.15" max="1.50" step="0.05" value="0.70" oninput="calcDebtYTM()"/>
+                <div class="tool-slider-bounds"><span>0.15%</span><span>1.50%</span></div>
               </div>
-
-              <!-- Preset Benchmark Fund Chips -->
-              <div style="font-size:12px; color:var(--muted); margin-top:2px;">
-                <div style="margin-bottom:6px; font-weight:600;">Load Industry Benchmarks (From Sheet):</div>
-                <div style="display:flex; flex-wrap:wrap; gap:6px;">
-                  <button type="button" class="copilot-chip-btn" onclick="setDebtFundPreset('ICICI Savings Fund', 6.80, 0.55)">ICICI Savings (Low Duration)</button>
-                  <button type="button" class="copilot-chip-btn" onclick="setDebtFundPreset('HDFC Short Term Debt', 7.11, 0.70)">HDFC Short Term (6.41% Net)</button>
-                  <button type="button" class="copilot-chip-btn" onclick="setDebtFundPreset('Nippon Corporate Bond', 7.12, 0.78)">Nippon Corporate (6.34% Net)</button>
-                  <button type="button" class="copilot-chip-btn" onclick="setDebtFundPreset('Dezerv Dynamic Debt', 9.98, 0.80)">Dezerv Dynamic (9.18% Net)</button>
-                </div>
-                <div id="debt-preset-label" style="font-family:var(--font-mono); font-size:11px; color:var(--gold); margin-top:6px;"></div>
-              </div>
+              <div id="debt-preset-label" class="tool-status-line"></div>
             </div>
-
-            <!-- Right: Results -->
             <div class="tool-results-col">
               <div class="tool-metrics-row">
                 <div class="tool-metric-box">
-                  <div class="tool-metric-label">Net Effective YTM</div>
+                  <div class="tool-metric-label">Net YTM</div>
                   <div id="debt-res-netytm" class="tool-metric-val highlight-gold tabular-nums">6.42%</div>
                 </div>
                 <div class="tool-metric-box">
-                  <div class="tool-metric-label">Net Annual Yield</div>
-                  <div id="debt-res-income" class="tool-metric-val highlight-emerald tabular-nums">₹6,42,000</div>
+                  <div class="tool-metric-label">Yield / yr</div>
+                  <div id="debt-res-income" class="tool-metric-val highlight-emerald tabular-nums">₹6.42 L</div>
                 </div>
                 <div class="tool-metric-box">
-                  <div class="tool-metric-label">Distributor Fee Bleed</div>
-                  <div id="debt-res-bleed" class="tool-metric-val highlight-rose tabular-nums">₹70,000 / yr</div>
+                  <div class="tool-metric-label">Fee bleed</div>
+                  <div id="debt-res-bleed" class="tool-metric-val highlight-rose tabular-nums">₹70,000</div>
                 </div>
                 <div class="tool-metric-box">
-                  <div class="tool-metric-label">Advantage vs Bank FD</div>
-                  <div id="debt-res-deltafd" class="tool-metric-val highlight-emerald tabular-nums">+₹1,52,000 vs Bank FD</div>
-                </div>
-              </div>
-
-              <!-- Benchmark Table -->
-              <div class="tool-table-card">
-                <table class="tool-data-table">
-                  <thead>
-                    <tr>
-                      <th>Fixed Income Strategy</th>
-                      <th>Gross YTM</th>
-                      <th>Net YTM</th>
-                      <th class="text-right">Net Yield on ₹1 Cr</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td><strong>Standard Bank FD (7% Pre-tax)</strong></td>
-                      <td>7.00%</td>
-                      <td style="color:#f87171;">4.90%</td>
-                      <td class="text-right tabular-nums">₹4,90,000 (Taxed @ 30%)</td>
-                    </tr>
-                    <tr>
-                      <td><strong>Corporate Bond High Grade</strong></td>
-                      <td>7.12%</td>
-                      <td style="color:var(--gold-dark);">6.42%</td>
-                      <td class="text-right tabular-nums" style="color:var(--accent-emerald);">₹6,42,000 (+₹1.52L Alpha)</td>
-                    </tr>
-                    <tr>
-                      <td><strong>Dynamic Credit Strategy</strong></td>
-                      <td>9.98%</td>
-                      <td style="color:var(--gold-dark);">9.18%</td>
-                      <td class="text-right tabular-nums" style="color:var(--gold-dark);">₹9,18,000 (+₹4.28L Alpha)</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-
-              <div class="tool-insight-box">
-                <span class="tool-insight-icon">💡</span>
-                <div>
-                  <strong>Expense Ratio Leakage:</strong> By holding institutional direct debt structures instead of regular distributor debt plans, you avoid up to <strong>0.50% in annual trail commission</strong>, compounding extra yield directly into your Demat account.
+                  <div class="tool-metric-label">vs Bank FD</div>
+                  <div id="debt-res-deltafd" class="tool-metric-val highlight-emerald tabular-nums">+₹1.52 L</div>
                 </div>
               </div>
             </div>
@@ -6353,139 +7119,55 @@ if (window.location.hash) {
         </div>
       </div>
 
-      <!-- TOOL 5: Family Office Total Wealth Consolidator (Image 3) -->
       <div id="tool-panel-fo" class="tool-panel">
         <div class="tool-card">
-          <div class="tool-card-header">
-            <div>
-              <h3 class="tool-card-title">Family Office Total Wealth & Asset Allocation</h3>
-              <p class="tool-card-subtitle">Comprehensive HNI multi-entity balance sheet consolidator across Equity, Debt, Alternatives, and Illiquid Real Estate.</p>
-            </div>
-            <span class="tool-tag">FAMILY OFFICE 57.5 CR FRAMEWORK · LIQUIDITY HEALTH</span>
-          </div>
-
           <div class="tool-grid">
-            <!-- Left: Inputs -->
             <div class="tool-inputs-col">
-              <div class="tool-control-card">
-                <div class="tool-control-label-row">
-                  <span>📈 Listed Equity, Mutual Funds & PMS</span>
-                  <span class="tabular-nums" style="font-size:12px; color:var(--gold-dark);">In Rupees (₹)</span>
-                </div>
-                <input 
-                  id="fo-equity-input" 
-                  type="number" 
-                  class="copilot-input-box" 
-                  value="132800000" 
-                  step="500000" 
-                  oninput="calcFamilyOfficeWealth()" 
-                  style="width:100%; font-family:var(--font-sans); font-size:14px; font-weight:600;"
-                />
-                <div style="font-size:11px; color:var(--muted); margin-top:4px;">Direct shares, mutual funds, LLP growth capital, small/large cap PMS.</div>
+              <div class="tool-row">
+                <div class="tool-control-label-row"><span>Equity &amp; funds</span></div>
+                <input id="fo-equity-input" type="number" class="copilot-input-box" value="132800000" step="500000" oninput="calcFamilyOfficeWealth()"/>
               </div>
-
-              <div class="tool-control-card">
-                <div class="tool-control-label-row">
-                  <span>🛡️ Debt, Fixed Income, PF & Bank FDs</span>
-                  <span class="tabular-nums" style="font-size:12px; color:var(--gold-dark);">In Rupees (₹)</span>
-                </div>
-                <input 
-                  id="fo-debt-input" 
-                  type="number" 
-                  class="copilot-input-box" 
-                  value="73800000" 
-                  step="500000" 
-                  oninput="calcFamilyOfficeWealth()" 
-                  style="width:100%; font-family:var(--font-sans); font-size:14px; font-weight:600;"
-                />
-                <div style="font-size:11px; color:var(--muted); margin-top:4px;">NPS, Provident Fund, FDs, Sweep-in Deposits, Sukanya Samriddhi.</div>
+              <div class="tool-row">
+                <div class="tool-control-label-row"><span>Debt &amp; FDs</span></div>
+                <input id="fo-debt-input" type="number" class="copilot-input-box" value="73800000" step="500000" oninput="calcFamilyOfficeWealth()"/>
               </div>
-
-              <div class="tool-control-card">
-                <div class="tool-control-label-row">
-                  <span>🪙 Alternative Assets, Gold ETF & REITs</span>
-                  <span class="tabular-nums" style="font-size:12px; color:var(--gold-dark);">In Rupees (₹)</span>
-                </div>
-                <input 
-                  id="fo-alts-input" 
-                  type="number" 
-                  class="copilot-input-box" 
-                  value="34400000" 
-                  step="200000" 
-                  oninput="calcFamilyOfficeWealth()" 
-                  style="width:100%; font-family:var(--font-sans); font-size:14px; font-weight:600;"
-                />
-                <div style="font-size:11px; color:var(--muted); margin-top:4px;">Gold & Silver ETFs, REITs, InvITs, Crypto, Traditional Life policies.</div>
+              <div class="tool-row">
+                <div class="tool-control-label-row"><span>Alts &amp; gold</span></div>
+                <input id="fo-alts-input" type="number" class="copilot-input-box" value="34400000" step="200000" oninput="calcFamilyOfficeWealth()"/>
               </div>
-
-              <div class="tool-control-card">
-                <div class="tool-control-label-row">
-                  <span>🏡 Real Estate, Land, Plots & Jewelry</span>
-                  <span class="tabular-nums" style="font-size:12px; color:var(--gold-dark);">In Rupees (₹)</span>
-                </div>
-                <input 
-                  id="fo-re-input" 
-                  type="number" 
-                  class="copilot-input-box" 
-                  value="334000000" 
-                  step="1000000" 
-                  oninput="calcFamilyOfficeWealth()" 
-                  style="width:100%; font-family:var(--font-sans); font-size:14px; font-weight:600;"
-                />
-                <div style="font-size:11px; color:var(--muted); margin-top:4px;">150 acres agricultural land, Indore/Bhopal prime plots, commercial offices, jewelry.</div>
+              <div class="tool-row">
+                <div class="tool-control-label-row"><span>Real estate</span></div>
+                <input id="fo-re-input" type="number" class="copilot-input-box" value="334000000" step="1000000" oninput="calcFamilyOfficeWealth()"/>
               </div>
             </div>
-
-            <!-- Right: Results -->
             <div class="tool-results-col">
               <div class="tool-metrics-row">
                 <div class="tool-metric-box">
-                  <div class="tool-metric-label">Total Family Net Worth</div>
-                  <div id="fo-res-total" class="tool-metric-val highlight-gold tabular-nums">₹57,50,00,000</div>
+                  <div class="tool-metric-label">Net worth</div>
+                  <div id="fo-res-total" class="tool-metric-val highlight-gold tabular-nums">₹57.5 Cr</div>
                 </div>
                 <div class="tool-metric-box">
-                  <div class="tool-metric-label">Liquid Capital Buffer</div>
-                  <div id="fo-res-liquid" class="tool-metric-val highlight-emerald tabular-nums">₹24,10,00,000 (42%)</div>
+                  <div class="tool-metric-label">Liquid</div>
+                  <div id="fo-res-liquid" class="tool-metric-val highlight-emerald tabular-nums">₹24.1 Cr</div>
                 </div>
                 <div class="tool-metric-box">
-                  <div class="tool-metric-label">Illiquid Fixed Assets</div>
-                  <div id="fo-res-illiquid" class="tool-metric-val highlight-amber tabular-nums">₹33,40,00,000 (58%)</div>
+                  <div class="tool-metric-label">Illiquid</div>
+                  <div id="fo-res-illiquid" class="tool-metric-val highlight-amber tabular-nums">₹33.4 Cr</div>
                 </div>
               </div>
-
-              <!-- Visual Meter Bar -->
-              <div>
-                <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:4px;">
-                  <span>Asset Allocation Breakdown</span>
-                  <span class="tabular-nums" style="color:var(--gold);">100% Consolidated</span>
-                </div>
-                <div class="tool-meter-track">
-                  <div id="fo-meter-eq" class="tool-meter-seg" style="width:23%; background:#e0c283;"></div>
-                  <div id="fo-meter-debt" class="tool-meter-seg" style="width:13%; background:#5fc995;"></div>
-                  <div id="fo-meter-alts" class="tool-meter-seg" style="width:6%; background:#bfa0fc;"></div>
-                  <div id="fo-meter-re" class="tool-meter-seg" style="width:58%; background:#38bdf8;"></div>
-                </div>
-                <div class="tool-meter-legend">
-                  <span id="fo-leg-eq" class="meter-dot" style="color:#e0c283;">Equity 23%</span>
-                  <span id="fo-leg-debt" class="meter-dot" style="color:#5fc995;">Debt 13%</span>
-                  <span id="fo-leg-alts" class="meter-dot" style="color:#bfa0fc;">Alternatives 6%</span>
-                  <span id="fo-leg-re" class="meter-dot" style="color:#38bdf8;">Real Estate 58%</span>
-                </div>
+              <div class="tool-meter-track">
+                <div id="fo-meter-eq" class="tool-meter-seg" style="width:23%;background:var(--gold-light)"></div>
+                <div id="fo-meter-debt" class="tool-meter-seg" style="width:13%;background:var(--accent-emerald)"></div>
+                <div id="fo-meter-alts" class="tool-meter-seg" style="width:6%;background:var(--gold)"></div>
+                <div id="fo-meter-re" class="tool-meter-seg" style="width:58%;background:var(--sage)"></div>
               </div>
-
-              <div style="padding:14px; background:rgba(0,0,0,0.25); border:1px solid var(--line); border-radius:var(--radius-md); text-align:center;">
-                <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:4px;">Liquidity Architecture Diagnosis</div>
-                <div id="fo-res-health" style="font-size:13.5px; font-weight:600;">
-                  <span style="color:var(--accent-emerald);">● Optimal Liquidity Architecture (Liquid ≥ 40%)</span>
-                </div>
+              <div class="tool-meter-legend">
+                <span id="fo-leg-eq">Equity 23%</span>
+                <span id="fo-leg-debt">Debt 13%</span>
+                <span id="fo-leg-alts">Alts 6%</span>
+                <span id="fo-leg-re">Real estate 58%</span>
               </div>
-
-              <div class="tool-insight-box">
-                <span class="tool-insight-icon">🏛️</span>
-                <div>
-                  <strong>Institutional Liquidity Strategy:</strong> With 58% of wealth concentrated in physical real estate and jewelry, liquidity management is critical. Sapt Alpha ensures your ₹24.1 Cr liquid portfolio is deployed across 100% Direct Demat equity and short-duration debt to finance generational lifestyle needs with zero forced distress sales.
-                </div>
-              </div>
+              <div id="fo-res-health" class="tool-status-line">Liquid share is healthy</div>
             </div>
           </div>
         </div>

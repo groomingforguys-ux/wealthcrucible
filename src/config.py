@@ -14,7 +14,6 @@ from typing import Literal
 from dotenv import load_dotenv
 from pydantic_settings import BaseSettings
 
-
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 # Ensure .env is loaded before Settings reads env vars
@@ -49,6 +48,9 @@ class Settings(BaseSettings):
 
     # ── Database ─────────────────────────────────────────────────
     database_url: str = "sqlite:///wealthcrucible.db"
+
+    # ── Redis ──────────────────────────────────────────────────
+    redis_url: str = "redis://localhost:6379/0"
 
     # ── Data Feeds ───────────────────────────────────────────────
     eodhd_api_key: str = "demo"

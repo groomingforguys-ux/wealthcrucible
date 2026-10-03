@@ -114,7 +114,11 @@ tzlocal==5.4.4
 urllib3==2.8.0
 uuid_utils==0.17.1
 uvicorn==0.54.0
--e git+https://github.com/groomingforguys-ux/wealthcrucible.git@aafbab5ac1876f970e4cce537c65044b51a3d43c#egg=wealthcrucible
+python-multipart>=0.0.9
+redis>=5.0.0
+celery>=5.4.0
+holidays>=0.50
+-e .
 websockets==16.1.1
 xxhash==4.0.1
 yarl==1.25.1
