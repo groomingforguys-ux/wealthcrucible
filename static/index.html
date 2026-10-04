@@ -360,13 +360,16 @@
   .cta-tag{position:absolute;left:32px;bottom:24px;z-index:3;font-family:var(--font-serif);font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:rgba(250,248,245,.9);line-height:1.8;font-style:italic}
 
   /* footer — bespoke Indian wealth heritage */
-  footer{background:var(--deep);background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.02) 0px,rgba(255,255,255,.02) 1px,transparent 1px,transparent 14px),repeating-linear-gradient(45deg,rgba(184,144,71,.015) 0px,rgba(184,144,71,.015) 1px,transparent 1px,transparent 14px);background-size:28px 28px;color:var(--inverse-muted);position:relative;overflow:hidden}
-  footer .wrap{position:relative;z-index:2;padding:56px 32px 24px}
+  footer{background:var(--deep);background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.02) 0px,rgba(255,255,255,.02) 1px,transparent 1px,transparent 14px),repeating-linear-gradient(45deg,rgba(184,144,71,.015) 0px,rgba(184,144,71,.015) 1px,transparent 1px,transparent 14px);background-size:28px 28px;color:var(--inverse-muted);position:relative;overflow:hidden;width:100%;max-width:100%}
+  footer .wrap{position:relative;z-index:2;padding:56px 32px 24px;max-width:1180px;width:100%;min-width:0}
   .footer-mandala-tr{position:absolute;right:-60px;top:-60px;pointer-events:none;z-index:1;opacity:0.38;line-height:0}
   .footer-arch-frieze{position:absolute;bottom:0;left:0;width:100%;height:210px;pointer-events:none;z-index:1;opacity:0.42;line-height:0;overflow:hidden}
   footer a{font-family:var(--font-sans);font-size:13px;line-height:2.1;color:var(--inverse-muted);transition:color .2s var(--ease-out),transform .2s var(--ease-out);display:inline-block}
   footer a:hover{color:var(--inverse);transform:translateX(2px)}
-  .fgridcols{display:grid;grid-template-columns:1.5fr repeat(6,1fr);gap:28px}
+  .fgridcols{display:grid;grid-template-columns:minmax(0,1.8fr) repeat(3,minmax(0,1fr)) minmax(0,1.2fr);gap:32px}
+  .fgridcols > *{min-width:0;max-width:100%}
+  .fbrand,.fcol,.fbottom span,.crucible-endorse{overflow-wrap:anywhere;word-break:break-word}
+  .crucible-endorse{max-width:100%;flex-wrap:wrap;box-sizing:border-box}
   .fbrand .brand-stacked{display:flex;flex-direction:column;align-items:flex-start}
   .mandala-emblem{filter:drop-shadow(0 4px 12px rgba(184,144,71,0.22));margin-bottom:6px}
   .fbrand b,.fbrand .wordmark{font-family:var(--font-serif);font-size:22px;color:var(--inverse);letter-spacing:.3px;display:inline-flex}
@@ -493,7 +496,7 @@
     .fgrid{grid-template-columns:1fr}
     .cards4{grid-template-columns:repeat(2,1fr)}
     .cards3{grid-template-columns:1fr}
-    .fgridcols{grid-template-columns:repeat(3,1fr)}
+     .fgridcols{grid-template-columns:repeat(3,minmax(0,1fr))}
     .nav-links{display:none}
     .vwords{display:none}
     h1{font-size:44px}
@@ -544,7 +547,8 @@
     .node span{font-size:8.5px}
     .center{width:100px;height:100px;font-size:13px}
     .bd-sleeve{grid-template-columns:1fr;gap:20px}
-    .fgridcols{grid-template-columns:repeat(2,1fr);gap:24px}
+     .fgridcols{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+     .fgridcols .fbrand{grid-column:1 / -1}
     .cards3,.cards4{gap:18px}
     .cta{min-height:340px}
     .cta h2{font-size:34px}
@@ -595,7 +599,8 @@
     .stat b{font-size:20px}
     .stat span{font-size:10px}
     .cards3,.cards4{grid-template-columns:1fr;gap:16px}
-    .fgridcols{grid-template-columns:1fr 1fr;gap:20px}
+     .fgridcols{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+     .fgridcols .fbrand{grid-column:1 / -1}
     .perf-grid{gap:16px}
     .pcard{padding:16px 14px 14px}
     .pcard-name{font-size:20px}
@@ -765,7 +770,8 @@
     .btn-gold{padding:10px 20px;font-size:12px}
     .cta-tag{left:12px;bottom:12px;font-size:8px;line-height:1.6}
     .cta .eyebrow{left:12px;top:12px;font-size:8px}
-    .fgridcols{grid-template-columns:1fr 1fr;gap:16px}
+     .fgridcols{grid-template-columns:minmax(0,1fr);gap:22px}
+     .fgridcols .fbrand{grid-column:auto}
     .fbrand b{font-size:20px}
     .fbrand small{font-size:9px;letter-spacing:1.4px}
     .fcol h4{font-size:11px;margin-bottom:10px;letter-spacing:1.6px}
@@ -3163,7 +3169,7 @@
       <span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--gold-light);"></span>
       सप्तAlpha by Crucible · Institutional Quantitative Research
     </div>
-    <div class="fgridcols" style="grid-template-columns: 1.8fr 1fr 1fr 1fr 1.2fr; gap:32px;">
+    <div class="fgridcols">
       <div class="fbrand">
         <div class="brand-stacked">
           <svg class="mandala-emblem" width="48" height="48" viewBox="0 0 100 100" aria-hidden="true"><use href="#sapt-mandala"/></svg>

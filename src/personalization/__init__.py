@@ -1,5 +1,7 @@
 """Personalization & Client Overlay subpackage."""
 
+from src.personalization.advisory_rules import StatutoryRules, rules_current
+from src.personalization.financial_planner import FinancialPlan, HouseholdFactbase, compose_plan
 from src.personalization.models import (
     CapitalBand,
     ClientConstraint,
@@ -35,4 +37,9 @@ __all__ = [
     "TaxHarvester",
     "TaxLot",
     "allocate_smart_sip",
+    "StatutoryRules",
+    "rules_current",
+    "FinancialPlan",
+    "HouseholdFactbase",
+    "compose_plan",
 ]

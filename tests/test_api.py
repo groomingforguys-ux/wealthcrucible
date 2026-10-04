@@ -131,6 +131,35 @@ def test_ca_copilot_regime_and_privacy():
     assert res2.status_code == 200
     data2 = res2.json()
     assert "Direct Demat" in data2["answer_markdown"]
+    assert data2["zero_math_invariant"] is True
+
+
+def test_ca_copilot_runs_household_solvers():
+    res = client.post("/api/v1/ca-copilot", json={
+        "query": "How much emergency fund and SIP do I need?",
+        "client_context": {
+            "age": 38,
+            "monthly_take_home_income": 250000,
+            "monthly_mandatory_expenses": 120000,
+            "liquid_emergency_fund": 200000,
+            "equity_direct_and_mf": 4000000,
+        },
+    })
+    assert res.status_code == 200
+    data = res.json()
+    assert data["category"] == "HOUSEHOLD_FINANCIAL_PLAN"
+    assert data["plan_status"] == "SIMULATION"
+    assert data["verified_facts"]["emergency_deficit_inr"] == 520000
+    assert "₹5,20,000" in data["answer_markdown"]
+
+
+def test_ca_copilot_refuses_to_invent_plan_numbers():
+    res = client.post("/api/v1/ca-copilot", json={"query": "Calculate my FIRE corpus and monthly SIP"})
+    assert res.status_code == 200
+    data = res.json()
+    assert data["plan_status"] == "NEEDS_INPUTS"
+    assert "age" in data["missing_inputs"]
+    assert data["verified_facts"] == {}
 
 
 def test_basket_backtest_windows():

@@ -549,109 +549,78 @@ class CACopilotRequest(BaseModel):
     client_context: dict[str, Any] = Field(default_factory=dict)
 
 
+_PRIVACY = (
+    "🔒 Ephemeral In-Memory Advisory: 256-bit client-side isolation. "
+    "Zero plain-text persistence on external servers."
+)
+
+
 @router.post("/ca-copilot")
 def query_ca_copilot(req: CACopilotRequest) -> dict[str, Any]:
-    """
-    Instant confidential Chartered Accountant & Financial Tax Advisory Co-Pilot.
-    Provides authoritative tax computation, regime comparisons, and capital gains guidance.
-    Guarantees client-side privacy without persistent storage of personal financials.
-    """
-    q = req.query.lower().strip()
+    from src.personalization.advisory_rules import rules_current
+    from src.personalization.financial_planner import (
+        PLAN_INTENTS,
+        classify_advisory_intent,
+        compose_plan,
+        factbase_from_context,
+        missing_plan_fields,
+        render_statutory_markdown,
+    )
 
-    if any(k in q for k in ["new vs old", "regime", "115bac", "slab", "slabs", "income tax"]):
-        category = "INCOME_TAX_REGIMES"
-        summary = "New vs Old Tax Regime Optimization (FY 2025-26 / Budget 2024)"
-        applicable_sections = ["Section 115BAC", "Section 87A", "Section 16(ia)"]
-        answer = (
-            "### ⚖️ New vs. Old Tax Regime Analysis (FY 2025-26)\n\n"
-            "**1. New Tax Regime (Section 115BAC — Default):**\n"
-            "- **₹0 to ₹3,00,000**: Nil\n"
-            "- **₹3,00,001 to ₹7,00,000**: 5%\n"
-            "- **₹7,00,001 to ₹10,00,000**: 10%\n"
-            "- **₹10,00,001 to ₹12,00,000**: 15%\n"
-            "- **₹12,00,001 to ₹15,00,000**: 20%\n"
-            "- **Above ₹15,00,000**: 30%\n"
-            "- **Salaried Benefit**: Standard deduction is **₹75,000**. Full rebate under Sec 87A covers income up to ₹7,00,000 (taxable income up to ₹7.75L is completely tax-free for salaried individuals).\n\n"
-            "**2. Breakeven Rule of Thumb:**\n"
-            "If total eligible deductions under Old Regime (80C ₹1.5L + 80D ₹25k/50k + HRA + Home Loan Interest Sec 24b up to ₹2L + NPS Sec 80CCD(1B) ₹50k) exceed **₹4,25,000**, the Old Regime may save tax. Otherwise, the New Regime universally wins with lower tax brackets and zero paper hassles."
-        )
+    intent = classify_advisory_intent(req.query)
+    facts = factbase_from_context(req.client_context)
 
-    elif any(k in q for k in ["ltcg", "stcg", "112a", "111a", "capital gain", "stock tax", "mutual fund tax"]):
-        category = "CAPITAL_GAINS_TAX"
-        summary = "Budget 2024 Capital Gains Tax Framework for Equities & MFs"
-        applicable_sections = ["Section 112A", "Section 111A", "Section 50AA"]
-        answer = (
-            "### 📈 Capital Gains Taxation Framework (Post-Budget 2024)\n\n"
-            "**1. Equity Shares & Equity Mutual Funds (STT Paid):**\n"
-            "- **LTCG (Held > 12 Months)**: Taxed at **12.5%** (revised from 10%). Annual tax-free exemption limit enhanced to **₹1,25,000 per financial year** under Section 112A.\n"
-            "- **STCG (Held ≤ 12 Months)**: Flat **20%** under Section 111A (revised from 15%).\n\n"
-            "**2. Sapt Alpha Tax Harvesting Strategy:**\n"
-            "By taking advantage of Section 112A every March, we trigger unrealized gains up to ₹1,25,000 and immediately re-buy into your personal Demat. This resets your cost basis to market levels completely tax-free, saving ₹15,625 in statutory taxes every year."
-        )
+    if facts is not None:
+        plan = compose_plan(facts, focus=intent, issued=False)
+        return {
+            "query": req.query,
+            "category": "HOUSEHOLD_FINANCIAL_PLAN",
+            "summary": plan.summary,
+            "applicable_sections": plan.applicable_sections,
+            "answer_markdown": plan.answer_markdown,
+            "verified_facts": plan.named_keys,
+            "zero_math_invariant": True,
+            "plan_status": "SIMULATION",
+            "missing_inputs": [],
+            "disclaimers": plan.disclaimers,
+            "confidentiality_guarantee": _PRIVACY,
+        }
 
-    elif any(k in q for k in ["advance tax", "234b", "234c", "deadline", "penalty", "due date"]):
-        category = "ADVANCE_TAX_COMPLIANCE"
-        summary = "Advance Tax Installment Schedule & Interest Penalties"
-        applicable_sections = ["Section 208", "Section 234B", "Section 234C"]
+    missing = missing_plan_fields(req.client_context)
+    if intent in PLAN_INTENTS:
+        listed = ", ".join(missing) if missing else "age, monthly_take_home_income, monthly_mandatory_expenses"
         answer = (
-            "### 🗓️ Advance Tax Statutory Calendar\n\n"
-            "If your estimated net tax liability for the financial year (after TDS) exceeds **₹10,000**, you are mandated to pay advance tax in 4 quarterly installments:\n\n"
-            "1. **On or before June 15**: 15% of total estimated tax\n"
-            "2. **On or before September 15**: 45% of total estimated tax\n"
-            "3. **On or before December 15**: 75% of total estimated tax\n"
-            "4. **On or before March 15**: 100% of total estimated tax\n\n"
-            "**Penalties for Delay:**\n"
-            "- **Section 234C**: 1% per month simple interest on any installment shortfall.\n"
-            "- **Section 234B**: 1% per month if at least 90% of total tax is not paid by March 31."
+            "### Household engine needs inputs\n\n"
+            "The language layer is forbidden from inventing rupee figures. "
+            f"To size this, the factbase still needs: **{listed}**.\n"
         )
+        return {
+            "query": req.query,
+            "category": "HOUSEHOLD_FINANCIAL_PLAN",
+            "summary": "Household factbase incomplete",
+            "applicable_sections": ["SEBI (Investment Advisers) Regulations, 2013"],
+            "answer_markdown": answer,
+            "verified_facts": {},
+            "zero_math_invariant": True,
+            "plan_status": "NEEDS_INPUTS",
+            "missing_inputs": missing or list(missing_plan_fields({})),
+            "confidentiality_guarantee": _PRIVACY,
+        }
 
-    elif any(k in q for k in ["property", "house", "real estate", "section 54", "54f", "indexation"]):
-        category = "REAL_ESTATE_TAXATION"
-        summary = "Real Estate Capital Gains & Section 54/54F Reinvestment"
-        applicable_sections = ["Section 54", "Section 54F", "Section 112"]
-        answer = (
-            "### 🏡 Real Estate Capital Gains & Tax-Exemption Windows\n\n"
-            "**1. Tax Rate (Budget 2024 Amendment):**\n"
-            "- For properties acquired after July 23, 2024: LTCG is **12.5% without indexation**.\n"
-            "- For properties acquired *before* July 23, 2024: Homeowners have the option to choose between **12.5% without indexation** OR **20% with indexation**, whichever results in lower tax.\n\n"
-            "**2. Section 54 & 54F Exemption:**\n"
-            "- Reinvest capital gains in a new residential property in India within **1 year before or 2 years after** the sale date (or construct within 3 years).\n"
-            "- Capped at a maximum exemption limit of **₹10 Crores**.\n"
-            "- Funds must be deposited into the **Capital Gains Account Scheme (CGAS)** before the ITR filing due date if not deployed immediately."
-        )
-
-    elif any(k in q for k in ["hra", "rent", "house rent allowance", "10(13a)"]):
-        category = "HRA_EXEMPTION"
-        summary = "HRA Tax Exemption Calculation Formula"
-        applicable_sections = ["Section 10(13A)", "Rule 2A"]
-        answer = (
-            "### 🏙️ HRA Exemption Formula (Old Tax Regime)\n\n"
-            "HRA exemption is the **MINIMUM** of the following three values:\n"
-            "1. Actual HRA received from employer\n"
-            "2. Actual Rent paid minus **10% of Basic Salary + DA**\n"
-            "3. **50% of Basic Salary** (if residing in Delhi, Mumbai, Kolkata, Chennai) or **40% of Basic Salary** (non-metro)\n\n"
-            "*(Note: HRA exemption is exclusively available under the Old Tax Regime. The New Tax Regime does not permit HRA deduction.)*"
-        )
-
-    else:
-        category = "FIDUCIARY_FINANCIAL_ADVISORY"
-        summary = "Institutional Fiduciary Guidance"
-        applicable_sections = ["SEBI (Research Analysts) Regulations, 2014", "Income Tax Act, 1961"]
-        answer = (
-            f"### 💡 CA & Wealth Advisory Perspective\n\n"
-            f"Regarding your query on: *\"{req.query}\"*\n\n"
-            "1. **Direct Demat Wealth Compounding**: Direct equity and direct mutual fund holding ensures zero intermediary commissions, eliminating the ~1.5% annual distributor trail bleed.\n"
-            "2. **Tax Deductibility**: Research and subscription fees paid to SEBI Registered Research Analysts are distinct from discretionary management and sit alongside personal wealth planning.\n"
-            "3. **Regulatory Security**: Your assets remain 100% in your own PAN Demat at CDSL/NSDL, safeguarding your capital from any third-party custody or trust commingling."
-        )
+    category, summary, sections, answer = render_statutory_markdown(intent, rules_current())
+    from src.personalization.advisory_rules import statutory_named_keys
 
     return {
         "query": req.query,
         "category": category,
         "summary": summary,
-        "applicable_sections": applicable_sections,
+        "applicable_sections": sections,
         "answer_markdown": answer,
-        "confidentiality_guarantee": "🔒 Ephemeral In-Memory Advisory: 256-bit client-side isolation. Zero plain-text persistence on external servers."
+        "verified_facts": statutory_named_keys(rules_current()),
+        "zero_math_invariant": True,
+        "plan_status": "STATUTORY",
+        "missing_inputs": [],
+        "confidentiality_guarantee": _PRIVACY,
     }
 
 

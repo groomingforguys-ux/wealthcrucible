@@ -11,16 +11,21 @@ from pydantic import BaseModel, Field
 
 from src.crucible.catalog import model_weights_and_sectors, published_metrics
 from src.crucible.persist import (
+    PLAN_ISSUABLE_PHASES,
     audit_event,
     latest_assessment,
+    load_account,
     load_tax_lots,
     persist_assessment,
+    persist_factbase,
+    persist_financial_plan,
     persist_proposal,
     persist_tax_lots,
 )
 from src.crucible.prices import load_covariance, load_latest_prices
 from src.crucible.suitability import SuitabilityAnswers, score_suitability
 from src.exceptions import SuitabilityError
+from src.personalization.financial_planner import HouseholdFactbase, compose_plan
 from src.personalization.models import (
     ClientConstraint,
     ClientProfile,
@@ -97,6 +102,12 @@ class ClientRebalanceRequest(BaseModel):
     cash_balance: float = 0.0
     tax_lots: list[TaxLotIn] = Field(default_factory=list)
     force: bool = False
+    client_consent: bool = False
+
+
+class HouseholdPlanRequest(BaseModel):
+    client_id: str
+    factbase: HouseholdFactbase
     client_consent: bool = False
 
 
@@ -511,4 +522,61 @@ def rebalance_client(req: ClientRebalanceRequest) -> dict[str, Any]:
         "names": names,
         "execution_requires_client_confirmation": True,
         "disclaimers": RIA_DISCLAIMERS,
+    }
+
+
+def issue_financial_plan(req: HouseholdPlanRequest) -> dict[str, Any]:
+    if not req.client_consent:
+        raise SuitabilityError(
+            "Client consent is required before a household financial plan can be issued."
+        )
+    assessment = latest_assessment(req.client_id)
+    if assessment is None:
+        raise SuitabilityError(
+            "No suitability assessment on file. "
+            "Complete the RIA questionnaire before a household plan."
+        )
+    if assessment.review_due_on < date.today():
+        raise SuitabilityError(
+            f"Suitability review expired on {assessment.review_due_on.isoformat()}. "
+            "Re-score the client before issuing a household plan."
+        )
+    account = load_account(req.client_id)
+    phase = account.pipeline_phase if account else "ANONYMOUS"
+    if phase not in PLAN_ISSUABLE_PHASES:
+        raise SuitabilityError(
+            "A signed IA agreement is required before a household plan can be issued. "
+            f"Current pipeline phase: {phase}."
+        )
+
+    facts = req.factbase.model_copy(update={"client_id": req.client_id})
+    plan = compose_plan(
+        facts,
+        suitability_allocation=assessment.allocation,
+        gates=assessment.gates_applied,
+        issued=True,
+    )
+    persist_factbase(req.client_id, facts.model_dump(mode="json"), plan.facts_hash)
+    persist_financial_plan(
+        req.client_id,
+        plan.plan_id,
+        plan.fy,
+        plan.model_dump(mode="json"),
+        plan.named_keys,
+        plan.plan_hash,
+        plan.review_due_on,
+        assessment.id,
+    )
+    return {
+        "client_id": req.client_id,
+        "status": "ISSUED",
+        "operating_framework": "SEBI_RIA_NON_DISCRETIONARY",
+        "assigned_basket": assessment.assigned_basket,
+        "risk_profile": assessment.risk_profile,
+        "pipeline_phase": phase,
+        "plan": plan.model_dump(mode="json"),
+        "verified_facts": plan.named_keys,
+        "zero_math_invariant": True,
+        "execution_requires_client_confirmation": True,
+        "disclaimers": plan.disclaimers,
     }

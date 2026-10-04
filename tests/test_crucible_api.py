@@ -140,3 +140,20 @@ def test_rebalance_requires_assessment():
         },
     )
     assert res.status_code == 409
+
+
+def test_household_plan_requires_consent():
+    res = client.post(
+        "/api/v1/crucible/plan",
+        json={
+            "client_id": "CL_PLAN_NOCONSENT",
+            "client_consent": False,
+            "factbase": {
+                "age": 38,
+                "monthly_take_home_income": 250000,
+                "monthly_mandatory_expenses": 120000,
+            },
+        },
+    )
+    assert res.status_code == 400
+    assert "consent" in res.json()["detail"].lower()

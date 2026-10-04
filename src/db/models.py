@@ -342,6 +342,35 @@ class AdvisoryProposal(Base):
     )
 
 
+class HouseholdFactbaseRow(Base):
+    __tablename__ = "household_factbases"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    client_id = Column(String(64), unique=True, nullable=False, index=True)
+    payload = Column(PortableJSON, nullable=False)
+    facts_hash = Column(String(64), nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+
+class FinancialPlanRow(Base):
+    __tablename__ = "financial_plans"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    plan_id = Column(String(80), unique=True, nullable=False)
+    client_id = Column(String(64), nullable=False, index=True)
+    assessment_id = Column(Integer, ForeignKey("suitability_assessments.id"), nullable=True)
+    fy = Column(String(12), nullable=False)
+    payload = Column(PortableJSON, nullable=False)
+    named_keys = Column(PortableJSON, nullable=False)
+    plan_hash = Column(String(64), nullable=False)
+    review_due_on = Column(Date, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+    __table_args__ = (
+        Index("ix_plan_client_date", "client_id", "created_at"),
+    )
+
+
 class ClientAuditLog(Base):
     __tablename__ = "client_audit_log"
 

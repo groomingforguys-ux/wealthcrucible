@@ -9,9 +9,11 @@ from fastapi import APIRouter, HTTPException
 
 from src.crucible.service import (
     ClientRebalanceRequest,
+    HouseholdPlanRequest,
     PersonalizeRequest,
     SmartSipRequest,
     TaxHarvestRequest,
+    issue_financial_plan,
     personalize_client,
     rebalance_client,
     smart_sip,
@@ -88,4 +90,18 @@ def rebalance(req: ClientRebalanceRequest) -> dict[str, Any]:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except Exception as exc:
         logger.error("[CRUCIBLE] rebalance failed: %s", exc, exc_info=True)
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@router.post("/plan")
+def household_plan(req: HouseholdPlanRequest) -> dict[str, Any]:
+    try:
+        init_db()
+        return issue_financial_plan(req)
+    except SuitabilityError as exc:
+        msg = str(exc)
+        code = 409 if "expired" in msg.lower() or "agreement" in msg.lower() else 400
+        raise HTTPException(status_code=code, detail=msg) from exc
+    except Exception as exc:
+        logger.error("[CRUCIBLE] household plan failed: %s", exc, exc_info=True)
         raise HTTPException(status_code=500, detail=str(exc)) from exc
