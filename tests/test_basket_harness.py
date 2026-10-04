@@ -5,8 +5,11 @@ from datetime import date, timedelta
 import pytest
 
 from src.backtest.basket_harness import (
+    _blend_indexed,
+    _cash_indexed,
     _index_to_100,
     _slice_window,
+    annotate_basket_benchmarks,
     build_close_matrix,
     simulate_index_nav,
     simulate_static_weights,
@@ -132,6 +135,80 @@ def test_factor_tilt_overweights_momentum_leader():
     )
     assert tilted["TCS"] > tilted["ITC"]
     assert abs(sum(tilted.values()) - 1.0) < 0.05
+
+
+def test_cash_and_policy_blend_start_at_100():
+    cash = _cash_indexed(20)
+    assert cash[0] == 100.0
+    assert cash[-1] > 100.0
+    n50 = [100.0 + i for i in range(20)]
+    blended = _blend_indexed([(n50, 0.83), (cash, 0.17)])
+    assert blended[0] == 100.0
+    assert len(blended) == 20
+
+
+def test_annotate_attaches_sleeve_specific_hurdles():
+    hover = {
+        "dates": [f"2024-01-{i:02d}" for i in range(1, 11)],
+        "basket": [100.0 + i for i in range(10)],
+        "nifty50": [100.0 + i * 0.4 for i in range(10)],
+        "nifty500": [100.0 + i * 0.6 for i in range(10)],
+        "buyhold": [100.0 + i * 0.5 for i in range(10)],
+    }
+    payload = annotate_basket_benchmarks({
+        "basket": "SHIELD",
+        "windows": {
+            "1Y": {
+                "hover": hover,
+                "basket": {"cagr_pct": 8.0},
+                "alpha_vs_nifty50_pct": 1.2,
+                "alpha_vs_nifty500_pct": -2.0,
+            }
+        },
+    })
+    assert payload["primary_benchmark_key"] == "policy"
+    assert [row["label"] for row in payload["chart_benchmarks"]] == [
+        "Nifty 50 TRI",
+        "Liquid / G-Sec",
+    ]
+    win = payload["windows"]["1Y"]
+    assert len(win["hover"]["policy"]) == 10
+    assert win["hover"]["policy"][0] == 100.0
+    assert len(win["hover"]["liquid"]) == 10
+    assert "alpha_vs_policy_pct" in win
+    assert win["alpha_vs_primary_pct"] == win["alpha_vs_policy_pct"]
+
+    core = annotate_basket_benchmarks({
+        "basket": "CORE",
+        "windows": {
+            "1Y": {
+                "hover": dict(hover),
+                "basket": {"cagr_pct": 11.0},
+                "alpha_vs_nifty50_pct": 2.0,
+                "alpha_vs_nifty500_pct": 1.5,
+            }
+        },
+    })
+    labels = [row["label"] for row in core["chart_benchmarks"]]
+    assert labels == ["Nifty 50 TRI", "Nifty 500"]
+    assert core["primary_benchmark_key"] == "nifty500"
+    assert core["windows"]["1Y"]["alpha_vs_primary_pct"] == 1.5
+
+    edge = annotate_basket_benchmarks({
+        "basket": "EDGE",
+        "windows": {
+            "1Y": {
+                "hover": dict(hover),
+                "basket": {"cagr_pct": 20.0},
+                "alpha_vs_nifty50_pct": 12.0,
+                "alpha_vs_nifty500_pct": 8.0,
+            }
+        },
+    })
+    assert [row["label"] for row in edge["chart_benchmarks"]] == [
+        "Nifty 50 TRI",
+        "Nifty 500",
+    ]
 
 
 @pytest.mark.integration

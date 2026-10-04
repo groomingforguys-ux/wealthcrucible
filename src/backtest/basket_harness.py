@@ -54,6 +54,55 @@ BENCHMARK_FILES = {
     "nifty500": (BENCHMARKS_DIR / "CRSLDX.parquet", "Nifty 500 (CRSLDX)"),
 }
 
+POLICY_BLENDS: dict[str, tuple[tuple[str, float], ...]] = {
+    "SHIELD": (("nifty50", 0.83), ("cash", 0.17)),
+    "CORE": (("nifty50", 0.72), ("nifty500", 0.18), ("cash", 0.10)),
+    "EDGE": (("nifty500", 0.92), ("cash", 0.08)),
+    "MUTUAL_FUND_BASKET": (("nifty500", 0.78), ("cash", 0.22)),
+}
+
+CHART_BENCHMARKS: dict[str, tuple[dict[str, str], ...]] = {
+    "SHIELD": (
+        {"key": "nifty50", "label": "Nifty 50 TRI", "hover": "nifty50", "color": "#78857E"},
+        {"key": "liquid", "label": "Liquid / G-Sec", "hover": "liquid", "color": "#A3B0A9"},
+    ),
+    "CORE": (
+        {"key": "nifty50", "label": "Nifty 50 TRI", "hover": "nifty50", "color": "#78857E"},
+        {"key": "nifty500", "label": "Nifty 500", "hover": "nifty500", "color": "#A3B0A9"},
+    ),
+    "EDGE": (
+        {"key": "nifty50", "label": "Nifty 50 TRI", "hover": "nifty50", "color": "#78857E"},
+        {"key": "nifty500", "label": "Nifty 500", "hover": "nifty500", "color": "#A3B0A9"},
+    ),
+    "MUTUAL_FUND_BASKET": (
+        {"key": "nifty500", "label": "Nifty 500 TRI", "hover": "nifty500", "color": "#78857E"},
+        {"key": "liquid", "label": "Gold / Cash / REIT", "hover": "liquid", "color": "#A3B0A9"},
+    ),
+}
+
+PRIMARY_BENCHMARK_KEY = {
+    "SHIELD": "policy",
+    "CORE": "nifty500",
+    "EDGE": "nifty500",
+    "MUTUAL_FUND_BASKET": "nifty500",
+}
+
+CHART_METH = {
+    "SHIELD": (
+        "Charted versus Nifty 50 TRI and Liquid/G-Sec — equity and debt "
+        "sleeves in this hybrid book."
+    ),
+    "CORE": (
+        "Charted versus Nifty 50 TRI and Nifty 500, the large-plus-broad "
+        "equity mix in this book."
+    ),
+    "EDGE": "Charted versus Nifty 50 TRI and Nifty 500, the 100% equity hurdle.",
+    "MUTUAL_FUND_BASKET": (
+        "Charted versus Nifty 500 TRI and Gold/Cash/REIT, matching the "
+        "equity-fund and real-asset sleeves."
+    ),
+}
+
 
 def resolve_ticker(ticker: str) -> str:
     return TICKER_ALIASES.get(ticker.upper(), ticker.upper())
@@ -527,6 +576,127 @@ def _window_payload(
     }
 
 
+def _cash_indexed(n: int) -> list[float]:
+    if n <= 0:
+        return []
+    daily = (1.0 + CASH_RATE_ANNUAL) ** (1.0 / 252.0) - 1.0
+    out = [100.0]
+    for _ in range(n - 1):
+        out.append(round(out[-1] * (1.0 + daily), 4))
+    return out
+
+
+def _blend_indexed(parts: list[tuple[list[float], float]]) -> list[float]:
+    n = len(parts[0][0])
+    return [round(sum(series[i] * weight for series, weight in parts), 4) for i in range(n)]
+
+
+def _strip_runtime_benchmarks(payload: dict[str, Any]) -> dict[str, Any]:
+    payload.pop("chart_benchmarks", None)
+    payload.pop("primary_benchmark_key", None)
+    for win in (payload.get("windows") or {}).values():
+        hover = win.get("hover")
+        if isinstance(hover, dict):
+            hover.pop("policy", None)
+            hover.pop("liquid", None)
+        win.pop("policy", None)
+        win.pop("liquid", None)
+        win.pop("alpha_vs_policy_pct", None)
+        win.pop("alpha_vs_primary_pct", None)
+    return payload
+
+
+def _indexed_from_closes(
+    close_map: dict[str, tuple[float, float]],
+    dates: list[str],
+) -> list[float] | None:
+    if not dates:
+        return None
+    last: float | None = None
+    raw: list[float] = []
+    for day in dates:
+        bar = close_map.get(day)
+        px = bar[1] if bar else last
+        if px is None or px <= 0:
+            raw.append(float("nan"))
+        else:
+            raw.append(px)
+            last = px
+    first = next((v for v in raw if v == v and v > 0), None)
+    if first is None:
+        return None
+    filled: list[float] = []
+    cur = first
+    for v in raw:
+        if v == v and v > 0:
+            cur = v
+        filled.append(cur)
+    return _index_to_100(filled)
+
+
+def _series_metrics(indexed: list[float], dates: list[str]) -> dict[str, Any]:
+    nav = [v * 100.0 for v in indexed]
+    return calculate_performance_metrics(
+        daily_nav=nav,
+        daily_dates=dates,
+        initial_capital=nav[0] if nav else 0.0,
+    ).model_dump()
+
+
+@lru_cache(maxsize=1)
+def _liquid_closes() -> dict[str, tuple[float, float]]:
+    return load_close_series("LIQUIDBEES")
+
+
+def annotate_basket_benchmarks(payload: dict[str, Any]) -> dict[str, Any]:
+    """Attach per-sleeve chart hurdles. Does not change the basket NAV line."""
+    key = str(payload.get("basket") or "").upper()
+    benches = CHART_BENCHMARKS.get(key, CHART_BENCHMARKS["CORE"])
+    payload["chart_benchmarks"] = [dict(row) for row in benches]
+    payload["primary_benchmark_key"] = PRIMARY_BENCHMARK_KEY.get(key, "nifty500")
+    blend = POLICY_BLENDS.get(key)
+    liquid_map = _liquid_closes()
+    for win in (payload.get("windows") or {}).values():
+        hover = win.get("hover") or {}
+        dates = hover.get("dates") or []
+        n = len(dates)
+        cash = _cash_indexed(n) if n else []
+        liquid = _indexed_from_closes(liquid_map, dates) if dates else None
+        if not liquid:
+            liquid = cash
+        if liquid:
+            hover["liquid"] = liquid
+            win["liquid"] = _series_metrics(liquid, dates)
+        if n and blend:
+            parts: list[tuple[list[float], float]] = []
+            ok = True
+            for src, weight in blend:
+                if src == "cash":
+                    parts.append((cash or liquid, weight))
+                    continue
+                series = hover.get(src)
+                if not series or len(series) != n:
+                    ok = False
+                    break
+                parts.append((series, weight))
+            if ok:
+                policy = _blend_indexed(parts)
+                hover["policy"] = policy
+                win["policy"] = _series_metrics(policy, dates)
+                basket_cagr = float((win.get("basket") or {}).get("cagr_pct") or 0.0)
+                win["alpha_vs_policy_pct"] = round(
+                    basket_cagr - float(win["policy"].get("cagr_pct") or 0.0), 2
+                )
+        primary = payload["primary_benchmark_key"]
+        if primary == "policy":
+            win["alpha_vs_primary_pct"] = win.get("alpha_vs_policy_pct")
+        elif primary == "nifty50":
+            win["alpha_vs_primary_pct"] = win.get("alpha_vs_nifty50_pct")
+        else:
+            win["alpha_vs_primary_pct"] = win.get("alpha_vs_nifty500_pct")
+    return payload
+
+
 def run_basket_backtest(basket: str) -> dict[str, Any]:
     key = basket.upper()
     published = load_published_basket(key)
@@ -590,7 +760,7 @@ def run_basket_backtest(basket: str) -> dict[str, Any]:
         for label, days in WINDOW_TRADING_DAYS.items()
     }
 
-    return {
+    payload = {
         "basket": key,
         "name": published.get("name", f"Sapt {key}"),
         "tagline": published.get("tagline", ""),
@@ -621,7 +791,8 @@ def run_basket_backtest(basket: str) -> dict[str, Any]:
             "Buy-and-hold: same names bought once (IPO names enter once when listed). "
             "Rebalance contribution = engine CAGR minus buy-and-hold CAGR, after Indian "
             "STT/exchange/SEBI/GST/stamp/DP/impact frictions. "
-            "Nifty 50 TRI is NIFTYBEES; Nifty 500 is Yahoo CRSLDX. "
+            + CHART_METH.get(key, "")
+            + " Nifty 50 TRI is NIFTYBEES; Nifty 500 is Yahoo CRSLDX. "
             "Current-composition backtest, not a live track record."
         ),
         "windows": windows,
@@ -630,6 +801,7 @@ def run_basket_backtest(basket: str) -> dict[str, Any]:
         "rebalance_frequency": published.get("rebalance_frequency"),
         "risk_profile": published.get("risk_profile"),
     }
+    return annotate_basket_benchmarks(payload)
 
 
 def run_all_basket_backtests() -> dict[str, Any]:
@@ -639,17 +811,22 @@ def run_all_basket_backtests() -> dict[str, Any]:
         "baskets": baskets,
     }
     CACHE_JSON.parent.mkdir(parents=True, exist_ok=True)
-    serializable = json.loads(json.dumps(payload))
+    disk = json.loads(json.dumps(payload))
+    for row in disk["baskets"].values():
+        _strip_runtime_benchmarks(row)
     with open(CACHE_JSON, "w", encoding="utf-8") as fh:
-        json.dump(serializable, fh)
-    return serializable
+        json.dump(disk, fh)
+    return payload
 
 
 @lru_cache(maxsize=1)
 def load_backtest_cache() -> dict[str, Any]:
     if CACHE_JSON.exists():
         with open(CACHE_JSON, encoding="utf-8") as fh:
-            return json.load(fh)
+            payload = json.load(fh)
+        for row in (payload.get("baskets") or {}).values():
+            annotate_basket_benchmarks(row)
+        return payload
     return run_all_basket_backtests()
 
 

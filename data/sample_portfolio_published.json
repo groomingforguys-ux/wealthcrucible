@@ -10,7 +10,7 @@
       "tagline": "Capital Preservation & Low-Beta Quality",
       "risk_profile": "CONSERVATIVE",
       "min_investment_inr": 150000,
-      "benchmark": "NIFTY 50 TRI",
+      "benchmark": "NIFTY 50 TRI + LIQUID / G-SEC",
       "rebalance_frequency": "Monthly",
       "metrics": {
         "backtested_cagr_pct": 8.89,

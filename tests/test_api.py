@@ -168,6 +168,20 @@ def test_basket_backtest_windows():
     data = res.json()
     assert data["basket"] == "CORE"
     assert "PIT" in data["engine"]
+    labels = [row["label"] for row in data["chart_benchmarks"]]
+    assert labels == ["Nifty 50 TRI", "Nifty 500"]
+    shield = client.get("/api/v1/backtest/SHIELD")
+    assert shield.status_code == 200
+    assert [row["label"] for row in shield.json()["chart_benchmarks"]] == [
+        "Nifty 50 TRI",
+        "Liquid / G-Sec",
+    ]
+    edge = client.get("/api/v1/backtest/EDGE")
+    assert edge.status_code == 200
+    assert [row["label"] for row in edge.json()["chart_benchmarks"]] == [
+        "Nifty 50 TRI",
+        "Nifty 500",
+    ]
     for window in ("1Y", "3Y", "5Y"):
         w = data["windows"][window]
         assert w["trading_days"] > 10

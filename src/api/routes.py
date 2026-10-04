@@ -640,8 +640,9 @@ def get_one_basket_backtest(basket: str, refresh: bool = Query(False)) -> dict[s
     """
     Point-in-time engine backtest for a published moat basket.
 
-    Returns 1Y, 3Y, and 5Y windows versus Nifty 50 TRI proxy (NIFTYBEES)
-    and Nifty 500 (CRSLDX), including daily hover series.
+    Returns 1Y, 3Y, and 5Y windows. Chart hurdles follow asset class:
+    hybrid sleeves vs Nifty 50 TRI and Liquid/G-Sec; equity sleeves vs
+    Nifty 50 TRI and Nifty 500.
     """
     from src.backtest.basket_harness import get_basket_backtest
 
