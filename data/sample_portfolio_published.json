@@ -45,7 +45,29 @@
           "open_ended": true,
           "first_nav": "2013-05-28",
           "liquidity": "liquid",
-          "rationale": "Core Anchor: Large-cap and international quality compounders with disciplined value bias."
+          "rationale": "Core Anchor: Large-cap and international quality compounders with disciplined value bias.",
+          "thesis": "Own cash-generating businesses at prices that leave room for error. Long-serving managers, business-quality filters, and valuation discipline support patient ownership. Flexibility across company sizes, some overseas exposure, and deployable liquidity provide several ways to find value.",
+          "house": "PPFAS advisory roots date to 1992; mutual-fund business began in May 2013. Adheres to the 'Law of the Farm' philosophy favoring simple products and patient ownership. Benchmark: Nifty 500 TRI.",
+          "people": "Rajeev Thakkar (Lead Manager) and Raunak Onkar (Overseas Manager) managing continuously since 24 May 2013 (13+ years). Rukun Tarachandani joined May 2022; Raj Mehta joined Sept 2025.",
+          "framework": [
+            "Research industries, competitors, and management conduct before valuation; seek cash generation, manageable debt, and minority shareholder fairness.",
+            "Compare valuation with peers, history, and estimated values; combine opportunistic sizing with sector/geographic diversification.",
+            "Maintain liquidity and optionality for market dislocations."
+          ],
+          "evidence_snapshot": {
+            "pe": 16.36,
+            "pb": 2.28,
+            "p_cf": 11.7,
+            "long_term_earnings_growth_pct": 11.75,
+            "historical_earnings_growth_pct": 6.62,
+            "sales_growth_pct": 9.32,
+            "cash_flow_growth_pct": 7.27,
+            "alpha": 3.62,
+            "beta": 0.59,
+            "sharpe": 0.59,
+            "std_dev_pct": 10.09
+          },
+          "reference_id": "A01"
         },
         {
           "ticker": "AMFI_152985",
@@ -60,7 +82,28 @@
           "open_ended": true,
           "first_nav": "2024-11-05",
           "liquidity": "watch",
-          "rationale": "Quant Factor Engine: Rule-based momentum and high ROE quality factor overlay across multi-caps."
+          "rationale": "Quant Factor Engine: Rule-based momentum and high ROE quality factor overlay across multi-caps.",
+          "thesis": "Combine market leadership with balance-sheet and earnings-quality filters. Transparent rules provide exposure across company sizes (10 large, 15 mid, 25 small) while removing discretionary calls.",
+          "house": "Edelweiss AMC incorporated 2007; scheme launched 31 October 2024. Premier smart-beta factor franchise.",
+          "people": "Bharat Lahoti & Bhavesh Jain managed since launch (October 2024); Manasi Jalgaonkar joined April 2026. Passive replication and minimal tracking error.",
+          "framework": [
+            "Select 50 Nifty 500 companies: 10 large caps, 15 mid caps, and 25 small caps.",
+            "Momentum uses 6M and 12M vol-adjusted returns; Quality uses ROE, Debt/Equity, and 5-yr EPS consistency.",
+            "Weight by composite factor score and free float; 5% stock cap, semi-annual rebalance."
+          ],
+          "evidence_snapshot": {
+            "style": "Large Growth",
+            "pe": 25.64,
+            "pb": 5.55,
+            "long_term_earnings_growth_pct": 11.89,
+            "historical_earnings_growth_pct": 17.17,
+            "sales_growth_pct": 11.63,
+            "cash_flow_growth_pct": 11.58,
+            "turnover_pct": 107,
+            "amc_std_dev_1y_pct": 22.07,
+            "amc_beta_1y": 1.0
+          },
+          "reference_id": "A09"
         },
         {
           "ticker": "AMFI_129312",
@@ -75,7 +118,30 @@
           "open_ended": true,
           "first_nav": "2014-06-12",
           "liquidity": "liquid",
-          "rationale": "Defensive Compounding: Free cash flow generative market leaders providing downside cushion."
+          "rationale": "Defensive Compounding: Free cash flow generative market leaders providing downside cushion.",
+          "thesis": "A dividend-yield universe brings cash generation and shareholder rewards into stock selection. Business quality, growth, and valuation refine the opportunity set. Diversified active equity, not a mechanical basket of highest-yielding shares.",
+          "house": "ICICI Prudential AMC incorporated June 1993, sponsored by ICICI Bank and Prudential plc. Common institutional research platform.",
+          "people": "Mittul Kalawadia has managed the scheme since January 2018 (20 years industry experience, at AMC since Jan 2006). Sharmila D'Silva handles overseas investments.",
+          "framework": [
+            "Start with dividend-yielding companies, then assess fundamentals, management, industry trends, and consistency of shareholder rewards.",
+            "Rank yield alongside sustainability and growth; moderate-yield businesses with stronger prospects preferred to unsustainable high payouts.",
+            "Active rotation across sectors and market caps as prices fluctuate."
+          ],
+          "evidence_snapshot": {
+            "style": "Large Blend",
+            "pe": 17.62,
+            "pb": 1.91,
+            "long_term_earnings_growth_pct": 9.7,
+            "historical_earnings_growth_pct": 9.86,
+            "sales_growth_pct": 6.51,
+            "cash_flow_growth_pct": 10.77,
+            "turnover_pct": 26,
+            "alpha": 4.17,
+            "beta": 0.89,
+            "sharpe": 0.52,
+            "std_dev_pct": 14.6
+          },
+          "reference_id": "A02"
         },
         {
           "ticker": "AMFI_147622",
@@ -90,7 +156,22 @@
           "open_ended": true,
           "first_nav": "2019-09-11",
           "liquidity": "liquid",
-          "rationale": "Midcap Growth Engine: Exposure to emerging market leaders capturing India capex cycle."
+          "rationale": "Midcap Growth Engine: Exposure to emerging market leaders capturing India capex cycle.",
+          "thesis": "Exposure to emerging market leaders capturing India's capex and manufacturing renaissance. High-ROIC mid-tier companies compounding faster than the broader market.",
+          "house": "Motilal Oswal AMC. Benchmark: Nifty Midcap 150 Index TRI.",
+          "people": "Swapnil Mayekar (Index Lead Manager).",
+          "framework": [
+            "Full replication of Nifty Midcap 150 Index.",
+            "Semi-annual reconstitution capturing fastest scaling emerging market leaders.",
+            "Low expense ratio and tight tracking error."
+          ],
+          "evidence_snapshot": {
+            "style": "Mid Growth",
+            "pe": 26.5,
+            "pb": 4.1,
+            "turnover_pct": 18
+          },
+          "reference_id": "CORE_MIDCAP"
         },
         {
           "ticker": "AMFI_119727",
@@ -105,7 +186,30 @@
           "open_ended": true,
           "first_nav": "2013-01-02",
           "liquidity": "liquid",
-          "rationale": "High-Conviction Core: High-concentration portfolio focused on top structural secular themes."
+          "rationale": "High-Conviction Core: High-concentration portfolio focused on top structural secular themes.",
+          "thesis": "Give a high-conviction manager room to own a small set of businesses with strong economics. The maximum-30-stock mandate makes research and position selection meaningful. Case rests on quality, capable management, and attractive purchase price.",
+          "house": "SBI Funds Management incorporated 1992 (SBI-Amundi JV). Inception: 17 September 2004, evolved from SBI Emerging Businesses into SBI Focused Fund.",
+          "people": "R. Srinivasan has managed the fund since May 2009 (17+ years lead manager, CIO-Equity, >33 years experience). Pradeep Kesavan co-managing since Dec 2023.",
+          "framework": [
+            "Select bottom-up across market caps and sectors, with no more than 30 stocks driven by conviction rather than benchmark weight.",
+            "Test moats, return on capital, scalability, cash conversion, pricing power, low capital intensity, and longevity.",
+            "Forensic and governance filters precede valuation; require a margin of safety in price and business stability."
+          ],
+          "evidence_snapshot": {
+            "style": "Large Blend",
+            "pe": 21.14,
+            "pb": 2.62,
+            "long_term_earnings_growth_pct": 12.92,
+            "historical_earnings_growth_pct": 17.07,
+            "sales_growth_pct": 11.18,
+            "cash_flow_growth_pct": 24.16,
+            "turnover_pct": 31,
+            "alpha": 5.46,
+            "beta": 0.82,
+            "sharpe": 0.61,
+            "std_dev_pct": 14.23
+          },
+          "reference_id": "A03"
         },
         {
           "ticker": "AMFI_151895",
@@ -120,7 +224,30 @@
           "open_ended": true,
           "first_nav": "2023-08-16",
           "liquidity": "watch",
-          "rationale": "Megatrend Flexicap: Multi-cap exposure focused on digital adoption, demographics, and manufacturing."
+          "rationale": "Megatrend Flexicap: Multi-cap exposure focused on digital adoption, demographics, and manufacturing.",
+          "thesis": "Identify durable changes in profit pools and businesses with competitive advantages to benefit. Thematic thinking combined with business-model, management, and valuation checks, turning structural-growth ideas into company-level cases.",
+          "house": "Bajaj Finserv received MF registration March 2023, launched June 2023. Scheme began 14 August 2023; benchmark BSE 500 TRI.",
+          "people": "Nimesh Chandan (CIO, equity since inception; ex-Canara Robeco), Sorbh Gupta (equity since inception; ex-Quantum), Siddharth Chaudhary (debt since inception; ex-Sundaram).",
+          "framework": [
+            "TRENDs identifies structural shifts in profit pools across manufacturing, digitization, and demographics.",
+            "INQUBE combines information, quantitative, and behavioral edges to neutralize biases.",
+            "Flexible opportunity-led allocation across market capitalizations."
+          ],
+          "evidence_snapshot": {
+            "pe": 28.14,
+            "pb": 2.07,
+            "p_cf": 37.27,
+            "long_term_earnings_growth_pct": 13.35,
+            "historical_earnings_growth_pct": 13.56,
+            "sales_growth_pct": 9.0,
+            "cash_flow_growth_pct": 9.2,
+            "turnover_pct": 132,
+            "alpha": 6.17,
+            "beta": 0.95,
+            "sharpe": 0.63,
+            "std_dev_pct": 15.64
+          },
+          "reference_id": "A05"
         },
         {
           "ticker": "AMFI_154043",
@@ -135,7 +262,27 @@
           "open_ended": true,
           "first_nav": "2025-12-30",
           "liquidity": "thin",
-          "rationale": "Alpha Flexicap: Bottom-up fundamental stock selection. Cash until first NAV; young AMC, modest AUM."
+          "rationale": "Alpha Flexicap: Bottom-up fundamental stock selection. Cash until first NAV; young AMC, modest AUM.",
+          "thesis": "Structured management, earnings, and valuation framework seeks companies whose business outcomes can improve materially. Flexi-cap freedom allows searching across company sizes rather than depending on one market-cap segment.",
+          "house": "Sunil Singhania founded Abakkus in 2018 (former Reliance Mutual Fund CIO). Mutual fund operations approved 2025; allotted 29 Dec 2025.",
+          "people": "Sanjay Doshi has managed equity since inception (Head of Investments & Research; prior Reliance/Nippon India, Macquarie, JP Morgan). Abhishek K S handles fixed income.",
+          "framework": [
+            "MEETS tests Management, Earnings, Events/Trends, Timing, and Structural opportunity.",
+            "Rigorous financial modelling and portfolio construction with liquidity and position reviews.",
+            "Research targets businesses capable of doubling profits in 4 years or less (~19% CAGR)."
+          ],
+          "evidence_snapshot": {
+            "style": "Large Growth",
+            "pb": 2.01,
+            "historical_earnings_growth_pct": 14.2,
+            "sales_growth_pct": 7.19,
+            "cash_flow_growth_pct": 13.5,
+            "large_cap_pct": 46.37,
+            "mid_cap_pct": 18.83,
+            "small_cap_pct": 28.66,
+            "cash_pct": 6.14
+          },
+          "reference_id": "A04"
         },
         {
           "ticker": "AMFI_130503",
@@ -150,7 +297,30 @@
           "open_ended": true,
           "first_nav": "2014-06-30",
           "liquidity": "liquid",
-          "rationale": "Small Cap Anchor: Institutional small-cap leader with deep research coverage across industrials."
+          "rationale": "Small Cap Anchor: Institutional small-cap leader with deep research coverage across industrials.",
+          "thesis": "Own understandable small companies with sound finances at sensible prices, then give the business time to develop. Patient bottom-up research and valuation discipline distinguish the approach from a simple bet on the small-cap segment.",
+          "house": "HDFC AMC incorporated Dec 1999. Fund inception 3 April 2008; benchmark BSE 250 SmallCap TRI.",
+          "people": "Chirag Setalvad lead equity manager since 28 June 2014 (12+ years continuous tenure as lead manager). Bhagyesh Kagalkar and Gopal Agrawal support specialist sleeves.",
+          "framework": [
+            "Test financial strength, sustainable ROE, economic moat, and management quality; valuation via P/E, P/B, EV/EBITDA.",
+            "Examine competitors and historical governance; challenge thesis before sizing.",
+            "Over half of portfolio held continuously for over 5 years; turnover is an industry-low 8%."
+          ],
+          "evidence_snapshot": {
+            "style": "Mid Blend",
+            "pe": 19.16,
+            "pb": 1.03,
+            "long_term_earnings_growth_pct": 13.71,
+            "historical_earnings_growth_pct": 11.88,
+            "sales_growth_pct": 10.05,
+            "cash_flow_growth_pct": 18.49,
+            "turnover_pct": 8,
+            "alpha": -2.32,
+            "beta": 0.78,
+            "sharpe": 0.28,
+            "std_dev_pct": 17.61
+          },
+          "reference_id": "A07"
         },
         {
           "ticker": "AMFI_153679",
@@ -165,7 +335,23 @@
           "open_ended": true,
           "first_nav": "2025-07-18",
           "liquidity": "thin",
-          "rationale": "Tactical Sector Tilt: Private banking franchises. Young index fund; cash until first NAV."
+          "rationale": "Tactical Sector Tilt: Private banking franchises. Young index fund; cash until first NAV.",
+          "thesis": "Own a rules-based basket of private banks whose businesses benefit from credit demand, CASA deposit franchises, and disciplined underwriting. Sector alpha without active manager stock-picking drag.",
+          "house": "ICICI Prudential AMC. Scheme launched July 2025; tracks Nifty Private Bank TRI.",
+          "people": "Nishit Patel & Ashwini Shinde (launch SID); Venus Ahuja (Nov 2025). Replication and tracking mandate.",
+          "framework": [
+            "Select 10 private banks primarily from Nifty 500 using free float and trading eligibility.",
+            "Weights capped at 23% per company and 62% for top 3 at semi-annual rebalance.",
+            "95-100% in index equities, 0-5% in money market instruments."
+          ],
+          "evidence_snapshot": {
+            "index_pe": 16.49,
+            "index_pb": 1.91,
+            "historical_avg_index_pb": 2.51,
+            "pe_percentile": "28th historical percentile",
+            "projected_eps_growth_fy28": "~18% CAGR (Macquarie banking model)"
+          },
+          "reference_id": "A10"
         },
         {
           "ticker": "AMFI_119212",
@@ -180,7 +366,30 @@
           "open_ended": true,
           "first_nav": "2013-01-02",
           "liquidity": "liquid",
-          "rationale": "Niche Innovators: Small-cap exposure focused on structural growth niches with pricing power."
+          "rationale": "Niche Innovators: Small-cap exposure focused on structural growth niches with pricing power.",
+          "thesis": "Find scalable niche businesses with durable economics and capable management. Explicit attention to ROE, earnings quality, and incremental capital allocation is supported by long manager continuity and disciplined liquidity management.",
+          "house": "DSP began as Merrill Lynch JV in 1996, later DSP BlackRock, returned to DSP ownership in 2018. Fund launched June 2007 as DSP Microcap, became DSP Small Cap in 2018.",
+          "people": "Vinit Sambre has managed the scheme since June 2010 (16 years unbroken continuity on this fund; 28 years work experience).",
+          "framework": [
+            "Select bottom-up for large addressable opportunity, sustainable moats, and sound capital allocation.",
+            "Strict forensic checks: avoid accounting red flags, excessive leverage, or promoter pledging.",
+            "Screens: ROE > 16%, earnings consistency, positive free cash flow yield, net debt/EBITDA < 3.0x."
+          ],
+          "evidence_snapshot": {
+            "style": "Mid Growth",
+            "pe": 26.39,
+            "pb": 5.35,
+            "long_term_earnings_growth_pct": 16.7,
+            "historical_earnings_growth_pct": 6.72,
+            "sales_growth_pct": 11.28,
+            "cash_flow_growth_pct": 0.8,
+            "turnover_pct": 24,
+            "alpha": 3.72,
+            "beta": 0.93,
+            "sharpe": 0.58,
+            "std_dev_pct": 21.33
+          },
+          "reference_id": "A08"
         },
         {
           "ticker": "AMFI_147946",
@@ -195,7 +404,30 @@
           "open_ended": true,
           "first_nav": "2020-02-26",
           "liquidity": "liquid",
-          "rationale": "High-Beta Expansion: Early-stage small-caps capitalizing on domestic economic expansion."
+          "rationale": "High-Beta Expansion: Early-stage small-caps capitalizing on domestic economic expansion.",
+          "thesis": "Seek growing small businesses without paying indiscriminately for the small-cap label. Growth at a reasonable price (GARP), wide research universe, and low stock concentration provide the rationale, with cash flow and capital efficiency central to selection.",
+          "house": "Formerly IDFC AMC. Ownership transition completed 2022, Bandhan identity introduced 2023. Backed by extensive small-cap research coverage.",
+          "people": "Manish Gunwani managed since 28 January 2023 (>30 years equity experience, former CIO at Reliance MF). Kirthi Jain co-managing since June 2023.",
+          "framework": [
+            "GARP combines quality, medium-term growth visibility, and reasonable valuation.",
+            "Seek market-share gainers with room to scale, healthy profitability, and low leverage.",
+            "500-plus-stock universe with high diversification (~250+ holdings, 17.87% top 10)."
+          ],
+          "evidence_snapshot": {
+            "style": "Mid Blend",
+            "pe": 15.18,
+            "pb": 1.32,
+            "long_term_earnings_growth_pct": 11.22,
+            "historical_earnings_growth_pct": 12.04,
+            "sales_growth_pct": 10.57,
+            "cash_flow_growth_pct": 5.0,
+            "turnover_pct": 23,
+            "alpha": 8.77,
+            "beta": 0.91,
+            "sharpe": 0.84,
+            "std_dev_pct": 20.51
+          },
+          "reference_id": "A06"
         },
         {
           "ticker": "AMFI_119788",
@@ -210,7 +442,21 @@
           "open_ended": true,
           "first_nav": "2013-01-02",
           "liquidity": "liquid",
-          "rationale": "Macro Hedge: Sovereign-backed physical gold proxy for geopolitical and inflation risk protection."
+          "rationale": "Macro Hedge: Sovereign-backed physical gold proxy for geopolitical and inflation risk protection.",
+          "thesis": "Add an economic exposure uncorrelated with Indian corporate earnings. Gold responds to monetary uncertainty, currencies, and global investment demand, providing an essential risk diversifier.",
+          "house": "SBI Mutual Fund dates to 1987 (SBI-Amundi JV). Fund started 12 September 2011; Direct Plan 1 January 2013. FoF investing via SBI Gold ETF.",
+          "people": "Viral Chhadva has managed the FoF and underlying ETF since 1 March 2026 (confirmed by AMFI; >19 years experience).",
+          "framework": [
+            "Ownership chain: Investor -> SBI Gold Fund (FoF) -> SBI Gold ETF -> physical gold bullion.",
+            "Daily NAV liquidity without exchange execution slippage or physical storage cost.",
+            "Underlying ETF holds 98.19% gold, representing ₹23,780.81 crore AUM (June 2026)."
+          ],
+          "evidence_snapshot": {
+            "sharpe_3y": 1.38,
+            "std_dev_3y_pct": 18.91,
+            "turnover_pct": 5
+          },
+          "reference_id": "A12"
         },
         {
           "ticker": "AMFI_154548",
@@ -225,7 +471,23 @@
           "open_ended": true,
           "first_nav": "2026-08-28",
           "liquidity": "thin",
-          "rationale": "Real Estate Yield: Commercial office/retail rent compounding. Young index fund, thin AUM; kept in the book."
+          "rationale": "Real Estate Yield: Commercial office/retail rent compounding. Young index fund, thin AUM; kept in the book.",
+          "thesis": "Combine rental-property cash flows with listed developers in one fund. Accessible rules-based property exposure, with REIT distributions retained and compounded inside Growth-plan NAV rather than paid out.",
+          "house": "Edelweiss AMC. Scheme launched August 2026; tracks Nifty REITs & Realty TRI.",
+          "people": "Bharat Lahoti (19 yrs experience, AMC since Sept 2015) & Manasi Jalgaonkar (AMC since April 2022).",
+          "framework": [
+            "Passively replicate Nifty REITs & Realty TRI (95-100%); exclude most volatile stock decile.",
+            "Free-float weights use a 15% security cap and 32% same-group cap.",
+            "Minimum 60% REIT rule at quarterly reviews."
+          ],
+          "evidence_snapshot": {
+            "base_expense_ratio_pct": 0.25,
+            "index_security_count": 15,
+            "per_security_cap_pct": 15.0,
+            "same_group_cap_pct": 32.0,
+            "office_absorption_yoy_pct": 8.0
+          },
+          "reference_id": "A11"
         },
         {
           "name": "Cash & Liquid Reserve",
@@ -239,7 +501,28 @@
           "open_ended": true,
           "first_nav": null,
           "liquidity": "liquid",
-          "rationale": "Includes the 2% unlisted InvIT sleeve, held as overnight / T-Bills until a listed vehicle exists. Risk-free yield (~6.5% p.a.)."
+          "rationale": "Includes the 2% unlisted InvIT sleeve, held as overnight / T-Bills until a listed vehicle exists. Risk-free yield (~6.5% p.a.).",
+          "thesis": "Tactical dry powder and liquidity buffer. Includes the 2% allocation to Raajmarg Infra Investment Trust (listed March 2026, Q1 FY27 revenue ₹232.4 Cr, ₹2.40/unit distribution), held in liquid T-Bills/overnight instruments pending automated depository execution.",
+          "invit_due_diligence": {
+            "full_role": "Listed road-infrastructure income",
+            "thesis": "Direct cash-flow rights from operating national highway toll roads rather than greenfield construction. Identifiable operating assets, concession framework, and statutory distribution of at least 90% of Net Distributable Cash Flow (NDCF).",
+            "house": "Sponsored by NHAI. Established Nov 2025; listed on NSE/BSE March 2026. Investment Manager: Raajmarg Infra Investment Managers; Project Manager: NHAI Operations; Trustee: IDBI Trusteeship Services.",
+            "people": "Giridhar Aramane (Chairman), N.R.V.V.M.K. Rajendra Kumar (MD/CEO), Mridul Dubey (CFO), Alok Kumar (Senior Technical Officer).",
+            "framework": [
+              "Initial portfolio has toll rights on 5 roads totalling 260.198 km, concession ending 31 March 2041.",
+              "At least 90% of net distributable cash flow goes to unitholders.",
+              "Toll-reset formula: 3% fixed + 40% of WPI change, with competing-road protections."
+            ],
+            "snapshot": {
+              "q1_fy27_revenue_cr": 232.4,
+              "ebitda_margin_pct": 90.46,
+              "trust_ndcf_cr": 144.0,
+              "june_quarter_distribution_per_unit": 2.4,
+              "nav_per_unit_june_2026": 109.79,
+              "listing_date": "March 2026"
+            },
+            "ref_id": "A13"
+          }
         }
       ]
     },
@@ -538,7 +821,29 @@
           "role": "Core Pillar",
           "weight_pct": 12.0,
           "amfi_code": 122639,
-          "rationale": "Core Anchor: Large-cap and international quality compounders with disciplined value bias."
+          "rationale": "Core Anchor: Large-cap and international quality compounders with disciplined value bias.",
+          "thesis": "Own cash-generating businesses at prices that leave room for error. Long-serving managers, business-quality filters, and valuation discipline support patient ownership. Flexibility across company sizes, some overseas exposure, and deployable liquidity provide several ways to find value.",
+          "house": "PPFAS advisory roots date to 1992; mutual-fund business began in May 2013. Adheres to the 'Law of the Farm' philosophy favoring simple products and patient ownership. Benchmark: Nifty 500 TRI.",
+          "people": "Rajeev Thakkar (Lead Manager) and Raunak Onkar (Overseas Manager) managing continuously since 24 May 2013 (13+ years). Rukun Tarachandani joined May 2022; Raj Mehta joined Sept 2025.",
+          "framework": [
+            "Research industries, competitors, and management conduct before valuation; seek cash generation, manageable debt, and minority shareholder fairness.",
+            "Compare valuation with peers, history, and estimated values; combine opportunistic sizing with sector/geographic diversification.",
+            "Maintain liquidity and optionality for market dislocations."
+          ],
+          "evidence_snapshot": {
+            "pe": 16.36,
+            "pb": 2.28,
+            "p_cf": 11.7,
+            "long_term_earnings_growth_pct": 11.75,
+            "historical_earnings_growth_pct": 6.62,
+            "sales_growth_pct": 9.32,
+            "cash_flow_growth_pct": 7.27,
+            "alpha": 3.62,
+            "beta": 0.59,
+            "sharpe": 0.59,
+            "std_dev_pct": 10.09
+          },
+          "reference_id": "A01"
         },
         {
           "name": "Edelweiss Nifty500 Multicap MomQual 50 Index",
@@ -547,7 +852,28 @@
           "role": "Core Quant",
           "weight_pct": 12.0,
           "amfi_code": 152985,
-          "rationale": "Quant Factor Engine: Rule-based momentum and high ROE quality factor overlay across multi-caps."
+          "rationale": "Quant Factor Engine: Rule-based momentum and high ROE quality factor overlay across multi-caps.",
+          "thesis": "Combine market leadership with balance-sheet and earnings-quality filters. Transparent rules provide exposure across company sizes (10 large, 15 mid, 25 small) while removing discretionary calls.",
+          "house": "Edelweiss AMC incorporated 2007; scheme launched 31 October 2024. Premier smart-beta factor franchise.",
+          "people": "Bharat Lahoti & Bhavesh Jain managed since launch (October 2024); Manasi Jalgaonkar joined April 2026. Passive replication and minimal tracking error.",
+          "framework": [
+            "Select 50 Nifty 500 companies: 10 large caps, 15 mid caps, and 25 small caps.",
+            "Momentum uses 6M and 12M vol-adjusted returns; Quality uses ROE, Debt/Equity, and 5-yr EPS consistency.",
+            "Weight by composite factor score and free float; 5% stock cap, semi-annual rebalance."
+          ],
+          "evidence_snapshot": {
+            "style": "Large Growth",
+            "pe": 25.64,
+            "pb": 5.55,
+            "long_term_earnings_growth_pct": 11.89,
+            "historical_earnings_growth_pct": 17.17,
+            "sales_growth_pct": 11.63,
+            "cash_flow_growth_pct": 11.58,
+            "turnover_pct": 107,
+            "amc_std_dev_1y_pct": 22.07,
+            "amc_beta_1y": 1.0
+          },
+          "reference_id": "A09"
         },
         {
           "name": "ICICI Prudential Dividend Yield Fund",
@@ -556,7 +882,30 @@
           "role": "Core Defensive",
           "weight_pct": 10.0,
           "amfi_code": 129312,
-          "rationale": "Defensive Compounding: Free cash flow generative market leaders providing downside cushion."
+          "rationale": "Defensive Compounding: Free cash flow generative market leaders providing downside cushion.",
+          "thesis": "A dividend-yield universe brings cash generation and shareholder rewards into stock selection. Business quality, growth, and valuation refine the opportunity set. Diversified active equity, not a mechanical basket of highest-yielding shares.",
+          "house": "ICICI Prudential AMC incorporated June 1993, sponsored by ICICI Bank and Prudential plc. Common institutional research platform.",
+          "people": "Mittul Kalawadia has managed the scheme since January 2018 (20 years industry experience, at AMC since Jan 2006). Sharmila D'Silva handles overseas investments.",
+          "framework": [
+            "Start with dividend-yielding companies, then assess fundamentals, management, industry trends, and consistency of shareholder rewards.",
+            "Rank yield alongside sustainability and growth; moderate-yield businesses with stronger prospects preferred to unsustainable high payouts.",
+            "Active rotation across sectors and market caps as prices fluctuate."
+          ],
+          "evidence_snapshot": {
+            "style": "Large Blend",
+            "pe": 17.62,
+            "pb": 1.91,
+            "long_term_earnings_growth_pct": 9.7,
+            "historical_earnings_growth_pct": 9.86,
+            "sales_growth_pct": 6.51,
+            "cash_flow_growth_pct": 10.77,
+            "turnover_pct": 26,
+            "alpha": 4.17,
+            "beta": 0.89,
+            "sharpe": 0.52,
+            "std_dev_pct": 14.6
+          },
+          "reference_id": "A02"
         },
         {
           "name": "Motilal Oswal Nifty Midcap 150 Index Fund",
@@ -565,7 +914,22 @@
           "role": "Core Growth",
           "weight_pct": 8.0,
           "amfi_code": 147622,
-          "rationale": "Midcap Growth Engine: Exposure to emerging market leaders capturing India's capex cycle."
+          "rationale": "Midcap Growth Engine: Exposure to emerging market leaders capturing India's capex cycle.",
+          "thesis": "Exposure to emerging market leaders capturing India's capex and manufacturing renaissance. High-ROIC mid-tier companies compounding faster than the broader market.",
+          "house": "Motilal Oswal AMC. Benchmark: Nifty Midcap 150 Index TRI.",
+          "people": "Swapnil Mayekar (Index Lead Manager).",
+          "framework": [
+            "Full replication of Nifty Midcap 150 Index.",
+            "Semi-annual reconstitution capturing fastest scaling emerging market leaders.",
+            "Low expense ratio and tight tracking error."
+          ],
+          "evidence_snapshot": {
+            "style": "Mid Growth",
+            "pe": 26.5,
+            "pb": 4.1,
+            "turnover_pct": 18
+          },
+          "reference_id": "CORE_MIDCAP"
         },
         {
           "name": "SBI Focused Fund",
@@ -574,7 +938,30 @@
           "role": "Core Conviction",
           "weight_pct": 6.0,
           "amfi_code": 119727,
-          "rationale": "High-Conviction Core: High-concentration portfolio focused on top structural secular themes."
+          "rationale": "High-Conviction Core: High-concentration portfolio focused on top structural secular themes.",
+          "thesis": "Give a high-conviction manager room to own a small set of businesses with strong economics. The maximum-30-stock mandate makes research and position selection meaningful. Case rests on quality, capable management, and attractive purchase price.",
+          "house": "SBI Funds Management incorporated 1992 (SBI-Amundi JV). Inception: 17 September 2004, evolved from SBI Emerging Businesses into SBI Focused Fund.",
+          "people": "R. Srinivasan has managed the fund since May 2009 (17+ years lead manager, CIO-Equity, >33 years experience). Pradeep Kesavan co-managing since Dec 2023.",
+          "framework": [
+            "Select bottom-up across market caps and sectors, with no more than 30 stocks driven by conviction rather than benchmark weight.",
+            "Test moats, return on capital, scalability, cash conversion, pricing power, low capital intensity, and longevity.",
+            "Forensic and governance filters precede valuation; require a margin of safety in price and business stability."
+          ],
+          "evidence_snapshot": {
+            "style": "Large Blend",
+            "pe": 21.14,
+            "pb": 2.62,
+            "long_term_earnings_growth_pct": 12.92,
+            "historical_earnings_growth_pct": 17.07,
+            "sales_growth_pct": 11.18,
+            "cash_flow_growth_pct": 24.16,
+            "turnover_pct": 31,
+            "alpha": 5.46,
+            "beta": 0.82,
+            "sharpe": 0.61,
+            "std_dev_pct": 14.23
+          },
+          "reference_id": "A03"
         },
         {
           "name": "Bajaj Finserv Flexi Cap Fund",
@@ -583,7 +970,30 @@
           "role": "Core Growth",
           "weight_pct": 6.0,
           "amfi_code": 151895,
-          "rationale": "Megatrend Flexicap: Multi-cap exposure focused on digital adoption, demographics, and manufacturing."
+          "rationale": "Megatrend Flexicap: Multi-cap exposure focused on digital adoption, demographics, and manufacturing.",
+          "thesis": "Identify durable changes in profit pools and businesses with competitive advantages to benefit. Thematic thinking combined with business-model, management, and valuation checks, turning structural-growth ideas into company-level cases.",
+          "house": "Bajaj Finserv received MF registration March 2023, launched June 2023. Scheme began 14 August 2023; benchmark BSE 500 TRI.",
+          "people": "Nimesh Chandan (CIO, equity since inception; ex-Canara Robeco), Sorbh Gupta (equity since inception; ex-Quantum), Siddharth Chaudhary (debt since inception; ex-Sundaram).",
+          "framework": [
+            "TRENDs identifies structural shifts in profit pools across manufacturing, digitization, and demographics.",
+            "INQUBE combines information, quantitative, and behavioral edges to neutralize biases.",
+            "Flexible opportunity-led allocation across market capitalizations."
+          ],
+          "evidence_snapshot": {
+            "pe": 28.14,
+            "pb": 2.07,
+            "p_cf": 37.27,
+            "long_term_earnings_growth_pct": 13.35,
+            "historical_earnings_growth_pct": 13.56,
+            "sales_growth_pct": 9.0,
+            "cash_flow_growth_pct": 9.2,
+            "turnover_pct": 132,
+            "alpha": 6.17,
+            "beta": 0.95,
+            "sharpe": 0.63,
+            "std_dev_pct": 15.64
+          },
+          "reference_id": "A05"
         },
         {
           "name": "Abakkus Flexi Cap Fund",
@@ -592,7 +1002,27 @@
           "role": "Core Alpha",
           "weight_pct": 4.0,
           "amfi_code": 154043,
-          "rationale": "Alpha Flexicap: Bottom-up fundamental stock selection with disciplined valuation thresholds."
+          "rationale": "Alpha Flexicap: Bottom-up fundamental stock selection with disciplined valuation thresholds.",
+          "thesis": "Structured management, earnings, and valuation framework seeks companies whose business outcomes can improve materially. Flexi-cap freedom allows searching across company sizes rather than depending on one market-cap segment.",
+          "house": "Sunil Singhania founded Abakkus in 2018 (former Reliance Mutual Fund CIO). Mutual fund operations approved 2025; allotted 29 Dec 2025.",
+          "people": "Sanjay Doshi has managed equity since inception (Head of Investments & Research; prior Reliance/Nippon India, Macquarie, JP Morgan). Abhishek K S handles fixed income.",
+          "framework": [
+            "MEETS tests Management, Earnings, Events/Trends, Timing, and Structural opportunity.",
+            "Rigorous financial modelling and portfolio construction with liquidity and position reviews.",
+            "Research targets businesses capable of doubling profits in 4 years or less (~19% CAGR)."
+          ],
+          "evidence_snapshot": {
+            "style": "Large Growth",
+            "pb": 2.01,
+            "historical_earnings_growth_pct": 14.2,
+            "sales_growth_pct": 7.19,
+            "cash_flow_growth_pct": 13.5,
+            "large_cap_pct": 46.37,
+            "mid_cap_pct": 18.83,
+            "small_cap_pct": 28.66,
+            "cash_pct": 6.14
+          },
+          "reference_id": "A04"
         },
         {
           "name": "HDFC Small Cap Fund",
@@ -601,7 +1031,30 @@
           "role": "Satellite Alpha",
           "weight_pct": 6.0,
           "amfi_code": 130503,
-          "rationale": "Small Cap Anchor: Institutional small-cap leader with deep research coverage across industrials."
+          "rationale": "Small Cap Anchor: Institutional small-cap leader with deep research coverage across industrials.",
+          "thesis": "Own understandable small companies with sound finances at sensible prices, then give the business time to develop. Patient bottom-up research and valuation discipline distinguish the approach from a simple bet on the small-cap segment.",
+          "house": "HDFC AMC incorporated Dec 1999. Fund inception 3 April 2008; benchmark BSE 250 SmallCap TRI.",
+          "people": "Chirag Setalvad lead equity manager since 28 June 2014 (12+ years continuous tenure as lead manager). Bhagyesh Kagalkar and Gopal Agrawal support specialist sleeves.",
+          "framework": [
+            "Test financial strength, sustainable ROE, economic moat, and management quality; valuation via P/E, P/B, EV/EBITDA.",
+            "Examine competitors and historical governance; challenge thesis before sizing.",
+            "Over half of portfolio held continuously for over 5 years; turnover is an industry-low 8%."
+          ],
+          "evidence_snapshot": {
+            "style": "Mid Blend",
+            "pe": 19.16,
+            "pb": 1.03,
+            "long_term_earnings_growth_pct": 13.71,
+            "historical_earnings_growth_pct": 11.88,
+            "sales_growth_pct": 10.05,
+            "cash_flow_growth_pct": 18.49,
+            "turnover_pct": 8,
+            "alpha": -2.32,
+            "beta": 0.78,
+            "sharpe": 0.28,
+            "std_dev_pct": 17.61
+          },
+          "reference_id": "A07"
         },
         {
           "name": "ICICI Prudential Nifty Private Bank Index Fund",
@@ -610,7 +1063,23 @@
           "role": "Tactical Satellite",
           "weight_pct": 6.0,
           "amfi_code": 153679,
-          "rationale": "Tactical Sector Tilt: High ROE private banking franchises at attractive cyclical risk-reward."
+          "rationale": "Tactical Sector Tilt: High ROE private banking franchises at attractive cyclical risk-reward.",
+          "thesis": "Own a rules-based basket of private banks whose businesses benefit from credit demand, CASA deposit franchises, and disciplined underwriting. Sector alpha without active manager stock-picking drag.",
+          "house": "ICICI Prudential AMC. Scheme launched July 2025; tracks Nifty Private Bank TRI.",
+          "people": "Nishit Patel & Ashwini Shinde (launch SID); Venus Ahuja (Nov 2025). Replication and tracking mandate.",
+          "framework": [
+            "Select 10 private banks primarily from Nifty 500 using free float and trading eligibility.",
+            "Weights capped at 23% per company and 62% for top 3 at semi-annual rebalance.",
+            "95-100% in index equities, 0-5% in money market instruments."
+          ],
+          "evidence_snapshot": {
+            "index_pe": 16.49,
+            "index_pb": 1.91,
+            "historical_avg_index_pb": 2.51,
+            "pe_percentile": "28th historical percentile",
+            "projected_eps_growth_fy28": "~18% CAGR (Macquarie banking model)"
+          },
+          "reference_id": "A10"
         },
         {
           "name": "DSP Small Cap Fund",
@@ -619,7 +1088,30 @@
           "role": "Satellite Alpha",
           "weight_pct": 4.0,
           "amfi_code": 119212,
-          "rationale": "Niche Innovators: Small-cap exposure focused on structural growth niches with pricing power."
+          "rationale": "Niche Innovators: Small-cap exposure focused on structural growth niches with pricing power.",
+          "thesis": "Find scalable niche businesses with durable economics and capable management. Explicit attention to ROE, earnings quality, and incremental capital allocation is supported by long manager continuity and disciplined liquidity management.",
+          "house": "DSP began as Merrill Lynch JV in 1996, later DSP BlackRock, returned to DSP ownership in 2018. Fund launched June 2007 as DSP Microcap, became DSP Small Cap in 2018.",
+          "people": "Vinit Sambre has managed the scheme since June 2010 (16 years unbroken continuity on this fund; 28 years work experience).",
+          "framework": [
+            "Select bottom-up for large addressable opportunity, sustainable moats, and sound capital allocation.",
+            "Strict forensic checks: avoid accounting red flags, excessive leverage, or promoter pledging.",
+            "Screens: ROE > 16%, earnings consistency, positive free cash flow yield, net debt/EBITDA < 3.0x."
+          ],
+          "evidence_snapshot": {
+            "style": "Mid Growth",
+            "pe": 26.39,
+            "pb": 5.35,
+            "long_term_earnings_growth_pct": 16.7,
+            "historical_earnings_growth_pct": 6.72,
+            "sales_growth_pct": 11.28,
+            "cash_flow_growth_pct": 0.8,
+            "turnover_pct": 24,
+            "alpha": 3.72,
+            "beta": 0.93,
+            "sharpe": 0.58,
+            "std_dev_pct": 21.33
+          },
+          "reference_id": "A08"
         },
         {
           "name": "Bandhan Small Cap Fund",
@@ -628,7 +1120,30 @@
           "role": "Satellite Alpha",
           "weight_pct": 4.0,
           "amfi_code": 147946,
-          "rationale": "High-Beta Expansion: Early-stage small-caps capitalizing on domestic economic expansion."
+          "rationale": "High-Beta Expansion: Early-stage small-caps capitalizing on domestic economic expansion.",
+          "thesis": "Seek growing small businesses without paying indiscriminately for the small-cap label. Growth at a reasonable price (GARP), wide research universe, and low stock concentration provide the rationale, with cash flow and capital efficiency central to selection.",
+          "house": "Formerly IDFC AMC. Ownership transition completed 2022, Bandhan identity introduced 2023. Backed by extensive small-cap research coverage.",
+          "people": "Manish Gunwani managed since 28 January 2023 (>30 years equity experience, former CIO at Reliance MF). Kirthi Jain co-managing since June 2023.",
+          "framework": [
+            "GARP combines quality, medium-term growth visibility, and reasonable valuation.",
+            "Seek market-share gainers with room to scale, healthy profitability, and low leverage.",
+            "500-plus-stock universe with high diversification (~250+ holdings, 17.87% top 10)."
+          ],
+          "evidence_snapshot": {
+            "style": "Mid Blend",
+            "pe": 15.18,
+            "pb": 1.32,
+            "long_term_earnings_growth_pct": 11.22,
+            "historical_earnings_growth_pct": 12.04,
+            "sales_growth_pct": 10.57,
+            "cash_flow_growth_pct": 5.0,
+            "turnover_pct": 23,
+            "alpha": 8.77,
+            "beta": 0.91,
+            "sharpe": 0.84,
+            "std_dev_pct": 20.51
+          },
+          "reference_id": "A06"
         },
         {
           "name": "SBI Gold Fund",
@@ -637,7 +1152,21 @@
           "role": "Real Asset Hedge",
           "weight_pct": 5.0,
           "amfi_code": 119788,
-          "rationale": "Macro Hedge: Sovereign-backed physical gold proxy for geopolitical and inflation risk protection."
+          "rationale": "Macro Hedge: Sovereign-backed physical gold proxy for geopolitical and inflation risk protection.",
+          "thesis": "Add an economic exposure uncorrelated with Indian corporate earnings. Gold responds to monetary uncertainty, currencies, and global investment demand, providing an essential risk diversifier.",
+          "house": "SBI Mutual Fund dates to 1987 (SBI-Amundi JV). Fund started 12 September 2011; Direct Plan 1 January 2013. FoF investing via SBI Gold ETF.",
+          "people": "Viral Chhadva has managed the FoF and underlying ETF since 1 March 2026 (confirmed by AMFI; >19 years experience).",
+          "framework": [
+            "Ownership chain: Investor -> SBI Gold Fund (FoF) -> SBI Gold ETF -> physical gold bullion.",
+            "Daily NAV liquidity without exchange execution slippage or physical storage cost.",
+            "Underlying ETF holds 98.19% gold, representing ₹23,780.81 crore AUM (June 2026)."
+          ],
+          "evidence_snapshot": {
+            "sharpe_3y": 1.38,
+            "std_dev_3y_pct": 18.91,
+            "turnover_pct": 5
+          },
+          "reference_id": "A12"
         },
         {
           "name": "Edelweiss Nifty REITs & Realty Index Fund",
@@ -646,16 +1175,50 @@
           "role": "Yield & Inflation Hedge",
           "weight_pct": 5.0,
           "amfi_code": 154548,
-          "rationale": "Real Estate Yield: Commercial grade office/retail rent compounding with inflation linkage."
+          "rationale": "Real Estate Yield: Commercial grade office/retail rent compounding with inflation linkage.",
+          "thesis": "Combine rental-property cash flows with listed developers in one fund. Accessible rules-based property exposure, with REIT distributions retained and compounded inside Growth-plan NAV rather than paid out.",
+          "house": "Edelweiss AMC. Scheme launched August 2026; tracks Nifty REITs & Realty TRI.",
+          "people": "Bharat Lahoti (19 yrs experience, AMC since Sept 2015) & Manasi Jalgaonkar (AMC since April 2022).",
+          "framework": [
+            "Passively replicate Nifty REITs & Realty TRI (95-100%); exclude most volatile stock decile.",
+            "Free-float weights use a 15% security cap and 32% same-group cap.",
+            "Minimum 60% REIT rule at quarterly reviews."
+          ],
+          "evidence_snapshot": {
+            "base_expense_ratio_pct": 0.25,
+            "index_security_count": 15,
+            "per_security_cap_pct": 15.0,
+            "same_group_cap_pct": 32.0,
+            "office_absorption_yoy_pct": 8.0
+          },
+          "reference_id": "A11"
         },
         {
           "name": "Raajmarg InvIT",
-          "plan": "Direct / Unlisted",
-          "category": "Infrastructure Trust",
+          "plan": "Listed InvIT (NSE/BSE)",
+          "category": "Infrastructure Investment Trust",
           "role": "Infrastructure Yield",
           "weight_pct": 2.0,
           "amfi_code": null,
-          "rationale": "Infrastructure Annuity: Highway toll road cash flow distribution (capped until public listing)."
+          "rationale": "Listed Road-Infrastructure Income: Operating toll road concession cash flows (260 km, concession to 2041) backed by NHAI. Q1 FY27 revenue ₹232.4 Cr, EBITDA margin 90.5%, June-quarter distribution ₹2.40/unit, NAV ₹109.79.",
+          "listed": true,
+          "thesis": "Direct cash-flow rights from operating national highway toll roads rather than greenfield construction. Identifiable operating assets, concession framework, and statutory distribution of at least 90% of Net Distributable Cash Flow (NDCF).",
+          "house": "Sponsored by NHAI. Established Nov 2025; listed on NSE/BSE March 2026. Investment Manager: Raajmarg Infra Investment Managers; Project Manager: NHAI Operations; Trustee: IDBI Trusteeship Services.",
+          "people": "Giridhar Aramane (Chairman), N.R.V.V.M.K. Rajendra Kumar (MD/CEO), Mridul Dubey (CFO), Alok Kumar (Senior Technical Officer).",
+          "framework": [
+            "Initial portfolio has toll rights on 5 roads totalling 260.198 km, concession ending 31 March 2041.",
+            "At least 90% of net distributable cash flow goes to unitholders.",
+            "Toll-reset formula: 3% fixed + 40% of WPI change, with competing-road protections."
+          ],
+          "evidence_snapshot": {
+            "q1_fy27_revenue_cr": 232.4,
+            "ebitda_margin_pct": 90.46,
+            "trust_ndcf_cr": 144.0,
+            "june_quarter_distribution_per_unit": 2.4,
+            "nav_per_unit_june_2026": 109.79,
+            "listing_date": "March 2026"
+          },
+          "reference_id": "A13"
         },
         {
           "name": "Cash & Liquid Reserve",

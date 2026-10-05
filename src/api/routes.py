@@ -655,3 +655,52 @@ def get_one_basket_backtest(basket: str, refresh: bool = Query(False)) -> dict[s
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=f"Unknown basket {key}") from exc
 
+
+@router.get("/portfolio/rationales")
+def get_portfolio_rationales() -> dict[str, Any]:
+    """
+    Statutory SEBI RA & RIA due-diligence rationales for model portfolio constituents.
+    Compiled from official AMFI factsheets, SIDs, and Q1 FY27 disclosures.
+    """
+    from pathlib import Path
+
+    published_path = Path("data/sample_portfolio_published.json")
+    if not published_path.exists():
+        raise HTTPException(status_code=503, detail="Published portfolio database unavailable.")
+    with open(published_path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    shield_holdings = data.get("baskets", {}).get("SHIELD", {}).get("holdings", [])
+    mf_holdings = data.get("baskets", {}).get("MUTUAL_FUND_BASKET", {}).get("holdings", [])
+
+    items = []
+    seen = set()
+    for h in shield_holdings + mf_holdings:
+        key = str(h.get("amfi_code") or h.get("name"))
+        if key in seen or key in {"None", ""}:
+            continue
+        seen.add(key)
+        items.append(h)
+
+    return {
+        "as_of": "2026-10-05",
+        "regulatory_framework": "SEBI (Research Analyst) Regulations, 2014 & SEBI (Investment Advisers) Regulations, 2013",
+        "total_instruments": len(items),
+        "rationales": items,
+    }
+
+
+@router.get("/portfolio/rationales/{instrument_id}")
+def get_portfolio_rationale_by_id(instrument_id: str) -> dict[str, Any]:
+    """Look up due diligence rationale by AMFI scheme code or instrument name."""
+    catalog = get_portfolio_rationales()
+    target = instrument_id.strip().lower()
+    for item in catalog["rationales"]:
+        code = str(item.get("amfi_code") or "").lower()
+        name = str(item.get("name") or "").lower()
+        ticker = str(item.get("ticker") or "").lower()
+        if target in {code, name, ticker} or target in name:
+            return item
+    raise HTTPException(status_code=404, detail=f"Rationale for instrument '{instrument_id}' not found.")
+
+
