@@ -267,7 +267,7 @@
   .legend span{display:flex;align-items:center;gap:7px}
   .pcard-legend{flex-wrap:wrap;gap:8px 12px;font-size:10.5px;margin:0 0 8px}
   .sw{width:10px;height:10px;border-radius:3px;flex-shrink:0}
-  .chart{position:relative;cursor:crosshair;outline:none}
+  .chart{position:relative;cursor:crosshair;outline:none;touch-action:none;-webkit-user-select:none;user-select:none}
   .chart:focus{box-shadow:inset 0 0 0 1px var(--gold)}
   .pcard .chart svg{display:block;height:188px}
   .chart-tooltip{position:absolute;pointer-events:none;z-index:6;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px;box-shadow:var(--shadow-card);min-width:168px;opacity:0;transform:translate(-12px,8px) scale(.97);transform-origin:top left;transition:opacity 125ms var(--ease-out),transform 125ms var(--ease-out)}
@@ -3391,7 +3391,7 @@
       <div class="legend pcard-legend" id="bd-leg-lines">
         <span><i class="sw" style="background:#108A56"></i><span id="bd-leg-name">CORE</span></span>
       </div>
-      <div class="chart" id="chart-drawer" tabindex="0" aria-label="Basket backtest. Hover or use arrow keys.">
+      <div class="chart" id="chart-drawer" tabindex="0" aria-label="Basket backtest. Drag with a finger, hover, or use arrow keys.">
         <svg viewBox="0 0 720 280" width="100%" height="252" id="svg-drawer">
           <g stroke="rgba(28,35,30,.07)" stroke-width="1">
             <line x1="48" y1="28" x2="704" y2="28"/>
@@ -4394,11 +4394,11 @@ function closeLogin() {
       tagline: 'Direct-plan core & satellite. Flexi-cap compounding with gold and cash.',
       philosophy: 'The preservation sleeve is a Direct-plan mutual-fund book: multi-manager flexi-cap core, small-cap satellite, gold, and a cash buffer. Built for the part of wealth that should compound without single-stock risk.',
       badge: 'shield',
-      cagr: '12.3%',
-      sharpe: '0.75',
-      maxDD: '–9.5%',
+      cagr: '15.4%',
+      sharpe: '0.84',
+      maxDD: '–14.4%',
       benchmark: 'Liquid / G-Sec + Popular MF average',
-      alpha: '+0.4%',
+      alpha: '+3.5%',
       rebalance: 'Annual / Trigger-Based',
       minimum: '₹1,00,000',
       fee: '₹49,999 / year',
@@ -4895,7 +4895,7 @@ function closeLogin() {
           return '<span><i class="sw" style="background:' + (row.color || LINE.n50) + '"></i>' + row.label + '</span>';
         }).join('') +
       '</div>' +
-      '<div class="chart" id="chart-' + slot + '" tabindex="0" aria-label="' + b.name + ' backtest. Hover or use arrow keys.">' +
+      '<div class="chart" id="chart-' + slot + '" tabindex="0" aria-label="' + b.name + ' backtest. Drag with a finger, hover, or use arrow keys.">' +
         '<svg viewBox="0 0 560 220" width="100%" height="188" id="svg-' + slot + '">' +
           '<g stroke="rgba(28,35,30,.07)" stroke-width="1">' +
             '<line x1="42" y1="24" x2="548" y2="24"/>' +
@@ -4950,7 +4950,7 @@ function closeLogin() {
       });
       grid.querySelectorAll('.pcard').forEach(function (card) {
         card.addEventListener('click', function (evt) {
-          if (evt.target.closest('.tf-stack, .tf-windows, .pcard-alloc, .pcard-go')) return;
+          if (evt.target.closest('.tf-stack, .tf-windows, .pcard-alloc, .pcard-go, .chart')) return;
           openBasketDrawer(card.getAttribute('data-basket'));
         });
       });
@@ -4973,7 +4973,7 @@ function closeLogin() {
     });
     grid.querySelectorAll('.pcard').forEach(function (card) {
       card.addEventListener('click', function (evt) {
-        if (evt.target.closest('.tf-stack, .tf-windows, .pcard-alloc, .pcard-go')) return;
+        if (evt.target.closest('.tf-stack, .tf-windows, .pcard-alloc, .pcard-go, .chart')) return;
         const bKey = card.getAttribute('data-basket');
         openBasketDrawer(bKey);
       });
@@ -5108,8 +5108,10 @@ function closeLogin() {
       const emSharpe = document.getElementById('em-sharpe-' + key);
       const emDd = document.getElementById('em-dd-' + key);
       const emAlpha = document.getElementById('em-alpha-' + key);
-      if (emCagr) emCagr.textContent = fmtPct(w.basket.cagr_pct);
-      if (emLabel) emLabel.textContent = winKey + ' CAGR';
+      const period = w.return_kind === 'period';
+      const shown = w.headline_return_pct != null ? w.headline_return_pct : w.basket.cagr_pct;
+      if (emCagr) emCagr.textContent = fmtPct(shown);
+      if (emLabel) emLabel.textContent = period ? (winKey + ' return') : (winKey + ' CAGR');
       if (emSharpe) emSharpe.textContent = fmtNum(w.basket.sharpe_ratio, 2);
       if (emDd) emDd.textContent = fmtPct(w.basket.max_drawdown_pct);
       if (emAlpha) emAlpha.textContent = fmtPct(primaryAlpha(key, w));
@@ -5161,29 +5163,81 @@ function closeLogin() {
     const vbW = (svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.width) || 560;
     const vbH = (svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.height) || 220;
     const left = (x / vbW) * box.width;
+    const coarse = chartState[key].pointer !== 'mouse';
     tip.style.left = Math.min(Math.max(left - 16, 6), box.width - 176) + 'px';
-    tip.style.top = Math.max(yOf(ser.a[i], scale) * (box.height / vbH) - 78, 6) + 'px';
+    tip.style.top = coarse ? '6px' : Math.max(yOf(ser.a[i], scale) * (box.height / vbH) - 78, 6) + 'px';
     tip.classList.add('visible');
   }
 
-  function indexFromMouse(key, evt) {
+  function clientXOf(evt) {
+    if (evt.touches && evt.touches.length) return evt.touches[0].clientX;
+    if (evt.changedTouches && evt.changedTouches.length) return evt.changedTouches[0].clientX;
+    return evt.clientX;
+  }
+
+  function indexFromPointer(key, evt) {
     const scale = chartState[key].scale;
     if (!scale) return 0;
     const svg = document.getElementById('svg-' + key);
     const box = svg.getBoundingClientRect();
     const vbW = (svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.width) || 560;
-    const x = (evt.clientX - box.left) * (vbW / box.width);
+    const x = (clientXOf(evt) - box.left) * (vbW / box.width);
     const t = (x - scale.x0) / (scale.x1 - scale.x0);
     return Math.round(Math.max(0, Math.min(1, t)) * (scale.n - 1));
   }
 
   function bindBasketChart(key) {
     const wrap = document.getElementById('chart-' + key);
-    if (!wrap) return;
+    if (!wrap || wrap.dataset.scrubBound === '1') return;
+    wrap.dataset.scrubBound = '1';
+    let dragging = false;
+    let pointerId = null;
+    function scrub(evt, show) {
+      if (!chartState[key]) chartState[key] = {};
+      chartState[key].pointer = evt.pointerType || (evt.touches ? 'touch' : 'mouse');
+      paintBasketHover(key, indexFromPointer(key, evt), show);
+    }
+    wrap.addEventListener('pointerdown', function (evt) {
+      if (evt.pointerType === 'mouse' && evt.button !== 0) return;
+      dragging = true;
+      pointerId = evt.pointerId;
+      wrap.setPointerCapture(evt.pointerId);
+      scrub(evt, true);
+      evt.preventDefault();
+      evt.stopPropagation();
+    });
+    wrap.addEventListener('pointermove', function (evt) {
+      if (pointerId != null && evt.pointerId !== pointerId) return;
+      if (evt.pointerType === 'mouse' && !dragging) {
+        scrub(evt, true);
+        return;
+      }
+      if (!dragging) return;
+      scrub(evt, true);
+      evt.preventDefault();
+    });
+    function endScrub(evt, keepTip) {
+      if (pointerId != null && evt.pointerId !== pointerId) return;
+      dragging = false;
+      pointerId = null;
+      try { wrap.releasePointerCapture(evt.pointerId); } catch (err) {}
+      if (!keepTip) {
+        const scale = chartState[key].scale;
+        if (scale) paintBasketHover(key, scale.n - 1, false);
+      }
+    }
+    wrap.addEventListener('pointerup', function (evt) {
+      endScrub(evt, evt.pointerType !== 'mouse');
+    });
+    wrap.addEventListener('pointercancel', function (evt) {
+      endScrub(evt, false);
+    });
     wrap.addEventListener('mousemove', function (evt) {
-      paintBasketHover(key, indexFromMouse(key, evt), true);
+      if (dragging) return;
+      scrub(evt, true);
     });
     wrap.addEventListener('mouseleave', function () {
+      if (dragging) return;
       const scale = chartState[key].scale;
       if (scale) paintBasketHover(key, scale.n - 1, false);
     });
@@ -5246,7 +5300,7 @@ function closeLogin() {
       }
       const src = engineBasket('core');
       if (note && src) {
-        note.innerHTML = '<b>PIT rebalance engine</b> · SHIELD vs Liquid/G-Sec and popular Direct-Growth funds · CORE vs Nifty 50 TRI and the same fund average · EDGE vs Nifty 50 TRI and Nifty 500 · 3M–9M are period returns · hover any chart or ← → · cutoff ' +
+        note.innerHTML = '<b>PIT rebalance engine</b> · SHIELD vs Liquid/G-Sec and popular Direct-Growth funds · CORE vs Nifty 50 TRI and the same fund average · EDGE vs Nifty 50 TRI and Nifty 500 · 3M–9M are period returns · drag or hover any chart, or ← → · cutoff ' +
           src.data_cutoff + '. Current-composition, not a live track record.';
       }
     } catch (err) {
@@ -5357,7 +5411,9 @@ function closeLogin() {
         wealthEl.textContent = fmtLakhs(ILLUSTRATION_LAKHS) + (grew ? ' grew to ' : ' became ') + fmtLakhs(end);
       }
       if (wealthSub) {
-        wealthSub.textContent = yearPhrase + ' · ' + fmtPct(w.basket.cagr_pct) + ' a year. Illustrated on ₹1 Crore. Current-composition backtest, not a live track record.';
+        const shown = w.headline_return_pct != null ? w.headline_return_pct : w.basket.cagr_pct;
+        const rate = w.return_kind === 'period' ? (fmtPct(shown) + ' in this window') : (fmtPct(shown) + ' a year');
+        wealthSub.textContent = yearPhrase + ' · ' + rate + '. Illustrated on ₹1 Crore. Current-composition backtest, not a live track record.';
       }
       const bk = benchKey(key);
       const bench = w[bk] || w.mf_peer || w.nifty500 || w.nifty50 || {};

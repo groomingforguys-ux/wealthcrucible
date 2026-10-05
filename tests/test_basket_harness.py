@@ -53,6 +53,31 @@ def test_static_weight_simulation_grows_and_applies_friction():
     assert result["metrics"].cagr_pct != 0.0
 
 
+def test_fill_unlisted_weight_keeps_sleeve_invested():
+    calendar = _calendar(30)
+    live = _trending_series(calendar, 100.0, 0.004)
+    late = {d: live[d] for d in calendar[18:]}
+    cashy = simulate_static_weights(
+        target_weights={"AMFI_1": 0.5, "AMFI_2": 0.5},
+        price_map={"AMFI_1": live, "AMFI_2": late},
+        calendar=calendar,
+        rebalance_interval_days=5,
+        mode="calendar",
+        fill_unlisted_weight=False,
+        initial_capital=1_000_000.0,
+    )
+    filled = simulate_static_weights(
+        target_weights={"AMFI_1": 0.5, "AMFI_2": 0.5},
+        price_map={"AMFI_1": live, "AMFI_2": late},
+        calendar=calendar,
+        rebalance_interval_days=5,
+        mode="calendar",
+        fill_unlisted_weight=True,
+        initial_capital=1_000_000.0,
+    )
+    assert filled["daily_nav"][10] > cashy["daily_nav"][10]
+
+
 def test_unlisted_name_stays_in_cash_until_price_appears():
     calendar = _calendar(40)
     listed = _trending_series(calendar, 1000.0, 0.001)

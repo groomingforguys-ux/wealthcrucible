@@ -332,6 +332,40 @@ def tilt_published_weights(
     return {t: w for t, w in proposed.items() if w > 1e-6}
 
 
+def _is_amfi(ticker: str) -> bool:
+    return ticker.upper().startswith("AMFI_")
+
+
+def _fill_live_weights(
+    live_listed: dict[str, float],
+    target_weights: dict[str, float],
+) -> dict[str, float]:
+    """Keep structural cash; put unpublished/pre-NAV weight into live names."""
+    if not live_listed:
+        return {}
+    invested = sum(target_weights.values())
+    live_sum = sum(live_listed.values())
+    if live_sum <= 1e-12:
+        return {}
+    scale = invested / live_sum if invested > 0 else 1.0
+    return {t: w * scale for t, w in live_listed.items()}
+
+
+def _order_qty(ticker: str, value: float, price: float) -> float:
+    if price <= 0 or value <= 0:
+        return 0.0
+    raw = value / price
+    if _is_amfi(ticker):
+        return raw
+    return float(math.floor(raw))
+
+
+def _trade_cost(ticker: str, side: str, trade_val: float) -> float:
+    if _is_amfi(ticker) or trade_val <= 0:
+        return 0.0
+    return float(compute_transaction_cost(ticker, side, trade_val, _tier_for(ticker)).total)
+
+
 def simulate_static_weights(
     target_weights: dict[str, float],
     price_map: dict[str, dict[str, tuple[float, float]]],
@@ -342,6 +376,7 @@ def simulate_static_weights(
     mode: str = "calendar",
     basket: str = "CORE",
     close_matrix: dict[str, np.ndarray] | None = None,
+    fill_unlisted_weight: bool = False,
 ) -> dict[str, Any]:
     """
     Fast PIT simulation matching BacktestEngine economics:
@@ -354,7 +389,7 @@ def simulate_static_weights(
     """
     cash_rate_daily = (1.0 + cash_rate_annual) ** (1.0 / 252.0) - 1.0
     cash = float(initial_capital)
-    shares: dict[str, int] = {}
+    shares: dict[str, float] = {}
     entry_prices: dict[str, float] = {}
     daily_nav: list[float] = []
     trade_pnls: list[float] = []
@@ -425,6 +460,8 @@ def simulate_static_weights(
                 live_sum = sum(live_targets.values())
                 if live_sum > 1.0:
                     live_targets = {t: w / live_sum for t, w in live_targets.items()}
+            elif fill_unlisted_weight:
+                live_targets = _fill_live_weights(live_listed, target_weights)
             else:
                 live_targets = dict(live_listed)
                 live_sum = sum(live_targets.values())
@@ -444,21 +481,21 @@ def simulate_static_weights(
                 price = close_map.get(ticker, 0.0)
                 if price <= 0:
                     continue
-                target_shares = math.floor((target_w * total_nav) / price)
+                target_shares = _order_qty(ticker, target_w * total_nav, price)
                 shares_to_sell = shares[ticker] - target_shares
-                if shares_to_sell <= 0:
+                if shares_to_sell <= 1e-9:
                     continue
                 trade_val = shares_to_sell * price
-                cost = compute_transaction_cost(ticker, "SELL", trade_val, _tier_for(ticker))
-                total_friction += cost.total
-                cycle_friction += cost.total
+                cost_total = _trade_cost(ticker, "SELL", trade_val)
+                total_friction += cost_total
+                cycle_friction += cost_total
                 n_orders += 1
-                cash += trade_val - cost.total
+                cash += trade_val - cost_total
                 shares[ticker] -= shares_to_sell
-                if shares[ticker] == 0:
+                if shares[ticker] <= 1e-9:
                     del shares[ticker]
                 entry_p = entry_prices.get(ticker, price)
-                trade_pnls.append((price - entry_p) * shares_to_sell - cost.total)
+                trade_pnls.append((price - entry_p) * shares_to_sell - cost_total)
 
             for ticker, target_w in live_targets.items():
                 curr_w = curr_weights.get(ticker, 0.0)
@@ -467,18 +504,18 @@ def simulate_static_weights(
                 price = close_map.get(ticker, 0.0)
                 if price <= 0:
                     continue
-                curr_qty = shares.get(ticker, 0)
+                curr_qty = shares.get(ticker, 0.0)
                 additional_val = target_w * total_nav - curr_qty * price
-                shares_to_buy = math.floor(additional_val / price)
-                if shares_to_buy <= 0:
+                shares_to_buy = _order_qty(ticker, additional_val, price)
+                if shares_to_buy <= 1e-9:
                     continue
                 trade_val = shares_to_buy * price
-                cost = compute_transaction_cost(ticker, "BUY", trade_val, _tier_for(ticker))
-                if cash < trade_val + cost.total:
+                cost_total = _trade_cost(ticker, "BUY", trade_val)
+                if cash < trade_val + cost_total:
                     continue
-                cash -= trade_val + cost.total
-                total_friction += cost.total
-                cycle_friction += cost.total
+                cash -= trade_val + cost_total
+                total_friction += cost_total
+                cycle_friction += cost_total
                 n_orders += 1
                 shares[ticker] = curr_qty + shares_to_buy
                 entry_prices[ticker] = price
@@ -869,6 +906,7 @@ def run_basket_backtest(basket: str) -> dict[str, Any]:
         mode=sim_mode,
         basket=key,
         close_matrix=matrix,
+        fill_unlisted_weight=amfi_book,
     )
     buyhold = simulate_static_weights(
         target_weights=target_weights,
@@ -878,6 +916,7 @@ def run_basket_backtest(basket: str) -> dict[str, Any]:
         mode="buy_hold",
         basket=key,
         close_matrix=matrix,
+        fill_unlisted_weight=amfi_book,
     )
     n50_nav = simulate_index_nav(nifty50_tri, calendar)
     n500_nav = simulate_index_nav(nifty500, calendar)
@@ -926,7 +965,8 @@ def run_basket_backtest(basket: str) -> dict[str, Any]:
         "methodology": (
             (
                 "SHIELD engine line: Direct-plan AMFI NAVs, annual rebalance to published "
-                "weights, cash until first NAV. No stock-factor tilt. "
+                "weights. Pre-NAV names are filled into live funds; the 12% cash sleeve stays cash. "
+                "No stock-factor tilt or STT on units. "
                 if amfi_book
                 else
                 "Engine line: scheduled PIT rebalance (bi-weekly CORE/EDGE) "
