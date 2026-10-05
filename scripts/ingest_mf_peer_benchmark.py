@@ -22,6 +22,7 @@ from src.backtest.mf_peer import (  # noqa: E402
     MF_PEER_JSON,
     MF_PEER_PARQUET,
     POPULAR_MF_PEER,
+    SHIELD_FUNDS_JSON,
     build_equal_weight_nav,
     write_nav_parquet,
 )
@@ -113,6 +114,43 @@ def main() -> None:
         composite_dates[-1],
         MF_PEER_JSON,
     )
+    ingest_shield_funds()
+
+
+def ingest_shield_funds() -> None:
+    published = ROOT / "data" / "sample_portfolio_published.json"
+    with open(published, encoding="utf-8") as fh:
+        baskets = json.load(fh)["baskets"]
+    holdings = baskets.get("SHIELD", {}).get("holdings") or []
+    funds: dict[str, dict] = {}
+    for row in holdings:
+        code = row.get("amfi_code")
+        if not code:
+            continue
+        name = str(row.get("name") or code)
+        nav_map = fetch_nav_history(int(code), name)
+        if not nav_map:
+            logger.warning("No AMFI NAVs for %s (%s)", name, code)
+            continue
+        write_nav_parquet(MF_DIR / f"{int(code)}.parquet", f"AMFI_{int(code)}", nav_map)
+        dates = sorted(nav_map)
+        funds[str(int(code))] = {
+            "name": name,
+            "amfi_code": int(code),
+            "first_nav": dates[0],
+            "last_nav": dates[-1],
+            "points": len(dates),
+            "nav": nav_map,
+        }
+    payload = {
+        "source": "AMFI India NAVs via https://api.mfapi.in/mf/{schemeCode}",
+        "asof_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "funds": funds,
+    }
+    SHIELD_FUNDS_JSON.parent.mkdir(parents=True, exist_ok=True)
+    with open(SHIELD_FUNDS_JSON, "w", encoding="utf-8") as fh:
+        json.dump(payload, fh)
+    logger.info("Wrote %s (%s SHIELD schemes)", SHIELD_FUNDS_JSON, len(funds))
 
 
 if __name__ == "__main__":

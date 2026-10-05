@@ -66,6 +66,8 @@ GILT_FUND = {
     "name": "ICICI Prudential Gilt Fund - Direct Plan - Growth",
 }
 
+SHIELD_FUNDS_JSON = BENCHMARKS_DIR / "shield_funds.json"
+
 AMFI_BASE_URL = "https://api.mfapi.in/mf"
 
 
@@ -156,6 +158,24 @@ def load_mf_peer_closes() -> dict[str, tuple[float, float]]:
 
 def load_gilt_closes() -> dict[str, tuple[float, float]]:
     return nav_map_to_close_map(load_gilt_nav())
+
+
+@lru_cache(maxsize=32)
+def load_amfi_nav(code: int) -> dict[str, float]:
+    parquet = _load_nav_parquet(MF_DIR / f"{int(code)}.parquet")
+    if parquet:
+        return parquet
+    if not SHIELD_FUNDS_JSON.exists():
+        return {}
+    with open(SHIELD_FUNDS_JSON, encoding="utf-8") as fh:
+        payload = json.load(fh)
+    fund = (payload.get("funds") or {}).get(str(int(code))) or {}
+    raw = fund.get("nav") or {}
+    return {str(k)[:10]: float(v) for k, v in raw.items() if v and float(v) > 0}
+
+
+def load_amfi_closes(code: int) -> dict[str, tuple[float, float]]:
+    return nav_map_to_close_map(load_amfi_nav(code))
 
 
 def peer_methodology() -> str:

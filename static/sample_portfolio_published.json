@@ -2,45 +2,245 @@
   "platform": "Crucible Wealth",
   "regulatory_model": "SEBI Registered Research Analyst",
   "inception_date": "2026-10-01",
-  "last_updated": "2026-09-29T16:30:00+05:30",
+  "last_updated": "2026-10-05T12:00:00+05:30",
   "currency": "INR",
   "baskets": {
     "SHIELD": {
-      "name": "Crucible SHIELD",
-      "tagline": "Capital Preservation & Low-Beta Quality",
+      "name": "Sapt SHIELD",
+      "tagline": "Direct-plan core & satellite. Flexi-cap compounding with gold and cash.",
       "risk_profile": "CONSERVATIVE",
-      "min_investment_inr": 150000,
+      "min_investment_inr": 100000,
       "benchmark": "LIQUID / G-SEC + POPULAR MF AVERAGE",
-      "rebalance_frequency": "Monthly",
+      "rebalance_frequency": "Annual / Trigger-Based",
       "metrics": {
-        "backtested_cagr_pct": 8.89,
-        "annualized_volatility_pct": 15.73,
-        "sharpe_ratio": 0.152,
-        "max_drawdown_pct": -17.04,
-        "nifty_alpha_pct": 1.23
+        "backtested_cagr_pct": 12.32,
+        "annualized_volatility_pct": 7.77,
+        "sharpe_ratio": 0.749,
+        "sortino_ratio": 0.901,
+        "max_drawdown_pct": -9.46,
+        "nifty_alpha_pct": 0.39,
+        "core_allocation_pct": 58.0,
+        "satellite_alpha_pct": 20.0,
+        "real_assets_pct": 10.0,
+        "liquidity_buffer_pct": 12.0
       },
       "sector_allocation": {
-        "Financials": 22.0,
-        "FMCG": 18.0,
-        "Information Technology": 16.0,
-        "Healthcare": 10.0,
-        "Energy": 9.0,
-        "Telecom": 8.0,
-        "Cash & Liquid ETF": 17.0
+        "Multi-Cap Core Equity": 58.0,
+        "Small-Cap & Private Bank Alpha": 20.0,
+        "Liquid Cash Buffer": 12.0,
+        "Physical Gold Hedge": 5.0,
+        "REITs & Real Estate": 5.0
       },
       "holdings": [
-        {"ticker": "TCS", "name": "Tata Consultancy Services", "weight_pct": 8.0, "sector": "Information Technology"},
-        {"ticker": "HINDUNILVR", "name": "Hindustan Unilever Ltd", "weight_pct": 8.0, "sector": "FMCG"},
-        {"ticker": "ITC", "name": "ITC Limited", "weight_pct": 8.0, "sector": "FMCG"},
-        {"ticker": "HDFCBANK", "name": "HDFC Bank Ltd", "weight_pct": 8.0, "sector": "Financials"},
-        {"ticker": "ICICIBANK", "name": "ICICI Bank Ltd", "weight_pct": 8.0, "sector": "Financials"},
-        {"ticker": "SUNPHARMA", "name": "Sun Pharmaceutical Industries", "weight_pct": 8.0, "sector": "Healthcare"},
-        {"ticker": "BHARTIARTL", "name": "Bharti Airtel Ltd", "weight_pct": 8.0, "sector": "Telecom"},
-        {"ticker": "RELIANCE", "name": "Reliance Industries Ltd", "weight_pct": 7.0, "sector": "Energy"},
-        {"ticker": "LT", "name": "Larsen & Toubro Ltd", "weight_pct": 7.0, "sector": "Capital Goods"},
-        {"ticker": "KOTAKBANK", "name": "Kotak Mahindra Bank", "weight_pct": 6.0, "sector": "Financials"},
-        {"ticker": "TITAN", "name": "Titan Company Ltd", "weight_pct": 5.0, "sector": "Consumer Durables"},
-        {"ticker": "LIQUIDBEES", "name": "Nippon India Liquid BeES", "weight_pct": 17.0, "sector": "Cash & Liquid ETF"}
+        {
+          "ticker": "AMFI_122639",
+          "amfi_code": 122639,
+          "name": "Parag Parikh Flexi Cap Fund",
+          "plan": "Direct Plan - Growth",
+          "category": "Flexi Cap",
+          "role": "Core Pillar",
+          "weight_pct": 12.0,
+          "sector": "Multi-Cap Core Equity",
+          "listed": true,
+          "open_ended": true,
+          "first_nav": "2013-05-28",
+          "liquidity": "liquid",
+          "rationale": "Core Anchor: Large-cap and international quality compounders with disciplined value bias."
+        },
+        {
+          "ticker": "AMFI_152985",
+          "amfi_code": 152985,
+          "name": "Edelweiss Nifty500 Multicap MomQual 50 Index",
+          "plan": "Direct Plan - Growth",
+          "category": "Factor Index",
+          "role": "Core Quant",
+          "weight_pct": 12.0,
+          "sector": "Multi-Cap Core Equity",
+          "listed": true,
+          "open_ended": true,
+          "first_nav": "2024-11-05",
+          "liquidity": "watch",
+          "rationale": "Quant Factor Engine: Rule-based momentum and high ROE quality factor overlay across multi-caps."
+        },
+        {
+          "ticker": "AMFI_129312",
+          "amfi_code": 129312,
+          "name": "ICICI Prudential Dividend Yield Fund",
+          "plan": "Direct Plan - Growth",
+          "category": "Dividend Yield",
+          "role": "Core Defensive",
+          "weight_pct": 10.0,
+          "sector": "Multi-Cap Core Equity",
+          "listed": true,
+          "open_ended": true,
+          "first_nav": "2014-06-12",
+          "liquidity": "liquid",
+          "rationale": "Defensive Compounding: Free cash flow generative market leaders providing downside cushion."
+        },
+        {
+          "ticker": "AMFI_147622",
+          "amfi_code": 147622,
+          "name": "Motilal Oswal Nifty Midcap 150 Index Fund",
+          "plan": "Direct Plan - Growth",
+          "category": "Mid Cap",
+          "role": "Core Growth",
+          "weight_pct": 8.0,
+          "sector": "Multi-Cap Core Equity",
+          "listed": true,
+          "open_ended": true,
+          "first_nav": "2019-09-11",
+          "liquidity": "liquid",
+          "rationale": "Midcap Growth Engine: Exposure to emerging market leaders capturing India capex cycle."
+        },
+        {
+          "ticker": "AMFI_119727",
+          "amfi_code": 119727,
+          "name": "SBI Focused Fund",
+          "plan": "Direct Plan - Growth",
+          "category": "Focused Equity",
+          "role": "Core Conviction",
+          "weight_pct": 6.0,
+          "sector": "Multi-Cap Core Equity",
+          "listed": true,
+          "open_ended": true,
+          "first_nav": "2013-01-02",
+          "liquidity": "liquid",
+          "rationale": "High-Conviction Core: High-concentration portfolio focused on top structural secular themes."
+        },
+        {
+          "ticker": "AMFI_151895",
+          "amfi_code": 151895,
+          "name": "Bajaj Finserv Flexi Cap Fund",
+          "plan": "Direct Plan - Growth",
+          "category": "Flexi Cap",
+          "role": "Core Growth",
+          "weight_pct": 6.0,
+          "sector": "Multi-Cap Core Equity",
+          "listed": true,
+          "open_ended": true,
+          "first_nav": "2023-08-16",
+          "liquidity": "watch",
+          "rationale": "Megatrend Flexicap: Multi-cap exposure focused on digital adoption, demographics, and manufacturing."
+        },
+        {
+          "ticker": "AMFI_154043",
+          "amfi_code": 154043,
+          "name": "Abakkus Flexi Cap Fund",
+          "plan": "Direct Plan - Growth",
+          "category": "Flexi Cap",
+          "role": "Core Alpha",
+          "weight_pct": 4.0,
+          "sector": "Multi-Cap Core Equity",
+          "listed": true,
+          "open_ended": true,
+          "first_nav": "2025-12-30",
+          "liquidity": "thin",
+          "rationale": "Alpha Flexicap: Bottom-up fundamental stock selection. Cash until first NAV; young AMC, modest AUM."
+        },
+        {
+          "ticker": "AMFI_130503",
+          "amfi_code": 130503,
+          "name": "HDFC Small Cap Fund",
+          "plan": "Direct Plan - Growth",
+          "category": "Small Cap",
+          "role": "Satellite Alpha",
+          "weight_pct": 6.0,
+          "sector": "Small-Cap & Private Bank Alpha",
+          "listed": true,
+          "open_ended": true,
+          "first_nav": "2014-06-30",
+          "liquidity": "liquid",
+          "rationale": "Small Cap Anchor: Institutional small-cap leader with deep research coverage across industrials."
+        },
+        {
+          "ticker": "AMFI_153679",
+          "amfi_code": 153679,
+          "name": "ICICI Prudential Nifty Private Bank Index Fund",
+          "plan": "Direct Plan - Growth",
+          "category": "Sectoral / Thematic",
+          "role": "Tactical Satellite",
+          "weight_pct": 6.0,
+          "sector": "Small-Cap & Private Bank Alpha",
+          "listed": true,
+          "open_ended": true,
+          "first_nav": "2025-07-18",
+          "liquidity": "thin",
+          "rationale": "Tactical Sector Tilt: Private banking franchises. Young index fund; cash until first NAV."
+        },
+        {
+          "ticker": "AMFI_119212",
+          "amfi_code": 119212,
+          "name": "DSP Small Cap Fund",
+          "plan": "Direct Plan - Growth",
+          "category": "Small Cap",
+          "role": "Satellite Alpha",
+          "weight_pct": 4.0,
+          "sector": "Small-Cap & Private Bank Alpha",
+          "listed": true,
+          "open_ended": true,
+          "first_nav": "2013-01-02",
+          "liquidity": "liquid",
+          "rationale": "Niche Innovators: Small-cap exposure focused on structural growth niches with pricing power."
+        },
+        {
+          "ticker": "AMFI_147946",
+          "amfi_code": 147946,
+          "name": "Bandhan Small Cap Fund",
+          "plan": "Direct Plan - Growth",
+          "category": "Small Cap",
+          "role": "Satellite Alpha",
+          "weight_pct": 4.0,
+          "sector": "Small-Cap & Private Bank Alpha",
+          "listed": true,
+          "open_ended": true,
+          "first_nav": "2020-02-26",
+          "liquidity": "liquid",
+          "rationale": "High-Beta Expansion: Early-stage small-caps capitalizing on domestic economic expansion."
+        },
+        {
+          "ticker": "AMFI_119788",
+          "amfi_code": 119788,
+          "name": "SBI Gold Fund",
+          "plan": "Direct Plan - Growth",
+          "category": "Commodity / Gold",
+          "role": "Real Asset Hedge",
+          "weight_pct": 5.0,
+          "sector": "Physical Gold Hedge",
+          "listed": true,
+          "open_ended": true,
+          "first_nav": "2013-01-02",
+          "liquidity": "liquid",
+          "rationale": "Macro Hedge: Sovereign-backed physical gold proxy for geopolitical and inflation risk protection."
+        },
+        {
+          "ticker": "AMFI_154548",
+          "amfi_code": 154548,
+          "name": "Edelweiss Nifty REITs & Realty Index Fund",
+          "plan": "Direct Plan - Growth",
+          "category": "REITs / Real Estate",
+          "role": "Yield & Inflation Hedge",
+          "weight_pct": 5.0,
+          "sector": "REITs & Real Estate",
+          "listed": true,
+          "open_ended": true,
+          "first_nav": "2026-08-28",
+          "liquidity": "thin",
+          "rationale": "Real Estate Yield: Commercial office/retail rent compounding. Young index fund, thin AUM; kept in the book."
+        },
+        {
+          "name": "Cash & Liquid Reserve",
+          "plan": "Overnight / Liquid T-Bills",
+          "category": "Liquid Reserve",
+          "role": "Tactical Dry Powder",
+          "weight_pct": 12.0,
+          "amfi_code": null,
+          "sector": "Liquid Cash Buffer",
+          "listed": true,
+          "open_ended": true,
+          "first_nav": null,
+          "liquidity": "liquid",
+          "rationale": "Includes the 2% unlisted InvIT sleeve, held as overnight / T-Bills until a listed vehicle exists. Risk-free yield (~6.5% p.a.)."
+        }
       ]
     },
     "CORE": {
@@ -66,19 +266,84 @@
         "Cash Buffer": 10.0
       },
       "holdings": [
-        {"ticker": "TCS", "name": "Tata Consultancy Services", "weight_pct": 9.0, "sector": "Information Technology"},
-        {"ticker": "ICICIBANK", "name": "ICICI Bank Ltd", "weight_pct": 9.0, "sector": "Financials"},
-        {"ticker": "RELIANCE", "name": "Reliance Industries Ltd", "weight_pct": 8.5, "sector": "Energy"},
-        {"ticker": "BHARTIARTL", "name": "Bharti Airtel Ltd", "weight_pct": 8.5, "sector": "Telecom"},
-        {"ticker": "LT", "name": "Larsen & Toubro Ltd", "weight_pct": 8.0, "sector": "Capital Goods"},
-        {"ticker": "HDFCBANK", "name": "HDFC Bank Ltd", "weight_pct": 8.0, "sector": "Financials"},
-        {"ticker": "BAJFINANCE", "name": "Bajaj Finance Ltd", "weight_pct": 7.0, "sector": "Financials"},
-        {"ticker": "TRENT", "name": "Trent Limited", "weight_pct": 7.0, "sector": "Consumer & Retail"},
-        {"ticker": "TATAMOTORS", "name": "Tata Motors Ltd", "weight_pct": 7.0, "sector": "Automobile"},
-        {"ticker": "SUNPHARMA", "name": "Sun Pharmaceutical", "weight_pct": 6.0, "sector": "Healthcare"},
-        {"ticker": "HCLTECH", "name": "HCL Technologies Ltd", "weight_pct": 6.0, "sector": "Information Technology"},
-        {"ticker": "TITAN", "name": "Titan Company Ltd", "weight_pct": 5.0, "sector": "Consumer & Retail"},
-        {"ticker": "LIQUIDBEES", "name": "Liquid Cash Reserve", "weight_pct": 10.0, "sector": "Cash Buffer"}
+        {
+          "ticker": "TCS",
+          "name": "Tata Consultancy Services",
+          "weight_pct": 9.0,
+          "sector": "Information Technology"
+        },
+        {
+          "ticker": "ICICIBANK",
+          "name": "ICICI Bank Ltd",
+          "weight_pct": 9.0,
+          "sector": "Financials"
+        },
+        {
+          "ticker": "RELIANCE",
+          "name": "Reliance Industries Ltd",
+          "weight_pct": 8.5,
+          "sector": "Energy"
+        },
+        {
+          "ticker": "BHARTIARTL",
+          "name": "Bharti Airtel Ltd",
+          "weight_pct": 8.5,
+          "sector": "Telecom"
+        },
+        {
+          "ticker": "LT",
+          "name": "Larsen & Toubro Ltd",
+          "weight_pct": 8.0,
+          "sector": "Capital Goods"
+        },
+        {
+          "ticker": "HDFCBANK",
+          "name": "HDFC Bank Ltd",
+          "weight_pct": 8.0,
+          "sector": "Financials"
+        },
+        {
+          "ticker": "BAJFINANCE",
+          "name": "Bajaj Finance Ltd",
+          "weight_pct": 7.0,
+          "sector": "Financials"
+        },
+        {
+          "ticker": "TRENT",
+          "name": "Trent Limited",
+          "weight_pct": 7.0,
+          "sector": "Consumer & Retail"
+        },
+        {
+          "ticker": "TATAMOTORS",
+          "name": "Tata Motors Ltd",
+          "weight_pct": 7.0,
+          "sector": "Automobile"
+        },
+        {
+          "ticker": "SUNPHARMA",
+          "name": "Sun Pharmaceutical",
+          "weight_pct": 6.0,
+          "sector": "Healthcare"
+        },
+        {
+          "ticker": "HCLTECH",
+          "name": "HCL Technologies Ltd",
+          "weight_pct": 6.0,
+          "sector": "Information Technology"
+        },
+        {
+          "ticker": "TITAN",
+          "name": "Titan Company Ltd",
+          "weight_pct": 5.0,
+          "sector": "Consumer & Retail"
+        },
+        {
+          "ticker": "LIQUIDBEES",
+          "name": "Liquid Cash Reserve",
+          "weight_pct": 10.0,
+          "sector": "Cash Buffer"
+        }
       ]
     },
     "EDGE": {
@@ -104,17 +369,72 @@
         "Cash": 8.0
       },
       "holdings": [
-        {"ticker": "TRENT", "name": "Trent Limited", "weight_pct": 9.5, "sector": "Consumer & Retail"},
-        {"ticker": "ZOMATO", "name": "Zomato Ltd", "weight_pct": 9.0, "sector": "Consumer Tech"},
-        {"ticker": "DIXON", "name": "Dixon Technologies Ltd", "weight_pct": 9.0, "sector": "Electronics & EMS"},
-        {"ticker": "BEL", "name": "Bharat Electronics Ltd", "weight_pct": 8.5, "sector": "Capital Goods & Defense"},
-        {"ticker": "TATAPOWER", "name": "Tata Power Company", "weight_pct": 8.5, "sector": "Energy Transition"},
-        {"ticker": "PERSISTENT", "name": "Persistent Systems Ltd", "weight_pct": 8.0, "sector": "Specialty Tech"},
-        {"ticker": "SUZLON", "name": "Suzlon Energy Ltd", "weight_pct": 7.5, "sector": "Energy Transition"},
-        {"ticker": "KAYNES", "name": "Kaynes Technology India", "weight_pct": 7.5, "sector": "Electronics & EMS"},
-        {"ticker": "HAL", "name": "Hindustan Aeronautics Ltd", "weight_pct": 7.5, "sector": "Capital Goods & Defense"},
-        {"ticker": "INDHOTEL", "name": "The Indian Hotels Co", "weight_pct": 7.0, "sector": "Hospitality"},
-        {"ticker": "LIQUIDBEES", "name": "Cash Sweep Buffer", "weight_pct": 8.0, "sector": "Cash Buffer"}
+        {
+          "ticker": "TRENT",
+          "name": "Trent Limited",
+          "weight_pct": 9.5,
+          "sector": "Consumer & Retail"
+        },
+        {
+          "ticker": "ZOMATO",
+          "name": "Zomato Ltd",
+          "weight_pct": 9.0,
+          "sector": "Consumer Tech"
+        },
+        {
+          "ticker": "DIXON",
+          "name": "Dixon Technologies Ltd",
+          "weight_pct": 9.0,
+          "sector": "Electronics & EMS"
+        },
+        {
+          "ticker": "BEL",
+          "name": "Bharat Electronics Ltd",
+          "weight_pct": 8.5,
+          "sector": "Capital Goods & Defense"
+        },
+        {
+          "ticker": "TATAPOWER",
+          "name": "Tata Power Company",
+          "weight_pct": 8.5,
+          "sector": "Energy Transition"
+        },
+        {
+          "ticker": "PERSISTENT",
+          "name": "Persistent Systems Ltd",
+          "weight_pct": 8.0,
+          "sector": "Specialty Tech"
+        },
+        {
+          "ticker": "SUZLON",
+          "name": "Suzlon Energy Ltd",
+          "weight_pct": 7.5,
+          "sector": "Energy Transition"
+        },
+        {
+          "ticker": "KAYNES",
+          "name": "Kaynes Technology India",
+          "weight_pct": 7.5,
+          "sector": "Electronics & EMS"
+        },
+        {
+          "ticker": "HAL",
+          "name": "Hindustan Aeronautics Ltd",
+          "weight_pct": 7.5,
+          "sector": "Capital Goods & Defense"
+        },
+        {
+          "ticker": "INDHOTEL",
+          "name": "The Indian Hotels Co",
+          "weight_pct": 7.0,
+          "sector": "Hospitality"
+        },
+        {
+          "ticker": "LIQUIDBEES",
+          "name": "Cash Sweep Buffer",
+          "weight_pct": 8.0,
+          "sector": "Cash Buffer"
+        }
       ]
     },
     "SAPTA_ALPHA": {
@@ -141,14 +461,54 @@
         "Healthcare": 10.0
       },
       "holdings": [
-        {"ticker": "SHRIRAMFIN", "name": "Shriram Finance Ltd", "weight_pct": 15.0, "sector": "Financials"},
-        {"ticker": "TITAN", "name": "Titan Company Ltd", "weight_pct": 15.0, "sector": "Consumer"},
-        {"ticker": "BAJAJ-AUTO", "name": "Bajaj Auto Ltd", "weight_pct": 14.0, "sector": "Automobile"},
-        {"ticker": "TCS", "name": "Tata Consultancy Services Ltd", "weight_pct": 12.0, "sector": "Information Technology"},
-        {"ticker": "HINDALCO", "name": "Hindalco Industries Ltd", "weight_pct": 12.0, "sector": "Capital Goods"},
-        {"ticker": "BHARTIARTL", "name": "Bharti Airtel Ltd", "weight_pct": 11.0, "sector": "Telecom"},
-        {"ticker": "ICICIBANK", "name": "ICICI Bank Ltd", "weight_pct": 11.0, "sector": "Financials"},
-        {"ticker": "SUNPHARMA", "name": "Sun Pharmaceutical", "weight_pct": 10.0, "sector": "Healthcare"}
+        {
+          "ticker": "SHRIRAMFIN",
+          "name": "Shriram Finance Ltd",
+          "weight_pct": 15.0,
+          "sector": "Financials"
+        },
+        {
+          "ticker": "TITAN",
+          "name": "Titan Company Ltd",
+          "weight_pct": 15.0,
+          "sector": "Consumer"
+        },
+        {
+          "ticker": "BAJAJ-AUTO",
+          "name": "Bajaj Auto Ltd",
+          "weight_pct": 14.0,
+          "sector": "Automobile"
+        },
+        {
+          "ticker": "TCS",
+          "name": "Tata Consultancy Services Ltd",
+          "weight_pct": 12.0,
+          "sector": "Information Technology"
+        },
+        {
+          "ticker": "HINDALCO",
+          "name": "Hindalco Industries Ltd",
+          "weight_pct": 12.0,
+          "sector": "Capital Goods"
+        },
+        {
+          "ticker": "BHARTIARTL",
+          "name": "Bharti Airtel Ltd",
+          "weight_pct": 11.0,
+          "sector": "Telecom"
+        },
+        {
+          "ticker": "ICICIBANK",
+          "name": "ICICI Bank Ltd",
+          "weight_pct": 11.0,
+          "sector": "Financials"
+        },
+        {
+          "ticker": "SUNPHARMA",
+          "name": "Sun Pharmaceutical",
+          "weight_pct": 10.0,
+          "sector": "Healthcare"
+        }
       ]
     },
     "MUTUAL_FUND_BASKET": {

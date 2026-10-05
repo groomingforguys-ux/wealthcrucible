@@ -8,6 +8,7 @@ from typing import Literal
 import numpy as np
 
 from src.backtest.basket_harness import load_close_series, resolve_ticker
+from src.backtest.mf_peer import load_amfi_closes
 from src.risk.covariance_engine import RollingCovarianceEngine
 
 logger = logging.getLogger(__name__)
@@ -52,6 +53,11 @@ PriceSource = Literal["PARQUET", "FALLBACK_PUBLISHED", "MIXED"]
 def latest_close(ticker: str) -> tuple[float, Literal["PARQUET", "FALLBACK_PUBLISHED"]]:
     resolved = resolve_ticker(ticker)
     series = load_close_series(resolved)
+    if not series and resolved.startswith("AMFI_"):
+        try:
+            series = load_amfi_closes(int(resolved.split("_", 1)[1]))
+        except ValueError:
+            series = {}
     if series:
         last_day = max(series)
         close = series[last_day][1]

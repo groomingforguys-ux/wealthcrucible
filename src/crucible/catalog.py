@@ -4,7 +4,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from src.backtest.basket_harness import load_published_basket, resolve_ticker
+from src.backtest.basket_harness import (
+    holding_instrument_id,
+    load_published_basket,
+    resolve_ticker,
+)
 
 SECTOR_EXCLUSION_MAP: dict[str, tuple[str, ...]] = {
     "IT": ("information technology", "specialty tech", "consumer tech", "it & tech"),
@@ -34,8 +38,12 @@ def model_weights_and_sectors(
     names: dict[str, str] = {}
 
     for row in basket_holdings(basket):
-        ticker = resolve_ticker(str(row["ticker"]))
-        sector = str(row.get("sector") or "Other")
+        if row.get("listed") is False:
+            continue
+        ticker = holding_instrument_id(row)
+        if not ticker:
+            continue
+        sector = str(row.get("sector") or row.get("category") or "Other")
         if ticker in excluded_tickers_u:
             continue
         if ticker in CASH_TICKERS:

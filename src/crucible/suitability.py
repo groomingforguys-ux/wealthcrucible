@@ -115,8 +115,7 @@ MANDATE_COPY = {
         "title": "Sapt SHIELD · Capital Preservation Mandate",
         "desc": (
             "Assigned because capacity or tolerance is conservative under SEBI IA "
-            "suitability rules. Equity is the SHIELD published sleeve only. "
-            "Debt and gold sit outside the equity optimizer as liquidity buffers."
+            "suitability rules. SHIELD is the published Direct-plan core/satellite book."
         ),
     },
     RiskProfile.BALANCED: {

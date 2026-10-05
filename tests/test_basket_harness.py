@@ -12,6 +12,8 @@ from src.backtest.basket_harness import (
     _window_payload,
     annotate_basket_benchmarks,
     build_close_matrix,
+    densify_to_calendar,
+    load_published_basket,
     simulate_index_nav,
     simulate_static_weights,
     tilt_published_weights,
@@ -256,3 +258,43 @@ def test_published_baskets_have_1y_3y_5y_windows():
             assert w["return_kind"] == "period"
         else:
             assert w["return_kind"] == "cagr"
+
+
+def test_densify_carries_nav_onto_later_sessions():
+    calendar = ["2024-01-01", "2024-01-02", "2024-01-03", "2024-01-04"]
+    series = {"2024-01-02": (10.0, 10.0), "2024-01-04": (11.0, 11.0)}
+    filled = densify_to_calendar(series, calendar)
+    assert "2024-01-01" not in filled
+    assert filled["2024-01-02"] == (10.0, 10.0)
+    assert filled["2024-01-03"] == (10.0, 10.0)
+    assert filled["2024-01-04"] == (11.0, 11.0)
+
+
+def test_shield_published_book_is_direct_plan_funds():
+    shield = load_published_basket("SHIELD")
+    names = [row["name"] for row in shield["holdings"]]
+    assert "Parag Parikh Flexi Cap Fund" in names
+    assert "Abakkus Flexi Cap Fund" in names
+    assert "Raajmarg InvIT" not in names
+    assert "Tata Consultancy Services" not in names
+    amfi = [row for row in shield["holdings"] if row.get("amfi_code")]
+    assert len(amfi) == 13
+    assert all(row.get("open_ended") for row in amfi)
+    cash = next(row for row in shield["holdings"] if "Cash" in row["name"])
+    assert cash["weight_pct"] == 12.0
+    thin = {row["name"] for row in shield["holdings"] if row.get("liquidity") == "thin"}
+    assert "Abakkus Flexi Cap Fund" in thin
+    assert "Edelweiss Nifty REITs & Realty Index Fund" in thin
+    assert "ICICI Prudential Nifty Private Bank Index Fund" in thin
+    weights = sum(float(row["weight_pct"]) for row in shield["holdings"])
+    assert abs(weights - 100.0) < 1e-9
+
+
+def test_catalog_shield_uses_amfi_ids():
+    from src.crucible.catalog import model_weights_and_sectors
+
+    weights, sectors, names = model_weights_and_sectors("SHIELD")
+    assert "AMFI_122639" in weights
+    assert "TCS" not in weights
+    assert names["AMFI_122639"].startswith("Parag Parikh")
+    assert abs(sum(weights.values()) - 1.0) < 1e-9

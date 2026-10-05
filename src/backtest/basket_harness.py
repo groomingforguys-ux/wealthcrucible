@@ -27,7 +27,12 @@ import numpy as np
 import polars as pl
 
 from src.backtest.metrics import calculate_performance_metrics
-from src.backtest.mf_peer import load_gilt_closes, load_mf_peer_closes, peer_methodology
+from src.backtest.mf_peer import (
+    load_amfi_closes,
+    load_gilt_closes,
+    load_mf_peer_closes,
+    peer_methodology,
+)
 from src.quant.transaction_costs import MarketCapTier, compute_transaction_cost
 
 logger = logging.getLogger("BasketHarness")
@@ -56,7 +61,7 @@ WINDOW_HEADLINE = {
     "3Y": "3Y CAGR",
     "5Y": "5Y CAGR",
 }
-REBALANCE_TRADING_DAYS = {"SHIELD": 21, "CORE": 14, "EDGE": 14}
+REBALANCE_TRADING_DAYS = {"SHIELD": 252, "CORE": 14, "EDGE": 14}
 TICKER_ALIASES = {"ZOMATO": "ETERNAL", "TATAMOTORS": "TMPV"}
 CASH_RATE_ANNUAL = 0.065
 INITIAL_CAPITAL = 10_000_000.0
@@ -65,7 +70,7 @@ CASH_TICKERS = {"LIQUIDBEES"}
 MAX_POSITION_WEIGHT = 0.10
 MAX_TURNOVER = 0.25
 HYSTERESIS_ABS_WEIGHT = 0.015
-TILT_K = {"SHIELD": 0.12, "CORE": 0.22, "EDGE": 0.38}
+TILT_K = {"SHIELD": 0.0, "CORE": 0.22, "EDGE": 0.38}
 
 BENCHMARK_FILES = {
     "nifty50": (BENCHMARKS_DIR / "NIFTY50.parquet", "Nifty 50"),
@@ -108,8 +113,9 @@ PRIMARY_BENCHMARK_KEY = {
 
 CHART_METH = {
     "SHIELD": (
-        "Charted versus Liquid/G-Sec and an equal-weight popular Direct-Growth "
-        "mutual-fund average — not Nifty 50."
+        "Sapt SHIELD is the Direct-plan core/satellite book. Charted versus "
+        "Liquid/G-Sec and an equal-weight popular Direct-Growth average — not Nifty 50. "
+        "Unlisted and pre-NAV names sit in cash until the first AMFI print."
     ),
     "CORE": (
         "Charted versus Nifty 50 TRI and the same equal-weight popular "
@@ -125,6 +131,36 @@ CHART_METH = {
 
 def resolve_ticker(ticker: str) -> str:
     return TICKER_ALIASES.get(ticker.upper(), ticker.upper())
+
+
+def holding_instrument_id(row: dict[str, Any]) -> str | None:
+    code = row.get("amfi_code")
+    if code:
+        return f"AMFI_{int(code)}"
+    ticker = row.get("ticker")
+    if ticker:
+        return resolve_ticker(str(ticker))
+    return None
+
+
+def densify_to_calendar(
+    series: dict[str, tuple[float, float]],
+    calendar: list[str],
+) -> dict[str, tuple[float, float]]:
+    """Carry the last print onto NSE sessions. Empty until the first NAV/price."""
+    if not series or not calendar:
+        return {}
+    dates = sorted(series)
+    i = 0
+    last: tuple[float, float] | None = None
+    out: dict[str, tuple[float, float]] = {}
+    for day in calendar:
+        while i < len(dates) and dates[i] <= day:
+            last = series[dates[i]]
+            i += 1
+        if last is not None:
+            out[day] = last
+    return out
 
 
 def _parquet_path(ticker: str) -> Path | None:
@@ -787,17 +823,16 @@ def annotate_basket_benchmarks(payload: dict[str, Any]) -> dict[str, Any]:
 def run_basket_backtest(basket: str) -> dict[str, Any]:
     key = basket.upper()
     published = load_published_basket(key)
-    holdings = [h for h in published.get("holdings", []) if "ticker" in h]
-    target_weights = {h["ticker"].upper(): float(h["weight_pct"]) / 100.0 for h in holdings}
-
-    price_map: dict[str, dict[str, tuple[float, float]]] = {}
-    missing: list[str] = []
-    for ticker in target_weights:
-        series = load_close_series(ticker)
-        if series:
-            price_map[ticker] = series
-        else:
-            missing.append(ticker)
+    target_weights: dict[str, float] = {}
+    amfi_codes: dict[str, int] = {}
+    for row in published.get("holdings", []):
+        instrument = holding_instrument_id(row)
+        if not instrument:
+            continue
+        target_weights[instrument] = float(row.get("weight_pct") or 0.0) / 100.0
+        if row.get("amfi_code"):
+            amfi_codes[instrument] = int(row["amfi_code"])
+    amfi_book = bool(amfi_codes)
 
     nifty50 = load_close_series("NIFTY50")
     nifty50_tri = load_close_series("NIFTYBEES") or nifty50
@@ -809,15 +844,29 @@ def run_basket_backtest(basket: str) -> dict[str, Any]:
     calendar = sorted(d for d, bar in nifty50.items() if bar[1] > 0)
     lookback = WINDOW_TRADING_DAYS["5Y"] + 5
     calendar = calendar[-lookback:]
+
+    price_map: dict[str, dict[str, tuple[float, float]]] = {}
+    missing: list[str] = []
+    for ticker in target_weights:
+        if ticker in amfi_codes:
+            series = load_amfi_closes(amfi_codes[ticker])
+        else:
+            series = load_close_series(ticker)
+        if series:
+            price_map[ticker] = densify_to_calendar(series, calendar)
+        else:
+            missing.append(ticker)
+
     matrix = build_close_matrix(price_map, calendar)
     interval = REBALANCE_TRADING_DAYS.get(key, 14)
+    sim_mode = "calendar" if amfi_book else "engine"
 
     result = simulate_static_weights(
         target_weights=target_weights,
         price_map=price_map,
         calendar=calendar,
         rebalance_interval_days=interval,
-        mode="engine",
+        mode=sim_mode,
         basket=key,
         close_matrix=matrix,
     )
@@ -875,10 +924,16 @@ def run_basket_backtest(basket: str) -> dict[str, Any]:
         "ticker_aliases": {src: dst for src, dst in TICKER_ALIASES.items() if src in target_weights},
         "total_friction_inr": result["total_friction_inr"],
         "methodology": (
-            "Engine line: scheduled PIT rebalance (monthly SHIELD, bi-weekly CORE/EDGE) "
-            "tilts published weights by trailing 6M/12M momentum and 30D volatility, "
-            "then enforces 10% name cap, 1.5pt hysteresis, and 25% turnover. "
-            "Buy-and-hold: same names bought once (IPO names enter once when listed). "
+            (
+                "SHIELD engine line: Direct-plan AMFI NAVs, annual rebalance to published "
+                "weights, cash until first NAV. No stock-factor tilt. "
+                if amfi_book
+                else
+                "Engine line: scheduled PIT rebalance (bi-weekly CORE/EDGE) "
+                "tilts published weights by trailing 6M/12M momentum and 30D volatility, "
+                "then enforces 10% name cap, 1.5pt hysteresis, and 25% turnover. "
+            )
+            + "Buy-and-hold: same names bought once (IPO/new-fund names enter once when listed). "
             "Rebalance contribution = engine CAGR minus buy-and-hold CAGR, after Indian "
             "STT/exchange/SEBI/GST/stamp/DP/impact frictions. "
             + CHART_METH.get(key, "")
