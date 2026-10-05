@@ -169,12 +169,12 @@ def test_basket_backtest_windows():
     assert data["basket"] == "CORE"
     assert "PIT" in data["engine"]
     labels = [row["label"] for row in data["chart_benchmarks"]]
-    assert labels == ["Nifty 50 TRI", "Nifty 500"]
+    assert labels == ["Nifty 50 TRI", "Popular MF average"]
     shield = client.get("/api/v1/backtest/SHIELD")
     assert shield.status_code == 200
     assert [row["label"] for row in shield.json()["chart_benchmarks"]] == [
-        "Nifty 50 TRI",
         "Liquid / G-Sec",
+        "Popular MF average",
     ]
     edge = client.get("/api/v1/backtest/EDGE")
     assert edge.status_code == 200
@@ -182,7 +182,7 @@ def test_basket_backtest_windows():
         "Nifty 50 TRI",
         "Nifty 500",
     ]
-    for window in ("1Y", "3Y", "5Y"):
+    for window in ("3M", "6M", "9M", "1Y", "3Y", "5Y"):
         w = data["windows"][window]
         assert w["trading_days"] > 10
         assert w["hover"]["basket"][0] == 100.0
@@ -191,6 +191,11 @@ def test_basket_backtest_windows():
         assert "cagr_pct" in w["nifty50"]
         assert "buyhold" in w["hover"]
         assert "rebalance_alpha_pct" in w
+        if window in ("3M", "6M", "9M"):
+            assert w["return_kind"] == "period"
+            assert w["headline_return_pct"] == w["total_return_pct"]
+        else:
+            assert w["return_kind"] == "cagr"
     bad = client.get("/api/v1/backtest/FOO")
     assert bad.status_code == 404
 

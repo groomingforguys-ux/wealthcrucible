@@ -86,6 +86,9 @@ def poll_aa_fi_data(consent_handle_id: str, client_id: str, pan_hash: str = "") 
         logger.error("[AA Worker] DB write failed for %s: %s", client_id, exc)
         raise
 
+    from src.crucible.valuation_engine import safe_refresh_ibor_holdings
+    safe_refresh_ibor_holdings(client_id)
+
     delete_aa_consent(consent_handle_id)
     return {
         "status": "SUCCESS",

@@ -458,3 +458,166 @@ class WebhookEvent(Base):
     __table_args__ = (
         Index("ix_webhook_source_status", "event_source", "processing_status"),
     )
+
+
+# =============================================================================
+# IBOR Infrastructure — Real-Time Portfolio Tracking (RFC Phase A)
+# =============================================================================
+
+class IborHolding(Base):
+    """
+    Materialized aggregate of ClientTaxLotRow.
+    Collapses individual tax lots into a per-client, per-ticker holdings row
+    for fast vectorized valuation: V = H · p(t).
+
+    Refreshed on: every fill settlement, AA sync, corporate action.
+    Cached in Redis as ibor:{client_id} hash.
+    """
+    __tablename__ = "ibor_holdings"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    client_id = Column(String(64), nullable=False, index=True)
+    ticker = Column(String(20), nullable=False)
+    isin = Column(String(12), nullable=True)
+    total_qty = Column(Integer, nullable=False)
+    avg_cost_price = Column(Float, nullable=False)
+    total_cost_basis = Column(Float, nullable=False)
+    last_refreshed_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    source_lots_count = Column(Integer, nullable=False, default=1)
+
+    __table_args__ = (
+        UniqueConstraint("client_id", "ticker", name="uq_ibor_client_ticker"),
+        Index("ix_ibor_client", "client_id"),
+    )
+
+
+class AARecurringConsent(Base):
+    """
+    Tracks 12-month recurring Account Aggregator consents
+    for background nightly Demat synchronization via Setu / Finvu.
+    """
+    __tablename__ = "aa_recurring_consents"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    client_id = Column(String(64), nullable=False, index=True)
+    consent_handle_id = Column(String(64), unique=True, nullable=False)
+    aa_provider = Column(String(32), nullable=False, default="SETU")
+    depository_scope = Column(PortableJSON, nullable=False)  # ["CDSL", "NSDL"]
+    consent_granted_at = Column(DateTime, nullable=False)
+    consent_expires_at = Column(DateTime, nullable=False)
+    last_fetch_at = Column(DateTime, nullable=True)
+    last_fetch_status = Column(String(20), nullable=True)  # SUCCESS, PARTIAL, FAILED, DISCREPANCY
+    fetch_count = Column(Integer, default=0)
+    is_active = Column(Boolean, default=True)
+
+    __table_args__ = (
+        Index("ix_aa_consent_client_active", "client_id", "is_active"),
+    )
+
+
+class ReconciliationEvent(Base):
+    """
+    Records discrepancies detected between the IBOR Shadow Ledger
+    and Demat actuals from AA nightly sync.
+    """
+    __tablename__ = "reconciliation_events"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    client_id = Column(String(64), nullable=False, index=True)
+    ticker = Column(String(20), nullable=False)
+    event_type = Column(String(30), nullable=False)
+        # EXTERNAL_BUY_DETECTED, EXTERNAL_SELL_DETECTED,
+        # NEW_HOLDING_DETECTED, CORPORATE_ACTION_MISMATCH
+    ibor_qty = Column(Integer, nullable=False)
+    demat_qty = Column(Integer, nullable=False)
+    delta = Column(Integer, nullable=False)
+    resolution = Column(String(30), nullable=True)
+        # INCORPORATED, ISOLATED, FIFO_EXHAUSTED, PENDING
+    resolved_by = Column(String(64), nullable=True)  # staff_id
+    detected_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    resolved_at = Column(DateTime, nullable=True)
+
+    __table_args__ = (
+        Index("ix_recon_client_status", "client_id", "resolution"),
+    )
+
+
+class RebalanceDeepLink(Base):
+    """
+    Tracks the full lifecycle of a 1-tap rebalance deep-link
+    from creation through PM approval, client dispatch,
+    broker authentication, execution, and settlement.
+    """
+    __tablename__ = "rebalance_deep_links"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    link_id = Column(String(64), unique=True, nullable=False, index=True)
+    client_id = Column(String(64), nullable=False, index=True)
+    proposal_id = Column(String(80), nullable=False)
+    gateway_provider = Column(String(20), nullable=False)  # SMALLCASE, KITE_PUBLISHER, DHAN
+    gateway_transaction_id = Column(String(80), nullable=True)
+    short_url = Column(String(128), nullable=False)
+    basket_payload = Column(PortableJSON, nullable=False)
+
+    # Pipeline state machine
+    state = Column(String(30), nullable=False, default="CREATED")
+        # CREATED, DISPATCHED, DELIVERED, OPENED, BROKER_AUTHENTICATED,
+        # BASKET_REVIEWED, EXECUTED, SETTLED, EXPIRED, ABANDONED, REJECTED
+    dispatched_via = Column(String(20), nullable=True)  # WHATSAPP, SMS, EMAIL, IN_APP
+    dispatched_at = Column(DateTime, nullable=True)
+    opened_at = Column(DateTime, nullable=True)
+    executed_at = Column(DateTime, nullable=True)
+    expires_at = Column(DateTime, nullable=False)
+
+    # Approval trail
+    approved_by = Column(String(64), nullable=False)  # staff_id of Principal Officer
+    approved_at = Column(DateTime, nullable=False)
+    batch_id = Column(String(64), nullable=True)  # For batch dispatches
+
+    __table_args__ = (
+        Index("ix_deeplink_client_state", "client_id", "state"),
+        Index("ix_deeplink_batch", "batch_id"),
+    )
+
+
+# =============================================================================
+# Operations Console — Staff RBAC & Audit Trail
+# =============================================================================
+
+class OpsStaff(Base):
+    """Internal staff member with RBAC role for the Operations Console."""
+    __tablename__ = "ops_staff"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    staff_id = Column(String(64), unique=True, nullable=False, index=True)
+    name = Column(String(200), nullable=False)
+    email = Column(String(200), unique=True, nullable=False)
+    role = Column(String(30), nullable=False)
+        # PRINCIPAL_OFFICER, PORTFOLIO_MANAGER, COMPLIANCE_AUDITOR, OPS_SUPPORT
+    nism_xa_certified = Column(Boolean, default=False)
+    nism_xb_certified = Column(Boolean, default=False)
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+
+class OpsAuditLog(Base):
+    """
+    Immutable audit trail for all operations performed
+    in the internal Ops Console. Required for SEBI inspection.
+    """
+    __tablename__ = "ops_audit_log"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    staff_id = Column(String(64), nullable=False, index=True)
+    action = Column(String(40), nullable=False)
+        # REBALANCE_APPROVED, BATCH_DISPATCHED, PROPOSAL_REJECTED,
+        # AA_RECON_FORCED, CLIENT_DATA_VIEWED, AUDIT_EXPORTED
+    target_client_id = Column(String(64), nullable=True)
+    target_batch_id = Column(String(64), nullable=True)
+    payload = Column(PortableJSON, nullable=True)
+    hash_signature = Column(String(64), nullable=False)
+    timestamp = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+    __table_args__ = (
+        Index("ix_ops_audit_staff_time", "staff_id", "timestamp"),
+    )

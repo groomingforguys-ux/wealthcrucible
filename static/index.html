@@ -246,6 +246,23 @@
   .tf button:active{transform:scale(var(--press))}
   .tf button.active{background:var(--green);color:var(--inverse);border-color:var(--green);font-weight:600}
   .tf-windows button{min-width:44px;font-variant-numeric:tabular-nums;font-weight:600}
+  .tf-stack{display:flex;flex-direction:column;margin-bottom:10px}
+  .pcard .tf-stack{cursor:auto}
+  .pcard .tf-stack .tf{margin-bottom:0}
+  .tf-stack .tf-windows{margin-bottom:0}
+  .tf-intra{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows 320ms var(--ease-out),opacity 200ms var(--ease-out);pointer-events:none}
+  .tf-stack.is-intra .tf-intra{grid-template-rows:1fr;opacity:1;pointer-events:auto;margin-top:8px}
+  .tf-intra-inner{overflow:hidden;min-height:0}
+  .tf-intra-row{display:flex;flex-direction:column;gap:7px;padding:2px 2px 4px}
+  .tf-intra-slider{-webkit-appearance:none;appearance:none;width:100%;height:18px;margin:0;background:transparent;cursor:pointer;accent-color:var(--green)}
+  .tf-intra-slider:focus-visible{outline:1px solid var(--gold);outline-offset:3px;border-radius:2px}
+  .tf-intra-slider::-webkit-slider-runnable-track{height:2px;background:var(--line-medium);border-radius:1px}
+  .tf-intra-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:12px;height:12px;border-radius:50%;background:var(--green);border:2px solid var(--surface);box-shadow:0 1px 3px rgba(24,34,29,.22);margin-top:-5px}
+  .tf-intra-slider::-moz-range-track{height:2px;background:var(--line-medium);border:none;border-radius:1px}
+  .tf-intra-slider::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--green);border:2px solid var(--surface);box-shadow:0 1px 3px rgba(24,34,29,.22)}
+  .tf-intra-pills{display:flex;gap:2px;justify-content:space-between}
+  .tf-intra-pills button{border:none;background:transparent;padding:2px 6px;min-width:0;font-size:11px;font-weight:600;letter-spacing:.35px;color:var(--muted);border-radius:0;font-variant-numeric:tabular-nums}
+  .tf-intra-pills button.active{background:transparent;color:var(--green);border-color:transparent;box-shadow:none;border-bottom:1.5px solid var(--gold);font-weight:600}
   .legend{display:flex;gap:20px;font-family:var(--font-sans);font-size:12px;margin:10px 0 6px;font-weight:500}
   .legend span{display:flex;align-items:center;gap:7px}
   .pcard-legend{flex-wrap:wrap;gap:8px 12px;font-size:10.5px;margin:0 0 8px}
@@ -835,6 +852,7 @@
     .card-head .ic{width:30px;height:30px;font-size:15px}
     .tf button{padding:5px 9px;font-size:10.5px}
     .tf-windows button{min-width:36px}
+    .tf-intra-pills button{font-size:11px;padding:2px 4px}
     .chart-tooltip{min-width:140px;padding:8px 10px}
     .chart-tooltip .tt-row{font-size:10.5px;gap:8px}
     .legend{font-size:10.5px;gap:12px;flex-wrap:wrap}
@@ -2785,7 +2803,7 @@
             <div class="basket-metric"><b class="serif" style="color:var(--accent-emerald)" id="bm-dd">–20.3%</b><span>Max DD</span></div>
           </div>
           <div class="basket-benchmark">
-            <span id="bm-bench">Benchmark: Nifty 500 TRI</span>
+            <span id="bm-bench">Benchmark: Nifty 50 TRI + Popular MF average</span>
             <span class="basket-alpha" id="bm-alpha">Alpha: +2.1%</span>
           </div>
           <div class="basket-meta-row">
@@ -2925,7 +2943,7 @@
   <div class="wrap">
     <header class="perf-head">
       <h2 class="serif reveal reveal-delay-1">The record, not the pitch.</h2>
-      <p class="lead reveal reveal-delay-1">Equity sleeves against Nifty 50 TRI and Nifty 500. Hybrid and fund sleeves against the asset classes they hold. Audited compound returns, verified drawdowns.</p>
+      <p class="lead reveal reveal-delay-1">SHIELD against Liquid/G-Sec and a popular Direct-Growth fund average. CORE against Nifty 50 TRI and the same fund average. Switch 1Y, 3Y, or 5Y — open 1Y for 3, 6, and 9 months.</p>
       <span class="link reveal reveal-delay-2" onclick="openPortfolioModal()">View performance methodology →</span>
     </header>
     <div class="perf-grid" id="perf-grid"></div>
@@ -3350,10 +3368,25 @@
     </header>
 
     <div class="bd-chart-block">
-      <div class="tf tf-windows" id="bd-windows">
-        <button type="button" data-window="1Y">1Y</button>
-        <button type="button" data-window="3Y">3Y</button>
-        <button type="button" data-window="5Y" class="active">5Y</button>
+      <div class="tf-stack" id="bd-windows" data-windows="drawer">
+        <div class="tf tf-windows" role="tablist" aria-label="Backtest horizon">
+          <button type="button" data-tier="macro" data-window="1Y" aria-expanded="false">1Y</button>
+          <button type="button" data-tier="macro" data-window="3Y">3Y</button>
+          <button type="button" data-tier="macro" data-window="5Y" class="active">5Y</button>
+        </div>
+        <div class="tf-intra">
+          <div class="tf-intra-inner">
+            <div class="tf-intra-row">
+              <input class="tf-intra-slider" type="range" min="0" max="3" step="1" value="3" aria-label="Window within one year">
+              <div class="tf tf-intra-pills" role="tablist" aria-label="Months within one year">
+                <button type="button" data-tier="intra" data-window="3M">3M</button>
+                <button type="button" data-tier="intra" data-window="6M">6M</button>
+                <button type="button" data-tier="intra" data-window="9M">9M</button>
+                <button type="button" data-tier="intra" data-window="1Y">1Y</button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
       <div class="legend pcard-legend" id="bd-leg-lines">
         <span><i class="sw" style="background:#108A56"></i><span id="bd-leg-name">CORE</span></span>
@@ -4364,7 +4397,7 @@ function closeLogin() {
       cagr: '8.9%',
       sharpe: '0.15',
       maxDD: '–17.0%',
-      benchmark: 'Nifty 50 TRI + Liquid',
+      benchmark: 'Liquid / G-Sec + Popular MF average',
       alpha: '+1.2%',
       rebalance: 'Monthly',
       minimum: '₹1,50,000',
@@ -4406,7 +4439,7 @@ function closeLogin() {
       cagr: '11.5%',
       sharpe: '0.33',
       maxDD: '–20.3%',
-      benchmark: 'Nifty 500 TRI',
+      benchmark: 'Nifty 50 TRI + Popular MF average',
       alpha: '+2.1%',
       rebalance: 'Bi-Weekly',
       minimum: '₹2,00,000',
@@ -4533,12 +4566,12 @@ function closeLogin() {
   const CASH_RATE_ANNUAL = 0.065;
   const CHART_BENCH = {
     shield: [
-      { key: 'nifty50', hover: 'nifty50', label: 'Nifty 50 TRI', color: LINE.n50 },
-      { key: 'liquid', hover: 'liquid', label: 'Liquid / G-Sec', color: LINE.n500 }
+      { key: 'liquid', hover: 'liquid', label: 'Liquid / G-Sec', color: LINE.n50 },
+      { key: 'mf_peer', hover: 'mf_peer', label: 'Popular MF average', color: LINE.n500 }
     ],
     core: [
       { key: 'nifty50', hover: 'nifty50', label: 'Nifty 50 TRI', color: LINE.n50 },
-      { key: 'nifty500', hover: 'nifty500', label: 'Nifty 500', color: LINE.n500 }
+      { key: 'mf_peer', hover: 'mf_peer', label: 'Popular MF average', color: LINE.n500 }
     ],
     edge: [
       { key: 'nifty50', hover: 'nifty50', label: 'Nifty 50 TRI', color: LINE.n50 },
@@ -4557,6 +4590,8 @@ function closeLogin() {
     core: '02 · Balanced Compounding',
     edge: '03 · High-Conviction Growth'
   };
+  const INTRA_WINDOWS = ['3M', '6M', '9M', '1Y'];
+  const PERIOD_WINDOWS = { '3M': 1, '6M': 1, '9M': 1 };
   let activeBasket = 'core';
   let activeWindow = '5Y';
   let enginePayload = null;
@@ -4692,24 +4727,108 @@ function closeLogin() {
       nifty50: hover.nifty50,
       nifty500: hover.nifty500,
       liquid: hover.liquid && hover.liquid.length === n ? hover.liquid : cashIndexed(n),
+      mf_peer: hover.mf_peer,
       policy: policyFromHover(key, hover)
     };
+  }
+  function isIntraFamily(win) {
+    return win === '3M' || win === '6M' || win === '9M' || win === '1Y';
+  }
+  function isPeriodWindow(win) {
+    return !!PERIOD_WINDOWS[win];
+  }
+  function windowStack(slot) {
+    if (slot === 'drawer' || slot === 'bd-windows') return document.getElementById('bd-windows');
+    return document.querySelector('[data-windows="' + slot + '"]');
+  }
+  function syncWindowChrome(slot, win) {
+    const stack = windowStack(slot);
+    if (!stack) return;
+    const intra = isIntraFamily(win);
+    stack.classList.toggle('is-intra', intra);
+    const macro1y = stack.querySelector('[data-tier="macro"][data-window="1Y"]');
+    if (macro1y) macro1y.setAttribute('aria-expanded', intra ? 'true' : 'false');
+    stack.querySelectorAll('[data-tier="macro"]').forEach(function (btn) {
+      const w = btn.getAttribute('data-window');
+      btn.classList.toggle('active', w === '1Y' ? intra : w === win);
+    });
+    stack.querySelectorAll('[data-tier="intra"]').forEach(function (btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-window') === win);
+    });
+    const slider = stack.querySelector('.tf-intra-slider');
+    if (slider && intra) {
+      const idx = INTRA_WINDOWS.indexOf(win);
+      if (idx >= 0) slider.value = String(idx);
+      slider.setAttribute('aria-valuetext', win);
+    }
+  }
+  function windowsMarkup(slot) {
+    return '<div class="tf-stack" data-windows="' + slot + '">' +
+      '<div class="tf tf-windows" role="tablist" aria-label="Backtest horizon">' +
+        '<button type="button" data-tier="macro" data-window="1Y" aria-expanded="false">1Y</button>' +
+        '<button type="button" data-tier="macro" data-window="3Y">3Y</button>' +
+        '<button type="button" data-tier="macro" data-window="5Y" class="active">5Y</button>' +
+      '</div>' +
+      '<div class="tf-intra">' +
+        '<div class="tf-intra-inner">' +
+          '<div class="tf-intra-row">' +
+            '<input class="tf-intra-slider" type="range" min="0" max="3" step="1" value="3" aria-label="Window within one year">' +
+            '<div class="tf tf-intra-pills" role="tablist" aria-label="Months within one year">' +
+              '<button type="button" data-tier="intra" data-window="3M">3M</button>' +
+              '<button type="button" data-tier="intra" data-window="6M">6M</button>' +
+              '<button type="button" data-tier="intra" data-window="9M">9M</button>' +
+              '<button type="button" data-tier="intra" data-window="1Y">1Y</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+  function bindWindowControls(slot, onSelect) {
+    const stack = windowStack(slot);
+    if (!stack) return;
+    stack.querySelectorAll('button[data-window]').forEach(function (btn) {
+      btn.addEventListener('click', function (evt) {
+        evt.stopPropagation();
+        onSelect(btn.getAttribute('data-window'));
+      });
+    });
+    const slider = stack.querySelector('.tf-intra-slider');
+    if (slider) {
+      slider.addEventListener('input', function (evt) {
+        evt.stopPropagation();
+        onSelect(INTRA_WINDOWS[Number(slider.value)] || '1Y');
+      });
+      slider.addEventListener('click', function (evt) { evt.stopPropagation(); });
+    }
+  }
+  function headlineReturn(win, winKey) {
+    if (!win) return 0;
+    if (win.headline_return_pct != null) return win.headline_return_pct;
+    if (isPeriodWindow(winKey)) return win.total_return_pct;
+    return win.basket && win.basket.cagr_pct;
+  }
+  function headlineLabel(win, winKey) {
+    if (win && win.headline_label) return win.headline_label;
+    return isPeriodWindow(winKey) ? winKey + ' return' : winKey + ' CAGR';
   }
   function primaryAlpha(key, win) {
     if (!win) return 0;
     if (win.alpha_vs_primary_pct != null) return win.alpha_vs_primary_pct;
-    if (key === 'shield') return win.alpha_vs_policy_pct != null ? win.alpha_vs_policy_pct : win.alpha_vs_nifty50_pct;
+    if (key === 'shield') return win.alpha_vs_mf_peer_pct != null ? win.alpha_vs_mf_peer_pct : win.alpha_vs_liquid_pct;
+    if (key === 'core') return win.alpha_vs_nifty50_pct;
     return win.alpha_vs_nifty500_pct;
   }
   function applyEngineWindow(key, winKey) {
     const b = BASKETS[key];
     const w = engineWindow(key, winKey);
     if (!b || !w) return;
-    b.cagr = fmtPct(w.basket.cagr_pct);
+    b.cagr = fmtPct(headlineReturn(w, winKey));
     b.sharpe = fmtNum(w.basket.sharpe_ratio, 2);
     b.maxDD = fmtPct(w.basket.max_drawdown_pct);
     b.alpha = fmtPct(primaryAlpha(key, w));
     b.delta = fmtPct(w.total_return_pct, 0);
+    const retLabel = headlineLabel(w, winKey);
 
     ['', 'dr-'].forEach(function(prefix) {
       const slot = prefix + key;
@@ -4719,7 +4838,7 @@ function closeLogin() {
       const alpha = document.getElementById('em-alpha-' + slot);
       const label = document.getElementById('em-cagr-label-' + slot);
       if (cagr) cagr.textContent = b.cagr;
-      if (label) label.textContent = winKey + ' CAGR';
+      if (label) label.textContent = retLabel;
       if (sharpe) sharpe.textContent = b.sharpe;
       if (dd) dd.textContent = b.maxDD;
       if (alpha) alpha.textContent = b.alpha;
@@ -4735,7 +4854,10 @@ function closeLogin() {
     const benchEl = document.getElementById('bm-bench');
     const alphaEl = document.getElementById('bm-alpha');
     if (cagrEl) cagrEl.textContent = b.cagr;
-    if (labelEl) labelEl.textContent = activeWindow + ' CAGR';
+    if (labelEl) {
+      const w = engineWindow(activeBasket, activeWindow);
+      labelEl.textContent = headlineLabel(w, activeWindow);
+    }
     if (sharpeEl) sharpeEl.textContent = b.sharpe;
     if (ddEl) ddEl.textContent = b.maxDD;
     if (benchEl) benchEl.textContent = 'Benchmark: ' + b.benchmark;
@@ -4765,11 +4887,7 @@ function closeLogin() {
       '<div class="pcard-kicker">' + PERF_KICKER[key] + '</div>' +
       '<h3 class="pcard-name">' + b.name + '</h3>' +
       '<p class="pcard-tag">' + b.tagline + '</p>' +
-      '<div class="tf tf-windows" data-windows="' + slot + '">' +
-        '<button type="button" data-window="1Y">1Y</button>' +
-        '<button type="button" data-window="3Y">3Y</button>' +
-        '<button type="button" data-window="5Y" class="active">5Y</button>' +
-      '</div>' +
+      windowsMarkup(slot) +
       '<div class="legend pcard-legend" id="leg-lines-' + slot + '">' +
         '<span><i class="sw" style="background:' + LINE.basket + '"></i>' + short + '</span>' +
         chartBenches(key).map(function (row) {
@@ -4825,18 +4943,13 @@ function closeLogin() {
     if (grid) {
       grid.innerHTML = PERF_KEYS.map(function(k) { return cardMarkup(k); }).join('');
       PERF_KEYS.forEach(function (key) {
-        grid.querySelectorAll('[data-windows="' + key + '"] button').forEach(function (btn) {
-          btn.addEventListener('click', function (evt) {
-            evt.stopPropagation();
-            setCardWindow(key, btn.getAttribute('data-window'));
-          });
-        });
+        bindWindowControls(key, function (win) { setCardWindow(key, win); });
         bindBasketChart(key);
         rebuildBasketDonut(key);
       });
       grid.querySelectorAll('.pcard').forEach(function (card) {
         card.addEventListener('click', function (evt) {
-          if (evt.target.closest('.tf-windows, .pcard-alloc, .pcard-go')) return;
+          if (evt.target.closest('.tf-stack, .tf-windows, .pcard-alloc, .pcard-go')) return;
           openBasketDrawer(card.getAttribute('data-basket'));
         });
       });
@@ -4850,12 +4963,7 @@ function closeLogin() {
     grid.innerHTML = PERF_KEYS.map(function(k) { return cardMarkup(k, 'dr-'); }).join('');
     PERF_KEYS.forEach(function (key) {
       const slot = 'dr-' + key;
-      grid.querySelectorAll('[data-windows="' + slot + '"] button').forEach(function (btn) {
-        btn.addEventListener('click', function (evt) {
-          evt.stopPropagation();
-          setDrawerCardWindow(key, btn.getAttribute('data-window'));
-        });
-      });
+      bindWindowControls(slot, function (win) { setDrawerCardWindow(key, win); });
       bindBasketChart(slot);
       rebuildBasketDonut(slot);
       if (enginePayload) {
@@ -4864,7 +4972,7 @@ function closeLogin() {
     });
     grid.querySelectorAll('.pcard').forEach(function (card) {
       card.addEventListener('click', function (evt) {
-        if (evt.target.closest('.tf-windows, .pcard-alloc, .pcard-go')) return;
+        if (evt.target.closest('.tf-stack, .tf-windows, .pcard-alloc, .pcard-go')) return;
         const bKey = card.getAttribute('data-basket');
         openBasketDrawer(bKey);
       });
@@ -4874,18 +4982,14 @@ function closeLogin() {
   function setDrawerCardWindow(key, win) {
     const slot = 'dr-' + key;
     if (chartState[slot]) chartState[slot].window = win;
-    document.querySelectorAll('[data-windows="' + slot + '"] button').forEach(function (btn) {
-      btn.classList.toggle('active', btn.getAttribute('data-window') === win);
-    });
+    syncWindowChrome(slot, win);
     applyEngineWindow(key, win);
     renderBasketChart(slot);
   }
 
   function setCardWindow(key, win) {
     chartState[key].window = win;
-    document.querySelectorAll('[data-windows="' + key + '"] button').forEach(function (btn) {
-      btn.classList.toggle('active', btn.getAttribute('data-window') === win);
-    });
+    syncWindowChrome(key, win);
     applyEngineWindow(key, win);
     renderBasketChart(key);
     if (key === activeBasket) {
@@ -4897,11 +5001,12 @@ function closeLogin() {
   function renderAllPerfCards() {
     PERF_KEYS.forEach(function (key) {
       applyEngineWindow(key, chartState[key].window);
+      syncWindowChrome(key, chartState[key].window);
       renderBasketChart(key);
       rebuildBasketDonut(key);
 
       if (chartState['dr-' + key]) {
-        applyEngineWindow(key, chartState['dr-' + key].window);
+        syncWindowChrome('dr-' + key, chartState['dr-' + key].window);
         renderBasketChart('dr-' + key);
         rebuildBasketDonut('dr-' + key);
       }
@@ -5140,7 +5245,7 @@ function closeLogin() {
       }
       const src = engineBasket('core');
       if (note && src) {
-        note.innerHTML = '<b>PIT rebalance engine</b> · SHIELD vs Nifty 50 TRI and Liquid/G-Sec · CORE and EDGE vs Nifty 50 TRI and Nifty 500 · 10% name cap · 25% turnover · hover any chart or ← → · cutoff ' +
+        note.innerHTML = '<b>PIT rebalance engine</b> · SHIELD vs Liquid/G-Sec and popular Direct-Growth funds · CORE vs Nifty 50 TRI and the same fund average · EDGE vs Nifty 50 TRI and Nifty 500 · 3M–9M are period returns · hover any chart or ← → · cutoff ' +
           src.data_cutoff + '. Current-composition, not a live track record.';
       }
     } catch (err) {
@@ -5199,14 +5304,33 @@ function closeLogin() {
     return '₹' + rounded + ' Lakh' + (rounded === '1' ? '' : 's');
   }
   function windowYears(win) {
-    return win === '1Y' ? 1 : win === '3Y' ? 3 : 5;
+    if (win === '3M') return 0.25;
+    if (win === '6M') return 0.5;
+    if (win === '9M') return 0.75;
+    if (win === '1Y') return 1;
+    if (win === '3Y') return 3;
+    return 5;
+  }
+  function windowPhrase(win) {
+    const map = {
+      '3M': 'in 3 months',
+      '6M': 'in 6 months',
+      '9M': 'in 9 months',
+      '1Y': 'in 1 year',
+      '3Y': 'in 3 years',
+      '5Y': 'in 5 years'
+    };
+    return map[win] || 'in this window';
   }
   function benchKey(key) {
     const src = engineBasket(key);
     const pk = src && src.primary_benchmark_key;
-    if (pk === 'policy') return 'policy';
+    if (pk === 'mf_peer') return 'mf_peer';
     if (pk === 'nifty50') return 'nifty50';
-    if (key === 'shield') return 'policy';
+    if (pk === 'liquid') return 'liquid';
+    if (pk === 'policy') return 'policy';
+    if (key === 'shield') return 'mf_peer';
+    if (key === 'core') return 'nifty50';
     return 'nifty500';
   }
   function benchLabel(key) {
@@ -5217,8 +5341,7 @@ function closeLogin() {
 
   function fillDrawerMetrics(key, winKey) {
     const w = engineWindow(key, winKey);
-    const years = windowYears(winKey);
-    const yearPhrase = years === 1 ? 'in 1 year' : 'in ' + years + ' years';
+    const yearPhrase = windowPhrase(winKey);
     const wealthEl = document.getElementById('bd-wealth');
     const wealthSub = document.getElementById('bd-wealth-sub');
     const downEl = document.getElementById('bd-down');
@@ -5236,7 +5359,7 @@ function closeLogin() {
         wealthSub.textContent = yearPhrase + ' · ' + fmtPct(w.basket.cagr_pct) + ' a year. Illustrated on ₹1 Crore. Current-composition backtest, not a live track record.';
       }
       const bk = benchKey(key);
-      const bench = w[bk] || w.nifty500 || w.nifty50 || {};
+      const bench = w[bk] || w.mf_peer || w.nifty500 || w.nifty50 || {};
       const dd = Number(w.basket.max_drawdown_pct);
       const bdd = Number(bench.max_drawdown_pct);
       if (downEl) downEl.textContent = 'Fell ' + fmtPct(dd).replace(/^–/, '') + ' at worst';
@@ -5375,9 +5498,11 @@ function closeLogin() {
   function setDrawerWindow(win) {
     drawerWindow = win;
     chartState.drawer.window = win;
-    document.querySelectorAll('#bd-windows button').forEach(function (btn) {
-      btn.classList.toggle('active', btn.getAttribute('data-window') === win);
-    });
+    syncWindowChrome('drawer', win);
+    if (drawerBasket) {
+      applyEngineWindow(drawerBasket, win);
+      fillDrawerMetrics(drawerBasket, win);
+    }
     renderBasketChart('drawer');
   }
 
@@ -5409,9 +5534,7 @@ function closeLogin() {
     document.getElementById('ttn-drawer').textContent = b.name;
     document.getElementById('bd-step3').textContent = 'One tap sends the sleeve to your linked account. ' + b.rebalance + ' rebalance alerts follow. You approve every order.';
     document.getElementById('bd-min').textContent = 'Starts at ' + b.minimum + ' in your own Demat. Past figures are not a promise of future returns.';
-    document.querySelectorAll('#bd-windows button').forEach(function (btn) {
-      btn.classList.toggle('active', btn.getAttribute('data-window') === drawerWindow);
-    });
+    syncWindowChrome('drawer', drawerWindow);
     fillDrawerSleeve(k);
     fillDrawerMetrics(k, drawerWindow);
     const drawer = document.getElementById('bdrawer');
@@ -6031,12 +6154,7 @@ function escapeHtml(text) {
 
     buildPerfCards();
     document.querySelectorAll('#perf-grid .reveal').forEach(el => revealObserver.observe(el));
-    document.querySelectorAll('#bd-windows button').forEach(function (btn) {
-      btn.addEventListener('click', function (evt) {
-        evt.stopPropagation();
-        setDrawerWindow(btn.getAttribute('data-window'));
-      });
-    });
+    bindWindowControls('drawer', setDrawerWindow);
     bindBasketChart('drawer');
     loadEngineBacktests();
   });
@@ -7048,7 +7166,7 @@ if (window.location.hash) {
         <h2 class="serif" style="font-size:32px; color:var(--green); margin-bottom:10px;">Three published books. One Demat.</h2>
         <p class="lead" style="max-width:70ch; margin-bottom:12px;">SHIELD, CORE, and EDGE — published weights, a rebalance calendar, execution in your account. No distributor trail.</p>
         <p style="font-size:13.5px; color:var(--body-text); margin-bottom:28px;">
-          Each book versus its own benchmark. Switch 1Y, 3Y, or 5Y. Hover for daily returns. 
+          Each book versus its own benchmark. Switch 1Y, 3Y, or 5Y — open 1Y for 3, 6, and 9 months. Hover for daily returns. 
           <a href="#methodology" onclick="closeAllDrawers()" style="color:var(--gold); font-weight:600; text-decoration:none; margin-left:8px;">View performance methodology →</a>
         </p>
       </div>

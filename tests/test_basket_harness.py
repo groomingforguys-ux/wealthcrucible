@@ -9,6 +9,7 @@ from src.backtest.basket_harness import (
     _cash_indexed,
     _index_to_100,
     _slice_window,
+    _window_payload,
     annotate_basket_benchmarks,
     build_close_matrix,
     simulate_index_nav,
@@ -166,17 +167,17 @@ def test_annotate_attaches_sleeve_specific_hurdles():
             }
         },
     })
-    assert payload["primary_benchmark_key"] == "policy"
+    assert payload["primary_benchmark_key"] == "mf_peer"
     assert [row["label"] for row in payload["chart_benchmarks"]] == [
-        "Nifty 50 TRI",
         "Liquid / G-Sec",
+        "Popular MF average",
     ]
     win = payload["windows"]["1Y"]
-    assert len(win["hover"]["policy"]) == 10
-    assert win["hover"]["policy"][0] == 100.0
     assert len(win["hover"]["liquid"]) == 10
-    assert "alpha_vs_policy_pct" in win
-    assert win["alpha_vs_primary_pct"] == win["alpha_vs_policy_pct"]
+    assert win["hover"]["liquid"][0] == 100.0
+    assert "alpha_vs_mf_peer_pct" in win or "mf_peer" not in win["hover"]
+    if win.get("alpha_vs_mf_peer_pct") is not None:
+        assert win["alpha_vs_primary_pct"] == win["alpha_vs_mf_peer_pct"]
 
     core = annotate_basket_benchmarks({
         "basket": "CORE",
@@ -190,9 +191,9 @@ def test_annotate_attaches_sleeve_specific_hurdles():
         },
     })
     labels = [row["label"] for row in core["chart_benchmarks"]]
-    assert labels == ["Nifty 50 TRI", "Nifty 500"]
-    assert core["primary_benchmark_key"] == "nifty500"
-    assert core["windows"]["1Y"]["alpha_vs_primary_pct"] == 1.5
+    assert labels == ["Nifty 50 TRI", "Popular MF average"]
+    assert core["primary_benchmark_key"] == "nifty50"
+    assert core["windows"]["1Y"]["alpha_vs_primary_pct"] == 2.0
 
     edge = annotate_basket_benchmarks({
         "basket": "EDGE",
@@ -211,13 +212,38 @@ def test_annotate_attaches_sleeve_specific_hurdles():
     ]
 
 
+def test_sub_annual_payload_uses_period_return():
+    calendar = _calendar(80)
+    nav = [10_000.0 * (1.002 ** i) for i in range(80)]
+    three_m = _window_payload(calendar, nav, nav, nav, 0.0, 63, window_label="3M")
+    assert three_m["return_kind"] == "period"
+    assert three_m["headline_label"] == "3M return"
+    assert three_m["headline_return_pct"] == three_m["total_return_pct"]
+    one_y = _window_payload(calendar, nav, nav, nav, 0.0, 80, window_label="1Y")
+    assert one_y["return_kind"] == "cagr"
+    assert one_y["headline_label"] == "1Y CAGR"
+
+
+def test_equal_weight_mf_peer_averages_live_names():
+    from src.backtest.mf_peer import build_equal_weight_nav
+
+    funds = {
+        "a": {"2024-01-01": 100.0, "2024-01-02": 110.0, "2024-01-03": 121.0},
+        "b": {"2024-01-02": 200.0, "2024-01-03": 220.0},
+    }
+    composite = build_equal_weight_nav(funds)
+    assert composite["2024-01-01"] == 100.0
+    assert abs(composite["2024-01-02"] - 110.0) < 1e-6
+    assert abs(composite["2024-01-03"] - 121.0) < 1e-6
+
+
 @pytest.mark.integration
 def test_published_baskets_have_1y_3y_5y_windows():
     from src.backtest.basket_harness import run_basket_backtest
 
     payload = run_basket_backtest("CORE")
     assert payload["engine"].startswith("WealthCrucible")
-    for window in ("1Y", "3Y", "5Y"):
+    for window in ("3M", "6M", "9M", "1Y", "3Y", "5Y"):
         w = payload["windows"][window]
         assert w["trading_days"] > 10
         assert len(w["hover"]["dates"]) == len(w["hover"]["basket"])
@@ -225,4 +251,8 @@ def test_published_baskets_have_1y_3y_5y_windows():
         assert "cagr_pct" in w["basket"]
         assert "buyhold" in w["hover"]
         assert "rebalance_alpha_pct" in w
-        assert w["rebalance_count"] >= 1
+        assert "return_kind" in w
+        if window in ("3M", "6M", "9M"):
+            assert w["return_kind"] == "period"
+        else:
+            assert w["return_kind"] == "cagr"

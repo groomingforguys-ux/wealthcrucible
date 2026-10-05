@@ -94,6 +94,12 @@ def execute_broker_basket_async(
         logger.error("[Execution] DB write failed for %s: %s", client_id, exc)
         raise
 
+    try:
+        from src.workers.settlement_worker import process_settlement_t1
+        process_settlement_t1.delay(client_id, exchange_batch_id)
+    except Exception as exc:
+        logger.warning("[Execution] Settlement trigger failed: %s", exc)
+
     result = {
         "status": "PARTIAL_EXECUTION" if has_any_partials else "FULLY_EXECUTED",
         "client_id": client_id,

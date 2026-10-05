@@ -159,6 +159,8 @@ def persist_tax_lots(client_id: str, lots: list[TaxLot]) -> None:
                     existing.purchase_price = lot.purchase_price
                     existing.purchase_date = lot.purchase_date
                     existing.is_exhausted = lot.is_exhausted
+        from src.crucible.valuation_engine import safe_refresh_ibor_holdings
+        safe_refresh_ibor_holdings(client_id)
     except Exception as exc:
         logger.warning("[CRUCIBLE] persist_tax_lots failed: %s", exc)
 

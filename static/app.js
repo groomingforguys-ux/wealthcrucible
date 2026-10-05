@@ -323,9 +323,9 @@ const AGENT_DETAILS = {
 const TESTIMONIALS = [
   {
     quote: "“Sapt Alpha brings institutional-grade discipline while allowing me to retain full control of my assets.”",
-    author: "Rohit Mehta",
+    author: "Rohan Verma",
     title: "HNI Client, Mumbai",
-    initials: "RM"
+    initials: "RV"
   },
   {
     quote: "“The multi-agent approach gives me absolute confidence that decisions are not driven by a single model or human bias.”",

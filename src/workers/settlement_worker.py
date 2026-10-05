@@ -13,6 +13,7 @@ import logging
 import uuid
 from datetime import date, timedelta
 
+from src.crucible.valuation_engine import exhaust_lots_fifo, safe_refresh_ibor_holdings
 from src.db.models import BrokerFillLog, ClientAuditLog, ClientTaxLotRow
 from src.db.session import session_scope
 from src.workers.celery_app import SETTLEMENT_QUEUE, app
@@ -33,26 +34,36 @@ def process_settlement_t1(client_id: str, exchange_batch_id: str) -> dict:
                 client_id=client_id, exchange_batch_id=exchange_batch_id
             ).all()
 
+            buys_settled = 0
+            sells_settled = 0
             for f in fills:
-                if f.fill_status in ("COMPLETE", "PARTIAL", "SETTLED_PARTIAL"):
-                    f.settlement_date = settlement_date
-                    f.fill_status = "SETTLED"
+                if f.fill_status not in ("COMPLETE", "PARTIAL", "SETTLED_PARTIAL"):
+                    continue
+                f.settlement_date = settlement_date
+                f.fill_status = "SETTLED"
 
-                    lot_id = f"BRK_{f.trading_symbol}_{uuid.uuid4().hex[:6]}"
-                    existing = session.query(ClientTaxLotRow).filter_by(
-                        client_id=client_id, lot_id=lot_id
-                    ).one_or_none()
-                    if not existing:
-                        session.add(ClientTaxLotRow(
-                            client_id=client_id,
-                            lot_id=lot_id,
-                            ticker=f.trading_symbol,
-                            quantity=f.filled_qty,
-                            purchase_price=f.filled_price,
-                            purchase_date=settlement_date,
-                            source="BROKER_FILL",
-                            is_exhausted=False,
-                        ))
+                side = (f.side or "BUY").upper()
+                if side in ("SELL", "S"):
+                    exhaust_lots_fifo(session, client_id, f.trading_symbol, f.filled_qty)
+                    sells_settled += 1
+                    continue
+
+                lot_id = f"BRK_{f.trading_symbol}_{uuid.uuid4().hex[:6]}"
+                existing = session.query(ClientTaxLotRow).filter_by(
+                    client_id=client_id, lot_id=lot_id
+                ).one_or_none()
+                if not existing:
+                    session.add(ClientTaxLotRow(
+                        client_id=client_id,
+                        lot_id=lot_id,
+                        ticker=f.trading_symbol,
+                        quantity=f.filled_qty,
+                        purchase_price=f.filled_price,
+                        purchase_date=settlement_date,
+                        source="BROKER_FILL",
+                        is_exhausted=False,
+                    ))
+                    buys_settled += 1
 
             session.add(ClientAuditLog(
                 client_id=client_id,
@@ -61,13 +72,20 @@ def process_settlement_t1(client_id: str, exchange_batch_id: str) -> dict:
                     "batch_id": exchange_batch_id,
                     "settlement_date": settlement_date.isoformat(),
                     "fills_settled": len(fills),
+                    "buys_settled": buys_settled,
+                    "sells_settled": sells_settled,
                 },
                 hash_signature=hashlib.sha256(
                     f"{client_id}:SETTLE:{exchange_batch_id}".encode()
                 ).hexdigest(),
             ))
 
-        logger.info("[Settlement] T+1 settlement processed: %s -> %s", exchange_batch_id, settlement_date)
+        safe_refresh_ibor_holdings(client_id)
+
+        logger.info(
+            "[Settlement] T+1 settlement processed: %s -> %s",
+            exchange_batch_id, settlement_date,
+        )
         return {"status": "SETTLED", "client_id": client_id, "batch_id": exchange_batch_id}
     except Exception as exc:
         logger.error("[Settlement] Failed for batch %s: %s", exchange_batch_id, exc)

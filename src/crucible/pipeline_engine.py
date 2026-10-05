@@ -34,6 +34,7 @@ from src.crucible.prices import load_latest_prices
 from src.crucible.suitability import capital_band_for
 from src.db.models import (
     AdvisoryProposal,
+    BrokerFillLog,
     BrokerGatewaySession,
     ClientAccount,
     ClientAuditLog,
@@ -525,6 +526,9 @@ def verify_depository_consent(req: AaVerifyConsentRequest) -> dict[str, Any]:
                 account.pipeline_phase = "DEMAT_INGESTED"
     except Exception as exc:
         logger.warning("[PHASE-3] AA TaxLot DB save error: %s", exc)
+
+    from src.crucible.valuation_engine import safe_refresh_ibor_holdings
+    safe_refresh_ibor_holdings(req.client_id)
 
     result["pipeline_phase"] = "DEMAT_INGESTED"
     return result
@@ -1090,6 +1094,20 @@ def execute_broker_basket(req: BrokerExecuteRequest) -> dict[str, Any]:
                         response_payload={"batch_id": exchange_batch_id},
                     ))
 
+            for f in fill_behavior:
+                session.add(BrokerFillLog(
+                    client_id=req.client_id,
+                    exchange_batch_id=exchange_batch_id,
+                    exchange_order_id=f["exchange_order_id"],
+                    trading_symbol=f["trading_symbol"],
+                    side=f["side"],
+                    ordered_qty=f["ordered_qty"],
+                    filled_qty=f["filled_qty"],
+                    ordered_price=f["ordered_price"],
+                    filled_price=f["filled_price"],
+                    fill_status=f["status"],
+                ))
+
             session.add(ClientAuditLog(
                 client_id=req.client_id,
                 event_type="AUTH_5_BROKER_TRADES_EXECUTED",
@@ -1107,6 +1125,12 @@ def execute_broker_basket(req: BrokerExecuteRequest) -> dict[str, Any]:
                 account.pipeline_phase = "EXECUTED" if not has_any_partials else "EXECUTED"
     except Exception as exc:
         logger.warning("[PHASE-6] Trade log DB save error: %s", exc)
+
+    try:
+        from src.workers.settlement_worker import process_settlement_t1
+        process_settlement_t1(req.client_id, exchange_batch_id)
+    except Exception as exc:
+        logger.warning("[PHASE-6] Settlement trigger failed: %s", exc)
 
     result = {
         "status": "PARTIAL_EXECUTION" if has_any_partials else "ORDERS_EXECUTED_ON_EXCHANGE",
@@ -1155,53 +1179,74 @@ def execute_broker_basket(req: BrokerExecuteRequest) -> dict[str, Any]:
 
 def check_portfolio_drift_status(client_id: str) -> dict[str, Any]:
     from src.crucible.market_hours import get_market_session
+    from src.crucible.valuation_engine import (
+        MANDATE_TARGET_WEIGHTS,
+        resolve_mandate_basket,
+        safe_refresh_ibor_holdings,
+        value_single_portfolio,
+    )
 
     try:
         with session_scope() as session:
             account = session.query(ClientAccount).filter_by(client_id=client_id).one_or_none()
         pipeline_phase = account.pipeline_phase if account else "ACTIVE"
+        last_basket = account.last_basket if account else None
     except Exception:
         pipeline_phase = "ACTIVE"
+        last_basket = None
 
+    safe_refresh_ibor_holdings(client_id)
+    valuation = value_single_portfolio(client_id)
     market = get_market_session()
-    drift_metrics = {
+
+    basket = resolve_mandate_basket(valuation.get("mandate") or last_basket)
+    target_weights = MANDATE_TARGET_WEIGHTS.get(basket, MANDATE_TARGET_WEIGHTS["CORE"])
+    current_weights = {
+        h["ticker"]: round(h["current_weight_pct"] / 100.0, 4)
+        for h in (valuation.get("holdings") or [])
+        if h.get("qty", 0) > 0
+    }
+
+    drift_pct = float(valuation.get("absolute_drift_pct") or 0.0)
+    threshold = 2.50
+    rebalance_needed = bool(valuation.get("rebalance_needed")) or drift_pct > threshold
+    portfolio_value = float(valuation.get("portfolio_value_inr") or 0.0)
+    friction = round(portfolio_value * 0.001, 2)
+
+    return {
         "client_id": client_id,
-        "last_market_sync": datetime.utcnow().strftime("%Y-%m-%d 15:30:00 IST"),
+        "last_market_sync": valuation.get("valued_at"),
         "pipeline_phase": pipeline_phase,
-        "active_mandate": "SAMANVAY",
+        "active_mandate": basket,
         "market_session": {
             "is_open": market.is_open,
             "next_open": market.next_open.isoformat(),
             "next_close": market.next_close.isoformat(),
             "reason": market.reason,
         },
-        "target_model_weights": {
-            "TCS": 0.15, "INFY": 0.12, "RELIANCE": 0.18,
-            "HDFCBANK": 0.18, "GSEC10YETF": 0.25, "GOLDBEES": 0.12,
-        },
-        "current_holdings_weights": {
-            "TCS": 0.162, "INFY": 0.108, "RELIANCE": 0.191,
-            "HDFCBANK": 0.174, "GSEC10YETF": 0.245, "GOLDBEES": 0.120,
-        },
-        "absolute_portfolio_drift_pct": 1.95,
-        "rebalance_threshold_pct": 2.50,
+        "target_model_weights": target_weights,
+        "current_holdings_weights": current_weights,
+        "absolute_portfolio_drift_pct": drift_pct,
+        "rebalance_threshold_pct": threshold,
+        "portfolio_value_inr": portfolio_value,
+        "holdings": valuation.get("holdings") or [],
         "institutional_vol_check": {
-            "realized_60d_vol": 11.2,
-            "target_vol_cap": 14.5,
+            "computed": False,
             "vol_breach_detected": False,
         },
         "transaction_friction_vs_alpha_gate": {
-            "projected_friction_drag_inr": 285.0,
-            "projected_alpha_gain_inr": 1850.0,
-            "hurdle_cleared": True,
+            "projected_friction_drag_inr": friction,
+            "projected_alpha_gain_inr": None,
+            "hurdle_cleared": rebalance_needed,
         },
-        "rebalance_signal": "NO_ACTION_REQUIRED",
+        "rebalance_needed": rebalance_needed,
+        "rebalance_signal": "REBALANCE_PROPOSED" if rebalance_needed else "NO_ACTION_REQUIRED",
         "sentinel_verdict": (
-            "Portfolio is tracking target factor weights within statutory bounds. "
-            "Drift (1.95%) is below rebalance threshold (2.50%)."
+            f"Portfolio drift ({drift_pct:.2f}%) is "
+            f"{'above' if rebalance_needed else 'below'} "
+            f"rebalance threshold ({threshold:.2f}%)."
         ),
     }
-    return drift_metrics
 
 
 # =============================================================================

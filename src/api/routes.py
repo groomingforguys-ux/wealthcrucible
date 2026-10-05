@@ -626,7 +626,7 @@ def query_ca_copilot(req: CACopilotRequest) -> dict[str, Any]:
 
 @router.get("/backtest")
 def get_all_basket_backtests(refresh: bool = Query(False)) -> dict[str, Any]:
-    """Verifiable 1Y/3Y/5Y PIT backtests for SHIELD, CORE, and EDGE."""
+    """Verifiable 3M–5Y PIT backtests for SHIELD, CORE, and EDGE."""
     from src.backtest.basket_harness import load_backtest_cache, run_all_basket_backtests
 
     if refresh:
@@ -640,9 +640,8 @@ def get_one_basket_backtest(basket: str, refresh: bool = Query(False)) -> dict[s
     """
     Point-in-time engine backtest for a published moat basket.
 
-    Returns 1Y, 3Y, and 5Y windows. Chart hurdles follow asset class:
-    hybrid sleeves vs Nifty 50 TRI and Liquid/G-Sec; equity sleeves vs
-    Nifty 50 TRI and Nifty 500.
+    Returns 3M, 6M, 9M, 1Y, 3Y, and 5Y windows. Sub-annual figures are
+    period returns, not CAGR. Chart hurdles follow asset class.
     """
     from src.backtest.basket_harness import get_basket_backtest
 

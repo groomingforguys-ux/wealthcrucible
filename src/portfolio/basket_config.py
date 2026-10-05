@@ -88,7 +88,7 @@ BASKET_CONFIG: dict[str, BasketConstraints] = {
         layer="core",
     ),
 
-    # ── EDGE — Concentrated Satellite (The "Aryan Alpha" Layer) ─
+    # ── EDGE — Concentrated Satellite (High-Conviction Alpha Layer) ──
     # High-conviction, momentum-tilted picks from NIFTY 50 ONLY.
     # This is where concentrated alpha lives.
     #

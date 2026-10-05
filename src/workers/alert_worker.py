@@ -18,11 +18,11 @@ logger = logging.getLogger(__name__)
 def send_rebalance_alert(
     client_id: str,
     drift_pct: float,
-    projected_alpha: float,
+    projected_alpha: float | None,
     projected_friction: float,
     rationale: str,
 ) -> dict:
-    if projected_alpha <= projected_friction:
+    if projected_alpha is not None and projected_alpha <= projected_friction:
         logger.info(
             "[Alert] Rebalance suppressed for %s: alpha ₹%.2f <= friction ₹%.2f",
             client_id, projected_alpha, projected_friction,
@@ -33,9 +33,13 @@ def send_rebalance_alert(
             "client_id": client_id,
         }
 
+    alpha_note = (
+        f"Projected rebalance alpha: ₹{projected_alpha:,.0f}. "
+        if projected_alpha is not None else ""
+    )
     logger.info(
-        "[Alert] Rebalance alert dispatched for %s: drift %.1f%%, alpha ₹%.2f",
-        client_id, drift_pct, projected_alpha,
+        "[Alert] Rebalance alert dispatched for %s: drift %.1f%%",
+        client_id, drift_pct,
     )
     return {
         "status": "NOTIFIED",
@@ -44,7 +48,7 @@ def send_rebalance_alert(
         "drift_pct": drift_pct,
         "message": (
             f"SaptAlpha: Portfolio drift detected ({drift_pct:.1f}%). "
-            f"Projected rebalance alpha: ₹{projected_alpha:,.0f}. "
+            f"{alpha_note}"
             f"Tap to review and confirm."
         ),
     }

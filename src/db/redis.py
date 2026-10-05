@@ -99,8 +99,9 @@ class _InMemoryFallback:
     def ping(self) -> bool:
         return True
 
-    def hset(self, key: str, mapping: dict) -> None:
-        data = {k: json.dumps(v) if not isinstance(v, str) else v for k, v in mapping.items()}
+    def hset(self, key: str, mapping: dict | None = None, **kwargs) -> None:
+        payload = mapping or kwargs.get("mapping") or {}
+        data = {k: json.dumps(v) if not isinstance(v, str) else v for k, v in payload.items()}
         self._store[key] = data
         self._expiry[key] = datetime.utcnow() + timedelta(seconds=BROKER_SESSION_TTL_SECS)
 

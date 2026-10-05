@@ -3,13 +3,15 @@ Published Moat-Basket Point-In-Time Backtest Harness
 ====================================================
 Runs SHIELD / CORE / EDGE published weights through parquet prices with
 the same Indian market frictions, integer-share floor, and cash yield as
-BacktestEngine. Produces verifiable 1Y / 3Y / 5Y windows versus Nifty 50
-and Nifty 500 series.
+BacktestEngine. Produces verifiable 3M / 6M / 9M / 1Y / 3Y / 5Y windows versus sleeve-
+specific hurdles.
 
 Yahoo does not publish official NSE TRI. Nifty 50 TRI is proxied by the
 NIFTYBEES ETF (total-return NAV less TER). Nifty 500 is the CRSLDX price
-index. Current-composition backtest: today's published names, not a
-point-in-time committee history. Unlisted names sit in cash until listing.
+index. Popular MF average is an equal-weight AMFI Direct-Growth composite.
+Liquid / G-Sec is 50/50 LIQUIDBEES and ICICI Gilt Direct. Current-composition
+backtest: today's published names, not a point-in-time committee history.
+Unlisted names sit in cash until listing.
 """
 
 from __future__ import annotations
@@ -25,6 +27,7 @@ import numpy as np
 import polars as pl
 
 from src.backtest.metrics import calculate_performance_metrics
+from src.backtest.mf_peer import load_gilt_closes, load_mf_peer_closes, peer_methodology
 from src.quant.transaction_costs import MarketCapTier, compute_transaction_cost
 
 logger = logging.getLogger("BasketHarness")
@@ -36,7 +39,23 @@ BENCHMARKS_DIR = HISTORICAL_DIR / "benchmarks"
 PUBLISHED_JSON = PROJECT_ROOT / "data" / "sample_portfolio_published.json"
 CACHE_JSON = PROJECT_ROOT / "data" / "backtest_baskets.json"
 
-WINDOW_TRADING_DAYS = {"1Y": 252, "3Y": 756, "5Y": 1260}
+WINDOW_TRADING_DAYS = {
+    "3M": 63,
+    "6M": 126,
+    "9M": 189,
+    "1Y": 252,
+    "3Y": 756,
+    "5Y": 1260,
+}
+PERIOD_WINDOWS = frozenset({"3M", "6M", "9M"})
+WINDOW_HEADLINE = {
+    "3M": "3M return",
+    "6M": "6M return",
+    "9M": "9M return",
+    "1Y": "1Y CAGR",
+    "3Y": "3Y CAGR",
+    "5Y": "5Y CAGR",
+}
 REBALANCE_TRADING_DAYS = {"SHIELD": 21, "CORE": 14, "EDGE": 14}
 TICKER_ALIASES = {"ZOMATO": "ETERNAL", "TATAMOTORS": "TMPV"}
 CASH_RATE_ANNUAL = 0.065
@@ -55,20 +74,20 @@ BENCHMARK_FILES = {
 }
 
 POLICY_BLENDS: dict[str, tuple[tuple[str, float], ...]] = {
-    "SHIELD": (("nifty50", 0.83), ("cash", 0.17)),
-    "CORE": (("nifty50", 0.72), ("nifty500", 0.18), ("cash", 0.10)),
+    "SHIELD": (("mf_peer", 0.83), ("liquid", 0.17)),
+    "CORE": (("nifty50", 0.90), ("mf_peer", 0.10)),
     "EDGE": (("nifty500", 0.92), ("cash", 0.08)),
     "MUTUAL_FUND_BASKET": (("nifty500", 0.78), ("cash", 0.22)),
 }
 
 CHART_BENCHMARKS: dict[str, tuple[dict[str, str], ...]] = {
     "SHIELD": (
-        {"key": "nifty50", "label": "Nifty 50 TRI", "hover": "nifty50", "color": "#78857E"},
-        {"key": "liquid", "label": "Liquid / G-Sec", "hover": "liquid", "color": "#A3B0A9"},
+        {"key": "liquid", "label": "Liquid / G-Sec", "hover": "liquid", "color": "#78857E"},
+        {"key": "mf_peer", "label": "Popular MF average", "hover": "mf_peer", "color": "#A3B0A9"},
     ),
     "CORE": (
         {"key": "nifty50", "label": "Nifty 50 TRI", "hover": "nifty50", "color": "#78857E"},
-        {"key": "nifty500", "label": "Nifty 500", "hover": "nifty500", "color": "#A3B0A9"},
+        {"key": "mf_peer", "label": "Popular MF average", "hover": "mf_peer", "color": "#A3B0A9"},
     ),
     "EDGE": (
         {"key": "nifty50", "label": "Nifty 50 TRI", "hover": "nifty50", "color": "#78857E"},
@@ -81,20 +100,20 @@ CHART_BENCHMARKS: dict[str, tuple[dict[str, str], ...]] = {
 }
 
 PRIMARY_BENCHMARK_KEY = {
-    "SHIELD": "policy",
-    "CORE": "nifty500",
+    "SHIELD": "mf_peer",
+    "CORE": "nifty50",
     "EDGE": "nifty500",
     "MUTUAL_FUND_BASKET": "nifty500",
 }
 
 CHART_METH = {
     "SHIELD": (
-        "Charted versus Nifty 50 TRI and Liquid/G-Sec — equity and debt "
-        "sleeves in this hybrid book."
+        "Charted versus Liquid/G-Sec and an equal-weight popular Direct-Growth "
+        "mutual-fund average — not Nifty 50."
     ),
     "CORE": (
-        "Charted versus Nifty 50 TRI and Nifty 500, the large-plus-broad "
-        "equity mix in this book."
+        "Charted versus Nifty 50 TRI and the same equal-weight popular "
+        "Direct-Growth mutual-fund average."
     ),
     "EDGE": "Charted versus Nifty 50 TRI and Nifty 500, the 100% equity hurdle.",
     "MUTUAL_FUND_BASKET": (
@@ -514,6 +533,19 @@ def _downsample(dates: list[str], series: dict[str, list[float]], max_points: in
     return out
 
 
+def _spread_pct(left: float, right: float) -> float:
+    return round(left - right, 2)
+
+
+def _metric_return(metrics: Any, period: bool) -> float:
+    if metrics is None:
+        return 0.0
+    if not isinstance(metrics, dict):
+        metrics = metrics.model_dump()
+    key = "total_return_pct" if period else "cagr_pct"
+    return float(metrics.get(key) or 0.0)
+
+
 def _window_payload(
     dates: list[str],
     basket_nav: list[float],
@@ -523,6 +555,7 @@ def _window_payload(
     trading_days: int,
     buyhold_nav: list[float] | None = None,
     rebalance_events: list[dict[str, Any]] | None = None,
+    window_label: str = "5Y",
 ) -> dict[str, Any]:
     d, b = _slice_window(dates, basket_nav, trading_days)
     _, n50 = _slice_window(dates, nifty50_nav, trading_days)
@@ -547,18 +580,34 @@ def _window_payload(
     bh_idx = _index_to_100(bh)
     date_set = set(d)
     window_events = [e for e in (rebalance_events or []) if e["date"] in date_set]
+    period = window_label in PERIOD_WINDOWS
+    headline = (
+        basket_metrics.total_return_pct if period else basket_metrics.cagr_pct
+    )
     return {
         "start_date": d[0] if d else None,
         "end_date": d[-1] if d else None,
         "trading_days": len(d),
+        "window": window_label,
+        "return_kind": "period" if period else "cagr",
+        "headline_label": WINDOW_HEADLINE.get(window_label, f"{window_label} CAGR"),
+        "headline_return_pct": headline,
         "basket": basket_metrics.model_dump(),
         "nifty50": n50_metrics.model_dump(),
         "nifty500": n500_metrics.model_dump(),
         "buyhold": bh_metrics.model_dump(),
-        "alpha_vs_nifty50_pct": round(basket_metrics.cagr_pct - n50_metrics.cagr_pct, 2),
-        "alpha_vs_nifty500_pct": round(basket_metrics.cagr_pct - n500_metrics.cagr_pct, 2),
-        "rebalance_alpha_pct": round(basket_metrics.cagr_pct - bh_metrics.cagr_pct, 2),
-        "rebalance_return_spread_pct": round(basket_metrics.total_return_pct - bh_metrics.total_return_pct, 2),
+        "alpha_vs_nifty50_pct": _spread_pct(
+            _metric_return(basket_metrics, period), _metric_return(n50_metrics, period)
+        ),
+        "alpha_vs_nifty500_pct": _spread_pct(
+            _metric_return(basket_metrics, period), _metric_return(n500_metrics, period)
+        ),
+        "rebalance_alpha_pct": _spread_pct(
+            _metric_return(basket_metrics, period), _metric_return(bh_metrics, period)
+        ),
+        "rebalance_return_spread_pct": round(
+            basket_metrics.total_return_pct - bh_metrics.total_return_pct, 2
+        ),
         "total_return_pct": basket_metrics.total_return_pct,
         "nifty50_total_return_pct": n50_metrics.total_return_pct,
         "nifty500_total_return_pct": n500_metrics.total_return_pct,
@@ -599,9 +648,13 @@ def _strip_runtime_benchmarks(payload: dict[str, Any]) -> dict[str, Any]:
         if isinstance(hover, dict):
             hover.pop("policy", None)
             hover.pop("liquid", None)
+            hover.pop("mf_peer", None)
         win.pop("policy", None)
         win.pop("liquid", None)
+        win.pop("mf_peer", None)
         win.pop("alpha_vs_policy_pct", None)
+        win.pop("alpha_vs_mf_peer_pct", None)
+        win.pop("alpha_vs_liquid_pct", None)
         win.pop("alpha_vs_primary_pct", None)
     return payload
 
@@ -648,6 +701,24 @@ def _liquid_closes() -> dict[str, tuple[float, float]]:
     return load_close_series("LIQUIDBEES")
 
 
+@lru_cache(maxsize=1)
+def _mf_peer_closes() -> dict[str, tuple[float, float]]:
+    return load_mf_peer_closes()
+
+
+@lru_cache(maxsize=1)
+def _gilt_closes() -> dict[str, tuple[float, float]]:
+    return load_gilt_closes()
+
+
+def _liquid_gsec_indexed(dates: list[str], cash: list[float]) -> list[float] | None:
+    liquid = _indexed_from_closes(_liquid_closes(), dates) if dates else None
+    gilt = _indexed_from_closes(_gilt_closes(), dates) if dates else None
+    if liquid and gilt and len(liquid) == len(gilt):
+        return _blend_indexed([(liquid, 0.5), (gilt, 0.5)])
+    return liquid or gilt or (cash or None)
+
+
 def annotate_basket_benchmarks(payload: dict[str, Any]) -> dict[str, Any]:
     """Attach per-sleeve chart hurdles. Does not change the basket NAV line."""
     key = str(payload.get("basket") or "").upper()
@@ -655,18 +726,31 @@ def annotate_basket_benchmarks(payload: dict[str, Any]) -> dict[str, Any]:
     payload["chart_benchmarks"] = [dict(row) for row in benches]
     payload["primary_benchmark_key"] = PRIMARY_BENCHMARK_KEY.get(key, "nifty500")
     blend = POLICY_BLENDS.get(key)
-    liquid_map = _liquid_closes()
     for win in (payload.get("windows") or {}).values():
         hover = win.get("hover") or {}
         dates = hover.get("dates") or []
         n = len(dates)
         cash = _cash_indexed(n) if n else []
-        liquid = _indexed_from_closes(liquid_map, dates) if dates else None
+        liquid = _liquid_gsec_indexed(dates, cash) if dates else None
         if not liquid:
             liquid = cash
         if liquid:
             hover["liquid"] = liquid
             win["liquid"] = _series_metrics(liquid, dates)
+        mf_peer = _indexed_from_closes(_mf_peer_closes(), dates) if dates else None
+        if mf_peer:
+            hover["mf_peer"] = mf_peer
+            win["mf_peer"] = _series_metrics(mf_peer, dates)
+        period = win.get("return_kind") == "period"
+        basket_ret = _metric_return(win.get("basket"), period)
+        if win.get("mf_peer"):
+            win["alpha_vs_mf_peer_pct"] = _spread_pct(
+                basket_ret, _metric_return(win.get("mf_peer"), period)
+            )
+        if win.get("liquid"):
+            win["alpha_vs_liquid_pct"] = _spread_pct(
+                basket_ret, _metric_return(win.get("liquid"), period)
+            )
         if n and blend:
             parts: list[tuple[list[float], float]] = []
             ok = True
@@ -683,15 +767,18 @@ def annotate_basket_benchmarks(payload: dict[str, Any]) -> dict[str, Any]:
                 policy = _blend_indexed(parts)
                 hover["policy"] = policy
                 win["policy"] = _series_metrics(policy, dates)
-                basket_cagr = float((win.get("basket") or {}).get("cagr_pct") or 0.0)
-                win["alpha_vs_policy_pct"] = round(
-                    basket_cagr - float(win["policy"].get("cagr_pct") or 0.0), 2
+                win["alpha_vs_policy_pct"] = _spread_pct(
+                    basket_ret, _metric_return(win.get("policy"), period)
                 )
         primary = payload["primary_benchmark_key"]
         if primary == "policy":
             win["alpha_vs_primary_pct"] = win.get("alpha_vs_policy_pct")
         elif primary == "nifty50":
             win["alpha_vs_primary_pct"] = win.get("alpha_vs_nifty50_pct")
+        elif primary == "mf_peer":
+            win["alpha_vs_primary_pct"] = win.get("alpha_vs_mf_peer_pct")
+        elif primary == "liquid":
+            win["alpha_vs_primary_pct"] = win.get("alpha_vs_liquid_pct")
         else:
             win["alpha_vs_primary_pct"] = win.get("alpha_vs_nifty500_pct")
     return payload
@@ -756,6 +843,7 @@ def run_basket_backtest(basket: str) -> dict[str, Any]:
             days,
             buyhold_nav=buyhold["daily_nav"],
             rebalance_events=result["rebalance_events"],
+            window_label=label,
         )
         for label, days in WINDOW_TRADING_DAYS.items()
     }
@@ -778,6 +866,8 @@ def run_basket_backtest(basket: str) -> dict[str, Any]:
         "benchmarks_used": {
             "nifty50": BENCHMARK_FILES["nifty50_tri"][1],
             "nifty500": BENCHMARK_FILES["nifty500"][1],
+            "mf_peer": "Equal-weight AMFI Direct Growth composite (6 popular large/flexi-cap funds)",
+            "liquid": "50/50 LIQUIDBEES + ICICI Prudential Gilt Direct Growth",
         },
         "tickers_used": result["tickers_used"],
         "tickers_missing_parquet": missing,
@@ -793,7 +883,8 @@ def run_basket_backtest(basket: str) -> dict[str, Any]:
             "STT/exchange/SEBI/GST/stamp/DP/impact frictions. "
             + CHART_METH.get(key, "")
             + " Nifty 50 TRI is NIFTYBEES; Nifty 500 is Yahoo CRSLDX. "
-            "Current-composition backtest, not a live track record."
+            + peer_methodology()
+            + " Current-composition backtest, not a live track record."
         ),
         "windows": windows,
         "sector_allocation": published.get("sector_allocation", {}),

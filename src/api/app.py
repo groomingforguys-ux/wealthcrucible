@@ -19,6 +19,7 @@ from src.api.crucible_routes import router as crucible_router
 from src.api.pipeline_routes import router as pipeline_router
 from src.api.routes import router
 from src.api.webhooks import router as webhooks_router
+from src.api.ops_routes import router as ops_router
 from src.db.session import init_db
 
 logging.basicConfig(
@@ -62,6 +63,7 @@ app.include_router(router)
 app.include_router(crucible_router)
 app.include_router(pipeline_router)
 app.include_router(webhooks_router)
+app.include_router(ops_router)
 
 
 @app.get("/")
