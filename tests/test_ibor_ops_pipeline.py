@@ -297,6 +297,49 @@ def test_ops_console_api_endpoints():
     assert res_staff.status_code == 200
     assert "staff" in res_staff.json()
 
+    res_clients = client.get("/ops/api/v1/clients")
+    assert res_clients.status_code == 200
+    body_clients = res_clients.json()
+    assert "clients" in body_clients
+    assert "pipeline_phases" in body_clients
+
+    res_activity = client.get("/ops/api/v1/activity")
+    assert res_activity.status_code == 200
+    assert "events" in res_activity.json()
+
+    res_desk = client.get("/ops/api/v1/desk")
+    assert res_desk.status_code == 200
+    body_desk = res_desk.json()
+    assert "counts" in body_desk
+    assert "exceptions" in body_desk
+    assert "aum" in body_desk
+
+    res_tax = client.get("/ops/api/v1/tax/book")
+    assert res_tax.status_code == 200
+    assert res_tax.json()["exemption_cap_inr"] == 125000.0
+
+    res_brief = client.get("/ops/api/v1/engine/brief")
+    assert res_brief.status_code == 200
+    brief = res_brief.json()
+    assert "ibor" in brief
+    assert "committee" in brief
+    assert "not_live" in brief
+
+    res_tcs = client.get("/ops/api/v1/engine/committee/TCS")
+    assert res_tcs.status_code == 200
+    tcs = res_tcs.json()
+    assert tcs["ticker"] == "TCS"
+    assert tcs["status"] in ("TRACE", "NO_TRACE")
+
+    res_stress = client.get("/ops/api/v1/engine/stress")
+    assert res_stress.status_code == 200
+    assert res_stress.json()["count"] >= 1
+    assert len(res_stress.json()["scenarios"]) == res_stress.json()["count"]
+
+    res_missing = client.get("/ops/api/v1/engine/committee/INFY")
+    assert res_missing.status_code == 200
+    assert res_missing.json()["status"] == "NO_TRACE"
+
 
 def test_fifo_exhaust_does_not_over_reduce_later_lots():
     client_id = "CL_FIFO_01"

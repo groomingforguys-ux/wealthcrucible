@@ -1,49 +1,46 @@
 """
-Internal Operations Console API Routes
-========================================
-Serves the private Ops Console (ops.wealthcrucible.com).
-JWT-authenticated, RBAC-enforced, SSE-capable.
+Internal Operations Console API
+================================
+Serves /ops. Numbers come from Postgres IBOR, tax lots, proposals,
+deep-links, recon events, and staff tables — not from the HTML.
 
-Core Modules:
-  1. Firm-Wide AUM & Universe Drift Monitor
-  2. Advisory Staging & Principal Officer Sign-Off (Batch Approval)
-  3. Execution Drop-off Tracker (1-Tap Deep-Link Pipeline)
-  4. AA Reconciliation Viewer & Resolution
-  5. Feed & Pipeline Health Monitor
-  6. SEBI Audit Export
-
-RBAC Matrix:
-  PRINCIPAL_OFFICER   — full access, batch approve
-  PORTFOLIO_MANAGER   — view + drill-down, no approve
-  COMPLIANCE_AUDITOR  — audit vault + PII access
-  OPS_SUPPORT         — health monitor + execution tracker
+Auth note: GETs are currently open. Batch dispatch still requires an
+ops_staff row with role PRINCIPAL_OFFICER. JWT/SSE are not wired.
 """
 
 from __future__ import annotations
 
 import hashlib
+import json
 import logging
 from datetime import datetime, timedelta
+from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, HTTPException
+from sqlalchemy import func
 
 from src.crucible.valuation_engine import (
     DEFAULT_UNIVERSE,
+    MANDATE_TARGET_WEIGHTS,
     refresh_ibor_holdings,
+    resolve_mandate_basket,
     value_all_portfolios,
     value_single_portfolio,
 )
 from src.db.models import (
     AARecurringConsent,
     AdvisoryProposal,
+    BrokerFillLog,
     ClientAccount,
+    ClientAuditLog,
     ClientTaxLotRow,
     IborHolding,
     OpsAuditLog,
     OpsStaff,
     RebalanceDeepLink,
     ReconciliationEvent,
+    WebhookEvent,
 )
 from src.db.redis import get_redis_health
 from src.db.session import session_scope
@@ -53,6 +50,60 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/ops/api/v1", tags=["ops-console"])
 
 FIRM_UNIVERSE = DEFAULT_UNIVERSE
+LTCG_EXEMPTION_CAP_INR = 125_000.0
+VALUED_PHASES = ("EXECUTED", "ACTIVE", "PORTFOLIO_SYNTHESIZED")
+OPEN_EXEC_STATES = (
+    "CREATED",
+    "DISPATCHED",
+    "DELIVERED",
+    "OPENED",
+    "BROKER_AUTHENTICATED",
+    "BASKET_REVIEWED",
+)
+DATA_DIR = Path(__file__).resolve().parent.parent.parent / "data"
+
+TICKER_SECTOR = {
+    "TCS": "IT",
+    "INFY": "IT",
+    "HCLTECH": "IT",
+    "HDFCBANK": "Financials",
+    "ICICIBANK": "Financials",
+    "KOTAKBANK": "Financials",
+    "BAJFINANCE": "Financials",
+    "RELIANCE": "Energy",
+    "ITC": "FMCG",
+    "HINDUNILVR": "FMCG",
+    "BHARTIARTL": "Telecom",
+    "TITAN": "Consumer",
+    "LT": "Capital Goods",
+    "SUNPHARMA": "Healthcare",
+    "GSEC10YETF": "Cash Buffer",
+    "GOLDBEES": "Cash Buffer",
+}
+
+
+def _iso(dt: datetime | None) -> str | None:
+    return dt.isoformat() if dt else None
+
+
+def _account_payload(account: ClientAccount) -> dict[str, Any]:
+    return {
+        "client_id": account.client_id,
+        "broker": account.broker,
+        "capital_band": account.capital_band,
+        "last_risk_profile": account.last_risk_profile,
+        "last_basket": account.last_basket,
+        "mandate": resolve_mandate_basket(account.last_basket),
+        "pipeline_phase": account.pipeline_phase,
+        "ltcg_exemption_used": account.ltcg_exemption_used or 0.0,
+        "ltcg_exemption_remaining": round(
+            max(0.0, LTCG_EXEMPTION_CAP_INR - (account.ltcg_exemption_used or 0.0)),
+            2,
+        ),
+        "ltcg_exemption_fy": account.ltcg_exemption_fy,
+        "created_at": _iso(account.created_at),
+        "updated_at": _iso(account.updated_at),
+    }
 
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -66,25 +117,39 @@ def get_firm_overview() -> dict[str, Any]:
     Powers the main Ops Console dashboard.
     """
     with session_scope() as session:
-        accounts = session.query(ClientAccount).filter(
-            ClientAccount.pipeline_phase.in_(
-                ["EXECUTED", "ACTIVE", "PORTFOLIO_SYNTHESIZED"]
-            )
-        ).all()
-        client_ids = [a.client_id for a in accounts]
+        accounts = session.query(ClientAccount).all()
+        phase_counts: dict[str, int] = {}
         mandate_counts: dict[str, int] = {}
+        client_ids: list[str] = []
         for a in accounts:
-            key = a.last_basket or "UNASSIGNED"
-            mandate_counts[key] = mandate_counts.get(key, 0) + 1
+            phase_counts[a.pipeline_phase] = phase_counts.get(a.pipeline_phase, 0) + 1
+            if a.pipeline_phase in VALUED_PHASES:
+                client_ids.append(a.client_id)
+                key = a.last_basket or "UNASSIGNED"
+                mandate_counts[key] = mandate_counts.get(key, 0) + 1
+        book_size = len(accounts)
+
+    provenance = {
+        "aum": (
+            "Sum of IBOR qty × last parquet close (or published fallback) "
+            f"for clients in {', '.join(VALUED_PHASES)}."
+        ),
+        "drift_formula": "Σ |w_current − w_mandate| across the full target book",
+        "drift_threshold_pct": 2.5,
+        "prices": "Not a live NSE tape. src.crucible.prices.load_latest_prices.",
+    }
 
     if not client_ids:
         return {
             "total_aum_inr": 0,
             "total_clients": 0,
+            "book_size": book_size,
+            "pipeline_phases": phase_counts,
             "active_mandates": {},
             "drift_summary": {"above_threshold": 0, "approaching": 0, "in_band": 0},
             "redis": get_redis_health(),
             "top_drift_clients": [],
+            "provenance": provenance,
         }
 
     valuations = value_all_portfolios(client_ids, FIRM_UNIVERSE)
@@ -106,11 +171,14 @@ def get_firm_overview() -> dict[str, Any]:
             "in_band": len(valuations) - drift_above - drift_approaching,
         },
         "redis": get_redis_health(),
+        "book_size": book_size,
+        "pipeline_phases": phase_counts,
         "top_drift_clients": sorted(
             valuations,
             key=lambda v: v["absolute_drift_pct"],
             reverse=True,
         )[:20],
+        "provenance": provenance,
     }
 
 
@@ -120,7 +188,29 @@ def get_client_portfolio(client_id: str) -> dict[str, Any]:
     Detailed portfolio view for a single client.
     Includes per-holding valuation, weights, drift, and P&L.
     """
-    return value_single_portfolio(client_id)
+    snap = value_single_portfolio(client_id)
+    with session_scope() as session:
+        account = (
+            session.query(ClientAccount)
+            .filter_by(client_id=client_id)
+            .one_or_none()
+        )
+        open_lots = (
+            session.query(func.count(ClientTaxLotRow.id))
+            .filter_by(client_id=client_id, is_exhausted=False)
+            .scalar()
+        ) or 0
+        last_fill = (
+            session.query(BrokerFillLog)
+            .filter_by(client_id=client_id)
+            .order_by(BrokerFillLog.created_at.desc())
+            .first()
+        )
+    snap["account"] = _account_payload(account) if account else None
+    snap["open_lots"] = int(open_lots)
+    snap["last_fill_at"] = _iso(last_fill.created_at) if last_fill else None
+    snap["found"] = account is not None
+    return snap
 
 
 @router.post("/client/{client_id}/refresh-ibor")
@@ -430,20 +520,31 @@ def get_system_health() -> dict[str, Any]:
     Shows Redis, PostgreSQL, Celery, and market data feed status.
     """
     from src.crucible.market_hours import get_market_session
-    market = get_market_session()
+    from src.crucible.prices import latest_close
 
-    # Database health
+    market = get_market_session()
+    sample_px, sample_src = latest_close("TCS")
+
     db_health = "healthy"
     db_stats: dict[str, Any] = {}
     try:
         with session_scope() as session:
-            client_count = session.query(ClientAccount).count()
-            lot_count = session.query(ClientTaxLotRow).count()
-            ibor_count = session.query(IborHolding).count()
             db_stats = {
-                "total_clients": client_count,
-                "total_tax_lots": lot_count,
-                "ibor_holdings": ibor_count,
+                "total_clients": session.query(ClientAccount).count(),
+                "total_tax_lots": session.query(ClientTaxLotRow).count(),
+                "ibor_holdings": session.query(IborHolding).count(),
+                "open_deep_links": (
+                    session.query(RebalanceDeepLink)
+                    .filter(RebalanceDeepLink.state.in_(OPEN_EXEC_STATES))
+                    .count()
+                ),
+                "pending_proposals": (
+                    session.query(AdvisoryProposal)
+                    .filter(AdvisoryProposal.status.in_([
+                        "OPTIMIZED_PENDING_1TAP", "PROPOSED",
+                    ]))
+                    .count()
+                ),
             }
     except Exception as exc:
         db_health = f"unhealthy: {exc}"
@@ -460,10 +561,25 @@ def get_system_health() -> dict[str, Any]:
             "status": db_health,
             **db_stats,
         },
+        "prices": {
+            "sample_ticker": "TCS",
+            "ltp": sample_px,
+            "source": sample_src,
+            "note": "Last parquet close, else published fallback. Not TrueData live.",
+        },
         "valuation_engine": {
             "universe_size": len(FIRM_UNIVERSE),
             "universe_tickers": FIRM_UNIVERSE,
+            "formula": "V = H · p(t)",
         },
+        "not_wired": [
+            "JWT on ops GETs",
+            "SSE live tape",
+            "Celery worker lag probe",
+            "TrueData /prices:live",
+            "Account Aggregator live Demat (uses deterministic mock)",
+            "WhatsApp / Gupshup dispatch",
+        ],
     }
 
 
@@ -531,3 +647,494 @@ def list_ops_staff() -> dict[str, Any]:
                 for s in staff
             ],
         }
+
+
+# ═══════════════════════════════════════════════════════════════════════
+# MODULE 7: Client book
+# ═══════════════════════════════════════════════════════════════════════
+
+@router.get("/clients")
+def list_clients(
+    q: str | None = None,
+    phase: str | None = None,
+    limit: int = 200,
+) -> dict[str, Any]:
+    """Full client master for the ops book. Search is client_id substring."""
+    limit = max(1, min(limit, 500))
+    with session_scope() as session:
+        query = session.query(ClientAccount)
+        if q:
+            query = query.filter(ClientAccount.client_id.ilike(f"%{q.strip()}%"))
+        if phase:
+            query = query.filter_by(pipeline_phase=phase.upper())
+        rows = (
+            query.order_by(ClientAccount.updated_at.desc())
+            .limit(limit)
+            .all()
+        )
+        phase_counts: dict[str, int] = {}
+        for row in session.query(
+            ClientAccount.pipeline_phase, func.count(ClientAccount.id)
+        ).group_by(ClientAccount.pipeline_phase):
+            phase_counts[row[0]] = int(row[1])
+        return {
+            "total": len(rows),
+            "book_size": session.query(ClientAccount).count(),
+            "pipeline_phases": phase_counts,
+            "clients": [_account_payload(a) for a in rows],
+        }
+
+
+# ═══════════════════════════════════════════════════════════════════════
+# MODULE 8: Activity ticker (IBOR / fills / links / recon / ops)
+# ═══════════════════════════════════════════════════════════════════════
+
+@router.get("/activity")
+def get_activity_feed(
+    client_id: str | None = None,
+    limit: int = 80,
+) -> dict[str, Any]:
+    """
+    Merged activity stream for the desk ticker.
+    Sources: client audit, broker fills, webhooks, deep-links, recon, ops audit.
+    """
+    limit = max(1, min(limit, 200))
+    per_source = max(20, limit)
+    events: list[dict[str, Any]] = []
+
+    with session_scope() as session:
+        audit_q = session.query(ClientAuditLog)
+        fill_q = session.query(BrokerFillLog)
+        hook_q = session.query(WebhookEvent)
+        link_q = session.query(RebalanceDeepLink)
+        recon_q = session.query(ReconciliationEvent)
+        ops_q = session.query(OpsAuditLog)
+        if client_id:
+            audit_q = audit_q.filter_by(client_id=client_id)
+            fill_q = fill_q.filter_by(client_id=client_id)
+            hook_q = hook_q.filter_by(client_id=client_id)
+            link_q = link_q.filter_by(client_id=client_id)
+            recon_q = recon_q.filter_by(client_id=client_id)
+            ops_q = ops_q.filter_by(target_client_id=client_id)
+
+        for row in audit_q.order_by(ClientAuditLog.timestamp.desc()).limit(per_source):
+            events.append({
+                "at": _iso(row.timestamp),
+                "source": "CLIENT_AUDIT",
+                "client_id": row.client_id,
+                "kind": row.event_type,
+                "summary": f"{row.event_type} · {row.client_id}",
+            })
+        for row in fill_q.order_by(BrokerFillLog.created_at.desc()).limit(per_source):
+            events.append({
+                "at": _iso(row.created_at),
+                "source": "FILL",
+                "client_id": row.client_id,
+                "kind": row.fill_status,
+                "summary": (
+                    f"{row.side} {row.filled_qty}/{row.ordered_qty} "
+                    f"{row.trading_symbol} @ {row.filled_price} · {row.fill_status}"
+                ),
+            })
+        for row in hook_q.order_by(WebhookEvent.created_at.desc()).limit(per_source):
+            events.append({
+                "at": _iso(row.created_at),
+                "source": "WEBHOOK",
+                "client_id": row.client_id,
+                "kind": row.event_type,
+                "summary": f"{row.event_source} {row.event_type} · {row.processing_status}",
+            })
+        for row in link_q.order_by(RebalanceDeepLink.approved_at.desc()).limit(per_source):
+            stamp = row.executed_at or row.opened_at or row.dispatched_at or row.approved_at
+            events.append({
+                "at": _iso(stamp),
+                "source": "DEEPLINK",
+                "client_id": row.client_id,
+                "kind": row.state,
+                "summary": f"1-tap {row.gateway_provider} {row.state} via {row.dispatched_via or '—'}",
+            })
+        for row in recon_q.order_by(ReconciliationEvent.detected_at.desc()).limit(per_source):
+            events.append({
+                "at": _iso(row.detected_at),
+                "source": "RECON",
+                "client_id": row.client_id,
+                "kind": row.event_type,
+                "summary": (
+                    f"{row.ticker} IBOR {row.ibor_qty} vs Demat {row.demat_qty} "
+                    f"(Δ {row.delta}) · {row.resolution or 'PENDING'}"
+                ),
+            })
+        for row in ops_q.order_by(OpsAuditLog.timestamp.desc()).limit(per_source):
+            events.append({
+                "at": _iso(row.timestamp),
+                "source": "OPS_AUDIT",
+                "client_id": row.target_client_id,
+                "kind": row.action,
+                "summary": f"{row.staff_id} {row.action}" + (
+                    f" · {row.target_client_id}" if row.target_client_id else ""
+                ),
+            })
+
+    events.sort(key=lambda e: e.get("at") or "", reverse=True)
+    return {
+        "total": len(events[:limit]),
+        "events": events[:limit],
+        "provenance": (
+            "Merged from client_audit_log, broker_fill_logs, webhook_events, "
+            "rebalance_deep_links, reconciliation_events, ops_audit_log."
+        ),
+    }
+
+
+# ═══════════════════════════════════════════════════════════════════════
+# MODULE 9: Desk work queue
+# ═══════════════════════════════════════════════════════════════════════
+
+@router.get("/desk")
+def get_desk_queue() -> dict[str, Any]:
+    """Exception-first work queue for the morning desk."""
+    overview = get_firm_overview()
+    recon = get_reconciliation_summary()
+    staging = get_pending_proposals()
+    tracker = get_execution_tracker(limit=200)
+    exceptions: list[dict[str, Any]] = []
+
+    for row in overview.get("top_drift_clients", []):
+        if not row.get("rebalance_needed"):
+            continue
+        exceptions.append({
+            "severity": "high",
+            "kind": "DRIFT",
+            "client_id": row.get("client_id"),
+            "title": f"Mandate drift {row.get('absolute_drift_pct')}%",
+            "detail": (
+                f"{row.get('mandate')} · AUM ₹{row.get('portfolio_value_inr')} "
+                "· band is 2.5%"
+            ),
+            "href": "clients",
+        })
+
+    with session_scope() as session:
+        recon_rows = (
+            session.query(ReconciliationEvent)
+            .filter_by(resolution="PENDING")
+            .order_by(ReconciliationEvent.detected_at.desc())
+            .limit(20)
+            .all()
+        )
+        for e in recon_rows:
+            exceptions.append({
+                "severity": "high",
+                "kind": "RECON",
+                "client_id": e.client_id,
+                "title": f"{e.ticker} IBOR/Demat break",
+                "detail": f"{e.event_type} · Δ {e.delta}",
+                "href": "recon",
+            })
+
+        stuck_phases = (
+            "KYC_VERIFIED",
+            "DEMAT_INGESTED",
+            "AGREEMENT_SIGNED",
+            "MANDATE_ASSIGNED",
+            "AUTHENTICATED",
+        )
+        stuck = (
+            session.query(ClientAccount)
+            .filter(ClientAccount.pipeline_phase.in_(stuck_phases))
+            .order_by(ClientAccount.updated_at.asc())
+            .limit(20)
+            .all()
+        )
+        for a in stuck:
+            exceptions.append({
+                "severity": "medium",
+                "kind": "ONBOARDING",
+                "client_id": a.client_id,
+                "title": f"Pipeline parked at {a.pipeline_phase}",
+                "detail": f"Updated {_iso(a.updated_at)}",
+                "href": "clients",
+            })
+
+    for p in staging.get("proposals", [])[:20]:
+        exceptions.append({
+            "severity": "medium",
+            "kind": "STAGING",
+            "client_id": p["client_id"],
+            "title": f"Proposal {p['status']}",
+            "detail": f"{p['mandate']} · {p['orders_count']} orders",
+            "href": "staging",
+        })
+
+    drop_off = 0
+    for link in tracker.get("links", []):
+        if link["state"] in OPEN_EXEC_STATES:
+            drop_off += 1
+            exceptions.append({
+                "severity": "medium" if link["state"] != "CREATED" else "low",
+                "kind": "EXECUTION",
+                "client_id": link["client_id"],
+                "title": f"1-tap {link['state']}",
+                "detail": f"{link['gateway']} · {link['short_url']}",
+                "href": "execution",
+            })
+
+    severity_rank = {"high": 0, "medium": 1, "low": 2}
+    exceptions.sort(key=lambda e: severity_rank.get(e["severity"], 9))
+
+    return {
+        "generated_at": datetime.utcnow().isoformat(),
+        "aum": {
+            "total_inr": overview["total_aum_inr"],
+            "valued_clients": overview["total_clients"],
+            "book_size": overview.get("book_size", 0),
+        },
+        "drift_summary": overview["drift_summary"],
+        "pipeline_phases": overview.get("pipeline_phases", {}),
+        "active_mandates": overview.get("active_mandates", {}),
+        "counts": {
+            "exceptions": len(exceptions),
+            "drift_breach": overview["drift_summary"]["above_threshold"],
+            "pending_proposals": staging["total"],
+            "pending_recon": recon["pending_discrepancies"],
+            "open_execution": drop_off,
+            "aa_consents_expiring_30d": recon["consents_expiring_30d"],
+        },
+        "exceptions": exceptions[:60],
+        "provenance": overview.get("provenance"),
+        "redis": overview.get("redis"),
+    }
+
+
+# ═══════════════════════════════════════════════════════════════════════
+# MODULE 10: Tax book (Section 112A)
+# ═══════════════════════════════════════════════════════════════════════
+
+@router.get("/tax/book")
+def get_tax_book(limit: int = 150) -> dict[str, Any]:
+    """Open FIFO lots and remaining ₹1,25,000 LTCG exemption per client."""
+    limit = max(1, min(limit, 400))
+    with session_scope() as session:
+        accounts = session.query(ClientAccount).all()
+        open_q = (
+            session.query(
+                ClientTaxLotRow.client_id,
+                func.count(ClientTaxLotRow.id),
+            )
+            .filter_by(is_exhausted=False)
+            .group_by(ClientTaxLotRow.client_id)
+            .all()
+        )
+        open_map = {row[0]: int(row[1]) for row in open_q}
+        clients = []
+        for a in accounts:
+            used = a.ltcg_exemption_used or 0.0
+            clients.append({
+                **_account_payload(a),
+                "open_lots": open_map.get(a.client_id, 0),
+                "exemption_cap_inr": LTCG_EXEMPTION_CAP_INR,
+            })
+        lots = (
+            session.query(ClientTaxLotRow)
+            .filter_by(is_exhausted=False)
+            .order_by(ClientTaxLotRow.purchase_date.asc())
+            .limit(limit)
+            .all()
+        )
+        lot_rows = [
+            {
+                "client_id": lot.client_id,
+                "lot_id": lot.lot_id,
+                "ticker": lot.ticker,
+                "quantity": lot.quantity,
+                "purchase_price": lot.purchase_price,
+                "purchase_date": lot.purchase_date.isoformat() if lot.purchase_date else None,
+                "source": lot.source,
+            }
+            for lot in lots
+        ]
+
+    clients.sort(key=lambda c: c["ltcg_exemption_remaining"])
+    return {
+        "exemption_cap_inr": LTCG_EXEMPTION_CAP_INR,
+        "clients": clients,
+        "lots": lot_rows,
+        "provenance": (
+            "client_accounts.ltcg_exemption_used and non-exhausted client_tax_lots. "
+            "Harvest math is FIFO. Cap is Section 112A ₹1,25,000 for the FY."
+        ),
+    }
+
+
+# ═══════════════════════════════════════════════════════════════════════
+# MODULE 11: Engine explainability
+# ═══════════════════════════════════════════════════════════════════════
+
+@router.get("/engine/brief")
+def get_engine_brief() -> dict[str, Any]:
+    """How the Saptarishi engine actually works — live vs not live."""
+    from src.quant.regime_classifier import (
+        REGIME_FACTOR_WEIGHTS,
+        REGIME_POSITION_MULTIPLIER,
+    )
+
+    tcs_path = DATA_DIR / "tcs_analysis.json"
+    return {
+        "ibor": {
+            "formula": "V(t) = H · p(t)",
+            "H": "N clients × M tickers, materialized from non-exhausted tax lots",
+            "p": "Last parquet close or published fallback — not a live tape",
+            "drift_band_pct": 2.5,
+            "mandates": {
+                "AKSH": "SHIELD",
+                "SAMANVAY": "CORE",
+                "TEJAS": "EDGE",
+            },
+            "target_weights": MANDATE_TARGET_WEIGHTS,
+            "universe": FIRM_UNIVERSE,
+        },
+        "committee": {
+            "name": "Saptarishi investment committee",
+            "flow": [
+                "Quant JSON + earnings transcript (immutable inputs)",
+                "Bull (growth) and Bear (credit/risk) run in parallel",
+                "Forensic auditor is isolated — never sees bull/bear output",
+                "Judge (PM) applies hardcoded forensic override rules",
+                "Verification agent vetoes fabricated quotes",
+                "Final state: APPROVED or REJECTED",
+            ],
+            "live_traces": ["TCS"] if tcs_path.exists() else [],
+            "other_tickers": "Stub agent statuses only until a committee run is stored.",
+        },
+        "regime": {
+            "classifier": "RuleBasedRegimeClassifier",
+            "status": "NO_LIVE_MACRO_FEED",
+            "states": [r.value for r in REGIME_FACTOR_WEIGHTS],
+            "factor_weights": {
+                (k.value if hasattr(k, "value") else str(k)): v
+                for k, v in REGIME_FACTOR_WEIGHTS.items()
+            },
+            "position_multiplier": {
+                (k.value if hasattr(k, "value") else str(k)): v
+                for k, v in REGIME_POSITION_MULTIPLIER.items()
+            },
+            "note": (
+                "Regime is computed only when a MacroSnapshot is passed into "
+                "the rebalance pipeline. There is no background VIX/FII poll."
+            ),
+        },
+        "live": [
+            "IBOR from tax lots",
+            "Vectorized valuation and mandate drift",
+            "Advisory staging + Principal Officer batch dispatch",
+            "Deep-link state machine",
+            "Recon events in Postgres",
+            "Ops audit log",
+            "NSE session hours",
+            "TCS committee trace on disk",
+            "Aladdin historical crisis library",
+        ],
+        "not_live": [
+            "JWT / RBAC on GET routes",
+            "SSE",
+            "TrueData live prices",
+            "Account Aggregator live Demat (mock generator)",
+            "Committee traces other than TCS",
+            "Background regime classifier",
+            "Celery lag telemetry",
+            "WhatsApp / Smallcase live sessions",
+        ],
+    }
+
+
+@router.get("/engine/committee/{ticker}")
+def get_committee_trace(ticker: str) -> dict[str, Any]:
+    """Stored committee debate. Only TCS has a full trace on disk."""
+    t = ticker.upper().strip()
+    path = DATA_DIR / f"{t.lower()}_analysis.json"
+    if not path.exists() and t == "TCS":
+        path = DATA_DIR / "tcs_analysis.json"
+    if not path.exists():
+        return {
+            "ticker": t,
+            "status": "NO_TRACE",
+            "message": (
+                f"No stored committee JSON for {t}. "
+                "Run the Saptarishi graph to persist a trace. "
+                "TCS is the only name with a full debate on disk."
+            ),
+            "agents": [
+                {"id": "bull", "role": "Growth analyst"},
+                {"id": "bear", "role": "Credit & risk officer"},
+                {"id": "forensic", "role": "Isolated accounting auditor"},
+                {"id": "judge", "role": "Portfolio manager"},
+                {"id": "verification", "role": "Quote verifier"},
+            ],
+        }
+
+    with path.open("r", encoding="utf-8") as fh:
+        payload = json.load(fh)
+    transcript = payload.get("transcript_text") or ""
+    payload["transcript_text"] = (
+        transcript[:700] + "…" if len(transcript) > 700 else transcript
+    )
+    payload["status"] = "TRACE"
+    payload["source"] = str(path.name)
+    return payload
+
+
+@router.get("/engine/stress")
+def get_stress_library() -> dict[str, Any]:
+    """Aladdin historical crisis library — parameters, not a fake portfolio run."""
+    from src.risk.aladdin_stress_tester import HISTORICAL_CRISIS_LIBRARY
+
+    scenarios = []
+    for regime, spec in HISTORICAL_CRISIS_LIBRARY.items():
+        scenarios.append({
+            "id": regime.value if hasattr(regime, "value") else str(regime),
+            "name": spec.name,
+            "period": spec.period,
+            "duration_trading_days": spec.duration_trading_days,
+            "nifty50_drawdown_pct": spec.nifty50_drawdown_pct,
+            "midcap_drawdown_pct": spec.midcap_drawdown_pct,
+            "fii_outflow_scale_cr": spec.fii_outflow_scale_cr,
+            "inr_depreciation_pct": spec.inr_depreciation_pct,
+            "vix_peak": spec.vix_peak,
+            "sector_shock_multipliers": spec.sector_shock_multipliers,
+            "description": spec.description,
+        })
+    return {
+        "count": len(scenarios),
+        "scenarios": scenarios,
+        "provenance": (
+            "src.risk.aladdin_stress_tester.HISTORICAL_CRISIS_LIBRARY. "
+            "To score a client, POST /ops/api/v1/client/{id}/stress."
+        ),
+    }
+
+
+@router.post("/client/{client_id}/stress")
+def stress_client_portfolio(client_id: str) -> dict[str, Any]:
+    """Run the Aladdin crisis library against this client's current IBOR weights."""
+    from src.risk.aladdin_stress_tester import run_aladdin_stress_test
+
+    snap = value_single_portfolio(client_id)
+    holdings = [
+        {
+            "ticker": h["ticker"],
+            "weight": h.get("current_weight_pct") or 0.0,
+            "sector": TICKER_SECTOR.get(h["ticker"], "General"),
+        }
+        for h in snap.get("holdings", [])
+        if (h.get("qty") or 0) > 0
+    ]
+    if not holdings:
+        raise HTTPException(
+            status_code=400,
+            detail="No IBOR holdings to stress. Materialize tax lots first.",
+        )
+    report = run_aladdin_stress_test(holdings, portfolio_name=client_id)
+    payload = report.model_dump() if hasattr(report, "model_dump") else report.dict()
+    payload["client_id"] = client_id
+    payload["holdings_used"] = holdings
+    return payload

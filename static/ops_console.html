@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sapt Alpha — Operations Desk</title>
+  <link rel="icon" href="/static/images/crucible_mark_dark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #FBF9F5;
+      --cream2: #F5F1EA;
+      --cream3: #F0EBE1;
+      --green: #18221D;
+      --gold: #B89047;
+      --gold-dark: #96702E;
+      --gold-tint: rgba(184,144,71,.10);
+      --sage: #78857E;
+      --muted: #78857E;
+      --dim: #9FAAA4;
+      --line: rgba(28,35,30,.10);
+      --line-md: rgba(28,35,30,.16);
+      --surface: #FFFFFF;
+      --emerald: #108A56;
+      --rose: #9B2C2C;
+      --amber: #9A6700;
+      --font-serif: 'Newsreader', Palatino, serif;
+      --font-sans: 'Sora', 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --font-deva: 'Tiro Devanagari Hindi', serif;
+      --ease: cubic-bezier(.23,1,.32,1);
+      --rail: 220px;
+      --top: 52px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      background: var(--cream);
+      color: var(--green);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, a, select, input { font-family: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible {
+      outline: 2px solid var(--gold); outline-offset: 2px;
+    }
+    .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+
+    .shell { display: grid; grid-template-columns: var(--rail) 1fr; grid-template-rows: var(--top) 1fr; min-height: 100%; }
+    .rail {
+      grid-row: 1 / span 2;
+      background: var(--green);
+      color: var(--cream);
+      display: flex; flex-direction: column;
+      padding: 18px 14px 16px;
+    }
+    .mark { display: flex; align-items: center; gap: 10px; padding: 0 8px 18px; border-bottom: 1px solid rgba(251,249,245,.12); }
+    .mark img { width: 28px; height: 28px; }
+    .mark .deva { font-family: var(--font-deva); font-size: 18px; line-height: 1; }
+    .mark .eng { font-family: var(--font-serif); font-style: italic; font-size: 15px; }
+    .mark small { display: block; font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin-top: 3px; font-family: var(--font-sans); font-style: normal; }
+
+    .nav { margin-top: 16px; display: flex; flex-direction: column; gap: 2px; }
+    .nav button {
+      background: transparent; border: 0; color: rgba(251,249,245,.62);
+      text-align: left; padding: 9px 10px; border-radius: 6px;
+      font-size: 12.5px; font-weight: 500; letter-spacing: .01em;
+      transition: background .16s var(--ease), color .16s var(--ease);
+    }
+    .nav button:hover { color: var(--cream); background: rgba(251,249,245,.06); }
+    .nav button.active { color: var(--cream); background: rgba(184,144,71,.18); }
+    .nav .hint { display: block; font-size: 10px; color: rgba(251,249,245,.38); font-weight: 400; margin-top: 1px; }
+    .rail-foot { margin-top: auto; padding: 12px 8px 4px; font-size: 10px; color: rgba(251,249,245,.38); line-height: 1.5; }
+    .rail-foot a { color: var(--gold); text-decoration: none; }
+
+    .top {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 0 22px; border-bottom: 1px solid var(--line); background: var(--surface);
+    }
+    .top h1 { font-size: 14px; font-weight: 600; }
+    .top .lede { color: var(--muted); font-weight: 400; margin-left: 8px; }
+    .top-right { display: flex; align-items: center; gap: 10px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--line-md); background: var(--cream2);
+      padding: 4px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 600;
+      letter-spacing: .04em; text-transform: uppercase; color: var(--muted);
+    }
+    .pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--dim); }
+    .pill.on { color: var(--emerald); border-color: rgba(16,138,86,.28); background: rgba(16,138,86,.08); }
+    .pill.on .dot { background: var(--emerald); }
+    .pill.off { color: var(--rose); border-color: rgba(155,44,44,.25); background: rgba(155,44,44,.07); }
+    .pill.off .dot { background: var(--rose); }
+    .staff-select, .search, select.filter {
+      border: 1px solid var(--line-md); background: var(--cream);
+      color: var(--green); border-radius: 6px; padding: 6px 9px; font-size: 12px;
+    }
+    .staff-select { max-width: 180px; }
+
+    .stage { overflow: auto; padding: 20px 22px 40px; }
+    .view { display: none; }
+    .view.on { display: block; }
+
+    .page-kicker { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-dark); font-weight: 700; margin-bottom: 6px; }
+    .page-title { font-family: var(--font-serif); font-size: 26px; font-weight: 400; letter-spacing: -.02em; }
+    .page-help { color: var(--muted); max-width: 62ch; margin: 6px 0 18px; font-size: 13px; }
+
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px;
+    }
+    .kpi .lbl { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+    .kpi .val { font-family: var(--font-serif); font-size: 26px; margin: 6px 0 4px; letter-spacing: -.02em; }
+    .kpi .src { font-size: 11px; color: var(--dim); }
+    .kpi.warn .val { color: var(--rose); }
+
+    .split { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(280px, .9fr); gap: 12px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px;
+    }
+    .card h2 { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-bottom: 10px; }
+    .toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+    .search { min-width: 220px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th {
+      text-align: left; font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
+      color: var(--muted); font-weight: 600; padding: 8px 8px 8px 0; border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    td { padding: 8px 8px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+    tr.clickable { cursor: pointer; }
+    tr.clickable:hover td { background: var(--gold-tint); }
+    tr.sel td { background: var(--gold-tint); }
+    .sev { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .sev.high { color: var(--rose); }
+    .sev.medium { color: var(--amber); }
+    .sev.low { color: var(--sage); }
+
+    .feed { max-height: 560px; overflow: auto; }
+    .evt { padding: 8px 0; border-bottom: 1px solid var(--line); }
+    .evt .meta { font-size: 10.5px; color: var(--dim); display: flex; justify-content: space-between; gap: 8px; }
+    .evt .sum { margin-top: 3px; }
+    .tag {
+      display: inline-block; font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase;
+      font-weight: 700; padding: 2px 6px; border-radius: 4px; background: var(--cream3); color: var(--muted);
+    }
+    .tag.FILL, .tag.ok { background: rgba(16,138,86,.12); color: var(--emerald); }
+    .tag.RECON, .tag.DRIFT, .tag.bad { background: rgba(155,44,44,.1); color: var(--rose); }
+    .tag.DEEPLINK, .tag.STAGING { background: var(--gold-tint); color: var(--gold-dark); }
+
+    .btn {
+      border: 1px solid var(--line-md); background: var(--surface); color: var(--green);
+      border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 600;
+      transition: transform .12s var(--ease), background .16s;
+    }
+    .btn:hover { background: var(--cream2); }
+    .btn:active { transform: scale(.98); }
+    .btn.primary { background: var(--green); color: var(--cream); border-color: var(--green); }
+    .btn.primary:hover { background: #22352c; }
+    .btn.ghost { background: transparent; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+    .empty { padding: 28px 8px; color: var(--muted); }
+    .empty b { display: block; color: var(--green); font-weight: 600; margin-bottom: 6px; }
+    .skel { height: 12px; background: linear-gradient(90deg, var(--cream2), var(--cream3), var(--cream2)); border-radius: 4px; margin: 8px 0; }
+
+    .bars { display: flex; flex-direction: column; gap: 8px; }
+    .bar-row { display: grid; grid-template-columns: 88px 1fr 52px; gap: 8px; align-items: center; font-size: 12px; }
+    .track { height: 8px; background: var(--cream3); border-radius: 99px; position: relative; overflow: hidden; }
+    .fill { height: 100%; background: var(--green); border-radius: 99px; }
+    .fill.over { background: var(--rose); }
+    .tgt { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--gold); }
+
+    .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 12px 0 18px; }
+    .node {
+      border: 1px solid var(--line); border-radius: 8px; padding: 10px; background: var(--cream);
+    }
+    .node .n { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold-dark); font-weight: 700; }
+    .node p { font-size: 12px; margin-top: 4px; color: var(--muted); }
+    .matrix { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .live li, .dead li { margin-left: 16px; margin-bottom: 4px; }
+    .quote { font-family: var(--font-serif); font-style: italic; color: var(--green); margin: 8px 0; }
+    .verdict { font-family: var(--font-serif); font-size: 22px; margin: 8px 0 12px; }
+    .verdict.reject { color: var(--rose); }
+    .verdict.ok { color: var(--emerald); }
+
+    .toast {
+      position: fixed; right: 18px; bottom: 18px; background: var(--green); color: var(--cream);
+      padding: 10px 14px; border-radius: 8px; font-size: 12.5px; display: none; max-width: 360px; z-index: 20;
+    }
+    .toast.on { display: block; }
+
+    @media (max-width: 1100px) {
+      .kpis, .split, .flow, .matrix { grid-template-columns: 1fr; }
+      .shell { grid-template-columns: 1fr; }
+      .rail { grid-row: auto; flex-direction: row; flex-wrap: wrap; gap: 8px; padding: 10px 12px; }
+      .nav { flex-direction: row; flex-wrap: wrap; margin-top: 0; }
+      .mark { border: 0; padding: 0 8px 0 0; }
+      .rail-foot { display: none; }
+      .nav .hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="rail">
+      <div class="mark">
+        <img src="/static/images/crucible_mark_light.svg" alt="">
+        <div>
+          <span class="deva">सप्त</span> <span class="eng">Alpha</span>
+          <small>Operations desk</small>
+        </div>
+      </div>
+      <nav class="nav" id="nav">
+        <button data-view="desk" class="active">Desk<span class="hint">Exceptions first</span></button>
+        <button data-view="clients">Clients<span class="hint">IBOR book of record</span></button>
+        <button data-view="staging">Staging<span class="hint">PO sign-off</span></button>
+        <button data-view="execution">Execution<span class="hint">1-tap funnel</span></button>
+        <button data-view="recon">Recon<span class="hint">IBOR vs Demat</span></button>
+        <button data-view="tax">Tax<span class="hint">§112A lots</span></button>
+        <button data-view="engine">Engine<span class="hint">How Saptarishi decides</span></button>
+        <button data-view="control">Control<span class="hint">Feeds, staff, audit</span></button>
+      </nav>
+      <div class="rail-foot">
+        Internal workstation. Figures are Postgres IBOR, not a demo tape.<br>
+        <a href="/">Public site</a> · <a href="/docs">API</a>
+      </div>
+    </aside>
+
+    <header class="top">
+      <div>
+        <h1 id="topTitle">Desk <span class="lede" id="topLede">What needs a human today</span></h1>
+      </div>
+      <div class="top-right">
+        <span class="pill" id="mktPill"><span class="dot"></span><span id="mktTxt">Session…</span></span>
+        <span class="pill" id="redisPill"><span class="dot"></span>Redis</span>
+        <span class="pill" id="pollPill"><span class="dot"></span><span id="pollTxt">Idle</span></span>
+        <span class="num" id="clock" style="font-size:12px;color:var(--muted)"></span>
+        <select class="staff-select" id="staffSel" aria-label="Acting as staff"></select>
+      </div>
+    </header>
+
+    <main class="stage">
+      <section class="view on" id="view-desk"></section>
+      <section class="view" id="view-clients"></section>
+      <section class="view" id="view-staging"></section>
+      <section class="view" id="view-execution"></section>
+      <section class="view" id="view-recon"></section>
+      <section class="view" id="view-tax"></section>
+      <section class="view" id="view-engine"></section>
+      <section class="view" id="view-control"></section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+
+<script>
+const API = '/ops/api/v1';
+const TITLES = {
+  desk: ['Desk', 'What needs a human today'],
+  clients: ['Clients', 'Investment book of record'],
+  staging: ['Staging', 'Principal Officer sign-off before 1-tap'],
+  execution: ['Execution', 'DISPATCHED → OPENED → EXECUTED → SETTLED'],
+  recon: ['Recon', 'IBOR shadow ledger vs Demat actuals'],
+  tax: ['Tax', 'FIFO lots and the ₹1,25,000 Section 112A cap'],
+  engine: ['Engine', 'How Saptarishi values, debates, and stresses a name'],
+  control: ['Control', 'Feeds, staff certifications, SEBI audit trail'],
+};
+const state = {
+  view: 'desk',
+  staffId: localStorage.getItem('sapt_ops_staff') || '',
+  clientId: '',
+  selected: new Set(),
+};
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function inr(n) {
+  if (n == null || Number.isNaN(Number(n))) return '—';
+  const v = Number(n), a = Math.abs(v);
+  const sign = v < 0 ? '−' : '';
+  if (a >= 1e7) return sign + '₹' + (a/1e7).toFixed(2) + ' Cr';
+  if (a >= 1e5) return sign + '₹' + (a/1e5).toFixed(2) + ' L';
+  return sign + '₹' + a.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+}
+function pct(n) {
+  if (n == null || Number.isNaN(Number(n))) return '—';
+  return Number(n).toFixed(2) + '%';
+}
+function ago(iso) {
+  if (!iso) return '—';
+  const t = Date.parse(iso);
+  if (Number.isNaN(t)) return esc(iso);
+  const s = Math.max(0, (Date.now() - t) / 1000);
+  if (s < 60) return Math.floor(s) + 's';
+  if (s < 3600) return Math.floor(s/60) + 'm';
+  if (s < 86400) return Math.floor(s/3600) + 'h';
+  return Math.floor(s/86400) + 'd';
+}
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  setTimeout(() => el.classList.remove('on'), 3200);
+}
+async function api(path, opts) {
+  const res = await fetch(API + path, opts);
+  let data = {};
+  try { data = await res.json(); } catch (_) {}
+  if (!res.ok) {
+    const d = data.detail;
+    throw new Error(typeof d === 'string' ? d : (res.status + ' ' + res.statusText));
+  }
+  return data;
+}
+function empty(title, body) {
+  return `<div class="empty"><b>${esc(title)}</b>${esc(body)}</div>`;
+}
+function skel() {
+  return '<div class="skel"></div><div class="skel" style="width:70%"></div><div class="skel" style="width:40%"></div>';
+}
+
+function setView(name) {
+  state.view = name;
+  location.hash = name;
+  document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'view-' + name));
+  const [t, l] = TITLES[name];
+  document.getElementById('topTitle').innerHTML = t + ' <span class="lede">' + l + '</span>';
+  loadView(name);
+}
+
+async function loadView(name) {
+  const node = document.getElementById('view-' + name);
+  node.innerHTML = skel();
+  try {
+    if (name === 'desk') await renderDesk(node);
+    else if (name === 'clients') await renderClients(node);
+    else if (name === 'staging') await renderStaging(node);
+    else if (name === 'execution') await renderExecution(node);
+    else if (name === 'recon') await renderRecon(node);
+    else if (name === 'tax') await renderTax(node);
+    else if (name === 'engine') await renderEngine(node);
+    else if (name === 'control') await renderControl(node);
+  } catch (err) {
+    node.innerHTML = empty('Could not load this pane', err.message);
+  }
+}
+
+async function refreshHeader() {
+  try {
+    const h = await api('/health/system');
+    const open = h.market_session && h.market_session.is_open;
+    const mkt = document.getElementById('mktPill');
+    mkt.className = 'pill ' + (open ? 'on' : 'off');
+    document.getElementById('mktTxt').textContent = open
+      ? 'NSE open'
+      : (h.market_session.reason || 'NSE closed');
+    const redisOk = h.redis && h.redis.redis === 'healthy';
+    const rp = document.getElementById('redisPill');
+    rp.className = 'pill ' + (redisOk ? 'on' : 'off');
+    rp.lastChild.textContent = ' Redis ' + (h.redis.mode || '');
+  } catch (_) {}
+}
+
+async function loadStaff() {
+  const sel = document.getElementById('staffSel');
+  try {
+    const data = await api('/staff');
+    const rows = data.staff || [];
+    sel.innerHTML = '<option value="">Acting as…</option>' + rows.map(s =>
+      `<option value="${esc(s.staff_id)}">${esc(s.name)} · ${esc(s.role)}</option>`
+    ).join('');
+    if (state.staffId) sel.value = state.staffId;
+    if (!rows.length) {
+      sel.innerHTML = '<option value="">No ops_staff rows</option>';
+    }
+  } catch (_) {
+    sel.innerHTML = '<option value="">Staff unavailable</option>';
+  }
+}
+
+function staffId() {
+  return document.getElementById('staffSel').value || state.staffId;
+}
+
+/* ── Desk ─────────────────────────────────────────── */
+async function renderDesk(node) {
+  const [desk, activity] = await Promise.all([api('/desk'), api('/activity?limit=40')]);
+  const c = desk.counts || {};
+  const aumZero = !desk.aum.total_inr;
+  node.innerHTML = `
+    <div class="page-kicker">Morning book</div>
+    <h2 class="page-title">Exceptions before AUM</h2>
+    <p class="page-help">${esc(desk.provenance && desk.provenance.aum || '')} Drift band is 2.5% of mandate weights.</p>
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">Firm AUM</div><div class="val num">${inr(desk.aum.total_inr)}</div><div class="src">${aumZero ? '₹0 until IBOR holdings exist for EXECUTED / ACTIVE clients' : desk.aum.valued_clients + ' valued of ' + desk.aum.book_size + ' in the book'}</div></div>
+      <div class="kpi ${c.drift_breach ? 'warn' : ''}"><div class="lbl">Drift breaches</div><div class="val num">${c.drift_breach}</div><div class="src">Σ |w − w*| &gt; 2.5%</div></div>
+      <div class="kpi ${c.pending_recon ? 'warn' : ''}"><div class="lbl">Recon breaks</div><div class="val num">${c.pending_recon}</div><div class="src">IBOR vs Demat still PENDING</div></div>
+      <div class="kpi"><div class="lbl">Open 1-taps</div><div class="val num">${c.open_execution}</div><div class="src">${c.pending_proposals} proposals waiting for PO</div></div>
+    </div>
+    <div class="split">
+      <div class="card">
+        <h2>Work queue</h2>
+        ${desk.exceptions.length ? `
+        <table>
+          <thead><tr><th>Sev</th><th>Kind</th><th>Client</th><th>Why it is here</th></tr></thead>
+          <tbody>
+            ${desk.exceptions.map(e => `
+              <tr class="clickable" data-go="${esc(e.href)}" data-cid="${esc(e.client_id || '')}">
+                <td class="sev ${esc(e.severity)}">${esc(e.severity)}</td>
+                <td><span class="tag ${esc(e.kind)}">${esc(e.kind)}</span></td>
+                <td class="num">${esc(e.client_id || '—')}</td>
+                <td><b>${esc(e.title)}</b><div style="color:var(--muted)">${esc(e.detail || '')}</div></td>
+              </tr>`).join('')}
+          </tbody>
+        </table>` : empty('Queue is clear', 'No drift breaches, recon breaks, parked onboarding, or open 1-taps. That is a real empty book, not a mock.')}
+      </div>
+      <div class="card">
+        <h2>Activity ticker</h2>
+        <p class="src" style="color:var(--dim);font-size:11px;margin:-4px 0 8px">${esc(activity.provenance)}</p>
+        <div class="feed">
+          ${(activity.events || []).length ? activity.events.map(ev => `
+            <div class="evt">
+              <div class="meta"><span class="tag ${esc(ev.source)}">${esc(ev.source)}</span><span class="num">${ago(ev.at)}</span></div>
+              <div class="sum">${esc(ev.summary)}</div>
+            </div>`).join('') : empty('No ledger movement', 'Fills, 1-taps, recon, and ops actions will stream here as rows land in Postgres.')}
+        </div>
+      </div>
+    </div>`;
+  node.querySelectorAll('tr[data-go]').forEach(tr => {
+    tr.addEventListener('click', () => {
+      state.clientId = tr.dataset.cid || '';
+      setView(tr.dataset.go || 'clients');
+    });
+  });
+}
+
+/* ── Clients / IBOR ───────────────────────────────── */
+async function renderClients(node, q) {
+  const qs = q ? `?q=${encodeURIComponent(q)}` : '';
+  const book = await api('/clients' + qs);
+  node.innerHTML = `
+    <div class="page-kicker">IBOR</div>
+    <h2 class="page-title">Client book of record</h2>
+    <p class="page-help">Search a client, then open the IBOR. Weights are live qty × last close against the SHIELD / CORE / EDGE target. This is the same H matrix the valuation engine multiplies by p(t).</p>
+    <div class="toolbar">
+      <input class="search" id="clientQ" placeholder="Client ID" value="${esc(q || state.clientId)}">
+      <button class="btn" id="clientGo">Search</button>
+      <span style="color:var(--muted)">${book.book_size} accounts in Postgres</span>
+    </div>
+    <div class="split">
+      <div class="card">
+        <h2>Master</h2>
+        ${book.clients.length ? `
+        <table>
+          <thead><tr><th>Client</th><th>Phase</th><th>Mandate</th><th>Broker</th><th>112A left</th></tr></thead>
+          <tbody>
+            ${book.clients.map(c => `
+              <tr class="clickable ${c.client_id === state.clientId ? 'sel' : ''}" data-cid="${esc(c.client_id)}">
+                <td class="num">${esc(c.client_id)}</td>
+                <td>${esc(c.pipeline_phase)}</td>
+                <td>${esc(c.mandate)}</td>
+                <td>${esc(c.broker || '—')}</td>
+                <td class="num">${inr(c.ltcg_exemption_remaining)}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>` : empty('No clients match', 'Accounts appear after the onboarding pipeline writes client_accounts.')}
+      </div>
+      <div class="card" id="iborPane">${empty('Select a client', 'IBOR holdings, drift vs mandate, and Aladdin stress run here.')}</div>
+    </div>`;
+  node.querySelector('#clientGo').onclick = () => {
+    state.clientId = node.querySelector('#clientQ').value.trim();
+    renderClients(node, state.clientId);
+  };
+  node.querySelector('#clientQ').addEventListener('keydown', e => { if (e.key === 'Enter') node.querySelector('#clientGo').click(); });
+  node.querySelectorAll('tr[data-cid]').forEach(tr => {
+    tr.addEventListener('click', () => {
+      state.clientId = tr.dataset.cid;
+      node.querySelectorAll('tr').forEach(r => r.classList.toggle('sel', r === tr));
+      loadIbor(node.querySelector('#iborPane'), tr.dataset.cid);
+    });
+  });
+  if (state.clientId) loadIbor(node.querySelector('#iborPane'), state.clientId);
+}
+
+async function loadIbor(pane, clientId) {
+  pane.innerHTML = skel();
+  try {
+    const p = await api('/client/' + encodeURIComponent(clientId) + '/portfolio');
+    const acc = p.account;
+    const holds = p.holdings || [];
+    if (!acc && !holds.length) {
+      pane.innerHTML = empty('Not in the book', clientId + ' has no client_accounts row and no IBOR holdings.');
+      return;
+    }
+    pane.innerHTML = `
+      <h2>${esc(clientId)}</h2>
+      <p style="color:var(--muted);margin-bottom:10px">
+        ${acc ? esc(acc.pipeline_phase) + ' · ' + esc(acc.mandate) + ' · ' + esc(acc.broker || 'no broker') : 'No account row'}
+        · valued ${esc(p.valued_at || '—')}
+      </p>
+      <div class="kpis" style="grid-template-columns:1fr 1fr;margin-bottom:12px">
+        <div class="kpi"><div class="lbl">IBOR value</div><div class="val num" style="font-size:20px">${inr(p.portfolio_value_inr)}</div></div>
+        <div class="kpi ${p.rebalance_needed ? 'warn' : ''}"><div class="lbl">Abs. drift</div><div class="val num" style="font-size:20px">${pct(p.absolute_drift_pct)}</div></div>
+      </div>
+      <div class="bars">
+        ${holds.map(h => {
+          const w = h.current_weight_pct || 0;
+          const t = h.target_weight_pct || 0;
+          return `<div class="bar-row">
+            <span class="num">${esc(h.ticker)}</span>
+            <div class="track"><div class="fill ${w > t + 1 ? 'over' : ''}" style="width:${Math.min(100, w)}%"></div><div class="tgt" style="left:${Math.min(100, t)}%"></div></div>
+            <span class="num">${w.toFixed(1)}/${t.toFixed(1)}</span>
+          </div>`;
+        }).join('') || '<p style="color:var(--muted)">No holdings. Refresh IBOR after tax lots settle.</p>'}
+      </div>
+      <div class="toolbar" style="margin-top:14px">
+        <button class="btn" id="refIbor">Refresh IBOR from lots</button>
+        <button class="btn primary" id="runStress">Run Aladdin stress</button>
+      </div>
+      <div id="stressBox"></div>`;
+    pane.querySelector('#refIbor').onclick = async () => {
+      try {
+        await api('/client/' + encodeURIComponent(clientId) + '/refresh-ibor', { method: 'POST' });
+        toast('IBOR refreshed from tax lots');
+        loadIbor(pane, clientId);
+      } catch (e) { toast(e.message); }
+    };
+    pane.querySelector('#runStress').onclick = async () => {
+      const box = pane.querySelector('#stressBox');
+      box.innerHTML = skel();
+      try {
+        const r = await api('/client/' + encodeURIComponent(clientId) + '/stress', { method: 'POST' });
+        box.innerHTML = `<p class="verdict">Resilience ${esc(r.resilience_score_out_of_100)} / 100 · β ${esc(r.portfolio_market_beta)}</p>
+          <table>${(r.crises_simulations || []).map(s => `<tr><td>${esc(s.scenario_name || s.regime || '')}</td><td class="num">${esc(s.portfolio_simulated_drawdown_pct)}%</td><td>${esc(s.stress_status || '')}</td></tr>`).join('')}</table>`;
+      } catch (e) { box.innerHTML = empty('Stress did not run', e.message); }
+    };
+  } catch (e) {
+    pane.innerHTML = empty('IBOR failed', e.message);
+  }
+}
+
+/* ── Staging ──────────────────────────────────────── */
+async function renderStaging(node) {
+  const data = await api('/staging/pending');
+  node.innerHTML = `
+    <div class="page-kicker">Trade blotter</div>
+    <h2 class="page-title">Advisory staging</h2>
+    <p class="page-help">Only a PRINCIPAL_OFFICER in ops_staff can dispatch. SEBI RIA 22A sign-off writes an immutable ops_audit_log row, then mints a 1-tap deep-link.</p>
+    <div class="toolbar">
+      <button class="btn primary" id="batchGo">Dispatch selected</button>
+      <span style="color:var(--muted)">${data.total} pending · acting as ${esc(staffId() || 'nobody')}</span>
+    </div>
+    <div class="card">
+      ${data.proposals.length ? `
+      <table>
+        <thead><tr><th></th><th>Proposal</th><th>Client</th><th>Mandate</th><th>Orders</th><th>Status</th><th>Created</th></tr></thead>
+        <tbody>
+          ${data.proposals.map(p => `
+            <tr>
+              <td><input type="checkbox" data-cid="${esc(p.client_id)}"></td>
+              <td class="num">${esc(p.proposal_id)}</td>
+              <td class="num">${esc(p.client_id)}</td>
+              <td>${esc(p.mandate)}</td>
+              <td class="num">${esc(p.orders_count)}</td>
+              <td><span class="tag STAGING">${esc(p.status)}</span></td>
+              <td class="num">${ago(p.created_at)}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>` : empty('Nothing to sign', 'Proposals appear when the pipeline writes OPTIMIZED_PENDING_1TAP or PROPOSED.')}
+    </div>`;
+  const go = node.querySelector('#batchGo');
+  if (go) go.onclick = async () => {
+    const ids = [...node.querySelectorAll('input[type=checkbox]:checked')].map(i => i.dataset.cid);
+    const who = staffId();
+    if (!who) return toast('Pick a Principal Officer in the header.');
+    if (!ids.length) return toast('Select at least one client.');
+    const params = new URLSearchParams();
+    params.set('approved_by', who);
+    ids.forEach(id => params.append('client_ids', id));
+    try {
+      const r = await api('/staging/approve-batch?' + params, { method: 'POST' });
+      toast(`Batch ${r.batch_id}: ${r.links_created} links, ${r.errors} errors`);
+      renderStaging(node);
+    } catch (e) { toast(e.message); }
+  };
+}
+
+/* ── Execution ────────────────────────────────────── */
+async function renderExecution(node) {
+  const t = await api('/execution/tracker?limit=200');
+  const dist = t.state_distribution || {};
+  const keys = Object.keys(dist);
+  node.innerHTML = `
+    <div class="page-kicker">Lifecycle</div>
+    <h2 class="page-title">1-tap execution funnel</h2>
+    <p class="page-help">Each row is a rebalance_deep_links record. Conversion is EXECUTED+SETTLED over all links in this window.</p>
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">Links</div><div class="val num">${t.total_links}</div><div class="src">Last ${t.total_links} rows</div></div>
+      <div class="kpi"><div class="lbl">Conversion</div><div class="val num">${pct(t.conversion_rate_pct)}</div><div class="src">EXECUTED + SETTLED</div></div>
+      ${keys.slice(0,2).map(k => `<div class="kpi"><div class="lbl">${esc(k)}</div><div class="val num">${dist[k]}</div><div class="src">state machine</div></div>`).join('')}
+    </div>
+    <div class="card">
+      ${t.links.length ? `
+      <table>
+        <thead><tr><th>Client</th><th>State</th><th>Gateway</th><th>Via</th><th>Opened</th><th>Executed</th><th>Link</th></tr></thead>
+        <tbody>
+          ${t.links.map(l => `
+            <tr>
+              <td class="num">${esc(l.client_id)}</td>
+              <td><span class="tag DEEPLINK">${esc(l.state)}</span></td>
+              <td>${esc(l.gateway)}</td>
+              <td>${esc(l.dispatched_via || '—')}</td>
+              <td class="num">${ago(l.opened_at)}</td>
+              <td class="num">${ago(l.executed_at)}</td>
+              <td class="num">${esc(l.short_url)}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>` : empty('No deep-links yet', 'Dispatch from Staging. Drop-off between DISPATCHED and EXECUTED is the ops problem this pane exists to catch.')}
+    </div>`;
+}
+
+/* ── Recon ────────────────────────────────────────── */
+async function renderRecon(node) {
+  const [sum, ev] = await Promise.all([
+    api('/reconciliation/summary'),
+    api('/reconciliation/events?status=PENDING&limit=80'),
+  ]);
+  node.innerHTML = `
+    <div class="page-kicker">Nightly AA</div>
+    <h2 class="page-title">IBOR vs Demat</h2>
+    <p class="page-help">Account Aggregator fetch is still a deterministic mock in aa_reconciliation_worker. Breaks that do exist in Postgres are real rows you can resolve.</p>
+    <div class="kpis">
+      <div class="kpi ${sum.pending_discrepancies ? 'warn' : ''}"><div class="lbl">Pending</div><div class="val num">${sum.pending_discrepancies}</div><div class="src">unresolved events</div></div>
+      <div class="kpi"><div class="lbl">Resolved</div><div class="val num">${sum.resolved_discrepancies}</div><div class="src">lifetime</div></div>
+      <div class="kpi"><div class="lbl">AA consents</div><div class="val num">${sum.active_aa_consents}</div><div class="src">${sum.consents_expiring_30d} expire in 30d</div></div>
+    </div>
+    <div class="card">
+      ${ev.events.length ? `
+      <table>
+        <thead><tr><th>Client</th><th>Ticker</th><th>Type</th><th>IBOR</th><th>Demat</th><th>Δ</th><th></th></tr></thead>
+        <tbody>
+          ${ev.events.map(e => `
+            <tr>
+              <td class="num">${esc(e.client_id)}</td>
+              <td class="num">${esc(e.ticker)}</td>
+              <td>${esc(e.event_type)}</td>
+              <td class="num">${esc(e.ibor_qty)}</td>
+              <td class="num">${esc(e.demat_qty)}</td>
+              <td class="num">${esc(e.delta)}</td>
+              <td>
+                <button class="btn" data-id="${e.id}" data-r="INCORPORATED">Incorporate</button>
+                <button class="btn ghost" data-id="${e.id}" data-r="ISOLATED">Isolate</button>
+              </td>
+            </tr>`).join('')}
+        </tbody>
+      </table>` : empty('No pending breaks', 'When AA marks a qty mismatch, it lands here for INCORPORATED / ISOLATED / FIFO_EXHAUSTED.')}
+    </div>`;
+  node.querySelectorAll('button[data-id]').forEach(btn => {
+    btn.onclick = async () => {
+      const who = staffId();
+      if (!who) return toast('Pick staff in the header before resolving.');
+      const params = new URLSearchParams({ resolution: btn.dataset.r, resolved_by: who });
+      try {
+        await api(`/reconciliation/resolve/${btn.dataset.id}?` + params, { method: 'POST' });
+        toast('Recon ' + btn.dataset.id + ' → ' + btn.dataset.r);
+        renderRecon(node);
+      } catch (e) { toast(e.message); }
+    };
+  });
+}
+
+/* ── Tax ──────────────────────────────────────────── */
+async function renderTax(node) {
+  const book = await api('/tax/book');
+  node.innerHTML = `
+    <div class="page-kicker">Section 112A</div>
+    <h2 class="page-title">Lot vault</h2>
+    <p class="page-help">${esc(book.provenance)}</p>
+    <div class="split">
+      <div class="card">
+        <h2>Exemption remaining</h2>
+        ${book.clients.length ? `
+        <table>
+          <thead><tr><th>Client</th><th>FY</th><th>Used</th><th>Left</th><th>Open lots</th></tr></thead>
+          <tbody>
+            ${book.clients.map(c => `
+              <tr>
+                <td class="num">${esc(c.client_id)}</td>
+                <td>${esc(c.ltcg_exemption_fy || '—')}</td>
+                <td class="num">${inr(c.ltcg_exemption_used)}</td>
+                <td class="num">${inr(c.ltcg_exemption_remaining)}</td>
+                <td class="num">${esc(c.open_lots)}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>` : empty('No tax clients', 'Exemption used is stored on client_accounts when harvest runs.')}
+      </div>
+      <div class="card">
+        <h2>Open FIFO lots</h2>
+        ${book.lots.length ? `
+        <table>
+          <thead><tr><th>Lot</th><th>Client</th><th>Ticker</th><th>Qty</th><th>Cost</th><th>Date</th></tr></thead>
+          <tbody>
+            ${book.lots.map(l => `
+              <tr>
+                <td class="num">${esc(l.lot_id)}</td>
+                <td class="num">${esc(l.client_id)}</td>
+                <td class="num">${esc(l.ticker)}</td>
+                <td class="num">${esc(l.quantity)}</td>
+                <td class="num">${inr(l.purchase_price)}</td>
+                <td class="num">${esc(l.purchase_date)}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>` : empty('No open lots', 'Lots are written on broker fill settlement and CAS ingest.')}
+      </div>
+    </div>`;
+}
+
+/* ── Engine ───────────────────────────────────────── */
+async function renderEngine(node) {
+  const [brief, tcs, stress] = await Promise.all([
+    api('/engine/brief'),
+    api('/engine/committee/TCS'),
+    api('/engine/stress'),
+  ]);
+  const weights = brief.regime.factor_weights || {};
+  const regimes = Object.keys(weights);
+  const factors = regimes.length ? Object.keys(weights[regimes[0]]) : [];
+  const decision = tcs.final_decision || tcs.status;
+  const reject = decision === 'REJECTED' || decision === 'NO_TRACE';
+  node.innerHTML = `
+    <div class="page-kicker">Saptarishi</div>
+    <h2 class="page-title">How the engine actually works</h2>
+    <p class="page-help">This pane is documentation backed by live objects. If a number is not in Postgres or on disk, it is labelled as not live.</p>
+
+    <div class="card" style="margin-bottom:12px">
+      <h2>Valuation — V = H · p(t)</h2>
+      <p>${esc(brief.ibor.H)}. ${esc(brief.ibor.p)} Drift band ${esc(brief.ibor.drift_band_pct)}%.</p>
+      <p style="margin-top:8px">Mandates: AKSH → SHIELD, SAMANVAY → CORE, TEJAS → EDGE.</p>
+    </div>
+
+    <div class="card" style="margin-bottom:12px">
+      <h2>Committee — five agents, one veto</h2>
+      <div class="flow">
+        ${(brief.committee.flow || []).slice(1,6).map((step, i) => `<div class="node"><div class="n">0${i+1}</div><p>${esc(step)}</p></div>`).join('')}
+      </div>
+      <p class="verdict ${reject ? 'reject' : 'ok'}">TCS trace: ${esc(decision)}</p>
+      ${tcs.status === 'TRACE' ? `
+        <p class="quote">${esc((tcs.conviction && tcs.conviction.rationale) || '')}</p>
+        <p style="color:var(--muted)">Bull ${tcs.bull_verified ? 'quotes verified' : 'unverified'} · Bear ${tcs.bear_verified ? 'verified' : 'failed verification'} · Forensic ${tcs.forensic_verified ? 'verified' : 'unverified'} · Isolated forensic never sees the other agents.</p>
+        ${tcs.bull_case ? `<p><b>Bull.</b> ${esc(tcs.bull_case.bull_thesis_summary)}</p>` : ''}
+        ${tcs.bear_case ? `<p style="margin-top:8px"><b>Bear.</b> ${esc(tcs.bear_case.bear_thesis_summary)}</p>` : ''}
+        ${tcs.verification_result && tcs.verification_result.failed_agents ? `<p style="margin-top:8px;color:var(--rose)"><b>Veto.</b> ${esc((tcs.verification_result.failed_agents || []).join('; '))}</p>` : ''}
+        <p style="margin-top:8px;color:var(--dim)">Source: ${esc(tcs.source)} · conviction ${esc(tcs.conviction && tcs.conviction.conviction)} · suggested size ${esc(tcs.conviction && tcs.conviction.position_size_suggestion_pct)}%</p>
+      ` : `<p>${esc(tcs.message || 'No trace')}</p>`}
+    </div>
+
+    <div class="split" style="margin-bottom:12px">
+      <div class="card">
+        <h2>Regime classifier</h2>
+        <p style="margin-bottom:10px">${esc(brief.regime.note)}</p>
+        <table>
+          <thead><tr><th>Factor</th>${regimes.map(r => `<th>${esc(r)}</th>`).join('')}</tr></thead>
+          <tbody>
+            ${factors.map(f => `<tr><td>${esc(f)}</td>${regimes.map(r => `<td class="num">${weights[r][f]}</td>`).join('')}</tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Live vs not live</h2>
+        <div class="matrix">
+          <div><b>Wired</b><ul class="live">${brief.live.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+          <div><b>Not wired</b><ul class="dead">${brief.not_live.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Aladdin crisis library</h2>
+      <p style="color:var(--muted);margin-bottom:10px">${esc(stress.provenance)}</p>
+      <table>
+        <thead><tr><th>Crisis</th><th>Period</th><th>Nifty</th><th>Midcap</th><th>VIX peak</th><th>INR</th></tr></thead>
+        <tbody>
+          ${(stress.scenarios || []).map(s => `
+            <tr>
+              <td><b>${esc(s.name)}</b><div style="color:var(--muted)">${esc(s.description)}</div></td>
+              <td>${esc(s.period)}</td>
+              <td class="num">${esc(s.nifty50_drawdown_pct)}%</td>
+              <td class="num">${esc(s.midcap_drawdown_pct)}%</td>
+              <td class="num">${esc(s.vix_peak)}</td>
+              <td class="num">${esc(s.inr_depreciation_pct)}%</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+/* ── Control ──────────────────────────────────────── */
+async function renderControl(node) {
+  const [health, audit, staff] = await Promise.all([
+    api('/health/system'),
+    api('/audit/log?limit=60'),
+    api('/staff'),
+  ]);
+  const pg = health.postgresql || {};
+  node.innerHTML = `
+    <div class="page-kicker">Control room</div>
+    <h2 class="page-title">Feeds, people, trail</h2>
+    <p class="page-help">Honest health. Celery lag is not probed. Redis may be the in-memory fallback.</p>
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">Postgres</div><div class="val" style="font-size:18px">${esc(pg.status)}</div><div class="src">${pg.total_clients || 0} clients · ${pg.ibor_holdings || 0} IBOR rows · ${pg.total_tax_lots || 0} lots</div></div>
+      <div class="kpi"><div class="lbl">Redis</div><div class="val" style="font-size:18px">${esc(health.redis.redis)} / ${esc(health.redis.mode)}</div><div class="src">IBOR cache ibor:{client_id}</div></div>
+      <div class="kpi"><div class="lbl">TCS last close</div><div class="val num" style="font-size:18px">${inr(health.prices && health.prices.ltp)}</div><div class="src">${esc(health.prices && health.prices.source)} — ${esc(health.prices && health.prices.note)}</div></div>
+      <div class="kpi"><div class="lbl">Universe</div><div class="val num" style="font-size:18px">${health.valuation_engine.universe_size}</div><div class="src">${esc((health.valuation_engine.universe_tickers || []).join(', '))}</div></div>
+    </div>
+    <div class="split">
+      <div class="card">
+        <h2>SEBI audit log</h2>
+        ${audit.logs.length ? `
+        <table>
+          <thead><tr><th>When</th><th>Staff</th><th>Action</th><th>Target</th><th>Hash</th></tr></thead>
+          <tbody>
+            ${audit.logs.map(l => `
+              <tr>
+                <td class="num">${ago(l.timestamp)}</td>
+                <td>${esc(l.staff_id)}</td>
+                <td>${esc(l.action)}</td>
+                <td class="num">${esc(l.target_client_id || l.target_batch_id || '—')}</td>
+                <td class="num" title="${esc(l.hash)}">${esc((l.hash || '').slice(0, 12))}…</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>` : empty('No ops actions yet', 'Batch dispatch and recon resolve append SHA-256 rows here.')}
+      </div>
+      <div class="card">
+        <h2>Staff · NISM</h2>
+        ${staff.staff.length ? `
+        <table>
+          <thead><tr><th>Name</th><th>Role</th><th>XA</th><th>XB</th></tr></thead>
+          <tbody>
+            ${staff.staff.map(s => `
+              <tr>
+                <td>${esc(s.name)}<div class="num" style="color:var(--dim)">${esc(s.staff_id)}</div></td>
+                <td>${esc(s.role)}</td>
+                <td>${s.nism_xa ? 'Yes' : 'No'}</td>
+                <td>${s.nism_xb ? 'Yes' : 'No'}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>` : empty('ops_staff is empty', 'Insert a PRINCIPAL_OFFICER before any batch dispatch will succeed.')}
+        <h2 style="margin-top:18px">Not wired</h2>
+        <ul class="dead">${(health.not_wired || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+      </div>
+    </div>`;
+}
+
+/* ── boot ─────────────────────────────────────────── */
+document.getElementById('nav').addEventListener('click', e => {
+  const b = e.target.closest('button[data-view]');
+  if (b) setView(b.dataset.view);
+});
+document.getElementById('staffSel').addEventListener('change', e => {
+  state.staffId = e.target.value;
+  localStorage.setItem('sapt_ops_staff', state.staffId);
+});
+
+function tickClock() {
+  const now = new Date();
+  const ist = now.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+  document.getElementById('clock').textContent = ist + ' IST';
+}
+function markPoll(ok) {
+  const p = document.getElementById('pollPill');
+  p.className = 'pill ' + (ok ? 'on' : '');
+  document.getElementById('pollTxt').textContent = ok ? 'Polling 15s' : 'Paused';
+}
+async function poll() {
+  if (document.hidden) { markPoll(false); return; }
+  markPoll(true);
+  await refreshHeader();
+  if (state.view === 'desk') {
+    const node = document.getElementById('view-desk');
+    try { await renderDesk(node); } catch (_) {}
+  }
+}
+
+window.addEventListener('hashchange', () => {
+  const name = location.hash.replace('#', '');
+  if (TITLES[name] && name !== state.view) setView(name);
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
+
+tickClock();
+setInterval(tickClock, 1000);
+setInterval(poll, 15000);
+loadStaff();
+refreshHeader();
+const initial = location.hash.replace('#', '');
+setView(TITLES[initial] ? initial : 'desk');
+</script>
+</body>
+</html>

@@ -147,14 +147,15 @@ nav {
 .wm-sapt {
   font-family: var(--font-deva);
   font-weight: 400;
-  font-size: 1.14em;
-  margin-right: 0.04em;
+  font-size: 1.12em;
 }
 
 .wm-alpha {
   font-family: var(--font-serif);
+  font-style: italic;
   font-weight: 500;
-  letter-spacing: 0.12px;
+  letter-spacing: 0.25px;
+  margin-left: 0.16em;
 }
 
 .brand-by {

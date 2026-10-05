@@ -59,3 +59,10 @@ opencode.json
 *.pdf
 .agents/
 skills-lock.json
+
+# Mobile
+mobile/node_modules/
+mobile/.expo/
+mobile/dist/
+mobile/dist-web/
+mobile/web-build/

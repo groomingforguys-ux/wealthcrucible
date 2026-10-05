@@ -84,6 +84,17 @@ def get_dashboard_alias():
     return get_dashboard()
 
 
+@app.get("/ops")
+@app.get("/console")
+def get_ops_console():
+    """Serve the company-level Institutional Operations & Quant Console."""
+    ops_file = STATIC_DIR / "ops_console.html"
+    if ops_file.exists():
+        return FileResponse(ops_file, headers={"Cache-Control": "no-store, max-age=0"})
+    raise HTTPException(status_code=404, detail="Ops console not found")
+
+
+
 @app.get("/sample-portfolio")
 def get_sample_portfolio_published():
     """Serve published model portfolio baseline JSON."""

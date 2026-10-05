@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "सप्तAlpha",
+    "slug": "saptalpha",
+    "scheme": "saptalpha",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#FBF9F5",
+    "ios": {
+      "bundleIdentifier": "com.crucible.saptalpha",
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "Confirm direct Demat rebalance orders with biometric authorization."
+      }
+    },
+    "android": {
+      "package": "com.crucible.saptalpha",
+      "adaptiveIcon": {
+        "backgroundColor": "#FBF9F5",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#FBF9F5"
+        }
+      ]
+    ]
+  }
+}
