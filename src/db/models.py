@@ -621,3 +621,72 @@ class OpsAuditLog(Base):
     __table_args__ = (
         Index("ix_ops_audit_staff_time", "staff_id", "timestamp"),
     )
+
+
+# =============================================================================
+# CRM Pipeline — Leads, Discovery Calls & HNI Prospect Tracking
+# =============================================================================
+
+class CRMLead(Base):
+    """
+    Internal sales & waitlist pipeline record for affluent discovery calls,
+    HNI profiling, and Charter Membership conversions.
+    """
+    __tablename__ = "crm_leads"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    lead_id = Column(String(64), unique=True, nullable=False, index=True)
+    full_name = Column(String(200), nullable=False)
+    email = Column(String(200), nullable=False, index=True)
+    phone = Column(String(20), nullable=True, index=True)
+    city = Column(String(100), nullable=True)
+    portfolio_size_inr = Column(Float, nullable=True)
+    current_broker = Column(String(50), nullable=True)
+    esop_company = Column(String(100), nullable=True)
+    risk_preference = Column(String(30), nullable=True)
+    pipeline_stage = Column(
+        String(40), nullable=False, default="WAITLIST", index=True,
+        doc="WAITLIST, CONTACTED, DISCOVERY_SCHEDULED, DISCOVERY_DONE, CHARTER_INVITED, KYC_PENDING, CONVERTED, LOST"
+    )
+    lead_score = Column(Integer, default=50, nullable=False)
+    assigned_to = Column(String(64), default="Aryan", nullable=True)
+    notes = Column(Text, nullable=True)
+    call_logs = Column(PortableJSON, default=list, nullable=True)
+    source = Column(String(40), default="WAITLIST_WEB", nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+    last_contacted_at = Column(DateTime, nullable=True)
+
+    __table_args__ = (
+        Index("ix_crm_stage_score", "pipeline_stage", "lead_score"),
+        Index("ix_crm_assigned_stage", "assigned_to", "pipeline_stage"),
+    )
+
+
+# =============================================================================
+# User Telemetry & Web Activity Events — PostgreSQL Event Stream
+# =============================================================================
+
+class UserActivityEvent(Base):
+    """
+    Real-time visitor and user telemetry logged into PostgreSQL.
+    Tracks feature heatmaps, calculator runs, modal views, and funnel drop-offs.
+    """
+    __tablename__ = "user_activity_events"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    session_id = Column(String(64), nullable=False, index=True)
+    lead_or_client_id = Column(String(64), nullable=True, index=True)
+    event_type = Column(String(60), nullable=False, index=True)
+    page_path = Column(String(255), nullable=False)
+    metadata_payload = Column(PortableJSON, nullable=True)
+    ip_address = Column(String(45), nullable=True)
+    geo_city = Column(String(100), nullable=True)
+    user_agent = Column(String(300), nullable=True)
+    timestamp = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+
+    __table_args__ = (
+        Index("ix_user_act_event_time", "event_type", "timestamp"),
+        Index("ix_user_act_session_time", "session_id", "timestamp"),
+    )
+

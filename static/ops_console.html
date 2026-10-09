@@ -77,6 +77,7 @@
     .nav .hint { display: block; font-size: 10px; color: rgba(251,249,245,.38); font-weight: 400; margin-top: 1px; }
     .rail-foot { margin-top: auto; padding: 12px 8px 4px; font-size: 10px; color: rgba(251,249,245,.38); line-height: 1.5; }
     .rail-foot a { color: var(--gold); text-decoration: none; }
+    .rail-foot a + a { margin-left: 8px; }
 
     .top {
       display: flex; align-items: center; justify-content: space-between; gap: 16px;
@@ -196,6 +197,65 @@
     }
     .toast.on { display: block; }
 
+    /* Stage pills for CRM */
+    .pill-stage {
+      display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .06em;
+      text-transform: uppercase; padding: 2px 7px; border-radius: 999px; border: 1px solid transparent;
+    }
+    .pill-stage.WAITLIST { background: rgba(184,144,71,.12); color: var(--gold-dark); border-color: rgba(184,144,71,.3); }
+    .pill-stage.CONTACTED { background: rgba(59,130,246,.1); color: #2563eb; border-color: rgba(59,130,246,.25); }
+    .pill-stage.DISCOVERY_SCHEDULED { background: rgba(147,51,234,.1); color: #7c3aed; border-color: rgba(147,51,234,.25); }
+    .pill-stage.CHARTER_INVITED { background: rgba(16,138,86,.14); color: var(--emerald); border-color: rgba(16,138,86,.3); }
+    .pill-stage.KYC_PENDING { background: rgba(245,158,11,.14); color: #b45309; border-color: rgba(245,158,11,.3); }
+    .pill-stage.CONVERTED { background: rgba(16,138,86,.22); color: #065f46; border-color: rgba(16,138,86,.5); font-weight: 800; }
+    .pill-stage.LOST { background: rgba(155,44,44,.1); color: var(--rose); border-color: rgba(155,44,44,.25); }
+
+    .score-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 28px; height: 28px; border-radius: 50%; font-size: 11px; font-weight: 700;
+      font-family: var(--font-mono); background: var(--cream2); border: 1px solid var(--line-md);
+    }
+    .score-badge.high { background: rgba(184,144,71,.16); color: var(--gold-dark); border-color: var(--gold); }
+    .score-badge.hni { background: rgba(16,138,86,.16); color: var(--emerald); border-color: var(--emerald); }
+
+    /* Funnel visualizer */
+    .funnel-grid { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 18px; }
+    .funnel-row { display: grid; grid-template-columns: 200px 1fr 60px 50px; gap: 10px; align-items: center; font-size: 12px; }
+    .funnel-bar-bg { height: 14px; background: var(--cream3); border-radius: 4px; overflow: hidden; position: relative; }
+    .funnel-bar-fill { height: 100%; background: linear-gradient(90deg, var(--gold-dark), var(--gold)); border-radius: 4px; transition: width .4s var(--ease); }
+    .funnel-bar-fill.step1 { background: var(--green); }
+    .funnel-bar-fill.step2 { background: #284436; }
+    .funnel-bar-fill.step3 { background: #3d5e4d; }
+    .funnel-bar-fill.step4 { background: var(--gold-dark); }
+    .funnel-bar-fill.step5 { background: var(--gold); }
+    .funnel-bar-fill.step6 { background: var(--emerald); }
+
+    /* Live Telemetry Radar pulse */
+    .radar-pulse { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); animation: pulse 1.8s infinite; margin-right: 6px; }
+    @keyframes pulse {
+      0% { transform: scale(0.9); opacity: 0.7; box-shadow: 0 0 0 0 rgba(16,138,86,0.6); }
+      70% { transform: scale(1.1); opacity: 1; box-shadow: 0 0 0 6px rgba(16,138,86,0); }
+      100% { transform: scale(0.9); opacity: 0.7; box-shadow: 0 0 0 0 rgba(16,138,86,0); }
+    }
+
+    /* Modal dialog */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(18,29,24,.45);
+      backdrop-filter: blur(4px); z-index: 50; align-items: center; justify-content: center;
+    }
+    .modal-backdrop.on { display: flex; }
+    .modal-box {
+      background: var(--surface); border: 1px solid var(--line-md); border-radius: 12px;
+      box-shadow: 0 20px 40px rgba(0,0,0,.15); width: 90%; max-width: 520px; padding: 22px 24px;
+    }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; border: 1px solid var(--line-md); background: var(--cream);
+      border-radius: 6px; padding: 8px 10px; font-size: 12.5px; color: var(--green);
+    }
+
+
     @media (max-width: 1100px) {
       .kpis, .split, .flow, .matrix { grid-template-columns: 1fr; }
       .shell { grid-template-columns: 1fr; }
@@ -219,6 +279,8 @@
       </div>
       <nav class="nav" id="nav">
         <button data-view="desk" class="active">Desk<span class="hint">Exceptions first</span></button>
+        <button data-view="crm">CRM<span class="hint">Aryan · HNI Pipeline</span></button>
+        <button data-view="activity">Activity<span class="hint">Postgres Live Stream</span></button>
         <button data-view="clients">Clients<span class="hint">IBOR book of record</span></button>
         <button data-view="staging">Staging<span class="hint">PO sign-off</span></button>
         <button data-view="execution">Execution<span class="hint">1-tap funnel</span></button>
@@ -228,8 +290,8 @@
         <button data-view="control">Control<span class="hint">Feeds, staff, audit</span></button>
       </nav>
       <div class="rail-foot">
-        Internal workstation. Figures are Postgres IBOR, not a demo tape.<br>
-        <a href="/">Public site</a> · <a href="/docs">API</a>
+         Internal workstation. Figures are Postgres IBOR, not a demo tape.<br>
+         <a href="/">Public site</a> · <a href="/advisor">Adviser Desk</a> · <a href="/docs">API</a>
       </div>
     </aside>
 
@@ -248,6 +310,8 @@
 
     <main class="stage">
       <section class="view on" id="view-desk"></section>
+      <section class="view" id="view-crm"></section>
+      <section class="view" id="view-activity"></section>
       <section class="view" id="view-clients"></section>
       <section class="view" id="view-staging"></section>
       <section class="view" id="view-execution"></section>
@@ -263,6 +327,8 @@
 const API = '/ops/api/v1';
 const TITLES = {
   desk: ['Desk', 'What needs a human today'],
+  crm: ['CRM & Pipeline', 'Affluent Discovery, Waitlist Leads & HNI Outreach for Aryan'],
+  activity: ['Telemetry & Activity', 'Real-time PostgreSQL User Pulse, Funnel & Drop-offs'],
   clients: ['Clients', 'Investment book of record'],
   staging: ['Staging', 'Principal Officer sign-off before 1-tap'],
   execution: ['Execution', 'DISPATCHED → OPENED → EXECUTED → SETTLED'],
@@ -276,6 +342,9 @@ const state = {
   staffId: localStorage.getItem('sapt_ops_staff') || '',
   clientId: '',
   selected: new Set(),
+  leadId: '',
+  crmStage: 'ALL',
+  crmSearch: '',
 };
 
 function esc(s) {
@@ -341,6 +410,8 @@ async function loadView(name) {
   node.innerHTML = skel();
   try {
     if (name === 'desk') await renderDesk(node);
+    else if (name === 'crm') await renderCRM(node);
+    else if (name === 'activity') await renderActivity(node);
     else if (name === 'clients') await renderClients(node);
     else if (name === 'staging') await renderStaging(node);
     else if (name === 'execution') await renderExecution(node);
@@ -859,6 +930,413 @@ async function renderControl(node) {
     </div>`;
 }
 
+/* ── CRM & Pipeline (For Aryan & Sales) ───────────── */
+let _crmLeadsCache = [];
+
+async function renderCRM(node) {
+  const stageQuery = state.crmStage && state.crmStage !== 'ALL' ? '?stage=' + encodeURIComponent(state.crmStage) : '';
+  const [stats, leadsData] = await Promise.all([
+    api('/crm/stats'),
+    api('/crm/leads' + stageQuery),
+  ]);
+  _crmLeadsCache = leadsData.leads || [];
+  let leads = _crmLeadsCache;
+
+  if (state.crmSearch) {
+    const q = state.crmSearch.toLowerCase();
+    leads = leads.filter(l =>
+      (l.full_name || '').toLowerCase().includes(q) ||
+      (l.city || '').toLowerCase().includes(q) ||
+      (l.current_broker || '').toLowerCase().includes(q) ||
+      (l.email || '').toLowerCase().includes(q) ||
+      (l.lead_id || '').toLowerCase().includes(q)
+    );
+  }
+
+  const selLead = leads.find(l => l.lead_id === state.leadId) || leads[0];
+  if (selLead && (!state.leadId || !leads.some(l => l.lead_id === state.leadId))) {
+    state.leadId = selLead.lead_id;
+  }
+
+  node.innerHTML = `
+    <div class="page-kicker">Aryan · Growth & HNI Pipeline</div>
+    <h1 class="page-title">Charter Waitlist & Discovery CRM</h1>
+    <p class="page-help">Affluent discovery pipeline for February 2027 RIA launch. 50 Founding Charter slots reserved for HNIs with direct Demat custody.</p>
+
+    <div class="kpis">
+      <div class="kpi">
+        <div class="lbl">Total Pipeline AUM</div>
+        <div class="val num">₹${stats.pipeline_aum_cr} Cr</div>
+        <div class="src">${stats.total_leads} prospect profiles in Postgres</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">High-Intent HNIs (≥₹25L)</div>
+        <div class="val num" style="color:var(--emerald)">${stats.high_intent_hniz_count}</div>
+        <div class="src">Direct indexing qualified</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Founding Charter Slots</div>
+        <div class="val num" style="color:var(--gold-dark)">${stats.charter_slots_reserved} / ${stats.charter_slots_target}</div>
+        <div class="src">${stats.charter_slots_target - stats.charter_slots_reserved} slots remaining for Beta</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Active Discovery Queue</div>
+        <div class="val num">${(stats.stage_breakdown.DISCOVERY_SCHEDULED || 0) + (stats.stage_breakdown.CONTACTED || 0)}</div>
+        <div class="src">Prospects in active call loop</div>
+      </div>
+    </div>
+
+    <div class="split">
+      <div class="card">
+        <div class="toolbar" style="justify-content:space-between">
+          <div style="display:flex;gap:4px;flex-wrap:wrap">
+            ${['ALL', 'WAITLIST', 'CONTACTED', 'DISCOVERY_SCHEDULED', 'CHARTER_INVITED', 'KYC_PENDING', 'CONVERTED'].map(st => `
+              <button class="btn ${ (state.crmStage || 'ALL') === st ? 'primary' : 'ghost' }" style="padding:4px 9px;font-size:11px" onclick="setCRMStage('${st}')">${st.replace(/_/g, ' ')}</button>
+            `).join('')}
+          </div>
+          <button class="btn primary" onclick="openAddLeadModal()">+ Add Prospect</button>
+        </div>
+
+        <div style="margin-bottom:10px">
+          <input type="text" class="search" style="width:100%" placeholder="Search by name, city, broker, or email…" value="${esc(state.crmSearch || '')}" oninput="filterCRMTable(this.value)">
+        </div>
+
+        <div style="max-height:560px;overflow:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Lead / City</th>
+                <th>Demat Size</th>
+                <th>Broker & ESOP</th>
+                <th>Score</th>
+                <th>Stage</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${leads.length ? leads.map(l => `
+                <tr class="clickable ${l.lead_id === state.leadId ? 'sel' : ''}" onclick="selectLead('${esc(l.lead_id)}')">
+                  <td>
+                    <b>${esc(l.full_name)}</b>
+                    <div style="font-size:11px;color:var(--dim)">${esc(l.city || 'India')} · ${esc(l.phone || l.email)}</div>
+                  </td>
+                  <td class="num" style="font-weight:600">${inr(l.portfolio_size_inr)}</td>
+                  <td>
+                    <span>${esc(l.current_broker || 'Direct')}</span>
+                    ${l.esop_company ? `<div style="font-size:10px;color:var(--gold-dark);font-weight:700">🔒 ${esc(l.esop_company)} ESOP</div>` : ''}
+                  </td>
+                  <td>
+                    <span class="score-badge ${l.lead_score >= 85 ? 'hni' : 'high'}">${l.lead_score}</span>
+                  </td>
+                  <td>
+                    <select class="filter" style="padding:3px 6px;font-size:11px;font-weight:600" onclick="event.stopPropagation()" onchange="updateLeadStage('${esc(l.lead_id)}', this.value)">
+                      ${['WAITLIST', 'CONTACTED', 'DISCOVERY_SCHEDULED', 'CHARTER_INVITED', 'KYC_PENDING', 'CONVERTED', 'LOST'].map(s => `
+                        <option value="${s}" ${l.pipeline_stage === s ? 'selected' : ''}>${s.replace(/_/g, ' ')}</option>
+                      `).join('')}
+                    </select>
+                  </td>
+                  <td>
+                    ${l.phone ? `<a href="https://wa.me/${l.phone.replace(/[^0-9]/g, '')}?text=Hi%20${encodeURIComponent(l.full_name.split(' ')[0])},%20Aryan%20here%20from%20WealthCrucible..." target="_blank" onclick="event.stopPropagation()" class="btn ghost" style="padding:3px 8px;font-size:11px;color:var(--emerald);text-decoration:none">WhatsApp ↗</a>` : '—'}
+                  </td>
+                </tr>
+              `).join('') : `<tr><td colspan="6">${empty('No leads in this view', 'Try switching the stage filter or adding a new prospect.')}</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" id="leadDetailCard">
+        ${selLead ? renderLeadDetail(selLead) : empty('Select a lead', 'Click on any row on the left to inspect discovery notes.')}
+      </div>
+    </div>`;
+}
+
+function renderLeadDetail(l) {
+  return `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+      <div>
+        <div style="font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-dark);font-weight:700">${esc(l.lead_id)}</div>
+        <h2 style="font-size:18px;font-family:var(--font-serif);margin:2px 0">${esc(l.full_name)}</h2>
+        <div style="font-size:12px;color:var(--dim)">${esc(l.city || 'India')} · ${esc(l.phone || 'No phone')} · ${esc(l.email)}</div>
+      </div>
+      <span class="pill-stage ${esc(l.pipeline_stage)}">${esc(l.pipeline_stage.replace(/_/g, ' '))}</span>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--cream2);padding:10px 12px;border-radius:8px;margin-bottom:14px;font-size:12px">
+      <div><span style="color:var(--muted)">Portfolio Size:</span> <b class="num">${inr(l.portfolio_size_inr)}</b></div>
+      <div><span style="color:var(--muted)">Current Broker:</span> <b>${esc(l.current_broker || 'Direct Demat')}</b></div>
+      <div><span style="color:var(--muted)">Lead Score:</span> <b class="num" style="color:var(--gold-dark)">${l.lead_score} / 100</b></div>
+      <div><span style="color:var(--muted)">Assigned To:</span> <b>${esc(l.assigned_to || 'Aryan')}</b></div>
+      ${l.esop_company ? `<div style="grid-column:1/-1"><span style="color:var(--muted)">ESOP Lockout:</span> <b style="color:var(--rose)">${esc(l.esop_company)}</b> (Auto-locked in Knapsack)</div>` : ''}
+    </div>
+
+    <div style="margin-bottom:14px">
+      <h3 style="font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:600;margin-bottom:4px">Background Notes</h3>
+      <p style="font-size:12.5px;color:var(--green);background:var(--surface);padding:8px 10px;border-radius:6px;border:1px solid var(--line);line-height:1.5">${esc(l.notes || 'No background notes yet.')}</p>
+    </div>
+
+    <div style="border-top:1px solid var(--line);padding-top:14px;margin-bottom:14px">
+      <h3 style="font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:600;margin-bottom:8px">Log Discovery Call / Note</h3>
+      <form onsubmit="logLeadCall('${esc(l.lead_id)}', event)">
+        <textarea id="callNotesInput" rows="2" style="width:100%;border:1px solid var(--line-md);border-radius:6px;padding:8px;font-size:12px;margin-bottom:6px;background:var(--cream)" placeholder="Discussion notes, client objections, requested portfolio tweaks…"></textarea>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input type="text" id="callNextActionInput" style="flex:1;border:1px solid var(--line-md);border-radius:6px;padding:6px 8px;font-size:12px;background:var(--cream)" placeholder="Next action (e.g. 'Send backtest on Thu')">
+          <select id="callStageUpdateInput" class="filter" style="font-size:11px">
+            <option value="">Keep stage</option>
+            <option value="CONTACTED">Mark Contacted</option>
+            <option value="DISCOVERY_SCHEDULED">Discovery Scheduled</option>
+            <option value="CHARTER_INVITED">Charter Slot Sent</option>
+            <option value="KYC_PENDING">KYC Pending</option>
+            <option value="CONVERTED">Mark Converted</option>
+          </select>
+          <button type="submit" class="btn primary" style="padding:5px 12px;font-size:11.5px">Save Call</button>
+        </div>
+      </form>
+    </div>
+
+    <div>
+      <h3 style="font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:600;margin-bottom:8px">Call & Activity History (${(l.call_logs || []).length})</h3>
+      <div style="max-height:180px;overflow:auto">
+        ${(l.call_logs || []).length ? l.call_logs.map(c => `
+          <div style="padding:6px 0;border-bottom:1px solid var(--line);font-size:12px">
+            <div style="display:flex;justify-content:space-between;color:var(--dim);font-size:10.5px">
+              <span><b>${esc(c.caller || 'Aryan')}</b> · ${ago(c.timestamp)} ago</span>
+              ${c.next_action ? `<span style="color:var(--gold-dark);font-weight:600">Next: ${esc(c.next_action)}</span>` : ''}
+            </div>
+            <div style="margin-top:3px">${esc(c.notes)}</div>
+          </div>
+        `).join('') : '<div style="color:var(--dim);font-size:11.5px">No call logs recorded yet.</div>'}
+      </div>
+    </div>`;
+}
+
+function setCRMStage(stage) {
+  state.crmStage = stage;
+  const node = document.getElementById('view-crm');
+  renderCRM(node);
+}
+
+function filterCRMTable(val) {
+  state.crmSearch = val;
+  const node = document.getElementById('view-crm');
+  renderCRM(node);
+}
+
+function selectLead(leadId) {
+  state.leadId = leadId;
+  const lead = _crmLeadsCache.find(l => l.lead_id === leadId);
+  const card = document.getElementById('leadDetailCard');
+  if (card && lead) card.innerHTML = renderLeadDetail(lead);
+  document.querySelectorAll('#crmTableBody tr').forEach(r => r.classList.remove('sel'));
+  const clicked = document.querySelector(`tr[onclick*="${leadId}"]`);
+  if (clicked) clicked.classList.add('sel');
+}
+
+async function updateLeadStage(leadId, stage) {
+  try {
+    await api('/crm/leads/' + encodeURIComponent(leadId), {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pipeline_stage: stage }),
+    });
+    toast('Lead stage updated to ' + stage.replace(/_/g, ' '));
+    const node = document.getElementById('view-crm');
+    await renderCRM(node);
+  } catch (err) {
+    toast('Error updating stage: ' + err.message);
+  }
+}
+
+async function logLeadCall(leadId, evt) {
+  evt.preventDefault();
+  const notes = document.getElementById('callNotesInput').value.trim();
+  const nextAction = document.getElementById('callNextActionInput').value.trim();
+  const stageUpdate = document.getElementById('callStageUpdateInput').value;
+
+  if (!notes) {
+    toast('Please enter call notes');
+    return;
+  }
+
+  try {
+    await api('/crm/leads/' + encodeURIComponent(leadId) + '/call-log', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        notes: notes,
+        next_action: nextAction || null,
+        caller: 'Aryan',
+        stage_update: stageUpdate || null,
+      }),
+    });
+    toast('Call note logged successfully');
+    const node = document.getElementById('view-crm');
+    await renderCRM(node);
+  } catch (err) {
+    toast('Error saving call log: ' + err.message);
+  }
+}
+
+function openAddLeadModal() {
+  document.getElementById('addLeadModal').classList.add('on');
+}
+
+function closeAddLeadModal() {
+  document.getElementById('addLeadModal').classList.remove('on');
+}
+
+async function submitAddLead(evt) {
+  evt.preventDefault();
+  const fullName = document.getElementById('newLeadName').value.trim();
+  const email = document.getElementById('newLeadEmail').value.trim();
+  const phone = document.getElementById('newLeadPhone').value.trim();
+  const city = document.getElementById('newLeadCity').value.trim();
+  const portInr = parseFloat(document.getElementById('newLeadCapital').value) || 0;
+  const broker = document.getElementById('newLeadBroker').value;
+  const esop = document.getElementById('newLeadEsop').value.trim().toUpperCase();
+  const stage = document.getElementById('newLeadStage').value;
+  const notes = document.getElementById('newLeadNotes').value.trim();
+
+  if (!fullName || !email) {
+    toast('Name and email are required');
+    return;
+  }
+
+  try {
+    await api('/crm/leads', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        full_name: fullName,
+        email: email,
+        phone: phone || null,
+        city: city || 'India',
+        portfolio_size_inr: portInr,
+        current_broker: broker || 'Direct Demat',
+        esop_company: esop || null,
+        pipeline_stage: stage,
+        notes: notes || 'Manually added by team.',
+        assigned_to: 'Aryan',
+      }),
+    });
+    toast('New prospect added to CRM!');
+    closeAddLeadModal();
+    const node = document.getElementById('view-crm');
+    await renderCRM(node);
+  } catch (err) {
+    toast('Error adding prospect: ' + err.message);
+  }
+}
+
+
+/* ── Activity & Telemetry (PostgreSQL Event Stream) ─ */
+async function renderActivity(node) {
+  const [funnel, liveData, radar] = await Promise.all([
+    api('/telemetry/funnel'),
+    api('/telemetry/live?limit=35'),
+    api('/telemetry/radar'),
+  ]);
+  const events = liveData.stream || [];
+
+  node.innerHTML = `
+    <div class="page-kicker">PostgreSQL Telemetry Engine</div>
+    <h1 class="page-title"><span class="radar-pulse"></span>Live User Activity & Funnel</h1>
+    <p class="page-help">Streaming events directly from PostgreSQL. Tracks feature usage, tax simulations, knapsack runs, and waitlist drop-offs in real time.</p>
+
+    <div class="kpis">
+      <div class="kpi">
+        <div class="lbl">Active Users (15m Pulse)</div>
+        <div class="val num" style="color:var(--emerald)">${liveData.active_now_estimate}</div>
+        <div class="src">Live browser sessions</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Top-of-Funnel Visits</div>
+        <div class="val num">${funnel.top_of_funnel}</div>
+        <div class="src">Landing page explore events</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Waitlist Conversion</div>
+        <div class="val num" style="color:var(--gold-dark)">${funnel.overall_conversion_pct}%</div>
+        <div class="src">From first visit to waitlist submit</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">High-Intent Radar Hits</div>
+        <div class="val num">${radar.radar_hits_count}</div>
+        <div class="src">Visitors exploring ≥ ₹10L capital</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <h2>Conversion Funnel · Landing Page to Charter Member</h2>
+      <div class="funnel-grid">
+        ${funnel.funnel_steps.map(st => `
+          <div class="funnel-row">
+            <div><b>Step ${st.step}:</b> ${esc(st.name)}</div>
+            <div class="funnel-bar-bg">
+              <div class="funnel-bar-fill step${st.step}" style="width: ${Math.max(4, st.pct_of_top)}%"></div>
+            </div>
+            <div class="num" style="font-weight:600;text-align:right">${st.count}</div>
+            <div class="num" style="color:var(--dim);text-align:right">${st.pct_of_top}%</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="split">
+      <div class="card">
+        <div class="toolbar" style="justify-content:space-between">
+          <h2>Real-Time Event Stream · PostgreSQL</h2>
+          <span class="pill on"><span class="dot"></span>Live Ingest</span>
+        </div>
+        <div class="feed" style="max-height:500px">
+          ${events.map(ev => `
+            <div class="evt">
+              <div class="meta">
+                <span class="num">${ago(ev.timestamp)} ago · ${esc(ev.geo_city)}</span>
+                <span class="tag ${ev.event_type.includes('WAITLIST') ? 'ok' : ev.event_type.includes('TAX') ? 'STAGING' : ''}">${esc(ev.event_type)}</span>
+              </div>
+              <div class="sum">
+                <b>${esc(ev.page_path)}</b>
+                ${ev.metadata && Object.keys(ev.metadata).length ? `
+                  <div style="font-size:11px;color:var(--muted);margin-top:2px;font-family:var(--font-mono)">
+                    ${Object.entries(ev.metadata).map(([k,v]) => `${esc(k)}: ${typeof v === 'number' && v > 1000 ? inr(v) : esc(JSON.stringify(v))}`).join(' · ')}
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>High-Intent Radar Signals</h2>
+        <p style="font-size:11px;color:var(--dim);margin-bottom:12px">Visitors running algorithms with significant capital:</p>
+        ${radar.signals.length ? `
+          <table>
+            <thead>
+              <tr>
+                <th>City</th>
+                <th>Simulated Capital</th>
+                <th>Broker</th>
+                <th>Signal</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${radar.signals.map(s => `
+                <tr>
+                  <td><b>${esc(s.city)}</b><div style="font-size:10px;color:var(--dim)">${ago(s.timestamp)} ago</div></td>
+                  <td class="num" style="font-weight:600;color:var(--emerald)">${inr(s.capital_inr)}</td>
+                  <td>${esc(s.broker)}</td>
+                  <td><span class="tag ok">${esc(s.event_type)}</span></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        ` : empty('No radar signals', 'Radar signals will populate as visitors simulate large portfolios.')}
+      </div>
+    </div>`;
+}
+
 /* ── boot ─────────────────────────────────────────── */
 document.getElementById('nav').addEventListener('click', e => {
   const b = e.target.closest('button[data-view]');
@@ -886,6 +1364,9 @@ async function poll() {
   if (state.view === 'desk') {
     const node = document.getElementById('view-desk');
     try { await renderDesk(node); } catch (_) {}
+  } else if (state.view === 'activity') {
+    const node = document.getElementById('view-activity');
+    try { await renderActivity(node); } catch (_) {}
   }
 }
 
@@ -903,5 +1384,78 @@ refreshHeader();
 const initial = location.hash.replace('#', '');
 setView(TITLES[initial] ? initial : 'desk');
 </script>
+
+  <!-- Add Lead Modal -->
+  <div class="modal-backdrop" id="addLeadModal" onclick="if(event.target===this)closeAddLeadModal()">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <h2 style="font-size:16px;font-family:var(--font-serif)">Add Discovery Prospect</h2>
+        <button class="btn ghost" style="padding:2px 8px;font-size:14px" onclick="closeAddLeadModal()">✕</button>
+      </div>
+      <form onsubmit="submitAddLead(event)">
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" id="newLeadName" required placeholder="e.g. Vikramaditya Singhania">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="form-group">
+            <label>Email *</label>
+            <input type="email" id="newLeadEmail" required placeholder="name@domain.com">
+          </div>
+          <div class="form-group">
+            <label>Phone / WhatsApp</label>
+            <input type="tel" id="newLeadPhone" placeholder="+91 98...">
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="form-group">
+            <label>City</label>
+            <input type="text" id="newLeadCity" placeholder="Bengaluru, Mumbai, Delhi…">
+          </div>
+          <div class="form-group">
+            <label>Demat Portfolio Size (INR)</label>
+            <input type="number" id="newLeadCapital" placeholder="2500000" step="50000">
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="form-group">
+            <label>Current Broker</label>
+            <select id="newLeadBroker">
+              <option value="Zerodha">Zerodha</option>
+              <option value="Groww">Groww</option>
+              <option value="ICICI Direct">ICICI Direct</option>
+              <option value="Dhan">Dhan</option>
+              <option value="HDFC Sky">HDFC Sky</option>
+              <option value="Kotak Neo">Kotak Neo</option>
+              <option value="Other Demat">Other Demat</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Heavy ESOP Exposure (Lockout)</label>
+            <input type="text" id="newLeadEsop" placeholder="e.g. INFY, TCS, ZOMATO">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Initial Pipeline Stage</label>
+          <select id="newLeadStage">
+            <option value="WAITLIST">Waitlist (Web/Inbound)</option>
+            <option value="CONTACTED">Contacted (WhatsApp/Email)</option>
+            <option value="DISCOVERY_SCHEDULED">Discovery Call Scheduled</option>
+            <option value="CHARTER_INVITED">Charter Beta Invited</option>
+            <option value="KYC_PENDING">KYC Verification Pending</option>
+            <option value="CONVERTED">Converted Founding Client</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Discovery Notes / Background</label>
+          <textarea id="newLeadNotes" rows="2" placeholder="Designation, investment goals, tax-saving preferences…"></textarea>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+          <button type="button" class="btn ghost" onclick="closeAddLeadModal()">Cancel</button>
+          <button type="submit" class="btn primary">Add to Pipeline</button>
+        </div>
+      </form>
+    </div>
+  </div>
 </body>
 </html>

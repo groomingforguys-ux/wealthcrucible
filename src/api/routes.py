@@ -704,3 +704,139 @@ def get_portfolio_rationale_by_id(instrument_id: str) -> dict[str, Any]:
     raise HTTPException(status_code=404, detail=f"Rationale for instrument '{instrument_id}' not found.")
 
 
+# =============================================================================
+# Public Telemetry & Waitlist Lead Ingestion
+# =============================================================================
+
+class TelemetryEventPayload(BaseModel):
+    session_id: str
+    event_type: str
+    page_path: str = "/"
+    metadata: dict[str, Any] | None = None
+    client_or_lead_id: str | None = None
+    ip_address: str | None = None
+    geo_city: str | None = None
+    user_agent: str | None = None
+
+
+class WaitlistJoinPayload(BaseModel):
+    full_name: str
+    email: str
+    phone: str | None = None
+    city: str | None = None
+    portfolio_size_inr: float | None = None
+    current_broker: str | None = None
+    esop_company: str | None = None
+    risk_preference: str | None = "GROWTH"
+    notes: str | None = None
+    session_id: str | None = None
+
+
+@router.post("/telemetry/event")
+def record_telemetry_event(payload: TelemetryEventPayload) -> dict[str, Any]:
+    """Public ingest endpoint for client app & landing page telemetry."""
+    from src.db.models import UserActivityEvent
+    from src.db.session import session_scope
+
+    try:
+        with session_scope() as session:
+            evt = UserActivityEvent(
+                session_id=payload.session_id,
+                lead_or_client_id=payload.client_or_lead_id,
+                event_type=payload.event_type.upper(),
+                page_path=payload.page_path,
+                metadata_payload=payload.metadata or {},
+                ip_address=payload.ip_address,
+                geo_city=payload.geo_city,
+                user_agent=payload.user_agent,
+            )
+            session.add(evt)
+        return {"status": "recorded", "event_type": payload.event_type}
+    except Exception as exc:
+        logger.warning("Failed to record telemetry event: %s", exc)
+        return {"status": "ignored", "error": str(exc)}
+
+
+@router.post("/waitlist/join")
+def join_charter_waitlist(payload: WaitlistJoinPayload) -> dict[str, Any]:
+    """Capture a Founding Charter Member waitlist signup into CRM pipeline."""
+    import uuid
+    from src.db.models import CRMLead, UserActivityEvent
+    from src.db.session import session_scope
+
+    lead_id = f"LEAD-{uuid.uuid4().hex[:8].upper()}"
+    size = payload.portfolio_size_inr or 0.0
+
+    # Dynamic Lead Scoring
+    score = 50
+    if size >= 10_000_000:    # 1 Cr+
+        score = 98
+    elif size >= 5_000_000:   # 50 Lakh+
+        score = 90
+    elif size >= 2_500_000:   # 25 Lakh+
+        score = 80
+    elif size >= 1_000_000:   # 10 Lakh+
+        score = 70
+    elif size >= 500_000:     # 5 Lakh+
+        score = 60
+
+    if payload.esop_company:
+        score = min(100, score + 10)  # High-value concentration lead
+
+    with session_scope() as session:
+        # Check if email already registered
+        existing = session.query(CRMLead).filter_by(email=payload.email).first()
+        if existing:
+            existing.portfolio_size_inr = payload.portfolio_size_inr or existing.portfolio_size_inr
+            existing.phone = payload.phone or existing.phone
+            existing.city = payload.city or existing.city
+            existing.lead_score = max(existing.lead_score, score)
+            lead_res = {
+                "lead_id": existing.lead_id,
+                "status": "updated",
+                "message": "Welcome back! Your charter waitlist position has been updated.",
+            }
+        else:
+            lead = CRMLead(
+                lead_id=lead_id,
+                full_name=payload.full_name,
+                email=payload.email,
+                phone=payload.phone,
+                city=payload.city or "India",
+                portfolio_size_inr=payload.portfolio_size_inr,
+                current_broker=payload.current_broker,
+                esop_company=payload.esop_company,
+                risk_preference=payload.risk_preference,
+                pipeline_stage="WAITLIST",
+                lead_score=score,
+                assigned_to="Aryan",
+                notes=payload.notes or "Joined via web charter waitlist.",
+                call_logs=[],
+                source="WAITLIST_WEB",
+            )
+            session.add(lead)
+            lead_res = {
+                "lead_id": lead_id,
+                "status": "created",
+                "message": "You have been registered for the February 2027 Founding Charter Beta.",
+            }
+
+        # Log telemetry event
+        if payload.session_id:
+            evt = UserActivityEvent(
+                session_id=payload.session_id,
+                lead_or_client_id=existing.lead_id if existing else lead_id,
+                event_type="WAITLIST_SUBMITTED",
+                page_path="/waitlist",
+                metadata_payload={
+                    "portfolio_size_inr": payload.portfolio_size_inr,
+                    "broker": payload.current_broker,
+                    "lead_score": score,
+                },
+            )
+            session.add(evt)
+
+    return lead_res
+
+
+
