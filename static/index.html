@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Tiro+Devanagari+Hindi&family=Noto+Serif+Devanagari:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/journey.css">
+<link rel="stylesheet" href="/static/journey.css?v=2">
 <style>
   :root{
     --cream:#FBF9F5;
@@ -3060,7 +3060,6 @@
   font-variant-numeric: tabular-nums;
 }
 </style>
-<link rel="stylesheet" href="/static/journey.css">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
@@ -3296,9 +3295,18 @@
         </div>
       </div>
 
-      <!-- Center Titanium Phone Mockup -->
+      <!-- Center 3D Titanium Phone Mockup -->
       <div class="journey-phone-container">
+        <!-- Floating 3D Contact Shadow Plane -->
+        <div class="phone-3d-shadow" id="phone-shadow" aria-hidden="true"></div>
+
         <div class="luxury-phone-frame" id="luxury-phone">
+          <!-- Physical Hardware Buttons on Machined Titanium Perimeter -->
+          <div class="phone-btn-left-action" aria-hidden="true"></div>
+          <div class="phone-btn-left-vol-up" aria-hidden="true"></div>
+          <div class="phone-btn-left-vol-down" aria-hidden="true"></div>
+          <div class="phone-btn-right-power" aria-hidden="true"></div>
+
           <!-- Multi-angle specular glass gleam -->
           <div class="phone-glass-glare" id="phone-glare"></div>
 
@@ -3331,7 +3339,7 @@
             <!-- Portfolio Net Worth Card -->
             <div class="phone-portfolio-card" id="phone-card-nw">
               <div class="phone-card-label">
-                <span>Total Portfolio Value</span>
+                <span>Net Wealth</span>
                 <span style="color:#B89047; font-weight:600;">Sapt Alpha</span>
               </div>
               <div class="phone-net-worth" id="phone-nw-val">₹2,64,50,000</div>
@@ -8491,7 +8499,7 @@ if (window.location.hash) {
 </div>
 </div>
 
-<script src="/static/journey.js" defer></script>
+<script src="/static/journey.js?v=2" defer></script>
 <div class="byld-dock" id="byld-dock" style="opacity:0; transform:translateX(-50%) translateY(30px); pointer-events:none;">
   <span class="byld-dock-text"><span class="dot"></span> SEBI Corporate RIA · Zero Custody Risk</span>
   <button class="byld-dock-btn" onclick="openPortfolioArchitect()">Reserve Priority Access →</button>

@@ -4,10 +4,10 @@
    ============================================================================= */
 
 :root {
-  --phone-width: 280px;
-  --phone-height: calc(var(--phone-width) * 2.06);
-  --phone-radius: 46px;
-  --phone-screen-radius: 38px;
+  --phone-height: min(445px, calc(100vh - 235px));
+  --phone-width: calc(var(--phone-height) / 2.06);
+  --phone-radius: 40px;
+  --phone-screen-radius: 32px;
   --phone-border: #232E27;
   --phone-glass: #141E19;
   --phone-bg: #0B110E;
@@ -35,10 +35,10 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
-  padding-top: 82px; /* Guaranteed clearance below sticky navbar */
-  padding-bottom: 74px; /* Guaranteed clearance above floating priority dock */
+  padding-top: 64px; /* Guaranteed clearance below sticky navbar */
+  padding-bottom: 16px; /* Clean breathing room, zero cropping */
   padding-left: 28px;
   padding-right: 28px;
   box-sizing: border-box;
@@ -51,10 +51,10 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -45%);
-  width: 620px;
-  height: 620px;
+  width: 580px;
+  height: 580px;
   background: radial-gradient(circle, rgba(184, 144, 71, 0.32) 0%, rgba(16, 138, 86, 0.14) 45%, transparent 72%);
-  filter: blur(85px);
+  filter: blur(80px);
   border-radius: 50%;
   pointer-events: none;
   z-index: 1;
@@ -66,7 +66,7 @@
   position: relative;
   width: 100%;
   max-width: 960px;
-  margin: 0 auto;
+  margin: 0 auto 6px;
   text-align: center;
   z-index: 25;
   pointer-events: auto;
@@ -75,8 +75,8 @@
 
 .journey-kicker {
   font-family: var(--font-sans);
-  font-size: 11px;
-  letter-spacing: 0.22em;
+  font-size: 10px;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--gold-dark);
   font-weight: 700;
@@ -85,19 +85,19 @@
   gap: 8px;
   background: rgba(184, 144, 71, 0.08);
   border: 1px solid rgba(184, 144, 71, 0.25);
-  padding: 4px 14px;
+  padding: 3px 12px;
   border-radius: 999px;
   backdrop-filter: blur(8px);
 }
 
 .journey-stage-title {
   font-family: var(--font-serif);
-  font-size: clamp(24px, 2.8vw, 38px);
-  line-height: 1.18;
+  font-size: clamp(20px, 2.2vw, 32px);
+  line-height: 1.15;
   color: var(--green);
   font-weight: 500;
   letter-spacing: -0.02em;
-  margin: 8px auto 4px;
+  margin: 4px auto 3px;
   text-wrap: balance;
 }
 
@@ -108,8 +108,8 @@
 
 .journey-stage-lead {
   font-family: var(--font-sans);
-  font-size: 13.5px;
-  line-height: 1.5;
+  font-size: 12.5px;
+  line-height: 1.42;
   color: var(--muted);
   margin: 0 auto;
   max-width: 58ch;
@@ -123,7 +123,7 @@
   max-width: 1240px;
   flex: 1;
   min-height: 0;
-  margin: 0 auto;
+  margin: 4px auto 0;
   padding: 0 16px;
   display: grid;
   grid-template-columns: 1fr var(--phone-width) 1fr;
@@ -134,41 +134,136 @@
 
 /* =============================================================================
    THE 3D TITANIUM PHONE MOCKUP CHASSIS
-   Starts tilted facing down, rises smoothly, upright and alive
+   Elevated 3D Physical Extrusion, Hardware Buttons & Ground Reflection
    ============================================================================= */
 .journey-phone-container {
   grid-column: 2;
   position: relative;
   width: var(--phone-width);
-  height: 100%;
+  height: var(--phone-height);
   display: flex;
   justify-content: center;
   align-items: center;
-  perspective: 1400px;
-  perspective-origin: 50% 50%;
+  perspective: 900px; /* Sharp 3D isometric perspective convergence */
+  perspective-origin: 50% 48%;
   z-index: 20;
+}
+
+/* Floating 3D Contact Shadow Plane */
+.phone-3d-shadow {
+  position: absolute;
+  bottom: -24px;
+  left: 50%;
+  width: 102%;
+  height: 36px;
+  transform: translateX(-48%) rotateX(75deg);
+  background: radial-gradient(ellipse at center, rgba(10, 18, 14, 0.9) 0%, rgba(13, 22, 20, 0.52) 42%, rgba(184, 144, 71, 0.12) 60%, transparent 75%);
+  filter: blur(12px);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 5;
+  transition: opacity 0.25s ease, transform 0.25s ease;
 }
 
 .luxury-phone-frame {
   position: relative;
   width: var(--phone-width);
   height: var(--phone-height);
-  background: var(--phone-glass);
+  background: linear-gradient(155deg, #2b3b31 0%, #19251f 35%, #0d1511 100%);
   border-radius: var(--phone-radius);
+  /* 3D Physical Machined Titanium Extrusion + Rim Chamfers + Deep Multistage Cast Shadows */
   box-shadow: 
-    0 0 0 2px rgba(255, 255, 255, 0.12),
-    0 0 0 4px #26332C,
-    0 0 0 6.5px #18221D,
-    0 40px 90px -15px rgba(13, 22, 20, 0.55),
-    0 16px 36px -8px rgba(184, 144, 71, 0.28);
-  border: 3.5px solid #1C2721;
-  overflow: hidden;
+    /* Specular highlight on top & left chamfer */
+    inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.55),
+    inset 1.5px 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset -1px -1px 1px 0 rgba(0, 0, 0, 0.85),
+    /* Machined titanium bezel ring */
+    0 0 0 1.5px #3a4d41,
+    0 0 0 3px #18221D,
+    /* 3D Extruded chassis thickness (giving real 10mm physical depth in 3/4 view) */
+    1px 1px 0 0 #2c3c32,
+    2px 2px 0 0 #26342b,
+    3px 2px 0 0 #212d25,
+    4px 3px 0 0 #1c261f,
+    5px 4px 0 0 #18201a,
+    6px 4px 0 0 #131a15,
+    7px 5px 0 0 #0f1511,
+    8px 6px 0 0 #0b100d,
+    9px 7px 0 0 #080c0a,
+    10px 8px 0 0 #050806,
+    11px 9px 0 0 #030504,
+    12px 10px 0 0 #010202,
+    /* Soft ambient gold rim aura */
+    0 0 36px rgba(184, 144, 71, 0.25),
+    /* Deep Contact & Atmospheric Floor Shadows */
+    14px 20px 26px -4px rgba(0, 0, 0, 0.46),
+    24px 42px 60px -8px rgba(13, 22, 20, 0.56),
+    36px 68px 90px -14px rgba(0, 0, 0, 0.42);
+  border: 2.8px solid #1C2721;
+  overflow: visible; /* Allows hardware buttons to protrude */
   will-change: transform;
-  transform-origin: center bottom;
+  transform-origin: center center;
   transform-style: preserve-3d;
-  /* Initial state: facing down/away in 3D perspective */
-  transform: translate3d(0, 36vh, 0) scale(0.84) rotateX(52deg) rotateY(-6deg);
   transition: box-shadow 0.3s ease;
+}
+
+.luxury-phone-frame::before {
+  content: '';
+  position: absolute;
+  inset: -1.5px;
+  border-radius: calc(var(--phone-radius) + 1px);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, rgba(184, 144, 71, 0.3) 22%, rgba(24, 34, 29, 0.8) 55%, rgba(10, 16, 13, 0.95) 100%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* 3D Physical Hardware Buttons on Titanium Rim */
+.phone-btn-left-action {
+  position: absolute;
+  left: -4.5px;
+  top: 68px;
+  width: 3.5px;
+  height: 20px;
+  background: linear-gradient(to right, #15221b, #3c5243);
+  border-radius: 2px 0 0 2px;
+  box-shadow: -1px 0 2px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.4);
+  z-index: 10;
+}
+
+.phone-btn-left-vol-up {
+  position: absolute;
+  left: -4.5px;
+  top: 98px;
+  width: 3.5px;
+  height: 38px;
+  background: linear-gradient(to right, #15221b, #3c5243);
+  border-radius: 2px 0 0 2px;
+  box-shadow: -1px 0 2px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.4);
+  z-index: 10;
+}
+
+.phone-btn-left-vol-down {
+  position: absolute;
+  left: -4.5px;
+  top: 144px;
+  width: 3.5px;
+  height: 38px;
+  background: linear-gradient(to right, #15221b, #3c5243);
+  border-radius: 2px 0 0 2px;
+  box-shadow: -1px 0 2px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.4);
+  z-index: 10;
+}
+
+.phone-btn-right-power {
+  position: absolute;
+  right: -4.5px;
+  top: 108px;
+  width: 3.5px;
+  height: 54px;
+  background: linear-gradient(to left, #15221b, #3c5243);
+  border-radius: 0 2px 2px 0;
+  box-shadow: 1px 0 2px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.4);
+  z-index: 10;
 }
 
 /* Dynamic Specular Glass Glare */
@@ -176,25 +271,28 @@
   position: absolute;
   inset: 0;
   border-radius: var(--phone-radius);
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.03) 35%, transparent 60%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.04) 38%, transparent 62%);
   pointer-events: none;
   z-index: 45;
-  transition: opacity 0.2s ease;
+  transition: opacity 0.2s ease, background 0.2s ease;
 }
 
 /* Inner Phone Screen Canvas */
 .phone-screen {
   position: absolute;
-  inset: 4px;
-  background: var(--phone-bg);
+  inset: 3.5px;
+  background: radial-gradient(circle at 50% 15%, #131E18 0%, #090E0C 100%);
   border-radius: var(--phone-screen-radius);
   color: #FAF8F5;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  padding: 12px 16px 16px;
+  padding: 10px 12px 12px;
   z-index: 30;
   font-family: var(--font-sans);
+  box-shadow: 
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 2px 5px rgba(0, 0, 0, 0.7);
 }
 
 /* Phone Status Bar */
@@ -261,54 +359,60 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 4px;
-  margin-bottom: 10px;
+  margin-top: 3px;
+  margin-bottom: 7px;
 }
 
 .phone-user-info {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  min-width: 0;
 }
 
 .phone-avatar {
-  width: 30px;
-  height: 30px;
+  width: 25px;
+  height: 25px;
   border-radius: 50%;
   background: linear-gradient(135deg, #B89047, #96702E);
   display: grid;
   place-items: center;
-  font-size: 11.5px;
+  font-size: 10px;
   font-weight: 700;
   color: #FAF8F5;
   border: 1.5px solid rgba(255, 255, 255, 0.2);
+  flex-shrink: 0;
 }
 
 .phone-welcome small {
-  font-size: 9px;
+  font-size: 7.5px;
   color: #8C9992;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   font-weight: 600;
   display: block;
+  line-height: 1.1;
 }
 
 .phone-welcome b {
-  font-size: 12.5px;
+  font-size: 10.5px;
   color: #FFFFFF;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .phone-demat-badge {
-  font-size: 9px;
+  font-size: 7.5px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  padding: 3px 8px;
+  padding: 2.5px 6.5px;
   background: rgba(16, 138, 86, 0.16);
   color: #108A56;
   border: 1px solid rgba(16, 138, 86, 0.35);
   border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
 }
 
@@ -323,9 +427,9 @@
 .phone-portfolio-card {
   background: linear-gradient(160deg, #15221C 0%, #0D1512 100%);
   border: 1px solid rgba(184, 144, 71, 0.25);
-  border-radius: 16px;
-  padding: 12px 12px;
-  margin-bottom: 10px;
+  border-radius: 13px;
+  padding: 8px 10px 6px;
+  margin-bottom: 7px;
   position: relative;
   overflow: hidden;
   transition: border-color 0.3s ease;
@@ -333,11 +437,11 @@
 
 .phone-portfolio-card.highlight {
   border-color: rgba(184, 144, 71, 0.6);
-  box-shadow: 0 0 20px rgba(184, 144, 71, 0.15);
+  box-shadow: 0 0 16px rgba(184, 144, 71, 0.15);
 }
 
 .phone-card-label {
-  font-size: 9px;
+  font-size: 8px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #9AA6A0;
@@ -349,34 +453,34 @@
 
 .phone-net-worth {
   font-family: var(--font-serif);
-  font-size: 26px;
+  font-size: 21px;
   line-height: 1.1;
   color: #FFFFFF;
-  font-weight: 400;
+  font-weight: 500;
   letter-spacing: -0.02em;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
   font-variant-numeric: tabular-nums;
 }
 
 .phone-gain-badge {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  font-size: 10.5px;
+  gap: 3px;
+  font-size: 9.5px;
   font-weight: 600;
   color: #108A56;
   font-variant-numeric: tabular-nums;
 }
 
 .phone-gain-badge svg {
-  width: 11px;
-  height: 11px;
+  width: 10px;
+  height: 10px;
 }
 
 /* Glowing Chart Curve inside Phone */
 .phone-chart-wrap {
-  margin: 8px -4px 4px;
-  height: 60px;
+  margin: 4px -4px 2px;
+  height: 44px;
   position: relative;
 }
 
@@ -390,15 +494,15 @@
 .phone-assets-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin-bottom: 8px;
+  gap: 4px;
+  margin-bottom: 6px;
 }
 
 .phone-asset-item {
   background: rgba(255, 255, 255, 0.035);
   border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 10px;
-  padding: 7px 10px;
+  border-radius: 8px;
+  padding: 5px 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -414,15 +518,15 @@
 .phone-asset-item .name {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 11px;
+  gap: 5px;
+  font-size: 9.5px;
   color: #E2E8E4;
   font-weight: 500;
 }
 
 .phone-asset-item .indicator {
-  width: 5.5px;
-  height: 5.5px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
 }
 .phone-asset-item .indicator.core { background: #B89047; }
@@ -431,7 +535,7 @@
 
 .phone-asset-item .val {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 9.5px;
   color: #FFFFFF;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -442,8 +546,8 @@
   margin-top: auto;
   background: linear-gradient(135deg, rgba(184, 144, 71, 0.16) 0%, rgba(24, 34, 29, 0.85) 100%);
   border: 1px solid rgba(184, 144, 71, 0.35);
-  border-radius: 12px;
-  padding: 8px 10px;
+  border-radius: 10px;
+  padding: 6px 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -457,12 +561,12 @@
 
 .phone-action-card .info b {
   display: block;
-  font-size: 10.5px;
+  font-size: 9px;
   color: #DFC894;
   font-weight: 600;
 }
 .phone-action-card .info small {
-  font-size: 8.5px;
+  font-size: 7.5px;
   color: #A3B0A9;
 }
 
@@ -471,13 +575,14 @@
   color: #141E19;
   border: none;
   border-radius: 999px;
-  font-size: 9.5px;
+  font-size: 8.5px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  padding: 5px 11px;
+  padding: 4px 9px;
   cursor: pointer;
   transition: transform 0.15s ease;
 }
+
 .phone-tap-btn:active {
   transform: scale(0.96);
 }
@@ -809,8 +914,8 @@
   }
 
   :root {
-    --phone-width: min(218px, 56vw);
-    --phone-height: calc(var(--phone-width) * 2.06);
+    --phone-height: min(390px, calc(100vh - 220px));
+    --phone-width: calc(var(--phone-height) / 2.06);
     --phone-radius: 36px;
     --phone-screen-radius: 28px;
   }
@@ -819,12 +924,22 @@
     width: var(--phone-width);
     height: var(--phone-height);
     aspect-ratio: 1 / 2.06;
+    overflow: visible;
     box-shadow: 
-      0 0 0 1.5px rgba(255, 255, 255, 0.12),
-      0 0 0 3px #26332C,
-      0 0 0 5px #18221D,
-      0 20px 50px -10px rgba(13, 22, 20, 0.55),
-      0 8px 20px -5px rgba(184, 144, 71, 0.25);
+      inset 0 1px 1px 0 rgba(255, 255, 255, 0.4),
+      inset 1px 0 1px 0 rgba(255, 255, 255, 0.25),
+      inset -1px -1px 1px 0 rgba(0, 0, 0, 0.75),
+      0 0 0 1px #324338,
+      0 0 0 2.5px #18221D,
+      1px 1px 0 0 #28372e,
+      2px 2px 0 0 #222f27,
+      3px 3px 0 0 #1c2720,
+      4px 4px 0 0 #16201a,
+      5px 5px 0 0 #111814,
+      6px 6px 0 0 #0c120e,
+      0 0 24px rgba(184, 144, 71, 0.2),
+      10px 16px 22px -4px rgba(0, 0, 0, 0.4),
+      16px 28px 40px -6px rgba(13, 22, 20, 0.5);
   }
 
   .phone-screen {
@@ -953,10 +1068,10 @@
 
 @media (max-width: 480px) {
   :root {
-    --phone-width: min(214px, 58vw);
-    --phone-height: calc(var(--phone-width) * 2.06);
-    --phone-radius: 34px;
-    --phone-screen-radius: 27px;
+    --phone-height: min(350px, calc(100dvh - 210px));
+    --phone-width: calc(var(--phone-height) / 2.06);
+    --phone-radius: 32px;
+    --phone-screen-radius: 25px;
   }
 
   .journey-sticky-viewport {

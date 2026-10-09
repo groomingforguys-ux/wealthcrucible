@@ -79,46 +79,65 @@
       progress = Math.min(1, Math.max(0, scrollDistance / maxScroll));
     }
 
-    // --- 1. 3D PHONE ELEVATION & FACING DOWN TILT ---
-    // User direction: "the phone should be like facing down, and then it should slowly come up..."
+    // --- 1. 3D PHONE ELEVATION & DEPTH PERSPECTIVE ---
     let translateY;
     let scale;
     let rotateX;
     let rotateY;
+    let rotateZ;
 
     if (progress <= 0.40) {
-      // Phase 1: Rising & Un-tilting from facing down (progress 0.00 to 0.40)
+      // Phase 1: Rising & Elevating from dramatic 3D inclined posture
       const u = progress / 0.40;
-      // Smooth Hermite curve
-      const s = u * u * (3 - 2 * u);
+      const s = u * u * (3 - 2 * u); // Hermite smoothing
 
-      const startRotX = isMobile ? 48 : 52; // Facing down angle
-      const startRotY = isMobile ? 0 : -6;
-      const startTY = isMobile ? 26 : 36;   // vh
-      const startScale = isMobile ? 0.88 : 0.84;
+      const startRotX = isMobile ? 32 : 38;  // 3D dramatic facing-down incline
+      const startRotY = isMobile ? -5 : -14; // Angled to reveal metallic 3D side chassis
+      const startRotZ = isMobile ? 0.8 : 2.0;
+      const startTY = isMobile ? 2 : 4;      // vh (gentle offset, strictly never cropped!)
+      const startScale = isMobile ? 0.94 : 0.90;
 
-      rotateX = startRotX * (1 - s);
-      rotateY = startRotY * (1 - s);
+      const targetRotX = isMobile ? 5 : 8.5;
+      const targetRotY = isMobile ? -4 : -10.5;
+      const targetRotZ = isMobile ? 0.6 : 1.8;
+
+      rotateX = startRotX - (startRotX - targetRotX) * s;
+      rotateY = startRotY - (startRotY - targetRotY) * s;
+      rotateZ = startRotZ - (startRotZ - targetRotZ) * s;
       translateY = startTY * (1 - s);
       scale = startScale + ((1.0 - startScale) * s);
     } else {
-      // Phase 2: Settled upright with subtle levitation float (progress 0.40 to 1.00)
+      // Phase 2: Settled with persistent authentic 3D posture + gentle levitation float
       const v = (progress - 0.40) / 0.60;
-      rotateX = Math.sin(v * Math.PI * 2) * 1.5;
-      rotateY = 0;
-      translateY = Math.sin(v * Math.PI * 2) * -0.5; // subtle vh float
+      const baseRotX = isMobile ? 5 : 8.5;
+      const baseRotY = isMobile ? -4 : -10.5;
+      const baseRotZ = isMobile ? 0.6 : 1.8;
+
+      rotateX = baseRotX + Math.sin(v * Math.PI * 2) * 1.4;
+      rotateY = baseRotY + Math.cos(v * Math.PI * 2) * 1.1;
+      rotateZ = baseRotZ;
+      translateY = Math.sin(v * Math.PI * 2) * -0.3; // gentle floating levitation
       scale = 1.0;
     }
 
     // Blend desktop pointer gyroscopic tilt
     if (!isMobile) {
-      mouseTiltX += (targetTiltX - mouseTiltX) * 0.1;
-      mouseTiltY += (targetTiltY - mouseTiltY) * 0.1;
+      mouseTiltX += (targetTiltX - mouseTiltX) * 0.15;
+      mouseTiltY += (targetTiltY - mouseTiltY) * 0.15;
       rotateX += mouseTiltX;
       rotateY += mouseTiltY;
     }
 
-    phone.style.transform = `translate3d(0, ${translateY.toFixed(1)}vh, 0) scale(${scale.toFixed(3)}) rotateX(${rotateX.toFixed(1)}deg) rotateY(${rotateY.toFixed(1)}deg)`;
+    phone.style.transform = `translate3d(0, ${translateY.toFixed(2)}vh, 0) scale(${scale.toFixed(3)}) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) rotateZ(${rotateZ.toFixed(2)}deg)`;
+
+    // Floating Ground Shadow synchronization
+    const shadow = document.getElementById('phone-shadow');
+    if (shadow) {
+      const shadowScale = (scale * (1 + (translateY * 0.02))).toFixed(3);
+      const shadowOpacity = (0.82 - (translateY * 0.03)).toFixed(2);
+      shadow.style.transform = `translateX(-48%) rotateX(75deg) scale(${shadowScale})`;
+      shadow.style.opacity = Math.max(0.35, Math.min(0.95, shadowOpacity));
+    }
 
     // Specular Glare reflection shift
     if (glare) {
@@ -183,8 +202,10 @@
     }
 
     // --- 5. FLOATING DOCK VISIBILITY ---
+    // Hide dock during the 3D phone stage so it never blocks or crops the phone
+    const inJourney = (rect.top <= (window.innerHeight * 0.85) && rect.bottom >= 120);
     if (dock) {
-      if (window.scrollY > 260) {
+      if (window.scrollY > 260 && !inJourney) {
         dock.style.opacity = '1';
         dock.style.transform = 'translateX(-50%) translateY(0)';
         dock.style.pointerEvents = 'auto';
@@ -210,8 +231,8 @@
     if (window.innerWidth > 900) {
       const normX = (e.clientX / window.innerWidth) - 0.5;
       const normY = (e.clientY / window.innerHeight) - 0.5;
-      targetTiltY = normX * 8;   // rotateY: -4deg to +4deg
-      targetTiltX = -normY * 8;  // rotateX: -4deg to +4deg
+      targetTiltY = normX * 11;   // rotateY: -5.5deg to +5.5deg
+      targetTiltX = -normY * 9;   // rotateX: -4.5deg to +4.5deg
       if (!ticking) {
         window.requestAnimationFrame(updateScroll);
         ticking = true;
