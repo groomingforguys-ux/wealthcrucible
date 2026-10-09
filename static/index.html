@@ -3120,7 +3120,7 @@
     </div>
     <div class="nav-right">
       <button type="button" class="btn btn-ghost" onclick="openLogin()">Log in</button>
-      <button type="button" class="btn btn-dark" onclick="openPortfolioArchitect()">Build Portfolio</button>
+      <button type="button" class="btn btn-dark" onclick="openPortfolioArchitect()">Portfolio Architect</button>
     </div>
   </div>
 </nav>
@@ -4249,6 +4249,43 @@
   </div>
 </div>
 
+<!-- Dedicated Quiet Luxury Client Advisory Sign-In Modal -->
+<div class="modal" id="login-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="login-modal-title">
+  <div class="login-modal-scrim" onclick="closeLogin()"></div>
+  <div class="login-modal-box">
+    <div class="login-modal-head">
+      <div class="login-modal-brand">
+        <svg width="28" height="28" viewBox="0 0 100 100" aria-hidden="true"><use href="#sapt-mandala"/></svg>
+        <div class="login-modal-badge">SEBI RIA Sovereign Custody</div>
+      </div>
+      <button type="button" class="login-close-btn" onclick="closeLogin()" aria-label="Close sign-in">×</button>
+    </div>
+    
+    <h3 class="serif login-title" id="login-modal-title">Client Advisory Sign-In</h3>
+    <p class="login-sub">Access your personal Demat portfolio, active rebalancing orders, and §112A tax alpha records.</p>
+    
+    <form class="login-form" onsubmit="event.preventDefault(); quickDemoLogin();">
+      <div class="login-input-group">
+        <label class="login-label" for="login-phone">Demat-Linked Mobile Number</label>
+        <div class="login-phone-wrapper">
+          <span class="login-cc">+91</span>
+          <input type="tel" id="login-phone" class="login-phone-input" placeholder="98765 43210" value="98765 43210" required>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-dark login-submit-btn">
+        Send Secure OTP →
+      </button>
+
+      <div class="login-divider"><span>OR QUICK SANDBOX ACCESS</span></div>
+
+      <button type="button" class="login-demo-btn" onclick="quickDemoLogin()">
+        <span class="ldb-dot">●</span> Fast Demo Client Access (Rohit Gupta · HNI)
+      </button>
+    </form>
+  </div>
+</div>
+
 <!-- Sapt Alpha 8-Phase Institutional RIA Pipeline Modal -->
 <div class="modal" id="lmodal" role="dialog" aria-modal="true" aria-labelledby="pip-modal-title">
   <div class="pip-modal-card">
@@ -5110,12 +5147,24 @@ function openPipelineModal(step) {
 }
 
 function openLogin() {
-  openPipelineModal(1);
+  const modal = document.getElementById('login-modal');
+  if (modal) {
+    modal.style.display = 'block';
+  } else {
+    openPipelineModal(1);
+  }
 }
 
 function closeLogin() {
-  const modal = document.getElementById('lmodal');
-  if (modal) modal.classList.remove('open');
+  const modal = document.getElementById('login-modal');
+  if (modal) modal.style.display = 'none';
+  const pipModal = document.getElementById('lmodal');
+  if (pipModal) pipModal.classList.remove('open');
+}
+
+function quickDemoLogin() {
+  closeLogin();
+  openPortfolioArchitect();
 }
 </script>
 
@@ -6490,8 +6539,21 @@ function closeLogin() {
     if (title) title.textContent = 'Authorise ' + name;
   }
 
-  function openLogin() { document.getElementById('lmodal').classList.add('open'); }
-  function closeLogin() { document.getElementById('lmodal').classList.remove('open'); }
+  function openLogin() {
+    const modal = document.getElementById('login-modal');
+    if (modal) {
+      modal.style.display = 'block';
+    } else {
+      const lm = document.getElementById('lmodal');
+      if (lm) lm.classList.add('open');
+    }
+  }
+  function closeLogin() {
+    const modal = document.getElementById('login-modal');
+    if (modal) modal.style.display = 'none';
+    const lm = document.getElementById('lmodal');
+    if (lm) lm.classList.remove('open');
+  }
   function selectBroker(el) {
     const root = el.closest('.broker-row') || document;
     root.querySelectorAll('.broker-item').forEach(function (b) { b.classList.remove('sel'); });
@@ -7268,6 +7330,114 @@ let archProfile = {
   consent: false
 };
 
+let currentAIAlloc = {
+  corePct: 65,
+  shieldPct: 25,
+  taxPct: 10,
+  cagr: "+18.4%",
+  mdd: "-12.8%",
+  taxAlpha: "+₹15,625"
+};
+
+function updateAICapital(val) {
+  const cap = Number(val) || 2500000;
+  archProfile.capital = cap;
+  const disp = document.getElementById('ai-cap-display');
+  if (disp) disp.textContent = formatINR(cap);
+  syncAIAllocations();
+}
+
+function setAIPreset(key, btn) {
+  document.querySelectorAll('.ai-preset-chip').forEach(c => c.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const promptEl = document.getElementById('ai-mandate-prompt');
+
+  if (key === 'preservation') {
+    currentAIAlloc = {
+      corePct: 40,
+      shieldPct: 50,
+      taxPct: 10,
+      cagr: "+14.2%",
+      mdd: "-6.4%",
+      taxAlpha: "+₹15,625"
+    };
+    if (promptEl) promptEl.value = "Capital preservation mandate: Low downside volatility with sovereign debt buffer and 40% high-quality compounders.";
+  } else if (key === 'alpha') {
+    currentAIAlloc = {
+      corePct: 80,
+      shieldPct: 10,
+      taxPct: 10,
+      cagr: "+22.6%",
+      mdd: "-16.5%",
+      taxAlpha: "+₹15,625"
+    };
+    if (promptEl) promptEl.value = "Aggressive multi-factor alpha: 80% high-ROCE momentum compounders with dynamic sector tilts.";
+  } else {
+    currentAIAlloc = {
+      corePct: 65,
+      shieldPct: 25,
+      taxPct: 10,
+      cagr: "+18.4%",
+      mdd: "-12.8%",
+      taxAlpha: "+₹15,625"
+    };
+    if (promptEl) promptEl.value = "Balanced multi-factor growth: 65% core compounders, 25% defensive shield, 10% cash with §112A annual tax harvesting.";
+  }
+  syncAIAllocations();
+}
+
+function setAIBroker(brokerName, btn) {
+  document.querySelectorAll('.ai-broker-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  archProfile.broker = brokerName;
+  const badge = document.getElementById('ai-broker-badge');
+  if (badge) badge.textContent = 'Broker: ' + brokerName;
+  const execBtnName = document.getElementById('ai-execute-broker-btn-name');
+  if (execBtnName) execBtnName.textContent = brokerName;
+}
+
+function syncAIAllocations() {
+  const cap = archProfile.capital || 2500000;
+  const coreVal = Math.round(cap * (currentAIAlloc.corePct / 100));
+  const shieldVal = Math.round(cap * (currentAIAlloc.shieldPct / 100));
+  const taxVal = Math.round(cap * (currentAIAlloc.taxPct / 100));
+
+  const coreText = document.getElementById('ai-alloc-core-text');
+  if (coreText) coreText.textContent = `${currentAIAlloc.corePct}% · ${formatINR(coreVal)}`;
+  const barCore = document.getElementById('ai-bar-core');
+  if (barCore) barCore.style.width = `${currentAIAlloc.corePct}%`;
+
+  const shieldText = document.getElementById('ai-alloc-shield-text');
+  if (shieldText) shieldText.textContent = `${currentAIAlloc.shieldPct}% · ${formatINR(shieldVal)}`;
+  const barShield = document.getElementById('ai-bar-shield');
+  if (barShield) barShield.style.width = `${currentAIAlloc.shieldPct}%`;
+
+  const taxText = document.getElementById('ai-alloc-tax-text');
+  if (taxText) taxText.textContent = `${currentAIAlloc.taxPct}% · ${formatINR(taxVal)}`;
+  const barTax = document.getElementById('ai-bar-tax');
+  if (barTax) barTax.style.width = `${currentAIAlloc.taxPct}%`;
+
+  const cagrEl = document.getElementById('ai-metric-cagr');
+  if (cagrEl) cagrEl.textContent = currentAIAlloc.cagr;
+  const mddEl = document.getElementById('ai-metric-mdd');
+  if (mddEl) mddEl.textContent = currentAIAlloc.mdd;
+  const taxAlphaEl = document.getElementById('ai-metric-tax');
+  if (taxAlphaEl) taxAlphaEl.textContent = currentAIAlloc.taxAlpha;
+}
+
+function runAIOptimizer() {
+  const btn = document.getElementById('ai-synthesize-btn');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = '⚡ Optimizing Multi-Factor Covariance...';
+    setTimeout(() => {
+      btn.disabled = false;
+      btn.textContent = '⚡ Mandate Calibrated & Locked';
+      syncAIAllocations();
+    }, 450);
+  }
+}
+
 function openPortfolioArchitect() {
   openSuiteDrawer('architect');
 }
@@ -7530,10 +7700,12 @@ function renderArchMandate(data, cap) {
 }
 
 function executeMandateDemat() {
-  closeSuiteDrawer();
+  closeAllDrawers();
   openLogin();
-  const title = document.querySelector('#lmodal h3');
-  if (title) title.textContent = 'Execute Demat Mandate with ' + archProfile.broker;
+  const sub = document.querySelector('#login-modal .login-modal-sub');
+  if (sub) {
+    sub.textContent = 'Authenticate to execute 1-tap Demat mandate with ' + (archProfile.broker || 'Zerodha Kite') + ' (' + formatINR(archProfile.capital || 2500000) + ').';
+  }
 }
 
 
@@ -7754,417 +7926,125 @@ if (window.location.hash) {
     <div class="suite-drawer-body">
       <!-- Toggle Pane 1: AI Portfolio Architect Wizard -->
       <div id="port-pane-architect" class="suite-pane active" role="tabpanel">
-        <div class="architect-container">
-          
-          <!-- Regulatory Reform Callout Banner -->
-          <div class="architect-reg-banner">
-            <div class="arb-tag">
-              <span class="arb-dot">●</span> SEBI RIA FIDUCIARY REFORM · 100% DIRECT DEMAT CUSTODY
+        <!-- Single-Frame AI Portfolio Architect Studio -->
+        <div class="ai-studio-single-frame">
+          <!-- Left Column: Mandate Specification & Controls -->
+          <div class="ai-studio-col">
+            <div class="ai-studio-col-title">Mandate Specification</div>
+            <div class="ai-studio-col-sub">Direct Demat Custody · Non-Discretionary SEBI RIA Architecture</div>
+
+            <label for="ai-mandate-prompt" style="font-size:10.5px; font-weight:600; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); margin-bottom:4px; display:block;">Natural Language Mandate Prompt</label>
+            <textarea id="ai-mandate-prompt" class="ai-prompt-box" rows="2" placeholder="e.g., 35-yr-old founder, ₹25 Lakhs deployment, capital preservation priority with multi-factor alpha tilt in Zerodha Demat">Balanced multi-factor growth: 65% core compounders, 25% defensive shield, 10% cash with §112A annual tax harvesting.</textarea>
+
+            <div class="ai-preset-chips">
+              <button type="button" class="ai-preset-chip active" onclick="setAIPreset('balanced', this)">⚖️ Balanced Multi-Factor</button>
+              <button type="button" class="ai-preset-chip" onclick="setAIPreset('preservation', this)">🛡️ Capital Preservation</button>
+              <button type="button" class="ai-preset-chip" onclick="setAIPreset('alpha', this)">🚀 High Alpha Momentum</button>
             </div>
-            <h2 class="serif arb-title">Score the mandate. Then size the book.</h2>
-            <p class="arb-sub">
-              SEBI RIA suitability first — capacity, tolerance, horizon. Then a published sleeve in your own Demat.
-              Flat advisory fee. Zero trail commission. You confirm every ticket.
-            </p>
+
+            <!-- Capital Deployment Slider -->
+            <div class="ai-capital-control">
+              <div class="ai-cap-label-row">
+                <span class="ai-cap-label">Deployable Capital</span>
+                <span id="ai-cap-display" class="ai-cap-val">₹25,00,000</span>
+              </div>
+              <input type="range" id="ai-cap-slider" class="ai-cap-slider" min="500000" max="50000000" step="500000" value="2500000" oninput="updateAICapital(this.value)">
+              <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--dim); margin-top:3px; font-variant-numeric:tabular-nums;">
+                <span>₹5 Lakhs</span>
+                <span>₹1 Crore</span>
+                <span>₹5 Crores+</span>
+              </div>
+            </div>
+
+            <!-- Execution Broker Selection -->
+            <div style="margin-bottom:12px;">
+              <div class="ai-cap-label" style="margin-bottom:6px;">Execution Demat Broker</div>
+              <div class="ai-broker-row">
+                <button type="button" class="ai-broker-btn active" onclick="setAIBroker('Zerodha Kite', this)">Zerodha Kite</button>
+                <button type="button" class="ai-broker-btn" onclick="setAIBroker('Dhan', this)">Dhan</button>
+                <button type="button" class="ai-broker-btn" onclick="setAIBroker('Angel One', this)">Angel One</button>
+                <button type="button" class="ai-broker-btn" onclick="setAIBroker('Groww', this)">Groww</button>
+              </div>
+            </div>
+
+            <button type="button" id="ai-synthesize-btn" class="ai-synthesize-btn" onclick="runAIOptimizer()">
+              ⚡ Synthesize Quantitative Mandate
+            </button>
           </div>
 
-          <!-- Step Progress Breadcrumb -->
-          <div class="arch-progress-wrap">
-            <div class="arch-steps-bar">
-              <div class="arch-step-item active" id="step-nav-1" onclick="jumpToArchStep(1)">
-                <span class="step-num">1</span>
-                <span class="step-label">Capital &amp; Surplus</span>
-              </div>
-              <div class="arch-step-divider"></div>
-              <div class="arch-step-item" id="step-nav-2" onclick="jumpToArchStep(2)">
-                <span class="step-num">2</span>
-                <span class="step-label">Horizon &amp; Buffer</span>
-              </div>
-              <div class="arch-step-divider"></div>
-              <div class="arch-step-item" id="step-nav-3" onclick="jumpToArchStep(3)">
-                <span class="step-num">3</span>
-                <span class="step-label">Drawdown Reflex</span>
-              </div>
-              <div class="arch-step-divider"></div>
-              <div class="arch-step-item" id="step-nav-4" onclick="jumpToArchStep(4)">
-                <span class="step-num">4</span>
-                <span class="step-label">Tax &amp; Exclusions</span>
-              </div>
-              <div class="arch-step-divider"></div>
-              <div class="arch-step-item" id="step-nav-5">
-                <span class="step-num">5</span>
-                <span class="step-label">Your Mandate</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- WIZARD STEP 1: Capital Deployment & Income Tier -->
-          <div class="arch-card-box arch-step-pane active" id="arch-pane-step1">
-            <div class="acb-head">
-              <span class="acb-badge">STEP 1 OF 4 · FINANCIAL CAPACITY</span>
-              <h3 class="serif acb-title">How much investable capital are you deploying?</h3>
-              <p class="acb-desc">Select an initial allocation or specify custom surplus. Shares and ETF units remain in your own Demat at all times.</p>
+          <!-- Right Column: Optimized Demat Allocation & Metrics -->
+          <div class="ai-studio-col">
+            <div class="ai-output-status-bar">
+              <span>● AI Solver Active: Multi-Factor Convexity</span>
+              <span id="ai-broker-badge">Broker: Zerodha Kite</span>
             </div>
 
-            <div class="arch-options-grid">
-              <div class="arch-option-card" onclick="selectArchCapital(500000, '₹5 Lakhs (Pilot Allocation)')" data-cap="500000">
-                <div class="aoc-val">₹5 Lakhs</div>
-                <div class="aoc-sub">Pilot Allocation · Core Compounders</div>
-              </div>
-              <div class="arch-option-card" onclick="selectArchCapital(1500000, '₹15 Lakhs (Core Growth)')" data-cap="1500000">
-                <div class="aoc-val">₹15 Lakhs</div>
-                <div class="aoc-sub">Core Growth Tier · MF + Direct Equity</div>
-              </div>
-              <div class="arch-option-card active" onclick="selectArchCapital(2500000, '₹25 Lakhs (Affluent Mandate)')" data-cap="2500000">
-                <div class="aoc-val">₹25 Lakhs</div>
-                <div class="aoc-sub">Affluent Mandate · Multi-Factor Alpha</div>
-              </div>
-              <div class="arch-option-card" onclick="selectArchCapital(5000000, '₹50 Lakhs (HNI Direct Indexing)')" data-cap="5000000">
-                <div class="aoc-val">₹50 Lakhs</div>
-                <div class="aoc-sub">HNI Direct Indexing · Custom Tax Harvesting</div>
-              </div>
-              <div class="arch-option-card" onclick="selectArchCapital(10000000, '₹1 Crore+ (UHNI Multi-Factor)')" data-cap="10000000">
-                <div class="aoc-val">₹1 Crore+</div>
-                <div class="aoc-sub">Private Wealth · Factor Baskets &amp; Yield</div>
-              </div>
-              <div class="arch-option-card" onclick="selectArchCapital(50000000, '₹5 Crores+ (Family Office)')" data-cap="50000000">
-                <div class="aoc-val">₹5 Crores+</div>
-                <div class="aoc-sub">Family Office · Bespoke Institutional Mandate</div>
-              </div>
-            </div>
-
-            <!-- Custom Capital Input -->
-            <div class="arch-custom-input-row">
-              <label for="arch-custom-cap-input">Or enter exact deployment amount (₹):</label>
-              <div class="arch-input-group">
-                <span class="aig-prefix">₹</span>
-                <input type="number" id="arch-custom-cap-input" placeholder="25,00,000" min="100000" step="50000" oninput="handleCustomCapInput(this.value)">
-                <span id="arch-cap-formatted" class="aig-formatted">₹25,00,000</span>
-              </div>
-            </div>
-
-            <!-- Annual Income Bracket -->
-            <div class="arch-sub-question">
-              <label class="asq-label">Annual Household Income Bracket:</label>
-              <div class="arch-pill-options" id="arch-income-options">
-                <button type="button" class="arch-pill-btn" onclick="selectIncome(this, '< ₹25 Lakhs')">&lt; ₹25 Lakhs</button>
-                <button type="button" class="arch-pill-btn active" onclick="selectIncome(this, '₹25L – ₹50L')">₹25L – ₹50L</button>
-                <button type="button" class="arch-pill-btn" onclick="selectIncome(this, '₹50L – ₹1 Crore')">₹50L – ₹1 Crore</button>
-                <button type="button" class="arch-pill-btn" onclick="selectIncome(this, '₹1 Crore+')">₹1 Crore+</button>
-              </div>
-            </div>
-
-            <div class="arch-sub-question">
-              <label class="asq-label">Age band (SEBI risk-capacity):</label>
-              <div class="arch-pill-options" id="arch-age-options">
-                <button type="button" class="arch-pill-btn" onclick="selectArchPill('arch-age-options','age','UNDER_35',this)">Under 35</button>
-                <button type="button" class="arch-pill-btn active" onclick="selectArchPill('arch-age-options','age','35_50',this)">35 – 50</button>
-                <button type="button" class="arch-pill-btn" onclick="selectArchPill('arch-age-options','age','51_60',this)">51 – 60</button>
-                <button type="button" class="arch-pill-btn" onclick="selectArchPill('arch-age-options','age','OVER_60',this)">Over 60</button>
-              </div>
-            </div>
-
-            <div class="arch-btn-row">
-              <div></div>
-              <button type="button" class="btn btn-dark" onclick="nextArchStep(2)">Continue to Horizon &amp; Buffer →</button>
-            </div>
-          </div>
-
-          <!-- WIZARD STEP 2: Horizon & Emergency Liquidity -->
-          <div class="arch-card-box arch-step-pane" id="arch-pane-step2">
-            <div class="acb-head">
-              <span class="acb-badge">STEP 2 OF 4 · SEBI SUITABILITY &amp; RUNWAY</span>
-              <h3 class="serif acb-title">Emergency runway &amp; compounding horizon</h3>
-              <p class="acb-desc">SEBI investor protection standards require adequate emergency liquidity outside equity holdings so you never have to liquidate stocks during market corrections.</p>
-            </div>
-
-            <!-- Emergency Buffer -->
-            <div class="asq-group">
-              <label class="asq-label">Do you maintain liquid emergency reserves (savings / overnight debt) outside this capital?</label>
-              <div class="arch-choice-cards" id="arch-buffer-choices">
-                <div class="arch-choice-card active" onclick="selectBuffer(this, 'YES_6M')">
-                  <div class="acc-radio">●</div>
-                  <div>
-                    <b>✓ Yes (6+ Months of Expenses Liquid)</b>
-                    <span>Strong emergency runway safely held in high-yield debt or bank deposits. Optimal for unconstrained compounding.</span>
-                  </div>
+            <!-- Live Allocation Breakdown -->
+            <div class="ai-allocation-bars">
+              <!-- CORE -->
+              <div class="ai-alloc-row">
+                <div class="ai-alloc-head">
+                  <span style="color:var(--green);"><span style="color:#B89047; margin-right:4px;">●</span> Sapt CORE Compounders</span>
+                  <span id="ai-alloc-core-text" class="tabular-nums" style="font-weight:700; color:var(--green);">65% · ₹16,25,000</span>
                 </div>
-                <div class="arch-choice-card" onclick="selectBuffer(this, 'PARTIAL_3M')">
-                  <div class="acc-radio">○</div>
-                  <div>
-                    <b>⚠ Partial Buffer (3 to 6 Months)</b>
-                    <span>Moderate liquidity reserve. Requires allocating a portion to liquid debt instruments for safety.</span>
-                  </div>
+                <div class="ai-alloc-bar-track">
+                  <div id="ai-bar-core" class="ai-alloc-bar-fill core" style="width: 65%;"></div>
                 </div>
-                <div class="arch-choice-card" onclick="selectBuffer(this, 'MINIMAL')">
-                  <div class="acc-radio">○</div>
-                  <div>
-                    <b>✕ Minimal Emergency Reserve (&lt; 3 Months)</b>
-                    <span>Requires a conservative multi-asset tilt with immediate T+0 capital preservation sleeve.</span>
-                  </div>
+              </div>
+
+              <!-- SHIELD -->
+              <div class="ai-alloc-row">
+                <div class="ai-alloc-head">
+                  <span style="color:var(--green);"><span style="color:#108A56; margin-right:4px;">●</span> Sapt SHIELD Defensive</span>
+                  <span id="ai-alloc-shield-text" class="tabular-nums" style="font-weight:700; color:var(--green);">25% · ₹6,25,000</span>
+                </div>
+                <div class="ai-alloc-bar-track">
+                  <div id="ai-bar-shield" class="ai-alloc-bar-fill shield" style="width: 25%;"></div>
+                </div>
+              </div>
+
+              <!-- TAX ALPHA -->
+              <div class="ai-alloc-row">
+                <div class="ai-alloc-head">
+                  <span style="color:var(--green);"><span style="color:#38BDF8; margin-right:4px;">●</span> Cash &amp; §112A Tax Alpha Sleeve</span>
+                  <span id="ai-alloc-tax-text" class="tabular-nums" style="font-weight:700; color:var(--green);">10% · ₹2,50,000</span>
+                </div>
+                <div class="ai-alloc-bar-track">
+                  <div id="ai-bar-tax" class="ai-alloc-bar-fill tax" style="width: 10%;"></div>
                 </div>
               </div>
             </div>
 
-            <!-- Time Horizon -->
-            <div class="asq-group" style="margin-top:28px;">
-              <label class="asq-label">What is your target investment horizon for this portfolio?</label>
-              <div class="arch-options-grid-3">
-                <div class="arch-option-card" onclick="selectHorizon(this, '1_3Y')">
-                  <div class="aoc-val">1 to 3 Years</div>
-                  <div class="aoc-sub">Tactical capital preservation &amp; high-yield debt tilt.</div>
-                </div>
-                <div class="arch-option-card active" onclick="selectHorizon(this, '3_7Y')">
-                  <div class="aoc-val">3 to 7 Years</div>
-                  <div class="aoc-sub">Balanced growth across flexicap compounders &amp; dynamic alpha.</div>
-                </div>
-                <div class="arch-option-card" onclick="selectHorizon(this, '7Y_PLUS')">
-                  <div class="aoc-val">7+ Years</div>
-                  <div class="aoc-sub">Maximum equity compounding &amp; asymmetric small-cap alpha.</div>
-                </div>
+            <!-- Metrics Deck -->
+            <div class="ai-metrics-deck">
+              <div class="ai-metric-item">
+                <b id="ai-metric-cagr">+18.4%</b>
+                <span>Expected CAGR</span>
+              </div>
+              <div class="ai-metric-item">
+                <b id="ai-metric-mdd">-12.8%</b>
+                <span>Max Drawdown</span>
+              </div>
+              <div class="ai-metric-item">
+                <b id="ai-metric-tax">+₹15,625</b>
+                <span>Annual §112A Harvest</span>
               </div>
             </div>
 
-            <div class="asq-group" style="margin-top:28px;">
-              <label class="asq-label">Primary investment objective:</label>
-              <div class="arch-pill-options" id="arch-objective-options">
-                <button type="button" class="arch-pill-btn" onclick="selectArchPill('arch-objective-options','objective','PRESERVE',this)">Preserve capital</button>
-                <button type="button" class="arch-pill-btn" onclick="selectArchPill('arch-objective-options','objective','INCOME',this)">Income</button>
-                <button type="button" class="arch-pill-btn active" onclick="selectArchPill('arch-objective-options','objective','GROWTH',this)">Growth</button>
-                <button type="button" class="arch-pill-btn" onclick="selectArchPill('arch-objective-options','objective','MAX_GROWTH',this)">Maximum growth</button>
-              </div>
+            <!-- Regulatory Notice -->
+            <div style="font-size:11px; line-height:1.45; color:var(--muted); margin-bottom:12px; background:var(--cream2); padding:8px 12px; border-radius:var(--radius-sm); border:1px solid var(--line);">
+              🛡️ <b>SEBI RIA Non-Discretionary Mandate</b> · 100% direct Demat custody under your personal PAN. 0% distributor kickbacks. Every rebalance ticket requires your explicit 1-tap OTP consent.
             </div>
 
-            <div class="asq-group" style="margin-top:20px;">
-              <label class="asq-label">Dependents / financial obligations:</label>
-              <div class="arch-pill-options" id="arch-dependents-options">
-                <button type="button" class="arch-pill-btn" onclick="selectArchPill('arch-dependents-options','dependents','NONE',this)">None</button>
-                <button type="button" class="arch-pill-btn active" onclick="selectArchPill('arch-dependents-options','dependents','SOME',this)">Some</button>
-                <button type="button" class="arch-pill-btn" onclick="selectArchPill('arch-dependents-options','dependents','HIGH',this)">High</button>
-              </div>
-            </div>
-
-            <div class="arch-btn-row">
-              <button type="button" class="btn btn-ghost" onclick="prevArchStep(1)">← Back</button>
-              <button type="button" class="btn btn-dark" onclick="nextArchStep(3)">Continue to Drawdown Reflex →</button>
-            </div>
-          </div>
-
-          <!-- WIZARD STEP 3: Drawdown Reflex & Loss Tolerance -->
-          <div class="arch-card-box arch-step-pane" id="arch-pane-step3">
-            <div class="acb-head">
-              <span class="acb-badge">STEP 3 OF 4 · RISK PROFILING &amp; DRAWDOWN REFLEX</span>
-              <h3 class="serif acb-title">How should the engine react during market drawdowns?</h3>
-              <p class="acb-desc">Equity markets periodically experience -15% to -20% corrections. Your psychological response determines the portfolio's volatility guardrails.</p>
-            </div>
-
-            <div class="arch-choice-cards" id="arch-reflex-choices">
-              <div class="arch-choice-card" onclick="selectReflex(this, 'DEFENSIVE')">
-                <div class="acc-radio">○</div>
-                <div>
-                  <div style="display:flex; align-items:center; gap:8px;">
-                    <span style="font-size:16px;">🛡</span>
-                    <b>Capital Preservation First (Low Drawdown Mandate)</b>
-                  </div>
-                  <span>I dislike high volatility. Cap drawdowns to -8%, tilt toward low-beta defensive dividend yield, large-cap compounders, and sovereign gold.</span>
-                </div>
-              </div>
-
-              <div class="arch-choice-card active" onclick="selectReflex(this, 'BALANCED')">
-                <div class="acc-radio">●</div>
-                <div>
-                  <div style="display:flex; align-items:center; gap:8px;">
-                    <span style="font-size:16px;">⚖</span>
-                    <b>Disciplined Quantitative Rebalancing (Recommended)</b>
-                  </div>
-                  <span>I accept typical equity volatility (-15% to -18%). Rebalance automatically into undervalued factor leaders and harvest tax losses at year-end.</span>
-                </div>
-              </div>
-
-              <div class="arch-choice-card" onclick="selectReflex(this, 'AGGRESSIVE')">
-                <div class="acc-radio">○</div>
-                <div>
-                  <div style="display:flex; align-items:center; gap:8px;">
-                    <span style="font-size:16px;">⚡</span>
-                    <b>Opportunistic Asymmetric Alpha (Maximum Growth)</b>
-                  </div>
-                  <span>I view corrections as buying opportunities. Maximize high-momentum small-caps, special situations, and asymmetric multi-bagger compounders.</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="asq-group" style="margin-top:28px;">
-              <label class="asq-label">Investment knowledge &amp; experience:</label>
-              <div class="arch-pill-options" id="arch-knowledge-options">
-                <button type="button" class="arch-pill-btn" onclick="selectArchPill('arch-knowledge-options','knowledge','NOVICE',this)">Novice</button>
-                <button type="button" class="arch-pill-btn active" onclick="selectArchPill('arch-knowledge-options','knowledge','INTERMEDIATE',this)">Intermediate</button>
-                <button type="button" class="arch-pill-btn" onclick="selectArchPill('arch-knowledge-options','knowledge','EXPERIENCED',this)">Experienced</button>
-              </div>
-            </div>
-
-            <div class="arch-btn-row">
-              <button type="button" class="btn btn-ghost" onclick="prevArchStep(2)">← Back</button>
-              <button type="button" class="btn btn-dark" onclick="nextArchStep(4)">Continue to Tax &amp; Exclusions →</button>
-            </div>
-          </div>
-
-          <!-- WIZARD STEP 4: ESOP Exclusions, Tax Regime, & Broker Selection -->
-          <div class="arch-card-box arch-step-pane" id="arch-pane-step4">
-            <div class="acb-head">
-              <span class="acb-badge">STEP 4 OF 4 · BESPOKE DEMAT ARCHITECTURE</span>
-              <h3 class="serif acb-title">Exclusions, tax regime &amp; broker execution</h3>
-              <p class="acb-desc">Direct Demat custody allows personalized exclusion of employer ESOPs, selection of your tax bracket, and routing to your preferred broker.</p>
-            </div>
-
-            <!-- ESOP & Sector Exclusions -->
-            <div class="asq-group">
-              <label class="asq-label">Exclude sectors or corporate exposures (e.g. if you hold heavy ESOPs):</label>
-              <div class="arch-pill-options-multi">
-                <button type="button" class="arch-filter-chip" onclick="toggleSectorExclusion(this, 'IT')">IT &amp; Tech Services</button>
-                <button type="button" class="arch-filter-chip" onclick="toggleSectorExclusion(this, 'FINANCIALS')">Banks &amp; NBFCs</button>
-                <button type="button" class="arch-filter-chip" onclick="toggleSectorExclusion(this, 'AUTO')">Automobiles</button>
-                <button type="button" class="arch-filter-chip" onclick="toggleSectorExclusion(this, 'METALS')">Metals &amp; Mining</button>
-                <button type="button" class="arch-filter-chip active" onclick="toggleSectorExclusion(this, 'NONE')">None (Unconstrained Alpha)</button>
-              </div>
-            </div>
-
-            <!-- Tax Regime Selection -->
-            <div class="asq-group" style="margin-top:24px;">
-              <label class="asq-label">Income Tax Filing Framework (FY 2025-26):</label>
-              <div class="arch-pill-options">
-                <button type="button" class="arch-pill-btn active" onclick="selectTaxRegime(this, 'NEW')">New Tax Regime (Section 115BAC · Standard Deduction ₹75k)</button>
-                <button type="button" class="arch-pill-btn" onclick="selectTaxRegime(this, 'OLD')">Old Tax Regime (Maximizing 80C, 24b, &amp; HRA)</button>
-              </div>
-            </div>
-
-            <!-- Broker Routing -->
-            <div class="asq-group" style="margin-top:24px;">
-              <label class="asq-label">Select Primary Broker for 1-Click Demat Execution:</label>
-              <div class="arch-broker-grid">
-                <div class="arch-broker-item active" onclick="selectBrokerItem(this, 'ZERODHA')">
-                  <b>Zerodha</b>
-                  <span>Kite Connect API</span>
-                </div>
-                <div class="arch-broker-item" onclick="selectBrokerItem(this, 'GROWW')">
-                  <b>Groww</b>
-                  <span>Direct Demat</span>
-                </div>
-                <div class="arch-broker-item" onclick="selectBrokerItem(this, 'ANGELONE')">
-                  <b>Angel One</b>
-                  <span>SmartAPI</span>
-                </div>
-                <div class="arch-broker-item" onclick="selectBrokerItem(this, 'UPSTOX')">
-                  <b>Upstox</b>
-                  <span>Developer API</span>
-                </div>
-                <div class="arch-broker-item" onclick="selectBrokerItem(this, 'ICICI')">
-                  <b>ICICI Direct</b>
-                  <span>Breeze API</span>
-                </div>
-              </div>
-            </div>
-
-            <label style="display:flex; gap:10px; align-items:flex-start; margin:24px 0 8px; font-size:13px; line-height:1.5; color:var(--muted);">
-              <input type="checkbox" id="arch-consent-box" style="margin-top:3px;">
-              <span>I confirm these answers are accurate. This is non-discretionary SEBI RIA advice. No order is placed until I confirm in my own Demat. Past published-model performance is not a guarantee of returns.</span>
-            </label>
-
-            <div class="arch-btn-row">
-              <button type="button" class="btn btn-ghost" onclick="prevArchStep(3)">← Back</button>
-              <button type="button" class="btn btn-dark" id="arch-generate-btn" onclick="generateArchMandate()" style="background:var(--green); border-color:var(--gold);">
-                Generate RIA Suitability Mandate
-              </button>
-            </div>
-          </div>
-
-          <!-- WIZARD STEP 5: Generated Bespoke Mandate & Allocation -->
-          <div class="arch-card-box arch-step-pane" id="arch-pane-step5">
-            <div class="mandate-result-head">
-              <div class="mrh-badge">
-                <span style="color:var(--accent-emerald);">●</span> SEBI RIA SUITABILITY SCORED · NON-DISCRETIONARY ADVICE
-              </div>
-              <h3 class="serif mrh-title" id="mandate-title">Dual-Engine Institutional Architecture</h3>
-              <p class="mrh-sub" id="mandate-desc">
-                Calibrated for capital deployment of <strong id="mandate-cap-display">₹25,00,000</strong> with disciplined risk-adjusted compounding. 
-                100% direct custody maintained in your linked Demat account with zero commission leakage.
-              </p>
-            </div>
-
-            <!-- Core Allocation Slices -->
-            <div class="mandate-allocation-grid">
-              <div class="mag-card" id="slice-core-card">
-                <div class="mag-top">
-                  <span class="mag-slice-label">Core Institutional Compounders</span>
-                  <span class="mag-pct" id="slice-core-pct">70%</span>
-                </div>
-                <div class="mag-inr" id="slice-core-inr">₹17,50,000</div>
-                <p class="mag-detail">Published CORE / SHIELD equity sleeve. Weights come from the optimizer, not a promised return.</p>
-              </div>
-
-              <div class="mag-card" id="slice-sat-card" style="display:none;">
-                <div class="mag-top">
-                  <span class="mag-slice-label">Satellite Alpha &amp; Momentum</span>
-                  <span class="mag-pct" id="slice-sat-pct">0%</span>
-                </div>
-                <div class="mag-inr" id="slice-sat-inr">₹0</div>
-                <p class="mag-detail">EDGE sleeve used only when both capacity and tolerance clear the aggressive gate.</p>
-              </div>
-
-              <div class="mag-card">
-                <div class="mag-top">
-                  <span class="mag-slice-label">Yield &amp; Sovereign Debt</span>
-                  <span class="mag-pct" id="slice-debt-pct">15%</span>
-                </div>
-                <div class="mag-inr" id="slice-debt-inr">₹3,75,000</div>
-                <p class="mag-detail">Target maturity G-Secs, high-liquidity overnight paper, and tax-efficient yield buffer.</p>
-              </div>
-
-              <div class="mag-card">
-                <div class="mag-top">
-                  <span class="mag-slice-label">Multi-Asset &amp; Sovereign Gold</span>
-                  <span class="mag-pct" id="slice-gold-pct">10%</span>
-                </div>
-                <div class="mag-inr" id="slice-gold-inr">₹2,50,000</div>
-                <p class="mag-detail">Currency devaluation hedge and REIT/InvIT infrastructure yield component.</p>
-              </div>
-            </div>
-
-            <!-- Metrics Summary Bar -->
-            <div class="mandate-metrics-bar">
-              <div class="mmb-col">
-                <span class="mmb-label">Published model CAGR (backtested)</span>
-                <b class="mmb-val" id="mandate-cagr">See factsheet</b>
-              </div>
-              <div class="mmb-col">
-                <span class="mmb-label">Historical max drawdown</span>
-                <b class="mmb-val" id="mandate-mdd">Not a cap</b>
-              </div>
-              <div class="mmb-col">
-                <span class="mmb-label">RIA advisory fee (flat)</span>
-                <b class="mmb-val" id="mandate-alpha">Disclosed retainer</b>
-              </div>
-              <div class="mmb-col">
-                <span class="mmb-label">Assigned sleeve</span>
-                <b class="mmb-val" id="mandate-savings" style="color:var(--accent-emerald);">CORE</b>
-              </div>
-            </div>
-            <p id="mandate-disclaimer" style="margin:16px 0 0; font-size:12px; line-height:1.55; color:var(--muted); max-width:70ch;">
-              Backtested published-model figures are not a return guarantee. This is non-discretionary RIA advice. You confirm every order in your own Demat.
-            </p>
-
-            <!-- Action Buttons -->
-            <div class="mandate-actions-row">
-              <button type="button" class="btn btn-ghost" onclick="jumpToArchStep(1)">↺ Recalibrate Architect</button>
-              <a href="/static/Crucible_Wealth_Master_Plan.pdf" target="_blank" class="btn btn-ghost">Download Blueprint PDF ↗</a>
-              <button type="button" class="btn btn-dark" onclick="executeMandateDemat()" style="background:var(--green); border-color:var(--gold);">
-                Review &amp; Confirm in Demat →
-              </button>
-            </div>
+            <!-- Approve Button -->
+            <button type="button" class="ai-execute-btn" onclick="executeMandateDemat()">
+              🚀 Approve &amp; Push 1-Tap Demat Basket to <span id="ai-execute-broker-btn-name">Zerodha Kite</span> →
+            </button>
           </div>
         </div>
       </div>
 
-    <!-- Toggle Pane 2: The 3 Model Portfolios (Image 2) -->
+        <!-- Toggle Pane 2: The 3 Model Portfolios (Image 2) -->
     <div id="port-pane-portfolios" class="suite-pane" role="tabpanel">
       <div class="portfolios-tab-head">
         <div class="eyebrow" style="margin-bottom:8px;">SEBI RA MODEL BASKETS</div>
