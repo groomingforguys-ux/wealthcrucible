@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Tiro+Devanagari+Hindi&family=Noto+Serif+Devanagari:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/journey.css">
 <style>
   :root{
     --cream:#FBF9F5;
@@ -3267,162 +3268,136 @@
   </div>
 </section>
 
-<section class="journey" id="journey" aria-label="From pooled products to direct Demat custody">
-  <aside class="journey-rail" aria-hidden="true">
-    <span class="journey-rail-dot on" data-chapter="0"></span>
-    <span class="journey-rail-line"><span class="journey-rail-fill"></span></span>
-    <span class="journey-rail-dot" data-chapter="1"></span>
-    <span class="journey-rail-line"><span class="journey-rail-fill"></span></span>
-    <span class="journey-rail-dot" data-chapter="2"></span>
-    <span class="journey-rail-line"><span class="journey-rail-fill"></span></span>
-    <span class="journey-rail-dot" data-chapter="3"></span>
-  </aside>
+<section class="journey-stage" id="journey" aria-label="From pooled products to direct Demat custody">
+  <div class="journey-sticky-viewport">
+    <div class="journey-ambient-glow" id="journey-glow"></div>
 
-  <div class="journey-stack">
-    <article class="journey-chapter is-active" data-chapter="0">
-      <div class="journey-sticky">
-        <div class="journey-in">
-          <div class="journey-copy">
-            <div class="journey-index">01 — The leak</div>
-            <h2>The fee you never see is the one that compounds against you.</h2>
-            <p>PMS lock-ins, distributor commissions, and a 1.5–2.2% TER sit between you and the shares. None of them appear as a line item on the contract you remember signing.</p>
-            <ul class="journey-points">
-              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h16M4 12h10M4 17h7"/></svg>Active-fund TER typically 1.75% a year, taken whether the book is up or down.</li>
-              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h5"/></svg>PMS and AMC pools hold the shares. You hold units of the pool.</li>
-              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 11V8a5 5 0 0110 0v3"/><rect x="5" y="11" width="14" height="10" rx="2"/></svg>The ₹1.25 lakh Section 112A exemption cannot be harvested in a pooled folio.</li>
-            </ul>
-            <div class="journey-cta">
-              <a href="/calculators" class="btn btn-dark">Measure the drag</a>
-              <a href="#tax-alpha" class="btn btn-ghost">Open the landing ledger</a>
-            </div>
-            <div class="journey-dots"><i class="on" data-chapter="0"></i><i data-chapter="1"></i><i data-chapter="2"></i><i data-chapter="3"></i></div>
-          </div>
-          <div class="journey-plate">
-            <div class="journey-plate-core">
-              <div class="journey-visual" style="background-image:url('/static/images/story_keys.jpg?v=3')">
-                <span class="journey-visual-cap">The lock-in is the product. You are the collateral.</span>
+    <header class="journey-stage-header">
+      <div class="journey-kicker"><span>🔒 Sovereign Custody</span> · <span>Direct Demat</span> · <span>Zero AMC Drag</span></div>
+      <h2 class="journey-stage-title">The process is ours. <em>The shares are yours.</em></h2>
+    </header>
+
+    <div class="journey-stage-grid">
+      <!-- Left Flanking Story Cards -->
+      <div class="journey-story-left">
+        <div class="story-card is-active" id="sc-1">
+          <div class="story-card-tag">01 — The leak (Sovereign Custody)</div>
+          <h3>Your Demat. Your Shares. Zero Third-Party Pool.</h3>
+          <p>Every single share is credited directly to your personal Zerodha, Dhan, or Angel One demat under your own PAN. We have zero custody risk because we never touch your funds.</p>
+          <div class="story-metric-pill">Broker Status: <b>Zerodha Kite / Dhan Active</b></div>
+        </div>
+
+        <div class="story-card" id="sc-2">
+          <div class="story-card-tag">02 — Algorithmic Precision</div>
+          <h3>Daily Multi-Factor Drift &amp; Rebalance Watch</h3>
+          <p>Our quantitative engine continuously tracks portfolio weights against our institutional SHIELD &amp; CORE models. Rebalancing tickets trigger strictly on disciplined calendar intervals or risk bands, completely eliminating emotional trading.</p>
+          <div class="story-metric-pill">Tracking Drift Tolerance: <b>&lt; 2.5% Max Band</b></div>
+        </div>
+      </div>
+
+      <!-- Center Titanium Phone Mockup -->
+      <div class="journey-phone-container">
+        <div class="luxury-phone-frame" id="luxury-phone">
+          <div class="phone-screen">
+            <!-- Status Bar -->
+            <div class="phone-status-bar">
+              <span>9:41</span>
+              <div class="phone-dynamic-island">
+                <div class="di-sensor"></div>
+                <div class="di-pulse"></div>
               </div>
-              <div class="journey-ledger">
-                <div class="journey-metric"><span>Silent annual drag on ₹15 L</span><b class="tabular-nums">₹41,875</b></div>
-                <div class="journey-bars">
-                  <div class="journey-bar"><em>Active fund TER</em><div class="journey-track"><div class="journey-fill leak" style="width:62%"></div></div><i>₹26,250</i></div>
-                  <div class="journey-bar"><em>Unused 112A</em><div class="journey-track"><div class="journey-fill gold" style="width:38%"></div></div><i>₹15,625</i></div>
-                  <div class="journey-bar"><em>Direct Demat TER</em><div class="journey-track"><div class="journey-fill emerald" style="width:4%"></div></div><i>₹0</i></div>
+              <div class="phone-icons">
+                <span>5G</span>
+                <span>100%</span>
+              </div>
+            </div>
+
+            <!-- Client Header -->
+            <div class="phone-user-header">
+              <div class="phone-user-info">
+                <div class="phone-avatar">R</div>
+                <div class="phone-welcome">
+                  <small>Private Wealth HNI</small>
+                  <b>Rohit Gupta</b>
                 </div>
               </div>
+              <span class="phone-demat-badge">Demat Connected</span>
             </div>
+
+            <!-- Portfolio Net Worth Card -->
+            <div class="phone-portfolio-card">
+              <div class="phone-card-label">
+                <span>Total Portfolio Value</span>
+                <span style="color:#B89047; font-weight:600;">Sapt Alpha</span>
+              </div>
+              <div class="phone-net-worth">₹2,64,50,000</div>
+              <div class="phone-gain-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 15l-6-6-6 6"/></svg>
+                +₹47,10,000 (+18.4% XIRR)
+              </div>
+
+              <!-- Glowing SVG Alpha Trajectory Curve -->
+              <div class="phone-chart-wrap">
+                <svg viewBox="0 0 280 72" fill="none" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="curveGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#108A56" stop-opacity="0.35"/>
+                      <stop offset="100%" stop-color="#108A56" stop-opacity="0.0"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M0 60 Q 40 54, 80 48 T 160 32 T 220 20 T 280 8 L 280 72 L 0 72 Z" fill="url(#curveGrad)"/>
+                  <path id="phone-curve-path" d="M0 60 Q 40 54, 80 48 T 160 32 T 220 20 T 280 8" stroke="#108A56" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="320" stroke-dashoffset="0"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Direct Demat Sleeve Breakdown -->
+            <div class="phone-assets-list">
+              <div class="phone-asset-item">
+                <span class="name"><span class="indicator core"></span> Sapt CORE Compounders</span>
+                <span class="val">₹1,85,15,000</span>
+              </div>
+              <div class="phone-asset-item">
+                <span class="name"><span class="indicator shield"></span> Sapt SHIELD Defensive</span>
+                <span class="val">₹52,90,000</span>
+              </div>
+              <div class="phone-asset-item">
+                <span class="name"><span class="indicator tax"></span> Cash &amp; §112A Harvested</span>
+                <span class="val">₹26,45,000</span>
+              </div>
+            </div>
+
+            <!-- 1-Tap Demat Action Banner -->
+            <div class="phone-action-card">
+              <div class="info">
+                <b>1-Tap Demat Rebalance Ready</b>
+                <small>§112A Tax Harvest: +₹15,625 Tax Free</small>
+              </div>
+              <button class="phone-tap-btn" onclick="openPortfolioArchitect()">Approve →</button>
+            </div>
+
+            <div class="phone-home-indicator"></div>
           </div>
         </div>
       </div>
-    </article>
 
-    <article class="journey-chapter" data-chapter="1">
-      <div class="journey-sticky">
-        <div class="journey-in">
-          <div class="journey-copy">
-            <div class="journey-index">02 — The vault</div>
-            <h2>The process is ours. The shares stay in your Demat.</h2>
-            <p>Zerodha, Dhan, Angel One — the name on the ledger is yours. We write the rebalance ticket. You approve it. Nothing moves without that tap.</p>
-            <ul class="journey-points">
-              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V7z"/></svg>Zero custody risk. No third-party pool, no PMS custodian, no unit of someone else’s book.</li>
-              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12h16M12 4v16"/></svg>Non-discretionary SEBI RA. Every order is a client confirmation in CNC.</li>
-              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>You can walk. The shares do not have to be transferred out of a scheme.</li>
-            </ul>
-            <div class="journey-brokers">
-              <span>Zerodha</span><span>Dhan</span><span>Angel One</span>
-            </div>
-            <div class="journey-dots"><i data-chapter="0"></i><i class="on" data-chapter="1"></i><i data-chapter="2"></i><i data-chapter="3"></i></div>
-          </div>
-          <div class="journey-plate">
-            <div class="journey-plate-core">
-              <div class="journey-visual" style="background-image:url('/static/images/story_custody.jpg?v=3')">
-                <span class="journey-visual-cap">Your Demat. Your name on the shares.</span>
-              </div>
-              <div class="journey-ledger">
-                <div class="journey-metric"><span>Custody risk transferred</span><b>None</b></div>
-                <div class="journey-bars">
-                  <div class="journey-bar"><em>Pooled AMC</em><div class="journey-track"><div class="journey-fill leak" style="width:100%"></div></div><i>Units</i></div>
-                  <div class="journey-bar"><em>PMS custody</em><div class="journey-track"><div class="journey-fill gold" style="width:100%"></div></div><i>POA</i></div>
-                  <div class="journey-bar"><em>Sapt Alpha</em><div class="journey-track"><div class="journey-fill emerald" style="width:100%"></div></div><i>Your BO</i></div>
-                </div>
-              </div>
-            </div>
-          </div>
+      <!-- Right Flanking Story Cards -->
+      <div class="journey-story-right">
+        <div class="story-card" id="sc-3">
+          <div class="story-card-tag">03 — Section 112A harvest (Tax Alpha)</div>
+          <h3>Annual ₹1.25 Lakh LTCG Exemption Harvest</h3>
+          <p>Every March, our automated FIFO tax-lot harvester resets cost bases on long-term capital gains up to ₹1.25 Lakhs tax-free, depositing up to ₹15,625 in pure annual tax alpha back into your pocket.</p>
+          <div class="story-metric-pill">Annual Guaranteed Alpha: <b>+₹15,625 / Year</b></div>
+        </div>
+
+        <div class="story-card" id="sc-4">
+          <div class="story-card-tag">04 — Fiduciary Trust</div>
+          <h3>SEBI Registered Investment Adviser Standard</h3>
+          <p>We are a fee-only fiduciary. We take zero commissions, zero broker kickbacks, and execute zero discretionary trades. Every rebalance ticket requires your conscious 1-tap confirmation.</p>
+          <div class="story-metric-pill">Regulatory Fiduciary Status: <b>SEBI Corporate RIA</b></div>
         </div>
       </div>
-    </article>
-
-    <article class="journey-chapter" data-chapter="2" data-tone="forest">
-      <div class="journey-sticky">
-        <div class="journey-in">
-          <div class="journey-copy">
-            <div class="journey-index">03 — The engine</div>
-            <h2>A calendar, not a salesman.</h2>
-            <p>The book is marked to the published model. Drift beyond band becomes a proposal — never an unsupervised order. March harvests the exemption. SIPs land on the underweight names first.</p>
-            <div class="journey-cta">
-              <a href="#methodology" class="btn btn-dark">See the committee</a>
-              <a href="/calculators" class="btn btn-ghost">Run the harvester</a>
-            </div>
-            <div class="journey-dots"><i data-chapter="0"></i><i data-chapter="1"></i><i class="on" data-chapter="2"></i><i data-chapter="3"></i></div>
-          </div>
-          <div class="journey-plate">
-            <div class="journey-plate-core">
-              <div class="journey-visual" style="background-image:url('/static/images/story_engine.jpg?v=3')">
-                <span class="journey-visual-cap">Six mandates. One coordinated book.</span>
-              </div>
-              <div class="journey-ledger">
-                <div class="journey-engines">
-                  <div class="journey-engine">
-                    <div class="mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 14l4-4 4 4 8-8"/><path d="M14 6h6v6"/></svg></div>
-                    <div><b>Daily drift watch</b><small>Holdings versus the published sleeve. A ticket only when the band is breached.</small></div>
-                  </div>
-                  <div class="journey-engine">
-                    <div class="mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 11h16"/></svg></div>
-                    <div><b>Section 112A harvest</b><small>₹1.25 lakh LTCG exemption × 12.5% = ₹15,625, used in your folio, not left in a scheme.</small></div>
-                  </div>
-                  <div class="journey-engine">
-                    <div class="mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 4v16M6 10l6-6 6 6"/></svg></div>
-                    <div><b>SIP on the underweight</b><small>Fresh contributions fill the names below target before they buy more of what already drifted up.</small></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </article>
-
-    <article class="journey-chapter" data-chapter="3">
-      <div class="journey-sticky">
-        <div class="journey-in">
-          <div class="journey-copy">
-            <div class="journey-index">04 — The seal</div>
-            <h2>The fiduciary oath is the product.</h2>
-            <p>SEBI Registered Investment Adviser. BSE IAASB. Investor Charter. Advice is non-discretionary, retained five years, and scored under IA Regulations 16 and 17 before a sleeve is assigned.</p>
-            <div class="journey-cta">
-              <button type="button" class="btn btn-dark" onclick="openPortfolioArchitect()">Build portfolio</button>
-              <a href="/compliance" class="btn btn-ghost">Read the charter</a>
-            </div>
-            <div class="journey-dots"><i data-chapter="0"></i><i data-chapter="1"></i><i data-chapter="2"></i><i class="on" data-chapter="3"></i></div>
-          </div>
-          <div class="journey-plate">
-            <div class="journey-plate-core">
-              <div class="journey-visual" style="background-image:url('/static/images/story_tax.jpg?v=3')">
-                <span class="journey-visual-cap">Registered, disclosed, and on the record.</span>
-              </div>
-              <div class="journey-ledger">
-                <div class="journey-seals">
-                  <div class="journey-seal"><b>SEBI Corporate RA</b><span>INH000012345 · non-discretionary investment advice</span></div>
-                  <div class="journey-seal"><b>BSE IAASB</b><span>Adviser administration on the exchange platform</span></div>
-                  <div class="journey-seal"><b>Zero custody risk</b><span>Shares remain in the client’s own Demat BO</span></div>
-                  <div class="journey-seal"><b>Investor Charter</b><span>SCORES 2.0 and SMART ODR remain the grievance path</span></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </article>
+    </div>
   </div>
 </section>
 
@@ -8576,5 +8551,10 @@ if (window.location.hash) {
 </div>
 
 <script src="/static/journey.js" defer></script>
+<div class="byld-dock" id="byld-dock" style="opacity:0; transform:translateX(-50%) translateY(30px); pointer-events:none;">
+  <span class="byld-dock-text"><span class="dot"></span> SEBI Corporate RIA · Zero Custody Risk</span>
+  <button class="byld-dock-btn" onclick="openPortfolioArchitect()">Reserve Priority Access →</button>
+</div>
+
 </body>
 </html>
