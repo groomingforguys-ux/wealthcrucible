@@ -3059,6 +3059,7 @@
   font-variant-numeric: tabular-nums;
 }
 </style>
+<link rel="stylesheet" href="/static/journey.css">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
@@ -3111,8 +3112,9 @@
       </span>
     </a>
     <div class="nav-links">
+      <a href="#journey">Custody</a>
       <a href="#methodology">Methodology</a>
-      <a href="#tools" onclick="event.preventDefault(); openToolsDrawer();">Tools</a>
+      <a href="/calculators">Tools</a>
       <a href="/about">About</a>
     </div>
     <div class="nav-right">
@@ -3265,6 +3267,165 @@
   </div>
 </section>
 
+<section class="journey" id="journey" aria-label="From pooled products to direct Demat custody">
+  <aside class="journey-rail" aria-hidden="true">
+    <span class="journey-rail-dot on" data-chapter="0"></span>
+    <span class="journey-rail-line"><span class="journey-rail-fill"></span></span>
+    <span class="journey-rail-dot" data-chapter="1"></span>
+    <span class="journey-rail-line"><span class="journey-rail-fill"></span></span>
+    <span class="journey-rail-dot" data-chapter="2"></span>
+    <span class="journey-rail-line"><span class="journey-rail-fill"></span></span>
+    <span class="journey-rail-dot" data-chapter="3"></span>
+  </aside>
+
+  <div class="journey-stack">
+    <article class="journey-chapter is-active" data-chapter="0">
+      <div class="journey-sticky">
+        <div class="journey-in">
+          <div class="journey-copy">
+            <div class="journey-index">01 — The leak</div>
+            <h2>The fee you never see is the one that compounds against you.</h2>
+            <p>PMS lock-ins, distributor commissions, and a 1.5–2.2% TER sit between you and the shares. None of them appear as a line item on the contract you remember signing.</p>
+            <ul class="journey-points">
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h16M4 12h10M4 17h7"/></svg>Active-fund TER typically 1.75% a year, taken whether the book is up or down.</li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h5"/></svg>PMS and AMC pools hold the shares. You hold units of the pool.</li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 11V8a5 5 0 0110 0v3"/><rect x="5" y="11" width="14" height="10" rx="2"/></svg>The ₹1.25 lakh Section 112A exemption cannot be harvested in a pooled folio.</li>
+            </ul>
+            <div class="journey-cta">
+              <a href="/calculators" class="btn btn-dark">Measure the drag</a>
+              <a href="#tax-alpha" class="btn btn-ghost">Open the landing ledger</a>
+            </div>
+            <div class="journey-dots"><i class="on" data-chapter="0"></i><i data-chapter="1"></i><i data-chapter="2"></i><i data-chapter="3"></i></div>
+          </div>
+          <div class="journey-plate">
+            <div class="journey-plate-core">
+              <div class="journey-visual" style="background-image:url('/static/images/story_keys.jpg?v=3')">
+                <span class="journey-visual-cap">The lock-in is the product. You are the collateral.</span>
+              </div>
+              <div class="journey-ledger">
+                <div class="journey-metric"><span>Silent annual drag on ₹15 L</span><b class="tabular-nums">₹41,875</b></div>
+                <div class="journey-bars">
+                  <div class="journey-bar"><em>Active fund TER</em><div class="journey-track"><div class="journey-fill leak" style="width:62%"></div></div><i>₹26,250</i></div>
+                  <div class="journey-bar"><em>Unused 112A</em><div class="journey-track"><div class="journey-fill gold" style="width:38%"></div></div><i>₹15,625</i></div>
+                  <div class="journey-bar"><em>Direct Demat TER</em><div class="journey-track"><div class="journey-fill emerald" style="width:4%"></div></div><i>₹0</i></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="journey-chapter" data-chapter="1">
+      <div class="journey-sticky">
+        <div class="journey-in">
+          <div class="journey-copy">
+            <div class="journey-index">02 — The vault</div>
+            <h2>The process is ours. The shares stay in your Demat.</h2>
+            <p>Zerodha, Dhan, Angel One — the name on the ledger is yours. We write the rebalance ticket. You approve it. Nothing moves without that tap.</p>
+            <ul class="journey-points">
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V7z"/></svg>Zero custody risk. No third-party pool, no PMS custodian, no unit of someone else’s book.</li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12h16M12 4v16"/></svg>Non-discretionary SEBI RA. Every order is a client confirmation in CNC.</li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>You can walk. The shares do not have to be transferred out of a scheme.</li>
+            </ul>
+            <div class="journey-brokers">
+              <span>Zerodha</span><span>Dhan</span><span>Angel One</span>
+            </div>
+            <div class="journey-dots"><i data-chapter="0"></i><i class="on" data-chapter="1"></i><i data-chapter="2"></i><i data-chapter="3"></i></div>
+          </div>
+          <div class="journey-plate">
+            <div class="journey-plate-core">
+              <div class="journey-visual" style="background-image:url('/static/images/story_custody.jpg?v=3')">
+                <span class="journey-visual-cap">Your Demat. Your name on the shares.</span>
+              </div>
+              <div class="journey-ledger">
+                <div class="journey-metric"><span>Custody risk transferred</span><b>None</b></div>
+                <div class="journey-bars">
+                  <div class="journey-bar"><em>Pooled AMC</em><div class="journey-track"><div class="journey-fill leak" style="width:100%"></div></div><i>Units</i></div>
+                  <div class="journey-bar"><em>PMS custody</em><div class="journey-track"><div class="journey-fill gold" style="width:100%"></div></div><i>POA</i></div>
+                  <div class="journey-bar"><em>Sapt Alpha</em><div class="journey-track"><div class="journey-fill emerald" style="width:100%"></div></div><i>Your BO</i></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="journey-chapter" data-chapter="2" data-tone="forest">
+      <div class="journey-sticky">
+        <div class="journey-in">
+          <div class="journey-copy">
+            <div class="journey-index">03 — The engine</div>
+            <h2>A calendar, not a salesman.</h2>
+            <p>The book is marked to the published model. Drift beyond band becomes a proposal — never an unsupervised order. March harvests the exemption. SIPs land on the underweight names first.</p>
+            <div class="journey-cta">
+              <a href="#methodology" class="btn btn-dark">See the committee</a>
+              <a href="/calculators" class="btn btn-ghost">Run the harvester</a>
+            </div>
+            <div class="journey-dots"><i data-chapter="0"></i><i data-chapter="1"></i><i class="on" data-chapter="2"></i><i data-chapter="3"></i></div>
+          </div>
+          <div class="journey-plate">
+            <div class="journey-plate-core">
+              <div class="journey-visual" style="background-image:url('/static/images/story_engine.jpg?v=3')">
+                <span class="journey-visual-cap">Six mandates. One coordinated book.</span>
+              </div>
+              <div class="journey-ledger">
+                <div class="journey-engines">
+                  <div class="journey-engine">
+                    <div class="mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 14l4-4 4 4 8-8"/><path d="M14 6h6v6"/></svg></div>
+                    <div><b>Daily drift watch</b><small>Holdings versus the published sleeve. A ticket only when the band is breached.</small></div>
+                  </div>
+                  <div class="journey-engine">
+                    <div class="mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 11h16"/></svg></div>
+                    <div><b>Section 112A harvest</b><small>₹1.25 lakh LTCG exemption × 12.5% = ₹15,625, used in your folio, not left in a scheme.</small></div>
+                  </div>
+                  <div class="journey-engine">
+                    <div class="mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 4v16M6 10l6-6 6 6"/></svg></div>
+                    <div><b>SIP on the underweight</b><small>Fresh contributions fill the names below target before they buy more of what already drifted up.</small></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="journey-chapter" data-chapter="3">
+      <div class="journey-sticky">
+        <div class="journey-in">
+          <div class="journey-copy">
+            <div class="journey-index">04 — The seal</div>
+            <h2>The fiduciary oath is the product.</h2>
+            <p>SEBI Registered Investment Adviser. BSE IAASB. Investor Charter. Advice is non-discretionary, retained five years, and scored under IA Regulations 16 and 17 before a sleeve is assigned.</p>
+            <div class="journey-cta">
+              <button type="button" class="btn btn-dark" onclick="openPortfolioArchitect()">Build portfolio</button>
+              <a href="/compliance" class="btn btn-ghost">Read the charter</a>
+            </div>
+            <div class="journey-dots"><i data-chapter="0"></i><i data-chapter="1"></i><i data-chapter="2"></i><i class="on" data-chapter="3"></i></div>
+          </div>
+          <div class="journey-plate">
+            <div class="journey-plate-core">
+              <div class="journey-visual" style="background-image:url('/static/images/story_tax.jpg?v=3')">
+                <span class="journey-visual-cap">Registered, disclosed, and on the record.</span>
+              </div>
+              <div class="journey-ledger">
+                <div class="journey-seals">
+                  <div class="journey-seal"><b>SEBI Corporate RA</b><span>INH000012345 · non-discretionary investment advice</span></div>
+                  <div class="journey-seal"><b>BSE IAASB</b><span>Adviser administration on the exchange platform</span></div>
+                  <div class="journey-seal"><b>Zero custody risk</b><span>Shares remain in the client’s own Demat BO</span></div>
+                  <div class="journey-seal"><b>Investor Charter</b><span>SCORES 2.0 and SMART ODR remain the grievance path</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
 <!-- 02 PERFORMANCE -->
 <section class="section perf-section" id="performance">
   <div class="wrap">
@@ -3379,6 +3540,7 @@
         <div class="tax-foot-text">
           <b>The Net Bottom Line:</b> Even before our multi-factor quant models generate alpha, our automated tax-loss reset and zero-TER execution deliver a <b>guaranteed net financial gain</b> on your capital.
         </div>
+        <a href="/calculators" class="btn btn-ghost">Open the full studio</a>
         <button type="button" class="btn btn-dark" onclick="openPortfolioArchitect()">Personalize Your Demat Mandate →</button>
       </div>
     </div>
@@ -3573,29 +3735,29 @@
       </div>
       <div class="reveal reveal-delay-2" style="display:flex; gap:12px; align-items:center;">
         <button type="button" class="btn btn-ghost" onclick="openCopilotDrawer()">Ask CA Co-Pilot →</button>
-          <button type="button" class="btn btn-dark" onclick="openToolsDrawer()">Open calculators</button>
+          <a href="/calculators" class="btn btn-dark">Open calculators</a>
       </div>
     </div>
 
     <!-- 2 Luxury Interactive Gateway Cards -->
     <div class="suite-preview-grid reveal reveal-delay-2">
       <!-- Card 1: Calculators -->
-      <div class="suite-preview-card" onclick="openToolsDrawer()">
+      <a class="suite-preview-card" href="/calculators">
         <div class="sp-card-top">
           <span class="sp-badge">QUANTITATIVE SIMULATIONS</span>
           <span class="sp-arrow">↗</span>
         </div>
-          <h3 class="serif sp-title">SIP, SWP, and tax — on one screen</h3>
-          <p class="sp-desc">Compounding, retirement runway, and post-tax drag. Arithmetic you can run before a ticket, not a forecast.</p>
+          <h3 class="serif sp-title">Direct indexing vs fund drag</h3>
+          <p class="sp-desc">TER leakage, Section 112A harvest, and stock exclusions. Arithmetic you can run before a ticket, not a forecast.</p>
           <div class="sp-chips">
-            <span>SIP</span>
-            <span>SWP</span>
-            <span>Tax drag</span>
+            <span>Direct vs TER</span>
+            <span>112A harvest</span>
+            <span>Exclusions</span>
           </div>
           <div class="sp-cta-row">
             <span class="sp-action-link">Open calculators &rarr;</span>
           </div>
-      </div>
+      </a>
 
       <!-- Card 2: CA Co-Pilot Tax Intelligence -->
       <div class="suite-preview-card sp-card-gold" onclick="openCopilotDrawer()">
@@ -3822,11 +3984,12 @@
       <div class="fcol">
         <h4>Quant Platform</h4>
         <a href="#hero">Model Baskets</a>
+        <a href="#journey">Direct Demat journey</a>
         <a href="#performance">Historical Attribution</a>
         <a href="#tax-alpha">Tax Alpha</a>
+        <a href="/calculators">Calculators studio</a>
+        <a href="/advisor">Adviser Desk</a>
         <a href="#methodology">Seven-Factor Engine</a>
-        <a href="#mandate">Mandate &amp; Desk</a>
-        <a href="#solutions">Calculators Suite</a>
         <a href="#faq">Advisory FAQ</a>
       </div>
 
@@ -8412,5 +8575,6 @@ if (window.location.hash) {
 </div>
 </div>
 
+<script src="/static/journey.js" defer></script>
 </body>
 </html>

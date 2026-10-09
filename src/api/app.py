@@ -174,3 +174,14 @@ def get_support_page():
 def get_status_page():
     return _html_page(_LEGAL_PAGES["status"])
 
+
+@app.get("/calculators")
+def get_calculators_page():
+    return _html_page("calculators.html")
+
+
+@app.get("/advisor")
+@app.get("/adviser")
+def get_advisor_desk():
+    return _html_page("advisor.html")
+

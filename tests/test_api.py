@@ -232,3 +232,27 @@ def test_legal_and_trust_pages():
         assert "legal.css" in res.text
         assert needle.lower() in res.text.lower() or "सप्त" in res.text
 
+
+def test_calculators_and_advisor_surfaces():
+    calcs = client.get("/calculators")
+    assert calcs.status_code == 200
+    assert "Direct indexing" in calcs.text
+    assert "Section 112A" in calcs.text
+    assert client.get("/static/calculators.css").status_code == 200
+    assert client.get("/static/calculators.js").status_code == 200
+
+    desk = client.get("/advisor")
+    assert desk.status_code == 200
+    assert "Adviser Desk" in desk.text
+    assert "Suitability scanner" in desk.text
+    assert client.get("/adviser").status_code == 200
+    assert client.get("/static/advisor.css").status_code == 200
+    assert client.get("/static/advisor.js").status_code == 200
+
+    home = client.get("/")
+    assert 'id="journey"' in home.text
+    assert "/static/journey.css" in home.text
+    assert client.get("/static/journey.js").status_code == 200
+    assert "The leak" in home.text
+    assert "Section 112A harvest" in home.text
+

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adviser Desk · सप्तAlpha</title>
+  <link rel="icon" href="/static/images/crucible_mark_dark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/advisor.css">
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <a class="brand" href="/">
+      <img src="/static/images/crucible_mark_light.svg" alt="" width="28" height="28">
+      <span>
+        <span class="deva">सप्त</span><span class="eng">Alpha</span>
+        <small>Adviser Desk · not the quant ops console</small>
+      </span>
+    </a>
+    <nav class="modes" aria-label="Desk modes">
+      <button type="button" class="active" data-view="profiler">Profiler</button>
+      <button type="button" data-view="proposal">Proposal</button>
+      <button type="button" data-view="ca">CA split</button>
+    </nav>
+    <div class="top-right">
+      <span class="pill"><i class="dot"></i> SEBI IA Reg 16 / 17</span>
+      <a class="back" href="/ops">Ops desk</a>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="mobile-modes">
+      <button type="button" class="btn active" data-view="profiler">Profiler</button>
+      <button type="button" class="btn" data-view="proposal">Proposal</button>
+      <button type="button" class="btn" data-view="ca">CA split</button>
+    </div>
+
+    <section class="view on" id="view-profiler">
+      <h1 class="page-title">Client risk profiler</h1>
+      <p class="page-help">Capacity and tolerance are scored separately. The assigned sleeve is the lower of the two, then hard gates. No LLM. No promised return. Same engine as the IA record.</p>
+      <div class="layout">
+        <div class="card">
+          <h2>Suitability scanner</h2>
+          <div class="q">
+            <div class="cap-row"><label for="cap-slider">Investable capital</label><b class="num" id="cap-display">₹25,00,000</b></div>
+            <input id="cap-slider" type="range" min="150000" max="20000000" step="50000" value="2500000" aria-label="Investable capital">
+          </div>
+          <div class="q">
+            <p>Age band</p>
+            <div class="opts" data-key="age_band">
+              <button type="button" data-val="UNDER_35">Under 35</button>
+              <button type="button" class="on" data-val="35_50">35–50</button>
+              <button type="button" data-val="51_60">51–60</button>
+              <button type="button" data-val="OVER_60">Over 60</button>
+            </div>
+          </div>
+          <div class="q">
+            <p>Annual income</p>
+            <div class="opts" data-key="annual_income_tier">
+              <button type="button" data-val="< ₹25 Lakhs">&lt; ₹25 L</button>
+              <button type="button" class="on" data-val="₹25L – ₹50L">₹25–50 L</button>
+              <button type="button" data-val="₹50L – ₹1 Crore">₹50 L–1 Cr</button>
+              <button type="button" data-val="₹1 Crore+">₹1 Cr+</button>
+            </div>
+          </div>
+          <div class="q">
+            <p>Emergency buffer</p>
+            <div class="opts" data-key="emergency_buffer">
+              <button type="button" class="on" data-val="YES_6M">6 months</button>
+              <button type="button" data-val="PARTIAL_3M">About 3 months</button>
+              <button type="button" data-val="MINIMAL">Minimal</button>
+            </div>
+          </div>
+          <div class="q">
+            <p>Dependents</p>
+            <div class="opts" data-key="dependents">
+              <button type="button" data-val="NONE">None</button>
+              <button type="button" class="on" data-val="SOME">Some</button>
+              <button type="button" data-val="HIGH">High</button>
+            </div>
+          </div>
+          <div class="q">
+            <p>Horizon</p>
+            <div class="opts" data-key="investment_horizon">
+              <button type="button" data-val="1_3Y">1–3 years</button>
+              <button type="button" class="on" data-val="3_7Y">3–7 years</button>
+              <button type="button" data-val="7Y_PLUS">7 years +</button>
+            </div>
+          </div>
+          <div class="q">
+            <p>Objective</p>
+            <div class="opts" data-key="investment_objective">
+              <button type="button" data-val="PRESERVE">Preserve</button>
+              <button type="button" data-val="INCOME">Income</button>
+              <button type="button" class="on" data-val="GROWTH">Growth</button>
+              <button type="button" data-val="MAX_GROWTH">Max growth</button>
+            </div>
+          </div>
+          <div class="q">
+            <p>A 25% drawdown in year one</p>
+            <div class="opts" data-key="loss_scenario_reflex">
+              <button type="button" data-val="DEFENSIVE">Sell and wait</button>
+              <button type="button" class="on" data-val="BALANCED">Hold the plan</button>
+              <button type="button" data-val="AGGRESSIVE">Add to the book</button>
+            </div>
+          </div>
+          <div class="q">
+            <p>Market knowledge</p>
+            <div class="opts" data-key="investment_knowledge">
+              <button type="button" data-val="NOVICE">Novice</button>
+              <button type="button" class="on" data-val="INTERMEDIATE">Intermediate</button>
+              <button type="button" data-val="EXPERIENCED">Experienced</button>
+            </div>
+          </div>
+        </div>
+        <aside class="card">
+          <h2>Live assignment</h2>
+          <div class="score-grid">
+            <div class="score">
+              <span>Capacity</span>
+              <b class="num" id="cap-score">6.0</b>
+              <small id="cap-band">balanced</small>
+              <div class="meter"><i id="cap-meter"></i></div>
+            </div>
+            <div class="score">
+              <span>Tolerance</span>
+              <b class="num" id="tol-score">6.0</b>
+              <small id="tol-band">balanced</small>
+              <div class="meter"><i id="tol-meter"></i></div>
+            </div>
+          </div>
+          <div class="verdict CORE" id="verdict">Sapt CORE · Balanced compounding mandate</div>
+          <p class="rationale" id="mandate-desc"></p>
+          <p class="gates" id="gates"></p>
+          <div class="alloc">
+            <div class="bar-row"><span>Equity</span><div class="track"><div class="fill" id="eq-fill"></div></div><b class="num" id="eq-pct">70%</b></div>
+            <div class="bar-row"><span>Debt</span><div class="track"><div class="fill gold" id="debt-fill"></div></div><b class="num" id="debt-pct">20%</b></div>
+            <div class="bar-row"><span>Gold</span><div class="track"><div class="fill sage" id="gold-fill"></div></div><b class="num" id="gold-pct">10%</b></div>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn primary" id="btn-open-proposal">Open proposal studio</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view" id="view-proposal">
+      <h1 class="page-title">Proposal studio</h1>
+      <p class="page-help">The sleeve is the scored mandate. Factor tilts are of the published model, not a live book. Export the IPS or copy a 1-tap mandate for the client’s Demat.</p>
+      <div class="layout">
+        <div class="card">
+          <h2>Mandate</h2>
+          <div class="client-meta">
+            <div>
+              <label for="client-name">Client name</label>
+              <input id="client-name" value="Ananya Krishnan" autocomplete="name">
+            </div>
+            <div>
+              <label for="client-broker">Demat / broker</label>
+              <select id="client-broker">
+                <option value="ZERODHA" selected>Zerodha</option>
+                <option value="DHAN">Dhan</option>
+                <option value="ANGEL">Angel One</option>
+              </select>
+            </div>
+          </div>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:8px" id="prop-basket">Sapt CORE</p>
+          <div class="verdict CORE" id="prop-title">Sapt CORE · Balanced compounding mandate</div>
+          <p class="rationale" id="prop-desc"></p>
+          <div class="alloc">
+            <div class="bar-row"><span>Equity</span><div class="track"><div class="fill" id="prop-eq-fill"></div></div><b class="num" id="prop-eq">70%</b></div>
+            <div class="bar-row"><span>Debt</span><div class="track"><div class="fill gold" id="prop-debt-fill"></div></div><b class="num" id="prop-debt">20%</b></div>
+            <div class="bar-row"><span>Gold</span><div class="track"><div class="fill sage" id="prop-gold-fill"></div></div><b class="num" id="prop-gold">10%</b></div>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn primary" id="btn-ips">Export IPS</button>
+            <button type="button" class="btn" id="btn-mandate">Send 1-tap mandate to client</button>
+          </div>
+        </div>
+        <aside class="card">
+          <h2>Published factor tilts</h2>
+          <p class="rationale" style="margin-bottom:12px">Illustrative loadings of the assigned model. Not a live exposure snapshot.</p>
+          <div class="factors" id="factor-box"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view" id="view-ca">
+      <h1 class="page-title">CA referral split</h1>
+      <p class="page-help">Empanelled chartered-accountant partnerships. Figures on this desk stay in this browser. They are not billed from here.</p>
+      <div class="kpis">
+        <div class="kpi"><div class="lbl">Firms</div><div class="val num" id="kpi-firms">0</div></div>
+        <div class="kpi"><div class="lbl">Clients referred</div><div class="val num" id="kpi-clients">0</div></div>
+        <div class="kpi"><div class="lbl">Average split</div><div class="val num" id="kpi-split">0%</div></div>
+      </div>
+      <div class="card">
+        <h2>Add a firm</h2>
+        <form class="ca-form" id="ca-form">
+          <div>
+            <label for="ca-firm" style="display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:4px">Firm</label>
+            <input id="ca-firm" required>
+          </div>
+          <div>
+            <label for="ca-city" style="display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:4px">City</label>
+            <input id="ca-city" required>
+          </div>
+          <div>
+            <label for="ca-split" style="display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:4px">Split %</label>
+            <input id="ca-split" type="number" min="1" max="50" value="20" required>
+          </div>
+          <button type="submit" class="btn primary">Empanel</button>
+        </form>
+        <p class="rationale" style="margin-bottom:12px">Referral book <b class="num" id="kpi-book">₹0</b> across empanelled firms.</p>
+        <table>
+          <thead>
+            <tr><th>Firm</th><th>City</th><th>Clients</th><th>Split</th><th>Book</th><th></th></tr>
+          </thead>
+          <tbody id="ca-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="/static/advisor.js"></script>
+</body>
+</html>

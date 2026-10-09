@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Calculators: direct indexing vs fund drag · सप्तAlpha</title>
+  <link rel="icon" href="/static/images/crucible_mark_dark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/calculators.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+  <symbol id="sapt-mandala" viewBox="0 0 100 100" fill="none">
+    <circle cx="50" cy="50" r="45.5" stroke="#B89047" stroke-width="0.75" stroke-opacity="0.8"/>
+    <circle cx="50" cy="50" r="12" fill="rgba(184,144,71,0.22)" stroke="#B89047" stroke-width="1.1"/>
+    <circle cx="50" cy="50" r="4.8" fill="#B89047" stroke="#DFC894" stroke-width="0.8"/>
+    <circle cx="50" cy="50" r="1.8" fill="#FAF8F5"/>
+  </symbol>
+</svg>
+
+<nav>
+  <div class="nav-in">
+    <a href="/" class="brand">
+      <svg width="34" height="34" viewBox="0 0 100 100" aria-hidden="true"><use href="#sapt-mandala"/></svg>
+      <span>
+        <b class="wordmark" aria-label="Sapt Alpha"><span lang="sa" class="wm-sapt">सप्त</span><span class="wm-alpha">Alpha</span></b>
+        <small>by Crucible</small>
+      </span>
+    </a>
+    <div class="nav-links">
+      <a href="/#journey">Custody</a>
+      <a href="/calculators" class="active">Tools</a>
+      <a href="/about">About</a>
+    </div>
+    <div class="nav-right">
+      <a href="/" class="btn btn-ghost">Platform</a>
+      <button type="button" class="btn btn-dark" data-open-reserve>Reserve access</button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <h1 class="serif">See the drag. <em>Keep the exemption.</em></h1>
+    <p class="lead">Compare the TER you pay with the ₹1.25 lakh Section 112A exemption a pooled fund cannot harvest in your name. The arithmetic stays in this browser.</p>
+    <div class="studio-switch" role="tablist" aria-label="Calculator studios">
+      <button type="button" class="active" data-studio="index" role="tab" aria-selected="true">Direct indexing vs funds</button>
+      <button type="button" data-studio="tax" role="tab" aria-selected="false">Tax-exemption harvester</button>
+    </div>
+  </div>
+</header>
+
+<section class="studio on" id="studio-index">
+  <div class="wrap studio-grid">
+    <aside class="panel">
+      <h2>Inputs</h2>
+      <p class="sub">Gross return is an assumption you set. The comparison is the fee and the unused exemption.</p>
+      <div class="ctrl">
+        <div class="ctrl-row"><label for="di-cap">Portfolio</label><span class="val tabular-nums" id="di-cap-val">₹15,00,000</span></div>
+        <input id="di-cap" type="range" min="300000" max="50000000" step="50000" value="1500000" aria-label="Portfolio capital">
+        <div class="bounds"><span>₹3 L</span><span>₹5 Cr</span></div>
+        <div class="chips">
+          <button type="button" data-cap="500000">₹5 L</button>
+          <button type="button" class="active" data-cap="1500000">₹15 L</button>
+          <button type="button" data-cap="5000000">₹50 L</button>
+          <button type="button" data-cap="10000000">₹1 Cr</button>
+        </div>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-row"><label for="di-years">Horizon</label><span class="val tabular-nums" id="di-years-val">15 yrs</span></div>
+        <input id="di-years" type="range" min="5" max="25" step="1" value="15" aria-label="Investment horizon">
+        <div class="bounds"><span>5 yrs</span><span>25 yrs</span></div>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-row"><label for="di-gross">Assumed gross return</label><span class="val tabular-nums" id="di-gross-val">12.0%</span></div>
+        <input id="di-gross" type="range" min="8" max="16" step="0.5" value="12" aria-label="Assumed gross return">
+        <div class="bounds"><span>8%</span><span>16%</span></div>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-row"><label for="di-ter">Typical active-fund TER</label><span class="val tabular-nums" id="di-ter-val">1.75%</span></div>
+        <input id="di-ter" type="range" min="0.5" max="2.5" step="0.05" value="1.75" aria-label="Mutual fund TER">
+        <div class="bounds"><span>0.50%</span><span>2.50%</span></div>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-row"><label>Stock exclusions</label></div>
+        <div class="chips">
+          <button type="button" class="ex-chip" data-ex="tobacco">Tobacco</button>
+          <button type="button" class="ex-chip" data-ex="alcohol">Alcohol</button>
+          <button type="button" class="ex-chip" data-ex="employer stock">Employer stock</button>
+          <button type="button" class="ex-chip" data-ex="ESOP name">ESOP name</button>
+        </div>
+        <p class="note" id="di-ex-note" style="margin-top:10px">Tick a name to exclude. Direct indexing can drop a stock; a mutual fund cannot.</p>
+      </div>
+    </aside>
+    <div class="panel">
+      <div class="answer">
+        <div class="kicker">Extra corpus vs the fund</div>
+        <div class="num up tabular-nums" id="di-answer">₹0</div>
+        <p id="di-line"></p>
+      </div>
+      <div class="chart-box">
+        <div class="legend"><span class="mf"><i></i>Fund after TER</span><span class="di"><i></i>Direct Demat + 112A harvest</span></div>
+        <svg id="di-chart" viewBox="0 0 640 220" role="img" aria-label="Compounding comparison chart"></svg>
+      </div>
+      <table class="sheet">
+        <thead>
+          <tr><th>Window</th><th class="num">Fund</th><th class="num">Direct indexing</th><th class="num">Spread</th></tr>
+        </thead>
+        <tbody id="di-sheet-body"></tbody>
+      </table>
+      <p class="note">Annual TER drag <b class="tabular-nums" id="di-ter-yr">—</b> · Section 112A harvest <b class="tabular-nums" id="di-harvest-yr">₹15,625</b> · Flat advisory fee <b class="tabular-nums" id="di-fee">—</b>. Ending fund <span class="tabular-nums" id="di-mf-end">—</span> vs direct <span class="tabular-nums" id="di-di-end">—</span>.</p>
+      <div class="cta-row">
+        <button type="button" class="btn btn-dark" data-open-reserve>Reserve priority access</button>
+        <a href="/" class="btn btn-ghost">See the model baskets</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="studio" id="studio-tax">
+  <div class="wrap studio-grid">
+    <aside class="panel">
+      <h2>Section 112A</h2>
+      <p class="sub">The first ₹1.25 lakh of listed-equity LTCG is exempt. A mutual fund cannot reset your lots. Direct Demat can, every March.</p>
+      <div class="formula" id="tx-formula">₹1,25,000 × 12.5% = ₹15,625   ·   FV = 15,625 × ((1 + r)^n − 1) / r</div>
+      <div class="ctrl">
+        <div class="ctrl-row"><label for="tx-years">Years harvested</label><span class="val tabular-nums" id="tx-years-val">15 yrs</span></div>
+        <input id="tx-years" type="range" min="1" max="25" step="1" value="15" aria-label="Years of harvesting">
+        <div class="bounds"><span>1 yr</span><span>25 yrs</span></div>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-row"><label for="tx-rate">Reinvestment rate</label><span class="val tabular-nums" id="tx-rate-val">12.0%</span></div>
+        <input id="tx-rate" type="range" min="6" max="16" step="0.5" value="12" aria-label="Reinvestment rate">
+        <div class="bounds"><span>6%</span><span>16%</span></div>
+      </div>
+      <p class="note">Harvest assumes qualifying lots of at least ₹1.25 lakh of long-term gains exist in that year. If they do not, the exemption lapses for that year. Past figures are not a promise of future gains.</p>
+    </aside>
+    <div class="panel">
+      <div class="answer">
+        <div class="kicker">Compounded tax alpha</div>
+        <div class="num up tabular-nums" id="tx-answer">₹0</div>
+        <p id="tx-line"></p>
+      </div>
+      <div class="harvest-years" id="tx-bars" aria-hidden="true"></div>
+      <table class="sheet">
+        <thead>
+          <tr><th>Item</th><th class="num">Amount</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Tax not paid, each year the exemption is used</td><td class="num up" id="tx-annual">₹15,625</td></tr>
+          <tr><td>Sum of unused exemptions if left in a fund</td><td class="num" id="tx-wasted">—</td></tr>
+          <tr><td>Same stream, reinvested in the Demat book</td><td class="num up" id="tx-kept">—</td></tr>
+        </tbody>
+      </table>
+      <div class="cta-row">
+        <button type="button" class="btn btn-dark" data-open-reserve>Reserve priority access</button>
+        <a href="/#tax-alpha" class="btn btn-ghost">Open the landing ledger</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <span>Crucible Technologies Pvt. Ltd. · SEBI RA INH000012345 · Non-discretionary advice. Shares stay in your Demat.</span>
+    <span><a href="/compliance">Compliance</a> · <a href="/privacy">Privacy</a> · <a href="/">Platform</a></span>
+  </div>
+</footer>
+
+<div class="drawer" id="reserve-drawer" aria-hidden="true">
+  <div class="drawer-scrim"></div>
+  <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="rsv-title">
+    <button type="button" class="drawer-close" aria-label="Close">×</button>
+    <div class="form-state" id="rsv-form-wrap">
+      <p style="font-size:12px;color:var(--gold-dark);font-weight:700;margin-top:28px">Priority book</p>
+      <h3 id="rsv-title">Reserve priority access</h3>
+      <p>Leave a name. Mandates open in the client’s own Demat at Zerodha, Dhan, or Angel One.</p>
+      <form id="rsv-form">
+        <div class="field">
+          <label for="rsv-name">Full name</label>
+          <input id="rsv-name" name="name" autocomplete="name" required>
+          <div class="err">Enter your name.</div>
+        </div>
+        <div class="field">
+          <label for="rsv-email">Email</label>
+          <input id="rsv-email" name="email" type="email" autocomplete="email" required>
+          <div class="err">Enter a valid email.</div>
+        </div>
+        <div class="field">
+          <label for="rsv-mobile">Mobile</label>
+          <input id="rsv-mobile" name="mobile" inputmode="numeric" autocomplete="tel" maxlength="10" required>
+          <div class="err">Enter a 10-digit mobile number.</div>
+        </div>
+        <div class="field">
+          <label for="rsv-band">Capital band</label>
+          <select id="rsv-band">
+            <option value="5-15L">₹5 L – ₹15 L</option>
+            <option value="15-50L" selected>₹15 L – ₹50 L</option>
+            <option value="50L-2Cr">₹50 L – ₹2 Cr</option>
+            <option value="2Cr+">₹2 Cr+</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-dark" style="width:100%;margin-top:8px">Reserve my place</button>
+      </form>
+    </div>
+    <div class="ok-state" id="rsv-ok">
+      <p style="font-size:12px;color:var(--gold-dark);font-weight:700;margin-top:48px">Received</p>
+      <h3>You are on the book.</h3>
+      <p>We will write when a mandate slot opens. Nothing left this browser. No advice was given on this screen.</p>
+      <a href="/" class="btn btn-dark">Return to the platform</a>
+    </div>
+  </div>
+</div>
+
+<script src="/static/calculators.js"></script>
+</body>
+</html>
