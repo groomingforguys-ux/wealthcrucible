@@ -1,31 +1,31 @@
 /* =============================================================================
-   SAPT ALPHA — CINEMATIC PHONE SCROLL STAGE & DIRECT DEMAT CUSTODY JOURNEY
-   Inspired by elite institutional benchmarks, elevated for Quiet Luxury
+   SAPT ALPHA — CINEMATIC 3D PHONE SCROLL STAGE & DIRECT DEMAT CUSTODY JOURNEY
+   Agency-Tier Quiet Luxury Craft, Optical Alignment & Complete Mobile Responsiveness
    ============================================================================= */
 
 :root {
-  --phone-width: 340px;
-  --phone-height: 690px;
-  --phone-radius: 48px;
-  --phone-screen-radius: 40px;
-  --phone-border: #2A3630;
+  --phone-width: 300px;
+  --phone-height: min(570px, 62vh);
+  --phone-radius: 44px;
+  --phone-screen-radius: 36px;
+  --phone-border: #232E27;
   --phone-glass: #141E19;
-  --phone-bg: #0C120F;
+  --phone-bg: #0B110E;
 }
 
-/* 1. Master Container Runway (260vh of scrollable runway) */
+/* 1. Master Container Runway (280vh of scrollable runway) */
 .journey-stage {
   position: relative;
   min-height: 280vh;
   background: var(--cream);
   background-image: 
-    radial-gradient(ellipse 70% 60% at 50% 30%, rgba(184, 144, 71, 0.12), transparent 70%),
+    radial-gradient(ellipse 70% 50% at 50% 35%, rgba(184, 144, 71, 0.14), transparent 70%),
     linear-gradient(180deg, var(--cream) 0%, var(--cream2) 50%, var(--cream) 100%);
   isolation: isolate;
-  overflow: visible;
+  overflow: clip;
 }
 
-/* 2. Pinned Sticky Viewport (100vh) */
+/* 2. Pinned Sticky Viewport (100vh / 100dvh) */
 .journey-sticky-viewport {
   position: sticky;
   top: 0;
@@ -35,37 +35,42 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: space-between;
   align-items: center;
+  padding-top: 82px; /* Guaranteed clearance below sticky navbar */
+  padding-bottom: 74px; /* Guaranteed clearance above floating priority dock */
+  padding-left: 28px;
+  padding-right: 28px;
+  box-sizing: border-box;
   z-index: 5;
 }
 
-/* Ambient Backlit Glow behind Phone (Inspired by byldwealth radial aura) */
+/* Ambient Backlit Radial Aura behind Phone */
 .journey-ambient-glow {
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -45%);
-  width: 580px;
-  height: 580px;
-  background: radial-gradient(circle, rgba(184, 144, 71, 0.28) 0%, rgba(16, 138, 86, 0.12) 45%, transparent 72%);
-  filter: blur(80px);
+  width: 620px;
+  height: 620px;
+  background: radial-gradient(circle, rgba(184, 144, 71, 0.32) 0%, rgba(16, 138, 86, 0.14) 45%, transparent 72%);
+  filter: blur(85px);
   border-radius: 50%;
   pointer-events: none;
   z-index: 1;
-  transition: opacity 0.4s ease, transform 0.4s ease;
+  transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
-/* Stage Header / Kicker */
+/* 3. Stage Header & Kicker (Guaranteed Clearance Above Phone/Cards) */
 .journey-stage-header {
-  position: absolute;
-  top: 28px;
-  left: 0;
+  position: relative;
   width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
   text-align: center;
-  z-index: 10;
-  pointer-events: none;
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  z-index: 25;
+  pointer-events: auto;
+  flex-shrink: 0;
 }
 
 .journey-kicker {
@@ -79,7 +84,7 @@
   align-items: center;
   gap: 8px;
   background: rgba(184, 144, 71, 0.08);
-  border: 1px solid rgba(184, 144, 71, 0.22);
+  border: 1px solid rgba(184, 144, 71, 0.25);
   padding: 4px 14px;
   border-radius: 999px;
   backdrop-filter: blur(8px);
@@ -87,40 +92,60 @@
 
 .journey-stage-title {
   font-family: var(--font-serif);
-  font-size: clamp(24px, 3vw, 36px);
+  font-size: clamp(24px, 2.8vw, 38px);
+  line-height: 1.18;
   color: var(--green);
   font-weight: 500;
   letter-spacing: -0.02em;
-  margin-top: 8px;
+  margin: 8px auto 4px;
+  text-wrap: balance;
 }
 
-/* Layout Grid for Desktop: Left Narrative, Center Phone, Right Metric Deck */
+.journey-stage-title em {
+  font-style: italic;
+  color: var(--green);
+}
+
+.journey-stage-lead {
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 0 auto;
+  max-width: 58ch;
+  text-wrap: balance;
+}
+
+/* 4. Desktop Stage Grid (Left Narrative Cards, Center 3D Phone, Right Narrative Cards) */
 .journey-stage-grid {
   position: relative;
   width: 100%;
-  max-width: 1220px;
-  height: 100%;
+  max-width: 1240px;
+  flex: 1;
+  min-height: 0;
   margin: 0 auto;
-  padding: 0 36px;
+  padding: 0 16px;
   display: grid;
   grid-template-columns: 1fr var(--phone-width) 1fr;
   align-items: center;
-  gap: 48px;
+  gap: 36px;
   z-index: 10;
 }
 
 /* =============================================================================
-   THE PHONE MOCKUP CHASSIS (Ultra-Luxury Titanium Craft)
+   THE 3D TITANIUM PHONE MOCKUP CHASSIS
+   Starts tilted facing down, rises smoothly, upright and alive
    ============================================================================= */
 .journey-phone-container {
   grid-column: 2;
   position: relative;
   width: var(--phone-width);
-  height: var(--phone-height);
+  height: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
-  perspective: 1200px;
+  perspective: 1400px;
+  perspective-origin: 50% 50%;
   z-index: 20;
 }
 
@@ -131,41 +156,43 @@
   background: var(--phone-glass);
   border-radius: var(--phone-radius);
   box-shadow: 
-    0 0 0 2.5px rgba(184, 144, 71, 0.35),
-    0 0 0 5px #1E2823,
-    0 0 0 7.5px #141B18,
-    0 32px 80px -16px rgba(13, 22, 20, 0.45),
-    0 12px 32px -8px rgba(184, 144, 71, 0.25);
-  border: 4px solid #18221D;
+    0 0 0 2px rgba(255, 255, 255, 0.12),
+    0 0 0 4px #26332C,
+    0 0 0 6.5px #18221D,
+    0 40px 90px -15px rgba(13, 22, 20, 0.55),
+    0 16px 36px -8px rgba(184, 144, 71, 0.28);
+  border: 3.5px solid #1C2721;
   overflow: hidden;
-  will-change: transform, opacity;
+  will-change: transform;
   transform-origin: center bottom;
-  transform: translate3d(0, 48vh, 0) scale(0.92) rotateX(10deg);
+  transform-style: preserve-3d;
+  /* Initial state: facing down/away in 3D perspective */
+  transform: translate3d(0, 36vh, 0) scale(0.84) rotateX(52deg) rotateY(-6deg);
   transition: box-shadow 0.3s ease;
 }
 
-/* Titanium Outer Glare Reflection */
-.luxury-phone-frame::before {
-  content: "";
+/* Dynamic Specular Glass Glare */
+.phone-glass-glare {
   position: absolute;
   inset: 0;
   border-radius: var(--phone-radius);
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.02) 40%, transparent 60%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.03) 35%, transparent 60%);
   pointer-events: none;
-  z-index: 40;
+  z-index: 45;
+  transition: opacity 0.2s ease;
 }
 
 /* Inner Phone Screen Canvas */
 .phone-screen {
   position: absolute;
-  inset: 5px;
+  inset: 4px;
   background: var(--phone-bg);
   border-radius: var(--phone-screen-radius);
   color: #FAF8F5;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  padding: 14px 18px 20px;
+  padding: 12px 16px 16px;
   z-index: 30;
   font-family: var(--font-sans);
 }
@@ -175,11 +202,11 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  height: 24px;
-  font-size: 11.5px;
+  height: 22px;
+  font-size: 11px;
   font-weight: 600;
   color: #E2E8E4;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
   position: relative;
   z-index: 35;
 }
@@ -189,20 +216,20 @@
   left: 50%;
   top: 0;
   transform: translateX(-50%);
-  width: 92px;
-  height: 24px;
+  width: 88px;
+  height: 22px;
   background: #000;
   border-radius: 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 10px;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+  padding: 0 9px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 
 .di-sensor {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: #111;
   border: 1px solid #222;
@@ -213,46 +240,52 @@
   height: 6px;
   border-radius: 50%;
   background: #108A56;
-  box-shadow: 0 0 6px #108A56;
+  box-shadow: 0 0 8px #108A56;
+  animation: pulse-dot 2s infinite ease-in-out;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.3); opacity: 0.6; }
 }
 
 .phone-icons {
   display: flex;
   gap: 5px;
   align-items: center;
-  font-size: 10px;
+  font-size: 9.5px;
 }
 
-/* Inside Phone Content */
+/* Client Header */
 .phone-user-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 8px;
-  margin-bottom: 14px;
+  margin-top: 4px;
+  margin-bottom: 10px;
 }
 
 .phone-user-info {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
 }
 
 .phone-avatar {
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   background: linear-gradient(135deg, #B89047, #96702E);
   display: grid;
   place-items: center;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
   color: #FAF8F5;
   border: 1.5px solid rgba(255, 255, 255, 0.2);
 }
 
 .phone-welcome small {
-  font-size: 9.5px;
+  font-size: 9px;
   color: #8C9992;
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -261,7 +294,7 @@
 }
 
 .phone-welcome b {
-  font-size: 13.5px;
+  font-size: 12.5px;
   color: #FFFFFF;
   font-weight: 600;
 }
@@ -269,78 +302,81 @@
 .phone-demat-badge {
   font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   padding: 3px 8px;
   background: rgba(16, 138, 86, 0.16);
   color: #108A56;
   border: 1px solid rgba(16, 138, 86, 0.35);
   border-radius: 999px;
+  transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+.phone-demat-badge.highlight {
+  background: rgba(16, 138, 86, 0.35);
+  border-color: #108A56;
+  color: #34D399;
+  box-shadow: 0 0 12px rgba(16, 138, 86, 0.4);
 }
 
 /* Net Worth Card inside Phone */
 .phone-portfolio-card {
-  background: linear-gradient(160deg, #16241E 0%, #0E1613 100%);
+  background: linear-gradient(160deg, #15221C 0%, #0D1512 100%);
   border: 1px solid rgba(184, 144, 71, 0.25);
-  border-radius: 18px;
-  padding: 16px 14px;
-  margin-bottom: 12px;
+  border-radius: 16px;
+  padding: 12px 12px;
+  margin-bottom: 10px;
   position: relative;
   overflow: hidden;
+  transition: border-color 0.3s ease;
 }
 
-.phone-portfolio-card::after {
-  content: "";
-  position: absolute;
-  top: -20px;
-  right: -20px;
-  width: 90px;
-  height: 90px;
-  background: radial-gradient(circle, rgba(184, 144, 71, 0.2) 0%, transparent 70%);
-  pointer-events: none;
+.phone-portfolio-card.highlight {
+  border-color: rgba(184, 144, 71, 0.6);
+  box-shadow: 0 0 20px rgba(184, 144, 71, 0.15);
 }
 
 .phone-card-label {
-  font-size: 9.5px;
-  letter-spacing: 0.14em;
+  font-size: 9px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #9AA6A0;
   font-weight: 600;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
   display: flex;
   justify-content: space-between;
 }
 
 .phone-net-worth {
   font-family: var(--font-serif);
-  font-size: 28px;
+  font-size: 26px;
   line-height: 1.1;
   color: #FFFFFF;
   font-weight: 400;
   letter-spacing: -0.02em;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
   font-variant-numeric: tabular-nums;
 }
 
 .phone-gain-badge {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 11px;
+  gap: 4px;
+  font-size: 10.5px;
   font-weight: 600;
   color: #108A56;
   font-variant-numeric: tabular-nums;
 }
 
 .phone-gain-badge svg {
-  width: 12px;
-  height: 12px;
+  width: 11px;
+  height: 11px;
 }
 
 /* Glowing Chart Curve inside Phone */
 .phone-chart-wrap {
-  margin: 12px -6px 8px;
-  height: 72px;
+  margin: 8px -4px 4px;
+  height: 60px;
   position: relative;
 }
 
@@ -354,32 +390,39 @@
 .phone-assets-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: 6px;
+  margin-bottom: 8px;
 }
 
 .phone-asset-item {
   background: rgba(255, 255, 255, 0.035);
   border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 12px;
-  padding: 9px 12px;
+  border-radius: 10px;
+  padding: 7px 10px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  transition: background 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
+}
+
+.phone-asset-item.highlight {
+  background: rgba(184, 144, 71, 0.12);
+  border-color: rgba(184, 144, 71, 0.4);
+  transform: translateX(2px);
 }
 
 .phone-asset-item .name {
   display: flex;
   align-items: center;
-  gap: 7px;
-  font-size: 11.5px;
+  gap: 6px;
+  font-size: 11px;
   color: #E2E8E4;
   font-weight: 500;
 }
 
 .phone-asset-item .indicator {
-  width: 6px;
-  height: 6px;
+  width: 5.5px;
+  height: 5.5px;
   border-radius: 50%;
 }
 .phone-asset-item .indicator.core { background: #B89047; }
@@ -388,7 +431,7 @@
 
 .phone-asset-item .val {
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 11px;
   color: #FFFFFF;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -397,23 +440,29 @@
 /* 1-Tap Demat Action Banner inside Phone */
 .phone-action-card {
   margin-top: auto;
-  background: linear-gradient(135deg, rgba(184, 144, 71, 0.16) 0%, rgba(24, 34, 29, 0.8) 100%);
+  background: linear-gradient(135deg, rgba(184, 144, 71, 0.16) 0%, rgba(24, 34, 29, 0.85) 100%);
   border: 1px solid rgba(184, 144, 71, 0.35);
-  border-radius: 14px;
-  padding: 10px 12px;
+  border-radius: 12px;
+  padding: 8px 10px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.phone-action-card.highlight {
+  border-color: rgba(184, 144, 71, 0.7);
+  box-shadow: 0 0 16px rgba(184, 144, 71, 0.25);
 }
 
 .phone-action-card .info b {
   display: block;
-  font-size: 11px;
+  font-size: 10.5px;
   color: #DFC894;
   font-weight: 600;
 }
 .phone-action-card .info small {
-  font-size: 9px;
+  font-size: 8.5px;
   color: #A3B0A9;
 }
 
@@ -422,30 +471,33 @@
   color: #141E19;
   border: none;
   border-radius: 999px;
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  padding: 6px 12px;
+  padding: 5px 11px;
   cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.phone-tap-btn:active {
+  transform: scale(0.96);
 }
 
-/* Phone Home Indicator Bar */
 .phone-home-indicator {
-  width: 100px;
-  height: 4px;
+  width: 90px;
+  height: 3.5px;
   background: rgba(255, 255, 255, 0.3);
   border-radius: 2px;
-  margin: 10px auto 0;
+  margin: 8px auto 0;
 }
 
 /* =============================================================================
-   FLANKING NARRATIVE STORY CARDS (Synchronized with Scroll)
+   FLANKING NARRATIVE STORY CARDS (Desktop Viewport)
    ============================================================================= */
 .journey-story-left,
 .journey-story-right {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
 }
 
 .journey-story-left {
@@ -457,33 +509,33 @@
 }
 
 .story-card {
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--line-medium);
   border-radius: var(--radius-lg);
-  padding: 22px 24px;
+  padding: 18px 20px;
   box-shadow: var(--shadow-card);
-  opacity: 0.28;
-  transform: translateY(16px);
-  transition: opacity 0.4s var(--ease-out), transform 0.4s var(--ease-out), border-color 0.4s ease;
+  opacity: 0.32;
+  transform: translateY(12px) scale(0.98);
+  transition: opacity 0.35s ease, transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
 }
 
 .story-card.is-active {
   opacity: 1;
-  transform: translateY(0);
-  border-color: rgba(184, 144, 71, 0.4);
-  box-shadow: var(--shadow-card-hover), 0 0 24px rgba(184, 144, 71, 0.08);
+  transform: translateY(0) scale(1);
+  border-color: rgba(184, 144, 71, 0.45);
+  box-shadow: var(--shadow-card-hover), 0 0 24px rgba(184, 144, 71, 0.1);
 }
 
 .story-card-tag {
   font-family: var(--font-sans);
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--gold-dark);
-  margin-bottom: 8px;
+  margin-bottom: 6px;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -491,24 +543,24 @@
 
 .story-card-tag::before {
   content: "";
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: var(--gold);
 }
 
 .story-card h3 {
   font-family: var(--font-serif);
-  font-size: 21px;
+  font-size: 19px;
   line-height: 1.22;
   color: var(--green);
   font-weight: 500;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .story-card p {
-  font-size: 13.5px;
-  line-height: 1.6;
+  font-size: 12.5px;
+  line-height: 1.55;
   color: var(--body-text);
   margin: 0;
 }
@@ -516,13 +568,13 @@
 .story-metric-pill {
   display: inline-flex;
   align-items: baseline;
-  gap: 6px;
-  margin-top: 12px;
+  gap: 5px;
+  margin-top: 10px;
   background: var(--cream2);
   border: 1px solid var(--line-medium);
   border-radius: var(--radius-pill);
-  padding: 4px 12px;
-  font-size: 12px;
+  padding: 3px 10px;
+  font-size: 11px;
   font-weight: 600;
   color: var(--green);
 }
@@ -533,42 +585,118 @@
 }
 
 /* =============================================================================
-   FLOATING BOTTOM PRIORITY DOCK (Benchmarked from byldwealth.in)
+   MOBILE NARRATIVE DECK (Synchronized Interactive Carousel Pill for Screens <= 900px)
+   ============================================================================= */
+.journey-mobile-narrative {
+  display: none;
+  width: 100%;
+  max-width: 400px;
+  margin: 6px auto 0;
+  flex-shrink: 0;
+  z-index: 25;
+}
+
+.journey-mobile-card-pill {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(184, 144, 71, 0.38);
+  border-radius: 16px;
+  padding: 10px 14px;
+  box-shadow: 0 8px 24px -4px rgba(13, 22, 20, 0.16), 0 0 16px rgba(184, 144, 71, 0.1);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.jm-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 3px;
+}
+
+.jm-badge {
+  font-family: var(--font-sans);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-dark);
+}
+
+.jm-pips {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.jm-pip {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(24, 34, 29, 0.18);
+  transition: all 0.3s ease;
+}
+
+.jm-pip.active {
+  width: 18px;
+  border-radius: 999px;
+  background: var(--gold);
+}
+
+.jm-title {
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  line-height: 1.25;
+  color: var(--green);
+  font-weight: 600;
+  margin: 2px 0 2px;
+  text-wrap: balance;
+}
+
+.jm-desc {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--body-text);
+  margin: 0;
+}
+
+/* =============================================================================
+   FLOATING BOTTOM PRIORITY DOCK
    ============================================================================= */
 .byld-dock {
   position: fixed;
-  bottom: 22px;
+  bottom: 20px;
   left: 50%;
   transform: translateX(-50%) translateY(0);
-  z-index: 90;
+  z-index: 85;
   display: flex;
   align-items: center;
-  gap: 14px;
-  background: rgba(24, 34, 29, 0.88);
+  gap: 12px;
+  background: rgba(24, 34, 29, 0.92);
   backdrop-filter: blur(18px) saturate(1.4);
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
   border: 1px solid rgba(184, 144, 71, 0.35);
   border-radius: 999px;
-  padding: 8px 10px 8px 20px;
-  box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.35), 0 0 20px rgba(184, 144, 71, 0.18);
+  padding: 7px 10px 7px 18px;
+  box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.4), 0 0 20px rgba(184, 144, 71, 0.2);
   transition: transform 0.3s var(--ease-out), opacity 0.3s ease;
 }
 
 .byld-dock-text {
   font-family: var(--font-sans);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   color: #FAF8F5;
   letter-spacing: 0.02em;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   white-space: nowrap;
 }
 
 .byld-dock-text .dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--gold);
   box-shadow: 0 0 8px var(--gold);
@@ -580,10 +708,10 @@
   border: none;
   border-radius: 999px;
   font-family: var(--font-sans);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  padding: 8px 18px;
+  padding: 7px 16px;
   cursor: pointer;
   transition: transform var(--dur-press) var(--ease-out), box-shadow 0.2s ease;
   white-space: nowrap;
@@ -594,48 +722,257 @@
 }
 
 /* =============================================================================
-   RESPONSIVE DESIGN (Tablets & Mobile)
+   PERFORMANCE SECTION (#performance) MOBILE MODEL SWITCHER
+   Eliminates right-side cutoff distortion on mobile screens
    ============================================================================= */
-@media (max-width: 1024px) {
-  .journey-stage-grid {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto auto;
-    gap: 24px;
-    padding: 0 24px;
-  }
-  .journey-phone-container {
-    grid-column: 1;
-    transform: scale(0.85);
-  }
-  .journey-story-left,
-  .journey-story-right {
-    grid-column: 1;
-  }
+#performance {
+  scroll-margin-top: 80px;
 }
 
-@media (max-width: 640px) {
+.perf-mobile-switcher {
+  display: none;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 auto 18px;
+  padding: 0 12px;
+  max-width: 420px;
+}
+
+.perf-ms-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--line-medium);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.perf-ms-btn .pms-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.perf-ms-btn .pms-dot.shield { background: #108A56; }
+.perf-ms-btn .pms-dot.core { background: #B89047; }
+.perf-ms-btn .pms-dot.edge { background: #8C6E38; }
+
+.perf-ms-btn.active {
+  background: var(--green);
+  color: var(--inverse);
+  border-color: var(--green);
+  box-shadow: var(--shadow-sm);
+}
+
+/* =============================================================================
+   RESPONSIVE DESIGN (Tablets & Mobile Viewports)
+   ============================================================================= */
+@media (max-width: 900px) {
+  .journey-stage-grid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0;
+    gap: 0;
+  }
+
+  /* Hide flanking cards on mobile — replaced by mobile narrative pill */
+  .journey-story-left,
+  .journey-story-right {
+    display: none !important;
+  }
+
+  .journey-phone-container {
+    width: 100%;
+    height: auto;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .journey-sticky-viewport {
+    padding-top: 88px !important;
+    padding-bottom: 78px !important;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+
   :root {
-    --phone-width: 290px;
-    --phone-height: 590px;
-    --phone-radius: 40px;
-    --phone-screen-radius: 32px;
+    --phone-width: min(270px, 74vw);
+    --phone-height: min(440px, 52vh);
+    --phone-radius: 34px;
+    --phone-screen-radius: 27px;
   }
-  .journey-stage {
-    min-height: 220vh;
+
+  .luxury-phone-frame {
+    box-shadow: 
+      0 0 0 1.5px rgba(255, 255, 255, 0.12),
+      0 0 0 3px #26332C,
+      0 0 0 5px #18221D,
+      0 20px 50px -10px rgba(13, 22, 20, 0.55),
+      0 8px 20px -5px rgba(184, 144, 71, 0.25);
   }
+
+  .phone-screen {
+    padding: 7px 11px 10px;
+  }
+
+  .phone-user-header {
+    margin-top: 2px;
+    margin-bottom: 6px;
+  }
+
+  .phone-portfolio-card {
+    padding: 7px 9px;
+    margin-bottom: 6px;
+  }
+
   .phone-net-worth {
-    font-size: 23px;
+    font-size: 19.5px;
+    margin-bottom: 2px;
   }
+
+  .phone-chart-wrap {
+    height: 38px;
+    margin: 2px -2px 2px;
+  }
+
+  .phone-assets-list {
+    gap: 4px;
+    margin-bottom: 6px;
+  }
+
+  .phone-asset-item {
+    padding: 4px 7px;
+    font-size: 9.5px;
+  }
+  .phone-asset-item .name { font-size: 9.5px; }
+  .phone-asset-item .val { font-size: 9.5px; }
+
+  .phone-action-card {
+    padding: 5px 8px;
+  }
+  .phone-action-card .info b { font-size: 9px; }
+  .phone-action-card .info small { font-size: 7.5px; }
+
+  .journey-mobile-narrative {
+    display: block !important;
+    margin: 4px auto 0;
+  }
+
+  .journey-mobile-card-pill {
+    padding: 8px 12px;
+    border-radius: 14px;
+  }
+
+  .jm-title {
+    font-size: 13px;
+    margin: 2px 0 1px;
+  }
+
+  .jm-desc {
+    font-size: 10.5px;
+    line-height: 1.35;
+  }
+
+  .journey-stage-title {
+    font-size: 21px;
+    margin: 2px auto 2px;
+  }
+
+  .journey-stage-lead {
+    font-size: 11.5px;
+    max-width: 44ch;
+  }
+
+  .journey-kicker {
+    font-size: 9.5px;
+    padding: 3px 10px;
+  }
+
+  .journey-ambient-glow {
+    width: 380px;
+    height: 380px;
+    filter: blur(55px);
+  }
+
+  /* Performance Section on Mobile: 100% card width, zero side clipping */
+  .perf-mobile-switcher {
+    display: flex;
+  }
+
+  #perf-grid {
+    display: grid !important;
+    grid-auto-flow: column !important;
+    grid-auto-columns: 100% !important;
+    grid-template-columns: none !important;
+    overflow-x: auto !important;
+    scroll-snap-type: x mandatory !important;
+    gap: 16px !important;
+    margin: 0 !important;
+    padding: 4px 0 16px !important;
+    scrollbar-width: none !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  #perf-grid::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  #perf-grid .pcard {
+    scroll-snap-align: center !important;
+    scroll-snap-stop: always !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
   .byld-dock {
-    padding: 6px 8px 6px 14px;
-    bottom: 14px;
+    padding: 5px 8px 5px 14px;
+    bottom: 12px;
     gap: 8px;
+    max-width: calc(100% - 32px);
   }
-  .byld-dock-text {
-    font-size: 11px;
+  .byld-dock-text { font-size: 10.5px; }
+  .byld-dock-btn { padding: 6px 12px; font-size: 10.5px; }
+}
+
+@media (max-width: 480px) {
+  :root {
+    --phone-width: min(270px, 78vw);
+    --phone-height: min(440px, 54vh);
+    --phone-radius: 34px;
+    --phone-screen-radius: 27px;
   }
-  .byld-dock-btn {
-    padding: 6px 14px;
-    font-size: 11px;
+
+  .journey-sticky-viewport {
+    padding: 16px 14px 12px;
+  }
+
+  .journey-stage-title {
+    font-size: 20px;
+  }
+
+  .phone-net-worth {
+    font-size: 19px;
+  }
+
+  .jm-title {
+    font-size: 13.5px;
+  }
+
+  .jm-desc {
+    font-size: 10.5px;
   }
 }

@@ -72,7 +72,7 @@
 
   /* section spacing — one viewport frame */
   .section{padding:var(--frame-pad) 0}
-  section[id], #about, #research, #tax-alpha, #why, #agents{scroll-margin-top:72px}
+  section[id], #about, #research, #tax-alpha, #why, #agents, #performance{scroll-margin-top:76px}
 
   /* eye-brow — used sparingly */
   .eyebrow{font-family:var(--font-sans);font-size:10.5px;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin-bottom:16px;font-weight:600}
@@ -3275,10 +3275,11 @@
     <header class="journey-stage-header">
       <div class="journey-kicker"><span>🔒 Sovereign Custody</span> · <span>Direct Demat</span> · <span>Zero AMC Drag</span></div>
       <h2 class="journey-stage-title">The process is ours. <em>The shares are yours.</em></h2>
+      <p class="journey-stage-lead">Direct Demat custody under your personal PAN with institutional rebalancing discipline.</p>
     </header>
 
     <div class="journey-stage-grid">
-      <!-- Left Flanking Story Cards -->
+      <!-- Left Flanking Story Cards (Desktop) -->
       <div class="journey-story-left">
         <div class="story-card is-active" id="sc-1">
           <div class="story-card-tag">01 — The leak (Sovereign Custody)</div>
@@ -3298,10 +3299,13 @@
       <!-- Center Titanium Phone Mockup -->
       <div class="journey-phone-container">
         <div class="luxury-phone-frame" id="luxury-phone">
+          <!-- Multi-angle specular glass gleam -->
+          <div class="phone-glass-glare" id="phone-glare"></div>
+
           <div class="phone-screen">
             <!-- Status Bar -->
             <div class="phone-status-bar">
-              <span>9:41</span>
+              <span id="phone-clock">9:41</span>
               <div class="phone-dynamic-island">
                 <div class="di-sensor"></div>
                 <div class="di-pulse"></div>
@@ -3321,16 +3325,16 @@
                   <b>Rohit Gupta</b>
                 </div>
               </div>
-              <span class="phone-demat-badge">Demat Connected</span>
+              <span class="phone-demat-badge" id="phone-badge-demat">● Demat Connected</span>
             </div>
 
             <!-- Portfolio Net Worth Card -->
-            <div class="phone-portfolio-card">
+            <div class="phone-portfolio-card" id="phone-card-nw">
               <div class="phone-card-label">
                 <span>Total Portfolio Value</span>
                 <span style="color:#B89047; font-weight:600;">Sapt Alpha</span>
               </div>
-              <div class="phone-net-worth">₹2,64,50,000</div>
+              <div class="phone-net-worth" id="phone-nw-val">₹2,64,50,000</div>
               <div class="phone-gain-badge">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 15l-6-6-6 6"/></svg>
                 +₹47,10,000 (+18.4% XIRR)
@@ -3341,7 +3345,7 @@
                 <svg viewBox="0 0 280 72" fill="none" preserveAspectRatio="none">
                   <defs>
                     <linearGradient id="curveGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#108A56" stop-opacity="0.35"/>
+                      <stop offset="0%" stop-color="#108A56" stop-opacity="0.38"/>
                       <stop offset="100%" stop-color="#108A56" stop-opacity="0.0"/>
                     </linearGradient>
                   </defs>
@@ -3353,25 +3357,25 @@
 
             <!-- Direct Demat Sleeve Breakdown -->
             <div class="phone-assets-list">
-              <div class="phone-asset-item">
+              <div class="phone-asset-item" id="phone-asset-core">
                 <span class="name"><span class="indicator core"></span> Sapt CORE Compounders</span>
                 <span class="val">₹1,85,15,000</span>
               </div>
-              <div class="phone-asset-item">
+              <div class="phone-asset-item" id="phone-asset-shield">
                 <span class="name"><span class="indicator shield"></span> Sapt SHIELD Defensive</span>
                 <span class="val">₹52,90,000</span>
               </div>
-              <div class="phone-asset-item">
+              <div class="phone-asset-item" id="phone-asset-tax">
                 <span class="name"><span class="indicator tax"></span> Cash &amp; §112A Harvested</span>
                 <span class="val">₹26,45,000</span>
               </div>
             </div>
 
             <!-- 1-Tap Demat Action Banner -->
-            <div class="phone-action-card">
+            <div class="phone-action-card" id="phone-action-rebalance">
               <div class="info">
                 <b>1-Tap Demat Rebalance Ready</b>
-                <small>§112A Tax Harvest: +₹15,625 Tax Free</small>
+                <small id="phone-action-sub">§112A Tax Harvest: +₹15,625 Tax Free</small>
               </div>
               <button class="phone-tap-btn" onclick="openPortfolioArchitect()">Approve →</button>
             </div>
@@ -3381,7 +3385,7 @@
         </div>
       </div>
 
-      <!-- Right Flanking Story Cards -->
+      <!-- Right Flanking Story Cards (Desktop) -->
       <div class="journey-story-right">
         <div class="story-card" id="sc-3">
           <div class="story-card-tag">03 — Section 112A harvest (Tax Alpha)</div>
@@ -3398,6 +3402,24 @@
         </div>
       </div>
     </div>
+
+    <!-- Mobile Interactive Synchronized Story Deck (Screens <= 900px) -->
+    <div class="journey-mobile-narrative" id="journey-mobile-narrative">
+      <div class="journey-mobile-card-pill">
+        <div class="jm-card-top">
+          <span class="jm-badge" id="jm-badge">01 · Sovereign Custody (Zero Pool)</span>
+          <div class="jm-pips" id="jm-pips">
+            <span class="jm-pip active" data-step="0"></span>
+            <span class="jm-pip" data-step="1"></span>
+            <span class="jm-pip" data-step="2"></span>
+            <span class="jm-pip" data-step="3"></span>
+          </div>
+        </div>
+        <h4 class="jm-title" id="jm-title">Your Demat. Your Shares. Zero Third-Party Pool.</h4>
+        <p class="jm-desc" id="jm-desc">Every single share is credited directly to your personal Zerodha, Dhan, or Angel One demat under your own PAN. We have zero custody risk because we never touch your funds.</p>
+      </div>
+    </div>
+
   </div>
 </section>
 
@@ -3409,6 +3431,20 @@
       <p class="lead reveal reveal-delay-1">SHIELD against Liquid/G-Sec and a popular Direct-Growth fund average. CORE against Nifty 50 TRI and the same fund average. Switch 1Y, 3Y, or 5Y — open 1Y for 3, 6, and 9 months.</p>
       <span class="link reveal reveal-delay-2" onclick="openPortfolioModal()">View performance methodology →</span>
     </header>
+
+    <!-- Mobile Model Switcher Pill Bar -->
+    <div class="perf-mobile-switcher" id="perf-mobile-switcher" role="tablist" aria-label="Select Model Portfolio">
+      <button type="button" class="perf-ms-btn active" data-target="SHIELD" onclick="selectMobilePerfModel('SHIELD')">
+        <span class="pms-dot shield"></span> Sapt SHIELD
+      </button>
+      <button type="button" class="perf-ms-btn" data-target="CORE" onclick="selectMobilePerfModel('CORE')">
+        <span class="pms-dot core"></span> Sapt CORE
+      </button>
+      <button type="button" class="perf-ms-btn" data-target="EDGE" onclick="selectMobilePerfModel('EDGE')">
+        <span class="pms-dot edge"></span> Sapt EDGE
+      </button>
+    </div>
+
     <div class="perf-grid" id="perf-grid"></div>
     <p class="engine-note perf-foot" id="engine-note"><b>Engine backtest</b> loading parquet prices…</p>
   </div>
@@ -5639,6 +5675,18 @@ function closeLogin() {
     '</article>';
   }
 
+  window.selectMobilePerfModel = function(key) {
+    const grid = document.getElementById('perf-grid');
+    const card = document.querySelector('#perf-grid .pcard[data-basket="' + key + '"]');
+    if (grid && card) {
+      const cardLeft = card.offsetLeft - grid.offsetLeft;
+      grid.scrollTo({ left: cardLeft, behavior: 'smooth' });
+    }
+    document.querySelectorAll('.perf-ms-btn').forEach(function(btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-target') === key);
+    });
+  };
+
   function buildPerfCards() {
     const grid = document.getElementById('perf-grid');
     if (grid) {
@@ -5654,6 +5702,19 @@ function closeLogin() {
           openBasketDrawer(card.getAttribute('data-basket'));
         });
       });
+
+      // Synchronize mobile switcher buttons when user swipes horizontally
+      grid.addEventListener('scroll', function () {
+        const scrollLeft = grid.scrollLeft;
+        const width = grid.offsetWidth || window.innerWidth;
+        const activeIdx = Math.round(scrollLeft / width);
+        if (PERF_KEYS[activeIdx]) {
+          const key = PERF_KEYS[activeIdx];
+          document.querySelectorAll('.perf-ms-btn').forEach(function(btn) {
+            btn.classList.toggle('active', btn.getAttribute('data-target') === key);
+          });
+        }
+      }, { passive: true });
     }
     buildDrawerPerfCards();
   }
