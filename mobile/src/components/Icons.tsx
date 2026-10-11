@@ -129,3 +129,78 @@ export const IconDoc: React.FC<IconProps> = ({ size = 16, color = 'currentColor'
     <Path d="M14.5 3.5V8H19M9 12.5h6M9 16h4" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
   </Svg>
 );
+
+// ============================================================================
+// Sparkline — Mini portfolio performance line, Lombard Odier style
+// ============================================================================
+
+export const IconSparkline: React.FC<IconProps> = ({ size = 16, color = 'currentColor', strokeWidth = 1.5 }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M2 18 L6 15 L10 16 L14 10 L18 12 L22 6"
+      stroke={color}
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      fill="none"
+    />
+    <Path
+      d="M2 18 L6 15 L10 16 L14 10 L18 12 L22 6 L22 22 L2 22 Z"
+      fill={color}
+      opacity="0.08"
+    />
+  </Svg>
+);
+
+// ============================================================================
+// Benchmark — Nifty 50 TRI comparison line, institutional style
+// ============================================================================
+
+export const IconBenchmark: React.FC<IconProps> = ({ size = 16, color = 'currentColor', strokeWidth = 1.5 }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M2 16 L7 14 L12 15 L17 9 L22 7"
+      stroke={color}
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeDasharray="2 2"
+      fill="none"
+    />
+  </Svg>
+);
+
+// ============================================================================
+// Drift — Rebalance drift indicator, bidirectional arrow
+// ============================================================================
+
+export const IconDrift: React.FC<IconProps> = ({ size = 14, color = 'currentColor', strokeWidth = 1.4 }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Path d="M4 12h16M16 8l4 4-4 4M8 16l-4-4 4-4" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+  </Svg>
+);
+
+// ============================================================================
+// Demat — Sovereign custody indicator, individual Demat lock
+// ============================================================================
+
+export const IconDemat: React.FC<IconProps> = ({ size = 16, color = 'currentColor', strokeWidth = 1.5 }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Rect x={5} y={7} width={14} height={14} rx={2} stroke={color} strokeWidth={strokeWidth} />
+    <Path d="M5 11h14" stroke={color} strokeWidth={strokeWidth} />
+    <Path d="M9 15h6" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
+    <Circle cx={12} cy={15} r={1.5} stroke={color} strokeWidth={strokeWidth} fill={color} />
+  </Svg>
+);
+
+// ============================================================================
+// LockSovereign — Custody lock, Bessemer Trust style
+// ============================================================================
+
+export const IconLockSovereign: React.FC<IconProps> = ({ size = 16, color = 'currentColor', strokeWidth = 1.5 }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Rect x={5} y={11} width={14} height={10} rx={2} stroke={color} strokeWidth={strokeWidth} />
+    <Path d="M8 11V8.5a4 4 0 018 0V11" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
+    <Circle cx={12} cy={16} r={1.2} fill={color} />
+  </Svg>
+);

@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Alert, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { IconCheck, IconClose } from '../components/Icons';
+import { AccentGold, PrimaryAction, SecondaryGhost } from '../components/Buttons';
+import { SegmentedPill } from '../components/Buttons';
+import { IconCheck, IconClose, IconTriangle } from '../components/Icons';
 import { PressScale } from '../components/PressScale';
 import { MOCK_REBALANCE_PROPOSAL } from '../data/mockData';
 import { COLORS, FONTS, PILL_BTN, RADIUS, SPACING, TYPE } from '../theme';
@@ -11,11 +13,16 @@ interface RebalanceModalProps {
   onExecuted: () => void;
 }
 
-export const RebalanceModal: React.FC<RebalanceModalProps> = ({ visible, onClose, onExecuted }) => {
+export const RebalanceModal: React.FC<RebalanceModalProps> = ({
+  visible,
+  onClose,
+  onExecuted,
+}) => {
   const [isExecuting, setIsExecuting] = useState(false);
+  const [detailTab, setDetailTab] = useState(0); // 0 = trades, 1 = tax
 
   const formatINR = (val: number) => {
-    return '₹' + Math.round(val).toLocaleString('en-IN');
+    return '\u20B9' + Math.round(val).toLocaleString('en-IN');
   };
 
   const handleConfirmRebalance = () => {
@@ -24,16 +31,22 @@ export const RebalanceModal: React.FC<RebalanceModalProps> = ({ visible, onClose
       setIsExecuting(false);
       Alert.alert(
         'Rebalance Mandate Executed',
-        `4 orders placed successfully via Zerodha Kite Connect.\n\nSHA-256 Audit Hash: ${MOCK_REBALANCE_PROPOSAL.sha256Hash.substring(0, 16)}...`,
+        `${MOCK_REBALANCE_PROPOSAL.trades.length} orders placed via Zerodha Kite Connect.\n\nSHA-256 Audit: ${MOCK_REBALANCE_PROPOSAL.sha256Hash.substring(0, 16)}...`,
         [{ text: 'Done', onPress: onExecuted }]
       );
     }, 1200);
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      animationType="slide"
+      transparent
+      onRequestClose={onClose}
+    >
       <View style={styles.modalOverlay}>
         <View style={styles.modalContent}>
+          {/* Header */}
           <View style={styles.modalHeader}>
             <View style={{ flex: 1, paddingRight: 12 }}>
               <View style={styles.tagRow}>
@@ -43,87 +56,249 @@ export const RebalanceModal: React.FC<RebalanceModalProps> = ({ visible, onClose
                   <Text style={styles.verifiedText}>Friction test passed</Text>
                 </View>
               </View>
-              <Text style={styles.modalTitle}>{MOCK_REBALANCE_PROPOSAL.basket} rebalance</Text>
+              <Text style={styles.modalTitle}>
+                {MOCK_REBALANCE_PROPOSAL.basket} rebalance
+              </Text>
             </View>
             <PressScale onPress={onClose} style={styles.closeBtn}>
               <IconClose size={13} color={COLORS.muted} />
             </PressScale>
           </View>
 
-          <ScrollView style={styles.bodyScroll} showsVerticalScrollIndicator={false}>
+          <ScrollView
+            style={styles.bodyScroll}
+            showsVerticalScrollIndicator={false}
+          >
+            {/* ====================================================================
+                FRICTION GATE — Worth-It Gate (Dezerv/INDmoney inspired)
+                ==================================================================== */}
             <View style={styles.frictionGateCard}>
-              <Text style={styles.gateTitle}>Financial viability proof</Text>
+              <View style={styles.gateHeadRow}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <IconCheck size={12} color={COLORS.emerald} />
+                  <Text style={styles.gateTitle}>Worth-It gate</Text>
+                </View>
+                <View style={styles.gateNetPill}>
+                  <Text style={styles.gateNetPillText}>
+                    Net +{formatINR(MOCK_REBALANCE_PROPOSAL.netClientGain)}
+                  </Text>
+                </View>
+              </View>
               <Text style={styles.gateDesc}>
-                This rebalance was triggered because projected multi-factor alpha exceeds round-trip NSE friction.
+                Projected alpha exceeds round-trip NSE friction, STT, and capital
+                gains tax. This rebalance adds value.
               </Text>
 
               <View style={styles.gateMetricsGrid}>
                 <View style={styles.gateCol}>
-                  <Text style={styles.gateLabel}>Projected alpha</Text>
-                  <Text style={styles.gateAlpha}>+{formatINR(MOCK_REBALANCE_PROPOSAL.projectedAlpha)}</Text>
+                  <Text style={styles.gateLabel}>Alpha</Text>
+                  <Text style={styles.gateAlpha}>
+                    +{formatINR(MOCK_REBALANCE_PROPOSAL.projectedAlpha)}
+                  </Text>
                 </View>
                 <View style={styles.gateCol}>
-                  <Text style={styles.gateLabel}>STT, DP & impact</Text>
-                  <Text style={styles.gateFriction}>–{formatINR(MOCK_REBALANCE_PROPOSAL.totalFriction)}</Text>
+                  <Text style={styles.gateLabel}>Friction</Text>
+                  <Text style={styles.gateFriction}>
+                    -{formatINR(MOCK_REBALANCE_PROPOSAL.totalFriction)}
+                  </Text>
                 </View>
                 <View style={styles.gateCol}>
-                  <Text style={styles.gateLabel}>Net added value</Text>
-                  <Text style={styles.gateNet}>+{formatINR(MOCK_REBALANCE_PROPOSAL.netClientGain)}</Text>
+                  <Text style={styles.gateLabel}>Net</Text>
+                  <Text style={styles.gateNet}>
+                    +{formatINR(MOCK_REBALANCE_PROPOSAL.netClientGain)}
+                  </Text>
                 </View>
               </View>
             </View>
 
-            <Text style={styles.ordersHeading}>Execution tickets (4 scrips)</Text>
+            {/* ====================================================================
+                DETAIL TABS — Trades / Tax Impact
+                ==================================================================== */}
+            <SegmentedPill
+              options={['Execution Tickets', 'Tax Impact']}
+              selectedIndex={detailTab}
+              onSelect={setDetailTab}
+              style={styles.detailTabs}
+            />
 
-            <View style={styles.ordersList}>
-              {MOCK_REBALANCE_PROPOSAL.trades.map((t, idx) => {
-                const isBuy = t.side === 'BUY';
-                return (
-                  <View key={idx} style={styles.tradeCard}>
-                    <View style={styles.tradeLeft}>
-                      <View style={styles.tradeSideBadgeRow}>
-                        <View style={[styles.sideBadge, isBuy ? styles.buyBadge : styles.sellBadge]}>
-                          <Text style={[styles.sideBadgeText, isBuy ? styles.buyText : styles.sellText]}>{t.side}</Text>
+            {detailTab === 0 ? (
+              /* Execution Tickets */
+              <View style={styles.tradesView}>
+                <Text style={styles.ordersHeading}>
+                  {MOCK_REBALANCE_PROPOSAL.trades.length} scrips ·{' '}
+                  {MOCK_REBALANCE_PROPOSAL.trades.filter(
+                    (t) => t.side === 'BUY'
+                  ).length} buys,{' '}
+                  {MOCK_REBALANCE_PROPOSAL.trades.filter(
+                    (t) => t.side === 'SELL'
+                  ).length} sells
+                </Text>
+
+                <View style={styles.ordersList}>
+                  {MOCK_REBALANCE_PROPOSAL.trades.map((t, idx) => {
+                    const isBuy = t.side === 'BUY';
+                    return (
+                      <View key={idx} style={styles.tradeCard}>
+                        <View style={styles.tradeLeft}>
+                          <View style={styles.tradeSideBadgeRow}>
+                            <View
+                              style={[
+                                styles.sideBadge,
+                                isBuy ? styles.buyBadge : styles.sellBadge,
+                              ]}
+                            >
+                              <Text
+                                style={[
+                                  styles.sideBadgeText,
+                                  isBuy ? styles.buyText : styles.sellText,
+                                ]}
+                              >
+                                {t.side}
+                              </Text>
+                            </View>
+                            <Text style={styles.tradeTicker}>{t.ticker}</Text>
+                          </View>
+                          <Text style={styles.tradeReason}>{t.reason}</Text>
                         </View>
-                        <Text style={styles.tradeTicker}>{t.ticker}</Text>
-                      </View>
-                      <Text style={styles.tradeReason}>{t.reason}</Text>
-                    </View>
 
-                    <View style={styles.tradeRight}>
-                      <Text style={styles.tradeValue}>{formatINR(t.value)}</Text>
-                      <Text style={styles.tradeQty}>
-                        {t.shares} shares @ {formatINR(t.price)}
+                        <View style={styles.tradeRight}>
+                          <Text
+                            style={[
+                              styles.tradeValue,
+                              { fontVariant: ['tabular-nums'] },
+                            ]}
+                          >
+                            {formatINR(t.value)}
+                          </Text>
+                          <Text
+                            style={[
+                              styles.tradeQty,
+                              { fontVariant: ['tabular-nums'] },
+                            ]}
+                          >
+                            {t.shares} @ {formatINR(t.price)}
+                          </Text>
+                        </View>
+                      </View>
+                    );
+                  })}
+                </View>
+              </View>
+            ) : (
+              /* Tax Impact — Post-July 2024 rules */
+              <View style={styles.taxView}>
+                <View style={styles.taxSummaryCard}>
+                  <View style={styles.taxSummaryHead}>
+                    <IconTriangle size={14} color={COLORS.goldDark} />
+                    <Text style={styles.taxSummaryTitle}>
+                      Section 112A · Post-July 2024
+                    </Text>
+                  </View>
+                  <Text style={styles.taxSummaryDesc}>
+                    LTCG above ₹1,25,000 taxed at 12.5%. STCG at 20% flat.
+                    Our engine minimises tax via lot-level optimization.
+                  </Text>
+                  <View style={styles.taxGrid}>
+                    <View style={styles.taxGridItem}>
+                      <Text style={styles.taxGridLabel}>LTCG exempt</Text>
+                      <Text style={styles.taxGridValue}>₹ 1,25,000</Text>
+                    </View>
+                    <View style={styles.taxGridItem}>
+                      <Text style={styles.taxGridLabel}>LTCG rate</Text>
+                      <Text style={styles.taxGridValue}>12.5%</Text>
+                    </View>
+                    <View style={styles.taxGridItem}>
+                      <Text style={styles.taxGridLabel}>STCG rate</Text>
+                      <Text style={styles.taxGridValue}>20%</Text>
+                    </View>
+                    <View style={styles.taxGridItem}>
+                      <Text style={styles.taxGridLabel}>Est. tax impact</Text>
+                      <Text style={[styles.taxGridValue, { color: COLORS.goldDark }]}>
+                        ~{formatINR(MOCK_REBALANCE_PROPOSAL.taxImpact ?? 0)}
                       </Text>
                     </View>
                   </View>
-                );
-              })}
-            </View>
+                </View>
 
+                <View style={styles.lotBreakdownCard}>
+                  <Text style={styles.lotBreakdownTitle}>
+                    Lot-level tax analysis
+                  </Text>
+                  {MOCK_REBALANCE_PROPOSAL.trades
+                    .filter((t) => t.side === 'SELL')
+                    .map((t, idx) => (
+                      <View
+                        key={idx}
+                        style={[
+                          styles.lotRow,
+                          idx !== 0 && styles.lotRowBorder,
+                        ]}
+                      >
+                        <View style={styles.lotLeft}>
+                          <Text style={styles.lotTicker}>{t.ticker}</Text>
+                          <Text style={styles.lotDetail}>
+                            {t.shares} shares sold ·{' '}
+                            {t.holdingPeriodDays ?? '—'} days
+                          </Text>
+                        </View>
+                        <View style={styles.lotRight}>
+                          <Text
+                            style={[
+                              styles.lotGain,
+                              { fontVariant: ['tabular-nums'] },
+                            ]}
+                          >
+                            Gain: {formatINR(t.taxGainINR ?? 0)}
+                          </Text>
+                          <Text style={styles.lotTax}>
+                            Tax: {formatINR(t.taxImpact ?? 0)}
+                          </Text>
+                        </View>
+                      </View>
+                    ))}
+                </View>
+              </View>
+            )}
+
+            {/* Cash status */}
             <View style={styles.cashStatusCard}>
               <View style={styles.cashRow}>
                 <Text style={styles.cashLabel}>Net cash required</Text>
-                <Text style={styles.cashVal}>{formatINR(MOCK_REBALANCE_PROPOSAL.cashRequired)}</Text>
+                <Text
+                  style={[
+                    styles.cashVal,
+                    { fontVariant: ['tabular-nums'] },
+                  ]}
+                >
+                  {formatINR(MOCK_REBALANCE_PROPOSAL.cashRequired)}
+                </Text>
               </View>
               <View style={styles.cashRow}>
                 <Text style={styles.cashLabel}>Available in Zerodha Kite</Text>
-                <Text style={styles.greenCashVal}>{formatINR(MOCK_REBALANCE_PROPOSAL.cashAvailableInKite)} · sufficient</Text>
+                <Text
+                  style={[
+                    styles.greenCashVal,
+                    { fontVariant: ['tabular-nums'] },
+                  ]}
+                >
+                  {formatINR(MOCK_REBALANCE_PROPOSAL.cashAvailableInKite)}{' '}
+                  <Text style={styles.sufficientText}>· sufficient</Text>
+                </Text>
               </View>
             </View>
           </ScrollView>
 
+          {/* Footer CTA */}
           <View style={styles.modalFooter}>
-            <PressScale
-              style={[styles.executeBtn, isExecuting && styles.executingBtn]}
+            <AccentGold
+              label="Confirm & execute in Demat"
               onPress={handleConfirmRebalance}
-              disabled={isExecuting}
-            >
-              <Text style={styles.executeBtnText}>
-                {isExecuting ? 'Submitting to Kite Connect…' : 'Confirm & execute in Demat'}
-              </Text>
-            </PressScale>
-            <Text style={styles.footerLegal}>SEBI RA non-discretionary authorisation · 1-tap execution</Text>
+              loading={isExecuting}
+            />
+            <Text style={styles.footerLegal}>
+              SEBI RA non-discretionary authorisation · Direct Demat via{' '}
+              {MOCK_REBALANCE_PROPOSAL.broker}
+            </Text>
           </View>
         </View>
       </View>
@@ -141,7 +316,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.cream,
     borderTopLeftRadius: RADIUS.xl,
     borderTopRightRadius: RADIUS.xl,
-    maxHeight: '90%',
+    maxHeight: '92%',
     paddingBottom: 24,
   },
   modalHeader: {
@@ -194,6 +369,8 @@ const styles = StyleSheet.create({
   bodyScroll: {
     padding: SPACING.md,
   },
+
+  /* Worth-It Gate */
   frictionGateCard: {
     backgroundColor: COLORS.emeraldSoft,
     borderWidth: 1,
@@ -202,16 +379,34 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
     marginBottom: 16,
   },
+  gateHeadRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 4,
+    gap: 8,
+  },
   gateTitle: {
     fontFamily: FONTS.serif,
     fontSize: 15,
     color: COLORS.emerald,
-    marginBottom: 4,
+  },
+  gateNetPill: {
+    backgroundColor: COLORS.emerald,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: RADIUS.pill,
+  },
+  gateNetPillText: {
+    fontFamily: FONTS.sansSemibold,
+    fontSize: 10.5,
+    color: COLORS.inverse,
   },
   gateDesc: {
     ...TYPE.body,
     fontSize: 12,
     marginBottom: 12,
+    color: COLORS.body,
   },
   gateMetricsGrid: {
     flexDirection: 'row',
@@ -249,10 +444,27 @@ const styles = StyleSheet.create({
     color: COLORS.goldDark,
     fontVariant: ['tabular-nums'],
   },
+
+  /* Detail Tabs */
+  detailTabs: {
+    marginBottom: 12,
+    alignSelf: 'stretch',
+  },
+  tradesView: {
+    gap: 8,
+    marginBottom: 14,
+  },
+  taxView: {
+    gap: 12,
+    marginBottom: 14,
+  },
   ordersHeading: {
     ...TYPE.section,
     marginBottom: 8,
+    fontSize: 14,
   },
+
+  /* Trade Cards */
   ordersList: {
     gap: 8,
     marginBottom: 14,
@@ -317,14 +529,116 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: COLORS.green,
     marginBottom: 1,
-    fontVariant: ['tabular-nums'],
   },
   tradeQty: {
     fontFamily: FONTS.sans,
     fontSize: 10.5,
     color: COLORS.dim,
+  },
+
+  /* Tax Impact View */
+  taxSummaryCard: {
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.line,
+    borderRadius: RADIUS.lg,
+    padding: SPACING.md,
+    gap: 8,
+  },
+  taxSummaryHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  taxSummaryTitle: {
+    fontFamily: FONTS.serif,
+    fontSize: 15,
+    color: COLORS.green,
+  },
+  taxSummaryDesc: {
+    ...TYPE.caption,
+    color: COLORS.body,
+    lineHeight: 18,
+  },
+  taxGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginTop: 4,
+  },
+  taxGridItem: {
+    flexBasis: '45%',
+    flex: 1,
+    backgroundColor: COLORS.surfaceSoft,
+    borderRadius: RADIUS.sm,
+    padding: 10,
+    gap: 2,
+  },
+  taxGridLabel: {
+    fontFamily: FONTS.sansSemibold,
+    fontSize: 9,
+    color: COLORS.dim,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  taxGridValue: {
+    fontFamily: FONTS.serifRegular,
+    fontSize: 14,
+    color: COLORS.green,
     fontVariant: ['tabular-nums'],
   },
+  lotBreakdownCard: {
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.line,
+    borderRadius: RADIUS.lg,
+    padding: SPACING.md,
+  },
+  lotBreakdownTitle: {
+    fontFamily: FONTS.serif,
+    fontSize: 15,
+    color: COLORS.green,
+    marginBottom: 10,
+  },
+  lotRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 10,
+  },
+  lotRowBorder: {
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.line,
+  },
+  lotLeft: {
+    flex: 1,
+  },
+  lotTicker: {
+    fontFamily: FONTS.sansSemibold,
+    fontSize: 13.5,
+    color: COLORS.green,
+    fontVariant: ['tabular-nums'],
+  },
+  lotDetail: {
+    fontFamily: FONTS.sans,
+    fontSize: 11,
+    color: COLORS.body,
+  },
+  lotRight: {
+    alignItems: 'flex-end',
+  },
+  lotGain: {
+    fontFamily: FONTS.serifRegular,
+    fontSize: 13,
+    color: COLORS.emerald,
+  },
+  lotTax: {
+    fontFamily: FONTS.sansMedium,
+    fontSize: 10.5,
+    color: COLORS.goldDark,
+  },
+
+  /* Cash Status */
   cashStatusCard: {
     backgroundColor: COLORS.surfaceSoft,
     borderWidth: 1,
@@ -347,30 +661,22 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.sansSemibold,
     fontSize: 11.5,
     color: COLORS.green,
-    fontVariant: ['tabular-nums'],
   },
   greenCashVal: {
     fontFamily: FONTS.sansSemibold,
     fontSize: 11.5,
     color: COLORS.emerald,
-    fontVariant: ['tabular-nums'],
   },
+  sufficientText: {
+    color: COLORS.emerald,
+    opacity: 0.7,
+  },
+
+  /* Footer */
   modalFooter: {
     paddingHorizontal: SPACING.md,
     paddingTop: 8,
     gap: 8,
-  },
-  executeBtn: {
-    ...PILL_BTN,
-    backgroundColor: COLORS.green,
-    paddingVertical: 14,
-  },
-  executingBtn: {
-    opacity: 0.7,
-  },
-  executeBtnText: {
-    ...TYPE.button,
-    fontSize: 14,
   },
   footerLegal: {
     fontFamily: FONTS.sans,

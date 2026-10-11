@@ -11,6 +11,7 @@ export interface HoldingItem {
   unrealizedGainINR: number;
   basket: 'SHIELD' | 'CORE' | 'EDGE';
   depository: 'CDSL' | 'NSDL';
+  driftBand?: string;
 }
 
 export interface RebalanceTrade {
@@ -20,6 +21,9 @@ export interface RebalanceTrade {
   price: number;
   value: number;
   reason: 'Cost Basis Reset' | 'Weight Trim' | 'Asymmetric Momentum' | 'Factor Replacement';
+  holdingPeriodDays?: number;
+  taxGainINR?: number;
+  taxImpact?: number;
 }
 
 export interface RebalanceProposal {
@@ -34,6 +38,8 @@ export interface RebalanceProposal {
   cashRequired: number;
   cashAvailableInKite: number;
   sha256Hash: string;
+  taxImpact?: number;
+  broker?: string;
 }
 
 export interface MandateBasket {

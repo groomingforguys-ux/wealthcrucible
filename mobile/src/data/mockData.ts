@@ -39,6 +39,7 @@ export const MOCK_HOLDINGS: HoldingItem[] = [
     unrealizedGainINR: 17550,
     basket: 'CORE',
     depository: 'CDSL',
+    driftBand: '±1.8%',
   },
   {
     ticker: 'HDFCBANK',
@@ -50,6 +51,7 @@ export const MOCK_HOLDINGS: HoldingItem[] = [
     unrealizedGainINR: 32400,
     basket: 'CORE',
     depository: 'CDSL',
+    driftBand: '±2.3%',
   },
   {
     ticker: 'BHARTIARTL',
@@ -61,6 +63,7 @@ export const MOCK_HOLDINGS: HoldingItem[] = [
     unrealizedGainINR: 24700,
     basket: 'EDGE',
     depository: 'CDSL',
+    driftBand: '±3.1%',
   },
   {
     ticker: 'LT',
@@ -72,6 +75,7 @@ export const MOCK_HOLDINGS: HoldingItem[] = [
     unrealizedGainINR: 11900,
     basket: 'CORE',
     depository: 'CDSL',
+    driftBand: '±1.5%',
   },
   {
     ticker: 'GSECLIQUID',
@@ -83,6 +87,7 @@ export const MOCK_HOLDINGS: HoldingItem[] = [
     unrealizedGainINR: 18000,
     basket: 'SHIELD',
     depository: 'CDSL',
+    driftBand: '±0.6%',
   },
   {
     ticker: 'RELIANCE',
@@ -94,6 +99,7 @@ export const MOCK_HOLDINGS: HoldingItem[] = [
     unrealizedGainINR: 14800,
     basket: 'CORE',
     depository: 'CDSL',
+    driftBand: '±2.8%',
   },
   {
     ticker: 'INFY',
@@ -105,6 +111,7 @@ export const MOCK_HOLDINGS: HoldingItem[] = [
     unrealizedGainINR: 22800,
     basket: 'EDGE',
     depository: 'NSDL',
+    driftBand: '±3.4%',
   },
 ];
 
@@ -150,6 +157,9 @@ export const MOCK_REBALANCE_PROPOSAL: RebalanceProposal = {
       price: 4210,
       value: 42100,
       reason: 'Cost Basis Reset',
+      holdingPeriodDays: 382,
+      taxGainINR: 39000,
+      taxImpact: 1375,
     },
     {
       side: 'SELL',
@@ -158,6 +168,9 @@ export const MOCK_REBALANCE_PROPOSAL: RebalanceProposal = {
       price: 1720,
       value: 25800,
       reason: 'Weight Trim',
+      holdingPeriodDays: 410,
+      taxGainINR: 27000,
+      taxImpact: 950,
     },
     {
       side: 'BUY',
@@ -178,6 +191,8 @@ export const MOCK_REBALANCE_PROPOSAL: RebalanceProposal = {
   ],
   cashRequired: 220,
   cashAvailableInKite: 14500,
+  taxImpact: 2325,
+  broker: 'Zerodha',
   sha256Hash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
 };
 
