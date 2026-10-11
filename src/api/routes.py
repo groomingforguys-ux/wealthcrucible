@@ -541,12 +541,14 @@ def compute_model_rebalance(req: ModelRebalanceRequest) -> dict[str, Any]:
 
 
 # =============================================================================
-# CA Co-Pilot & Financial Advisory Intelligence
+# RIA Co-Pilot & SEBI Fiduciary Advisory Intelligence
 # =============================================================================
 
-class CACopilotRequest(BaseModel):
+class RIACopilotRequest(BaseModel):
     query: str
     client_context: dict[str, Any] = Field(default_factory=dict)
+
+CACopilotRequest = RIACopilotRequest
 
 
 _PRIVACY = (
@@ -555,8 +557,9 @@ _PRIVACY = (
 )
 
 
+@router.post("/ria-copilot")
 @router.post("/ca-copilot")
-def query_ca_copilot(req: CACopilotRequest) -> dict[str, Any]:
+def query_ria_copilot(req: RIACopilotRequest) -> dict[str, Any]:
     from src.personalization.advisory_rules import rules_current
     from src.personalization.financial_planner import (
         PLAN_INTENTS,
@@ -622,6 +625,8 @@ def query_ca_copilot(req: CACopilotRequest) -> dict[str, Any]:
         "missing_inputs": [],
         "confidentiality_guarantee": _PRIVACY,
     }
+
+query_ca_copilot = query_ria_copilot
 
 
 @router.get("/backtest")

@@ -96,10 +96,10 @@ export const TaxAlphaScreen: React.FC = () => {
           <Text style={styles.auditBadge}>SEBI & ITR audit vault</Text>
           <IconTriangle size={14} color={COLORS.gold} />
         </View>
-        <Text style={styles.auditTitle}>CA co-pilot & FIFO ledger</Text>
+        <Text style={styles.auditTitle}>RIA co-pilot & FIFO ledger</Text>
         <Text style={styles.auditDesc}>
           Export pre-formatted Section 45(2A) capital gains statements with cryptographic SHA-256 compliance manifests. Hand them
-          to your Chartered Accountant in 60 seconds.
+          to your tax filer or RIA in 60 seconds.
         </Text>
 
         <GhostButton label="Export ITR-2 / ITR-3 pack" showArrow onPress={handleExportCA} style={{ marginTop: 4 }} />

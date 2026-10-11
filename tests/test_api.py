@@ -117,25 +117,30 @@ def test_execute_mandate_simulation():
     assert data["demat_custody"]["client_pan_verified"] is True
 
 
-def test_ca_copilot_regime_and_privacy():
-    # Tax regime comparison query
-    res = client.post("/api/v1/ca-copilot", json={"query": "New vs Old tax regime comparison for FY 2025-26"})
+def test_ria_copilot_regime_and_privacy():
+    # Primary RIA Co-Pilot endpoint test
+    res = client.post("/api/v1/ria-copilot", json={"query": "New vs Old tax regime comparison for FY 2025-26"})
     assert res.status_code == 200
     data = res.json()
     assert data["category"] == "INCOME_TAX_REGIMES"
     assert "Section 115BAC" in data["applicable_sections"]
     assert "Ephemeral In-Memory Advisory" in data["confidentiality_guarantee"]
 
+    # Backward-compatible alias verification
+    res_alias = client.post("/api/v1/ca-copilot", json={"query": "New vs Old tax regime comparison for FY 2025-26"})
+    assert res_alias.status_code == 200
+    assert res_alias.json()["category"] == "INCOME_TAX_REGIMES"
+
     # Fiduciary advisory query
-    res2 = client.post("/api/v1/ca-copilot", json={"query": "Direct Demat vs distributor regular plan commission bleed"})
+    res2 = client.post("/api/v1/ria-copilot", json={"query": "Direct Demat vs distributor regular plan commission bleed"})
     assert res2.status_code == 200
     data2 = res2.json()
     assert "Direct Demat" in data2["answer_markdown"]
     assert data2["zero_math_invariant"] is True
 
 
-def test_ca_copilot_runs_household_solvers():
-    res = client.post("/api/v1/ca-copilot", json={
+def test_ria_copilot_runs_household_solvers():
+    res = client.post("/api/v1/ria-copilot", json={
         "query": "How much emergency fund and SIP do I need?",
         "client_context": {
             "age": 38,
@@ -153,8 +158,8 @@ def test_ca_copilot_runs_household_solvers():
     assert "₹5,20,000" in data["answer_markdown"]
 
 
-def test_ca_copilot_refuses_to_invent_plan_numbers():
-    res = client.post("/api/v1/ca-copilot", json={"query": "Calculate my FIRE corpus and monthly SIP"})
+def test_ria_copilot_refuses_to_invent_plan_numbers():
+    res = client.post("/api/v1/ria-copilot", json={"query": "Calculate my FIRE corpus and monthly SIP"})
     assert res.status_code == 200
     data = res.json()
     assert data["plan_status"] == "NEEDS_INPUTS"

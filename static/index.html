@@ -1442,7 +1442,7 @@
 }
 
 /* =============================================================================
-   CA CO-PILOT ADVISORY TERMINAL (Products Section)
+   RIA CO-PILOT ADVISORY TERMINAL (Products Section)
    ============================================================================= */
 .copilot-card {
   background: var(--surface);
@@ -1684,7 +1684,7 @@
 
 
   /* ==========================================================================
-     SUITE DRAWER (Slide-in from Right for Tools & Products/CA Co-Pilot)
+     SUITE DRAWER (Slide-in from Right for Tools & Products/RIA Co-Pilot)
      ========================================================================== */
   .suite-drawer {
     position: fixed;
@@ -3682,8 +3682,8 @@
       <div class="tax-feat-card">
         <div class="tax-feat-icon">📑</div>
         <div class="tax-feat-badge">ITR-READY AUDIT VAULT</div>
-        <h4 class="serif">CA Co-Pilot &amp; FIFO Ledger</h4>
-        <p>Section 45(2A) compliant FIFO accounting logs every lot. Export pre-formatted capital gains tax statements and cryptographic SHA-256 audit manifests for your Chartered Accountant in 60 seconds.</p>
+        <h4 class="serif">RIA Co-Pilot &amp; FIFO Ledger</h4>
+        <p>Section 45(2A) compliant FIFO accounting logs every lot. Export pre-formatted capital gains tax statements and cryptographic SHA-256 audit manifests for your tax filing and RIA fiduciary audits in 60 seconds.</p>
       </div>
     </div>
     </div>
@@ -3845,10 +3845,10 @@
     <div class="suite-preview-head">
       <div>
         <h2 class="serif reveal reveal-delay-1">Institutional tools. Complete privacy.</h2>
-        <p class="lead reveal reveal-delay-1">Run institutional calculation engines on your own numbers. Consult our tax intelligence desk without your data ever leaving the session.</p>
+        <p class="lead reveal reveal-delay-1">Run institutional calculation engines on your own numbers. Consult our SEBI RIA fiduciary intelligence desk without your personal data ever leaving the session.</p>
       </div>
       <div class="reveal reveal-delay-2" style="display:flex; gap:12px; align-items:center;">
-        <button type="button" class="btn btn-ghost" onclick="openCopilotDrawer()">Ask CA Co-Pilot →</button>
+        <button type="button" class="btn btn-ghost" onclick="openCopilotDrawer()">Ask RIA Co-Pilot →</button>
           <a href="/calculators" class="btn btn-dark">Open calculators</a>
       </div>
     </div>
@@ -3873,22 +3873,22 @@
           </div>
       </a>
 
-      <!-- Card 2: CA Co-Pilot Tax Intelligence -->
+      <!-- Card 2: RIA Co-Pilot Wealth & Regulatory Intelligence -->
       <div class="suite-preview-card sp-card-gold" onclick="openCopilotDrawer()">
         <div class="sp-card-top">
-          <span class="sp-badge">SEBI RA &amp; TAX ANALYTICS</span>
+          <span class="sp-badge">SEBI RIA &amp; TAX ANALYTICS</span>
           <span class="sp-arrow">↗</span>
         </div>
-        <h3 class="serif sp-title">CA Co-Pilot: Tax &amp; Regulatory AI</h3>
-        <p class="sp-desc">Confidential advisory for FY 2025-26 Budget tax provisions, Section 115BAC vs Old Regime comparisons, LTCG 12.5% direct Demat custody benefits, and HRA exemptions with zero log retention.</p>
+        <h3 class="serif sp-title">RIA Co-Pilot: Fiduciary Wealth &amp; Regulatory AI</h3>
+        <p class="sp-desc">Confidential SEBI RIA fiduciary advisory for portfolio risk suitability, Section 112A tax-loss harvesting, direct Demat equity allocations, and Section 115BAC vs Old Regime comparisons with zero log retention.</p>
         <div class="sp-chips">
+          <span>SEBI RIA Fiduciary</span>
           <span>Section 112A (12.5%)</span>
-          <span>New vs Old Regime</span>
           <span>Direct Demat Alpha</span>
           <span>Zero-Log Privacy</span>
         </div>
         <div class="sp-cta-row">
-          <span class="sp-action-link">Consult CA Co-Pilot &rarr;</span>
+          <span class="sp-action-link">Consult RIA Co-Pilot &rarr;</span>
         </div>
       </div>
     </div>
@@ -6754,7 +6754,7 @@ function quickDemoLogin() {
 
   
 // =============================================================================
-// Quantitative Tools Suite (5 Bespoke Financial Calculators) & CA Co-Pilot
+// Quantitative Tools Suite (5 Bespoke Financial Calculators) & RIA Co-Pilot
 // =============================================================================
 
 function formatINR(val) {
@@ -7151,9 +7151,9 @@ function hlEnterEl(el) {
   el.classList.add("is-in");
 }
 
-async function sendCaCopilotQuery(overrideText) {
-  const input = document.getElementById("ca-copilot-input");
-  const log = document.getElementById("ca-copilot-chat-log");
+async function sendRiaCopilotQuery(overrideText) {
+  const input = document.getElementById("ria-copilot-input") || document.getElementById("ca-copilot-input");
+  const log = document.getElementById("ria-copilot-chat-log") || document.getElementById("ca-copilot-chat-log");
   const sendBtn = document.querySelector(".btn-copilot-send");
   const query = (overrideText || (input ? input.value : "")).trim();
   if (!query) return;
@@ -7175,14 +7175,14 @@ async function sendCaCopilotQuery(overrideText) {
   if (log) {
     loadingMsg = document.createElement("div");
     loadingMsg.className = "copilot-msg bot-msg";
-    loadingMsg.innerHTML = `<div class="copilot-bubble"><div class="copilot-bubble-tag">[CA CO-PILOT]</div><em>Consulting the knowledge base</em>${hlTicksMarkup()}</div>`;
+    loadingMsg.innerHTML = `<div class="copilot-bubble"><div class="copilot-bubble-tag">[RIA CO-PILOT]</div><em>Consulting the knowledge base</em>${hlTicksMarkup()}</div>`;
     log.appendChild(loadingMsg);
     hlEnterEl(loadingMsg);
     log.scrollTop = log.scrollHeight;
   }
 
   try {
-    const res = await fetch("/api/v1/ca-copilot", {
+    const res = await fetch("/api/v1/ria-copilot", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -7207,7 +7207,7 @@ async function sendCaCopilotQuery(overrideText) {
 
         loadingMsg.innerHTML = `
           <div class="copilot-bubble">
-            <div class="copilot-bubble-tag">[CA ADVISORY · ${escapeHtml(data.summary || "TAX GUIDANCE")}]</div>
+            <div class="copilot-bubble-tag">[RIA FIDUCIARY ADVISORY · ${escapeHtml(data.summary || "TAX GUIDANCE")}]</div>
             <div>${formatted}</div>
             <div style="margin-top:10px; padding-top:8px; border-top:1px solid var(--line); font-size:11px; color:var(--muted); display:flex; justify-content:space-between; align-items:center;">
               <span>${(data.applicable_sections || []).join(" • ")}</span>
@@ -7235,6 +7235,7 @@ async function sendCaCopilotQuery(overrideText) {
   if (sendBtn) sendBtn.disabled = false;
   if (log) log.scrollTop = log.scrollHeight;
 }
+const sendCaCopilotQuery = sendRiaCopilotQuery;
 
 function escapeHtml(text) {
   const map = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" };
@@ -7330,7 +7331,7 @@ function escapeHtml(text) {
   });
 
 // =============================================================================
-// Slide-in Suite Drawer Logic (Tools, CA Co-Pilot, Model Portfolios)
+// Slide-in Suite Drawer Logic (Tools, RIA Co-Pilot, Model Portfolios)
 // =============================================================================
 function openSuiteDrawer(tabKey) {
   tabKey = tabKey || 'tools';
@@ -7393,7 +7394,7 @@ window.addEventListener('hashchange', () => {
     openSuiteDrawer('tools');
   } else if (hash === '#products' || hash === '#portfolios') {
     openSuiteDrawer('products');
-  } else if (hash === '#copilot' || hash === '#ca-copilot') {
+  } else if (hash === '#copilot' || hash === '#ria-copilot' || hash === '#ca-copilot') {
     openSuiteDrawer('copilot');
   }
 });
@@ -7406,7 +7407,7 @@ if (window.location.hash) {
     setTimeout(() => openSuiteDrawer('tools'), 350);
   } else if (hash === '#products' || hash === '#portfolios') {
     setTimeout(() => openSuiteDrawer('products'), 350);
-  } else if (hash === '#copilot' || hash === '#ca-copilot') {
+  } else if (hash === '#copilot' || hash === '#ria-copilot' || hash === '#ca-copilot') {
     setTimeout(() => openSuiteDrawer('copilot'), 350);
   }
 }
@@ -7861,7 +7862,7 @@ function executeMandateDemat() {
 
 
 // =============================================================================
-// SEPARATED DRAWERS ARCHITECTURE (Portfolio Architect, 5 Tools, CA Co-Pilot)
+// SEPARATED DRAWERS ARCHITECTURE (Portfolio Architect, 5 Tools, RIA Co-Pilot)
 // =============================================================================
 
 function openPortfolioArchitect(subTab) {
@@ -8024,7 +8025,7 @@ window.addEventListener('hashchange', () => {
     openPortfolioArchitect('portfolios');
   } else if (hash === '#tools' || hash === '#calculators') {
     openToolsDrawer('plan');
-  } else if (hash === '#copilot' || hash === '#ca-copilot') {
+  } else if (hash === '#copilot' || hash === '#ria-copilot' || hash === '#ca-copilot') {
     openCopilotDrawer();
   }
 });
@@ -8038,7 +8039,7 @@ if (window.location.hash) {
     setTimeout(() => openPortfolioArchitect('portfolios'), 300);
   } else if (hash === '#tools' || hash === '#calculators') {
     setTimeout(() => openToolsDrawer('plan'), 300);
-  } else if (hash === '#copilot' || hash === '#ca-copilot') {
+  } else if (hash === '#copilot' || hash === '#ria-copilot' || hash === '#ca-copilot') {
     setTimeout(() => openCopilotDrawer(), 300);
   }
 }
@@ -8483,7 +8484,7 @@ if (window.location.hash) {
 </div>
 
 <!-- ========================================================================
-     3. CA CO-PILOT TAX & REGULATORY INTELLIGENCE DRAWER (#copilot-drawer)
+     3. RIA CO-PILOT WEALTH & REGULATORY INTELLIGENCE DRAWER (#copilot-drawer)
      ======================================================================== -->
 <div id="copilot-drawer" class="suite-drawer" aria-hidden="true">
   <div class="suite-drawer-scrim" onclick="closeCopilotDrawer()"></div>
@@ -8494,16 +8495,16 @@ if (window.location.hash) {
       <div class="suite-drawer-brand">
         <svg class="brand-mark" width="28" height="28" viewBox="0 0 100 100" aria-hidden="true"><use href="#sapt-mandala"/></svg>
         <div>
-          <b id="copilot-drawer-title">CA Co-Pilot</b>
-          <small>SEBI &amp; Income Tax Intelligence</small>
+          <b id="copilot-drawer-title">RIA Co-Pilot</b>
+          <small>SEBI RIA Fiduciary Intelligence</small>
         </div>
       </div>
 
       <div class="copilot-badge" style="margin:0;">
-        <span class="copilot-badge-dot">●</span> SEC 115BAC · 112A · ZERO-LOG PRIVACY
+        <span class="copilot-badge-dot">●</span> SEC 115BAC · 112A · RIA FIDUCIARY PRIVACY
       </div>
 
-      <button type="button" class="suite-close-btn" onclick="closeCopilotDrawer()" aria-label="Close CA Co-Pilot Drawer">
+      <button type="button" class="suite-close-btn" onclick="closeCopilotDrawer()" aria-label="Close RIA Co-Pilot Drawer">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -8511,30 +8512,30 @@ if (window.location.hash) {
       </button>
     </header>
 
-    <!-- Drawer Body solely for CA Co-Pilot -->
+    <!-- Drawer Body solely for RIA Co-Pilot -->
     <div class="suite-drawer-body">
       <div class="suite-copilot-wrap">
         <div class="copilot-card">
             <div class="copilot-card-head">
               <div class="copilot-badge">
-                <span class="copilot-badge-dot">●</span> SEC 115BAC · 112A · QUANT RESEARCH &amp; TAX ANALYTICS
+                <span class="copilot-badge-dot">●</span> SEC 115BAC · 112A · SEBI RIA FIDUCIARY WEALTH ANALYTICS
               </div>
-              <h3 class="serif copilot-title">CA Co-Pilot: Confidential Tax &amp; Regulatory Intelligence</h3>
-              <p class="copilot-subtitle">Ask questions about FY 2025-26 tax regime comparisons, LTCG Section 112A optimization, direct Demat fee alpha vs PMS, or HRA exemptions. Queries are ephemeral and never logged.</p>
+              <h3 class="serif copilot-title">RIA Co-Pilot: Fiduciary Wealth &amp; Regulatory Intelligence</h3>
+              <p class="copilot-subtitle">Ask questions about SEBI RIA fiduciary suitability, FY 2025-26 tax regime comparisons, LTCG Section 112A tax-loss harvesting, direct Demat fee alpha vs PMS, or HRA exemptions. Queries are ephemeral and never logged.</p>
             </div>
 
             <div class="copilot-chips-wrap">
-              <button type="button" class="copilot-chip-btn" onclick="sendCaCopilotQuery('New vs Old Tax Regime comparison for FY 2025-26')">New vs Old Regime</button>
-              <button type="button" class="copilot-chip-btn" onclick="sendCaCopilotQuery('Section 112A LTCG tax on listed equity and mutual funds')">LTCG 112A Tax</button>
-              <button type="button" class="copilot-chip-btn" onclick="sendCaCopilotQuery('Direct Demat vs PMS distributor fee bleed comparison')">Direct Demat vs PMS</button>
-              <button type="button" class="copilot-chip-btn" onclick="sendCaCopilotQuery('HRA tax exemption calculation formula under Old Regime')">HRA Exemption</button>
+              <button type="button" class="copilot-chip-btn" onclick="sendRiaCopilotQuery('New vs Old Tax Regime comparison for FY 2025-26')">New vs Old Regime</button>
+              <button type="button" class="copilot-chip-btn" onclick="sendRiaCopilotQuery('Section 112A LTCG tax on listed equity and mutual funds')">LTCG 112A Tax</button>
+              <button type="button" class="copilot-chip-btn" onclick="sendRiaCopilotQuery('Direct Demat vs PMS distributor fee bleed comparison')">Direct Demat vs PMS</button>
+              <button type="button" class="copilot-chip-btn" onclick="sendRiaCopilotQuery('SEBI RIA fiduciary suitability and direct plan mandate rules')">SEBI RIA Rules</button>
             </div>
 
-            <div id="ca-copilot-chat-log" class="copilot-chat-log">
+            <div id="ria-copilot-chat-log" class="copilot-chat-log">
               <div class="copilot-msg bot-msg">
                 <div class="copilot-bubble">
-                  <div class="copilot-bubble-tag">[INSTITUTIONAL TAX &amp; QUANT INTELLIGENCE]</div>
-                  Welcome. I am your confidential Quantitative Research &amp; Tax Analytics Co-Pilot. Ask any query regarding FY 2025-26 tax slabs, capital gains, model portfolio rebalancing, or mutual fund allocations.
+                  <div class="copilot-bubble-tag">[SEBI RIA FIDUCIARY &amp; TAX INTELLIGENCE]</div>
+                  Welcome. I am your confidential SEBI RIA Fiduciary Wealth &amp; Regulatory Co-Pilot. Ask any query regarding portfolio risk suitability, FY 2025-26 tax slabs, capital gains, model portfolio rebalancing, or mutual fund allocations.
                   <div class="copilot-bubble-privacy">● Zero-persistence: ephemeral memory isolated to your browser session.</div>
                 </div>
               </div>
@@ -8542,13 +8543,13 @@ if (window.location.hash) {
 
             <div class="copilot-input-row">
               <input 
-                id="ca-copilot-input" 
+                id="ria-copilot-input" 
                 type="text" 
                 class="copilot-input-box" 
-                placeholder="Ask tax, capital gains, or portfolio rebalancing question..."
-                onkeydown="if(event.key==='Enter') sendCaCopilotQuery();"
+                placeholder="Ask fiduciary suitability, tax, capital gains, or portfolio rebalancing question..."
+                onkeydown="if(event.key==='Enter') sendRiaCopilotQuery();"
               />
-              <button type="button" class="btn btn-dark btn-copilot-send" onclick="sendCaCopilotQuery()">Ask Co-Pilot →</button>
+              <button type="button" class="btn btn-dark btn-copilot-send" onclick="sendRiaCopilotQuery()">Ask RIA Co-Pilot →</button>
             </div>
       </div>
     </div>

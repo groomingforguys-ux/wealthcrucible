@@ -17,11 +17,12 @@ build/
 venv/
 env/
 
-# IDE
+# IDE & Temp
 .vscode/
 .idea/
 *.swp
 *.swo
+~$*
 
 # Data (raw market data — large files)
 data/raw/

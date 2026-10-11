@@ -365,7 +365,7 @@ def build_workbook_pdf(output_paths):
         [
             Paragraph("<b>Client & Investor Web App</b>", style_td_bold),
             Paragraph("<code>http://localhost:8000/</code>", style_code),
-            Paragraph("Interactive quiet-luxury UI, basket decision drawer, 1Y/3Y/5Y backtest curves, 5 financial calculators, CA Co-Pilot, and 1-tap Demat execution modal.", style_td)
+            Paragraph("Interactive quiet-luxury UI, basket decision drawer, 1Y/3Y/5Y backtest curves, 5 financial calculators, RIA Co-Pilot, and 1-tap Demat execution modal.", style_td)
         ],
         [
             Paragraph("<b>Interactive Engine Console (Swagger)</b>", style_td_bold),
