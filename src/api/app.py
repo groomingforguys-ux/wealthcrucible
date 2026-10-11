@@ -12,7 +12,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from src.api.crucible_routes import router as crucible_router
@@ -126,6 +126,13 @@ def get_ops_console():
     raise HTTPException(status_code=404, detail="Ops console not found")
 
 
+@app.api_route("/preview", methods=["GET", "HEAD"])
+@app.api_route("/mockups-preview", methods=["GET", "HEAD"])
+def redirect_preview_to_ops():
+    """Gracefully redirect legacy mockup preview requests to the Operations Console."""
+    return RedirectResponse(url="/ops", status_code=302)
+
+
 @app.get("/equity")
 @app.get("/equity-model")
 @app.get("/cap-table")
@@ -178,15 +185,6 @@ def get_spreadsheet_viewer():
     raise HTTPException(status_code=404, detail="Spreadsheet viewer not found")
 
 
-@app.api_route("/mockups-preview", methods=["GET", "HEAD"])
-@app.api_route("/mockups", methods=["GET", "HEAD"])
-@app.api_route("/preview", methods=["GET", "HEAD"])
-def get_mockups_preview():
-    """Serve Rohit's side-by-side Desktop and Mobile mockups inspector."""
-    f = MOCKUPS_DIR / "preview.html"
-    if f.exists():
-        return FileResponse(f, headers={"Cache-Control": "no-store, max-age=0"})
-    raise HTTPException(status_code=404, detail="Mockup preview not found")
 
 
 @app.get("/download/mf-suite-excel")
