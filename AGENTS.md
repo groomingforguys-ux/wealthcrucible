@@ -40,3 +40,7 @@ The workspace retains the open-source design skills in `.agents/skills/` for ref
 - `minimalist-ui`
 - `industrial-brutalist-ui`
 - `brandkit`
+- `get-shit-done`
+- `superpowers`
+- `antigravity-awesome-skills`
+- `caveman`

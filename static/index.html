@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Tiro+Devanagari+Hindi&family=Noto+Serif+Devanagari:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/journey.css?v=2">
+<link rel="stylesheet" href="/static/journey.css?v=3">
 <style>
   :root{
     --cream:#FBF9F5;
@@ -2070,10 +2070,110 @@
   #copilot-drawer .suite-pane {
     display: none;
   }
-  #portfolio-drawer .suite-pane.active,
+  #portfolio-drawer #port-pane-portfolios.active,
   #tools-drawer .suite-pane.active,
   #copilot-drawer .suite-pane.active {
     display: block !important;
+  }
+  #portfolio-drawer #port-pane-architect.active {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    width: 100% !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* Portfolio Architect AI Chat - Full-Height Native Messaging Layout */
+  #portfolio-drawer.mode-architect .suite-drawer-panel,
+  #portfolio-drawer:has(#port-pane-architect.active) .suite-drawer-panel {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    overflow: hidden !important;
+    background: var(--cream) !important;
+  }
+
+  #portfolio-drawer.mode-architect .suite-drawer-body,
+  #portfolio-drawer:has(#port-pane-architect.active) .suite-drawer-body,
+  #portfolio-drawer .suite-drawer-body:has(#port-pane-architect.active) {
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    background: var(--cream) !important;
+  }
+
+  #portfolio-drawer.mode-portfolios .suite-drawer-body {
+    flex: 1 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding: 28px 32px 64px !important;
+    display: block !important;
+  }
+
+  #portfolio-drawer .ria-chat {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    width: 100% !important;
+    overflow: hidden !important;
+    position: relative !important;
+    background: var(--cream) !important;
+  }
+
+  #portfolio-drawer .ria-chat-head {
+    flex-shrink: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    padding: 12px 28px !important;
+    border-bottom: 1px solid var(--line) !important;
+    background: rgba(251, 249, 245, 0.96) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+  }
+
+  #portfolio-drawer .ria-chat-stream {
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding: 24px 28px 20px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    scrollbar-color: rgba(184, 144, 71, 0.4) transparent !important;
+    scroll-behavior: smooth !important;
+  }
+
+  #portfolio-drawer .ria-chat-dock {
+    flex-shrink: 0 !important;
+    margin-top: auto !important;
+    padding: 14px 28px 24px !important;
+    background: linear-gradient(180deg, rgba(251, 249, 245, 0.88) 0%, rgba(251, 249, 245, 0.98) 22%, #FBF9F5 100%) !important;
+    border-top: 1px solid var(--line-medium) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    box-shadow: 0 -8px 24px rgba(24, 34, 29, 0.04) !important;
+    z-index: 20 !important;
+  }
+
+  @media (max-width: 720px) {
+    #portfolio-drawer .ria-chat-head { padding: 10px 16px !important; }
+    #portfolio-drawer .ria-chat-stream { padding: 16px 16px 14px !important; }
+    #portfolio-drawer .ria-chat-dock { padding: 10px 16px max(18px, env(safe-area-inset-bottom, 18px)) !important; }
   }
   #portfolio-drawer .perf-grid {
     display: grid;
@@ -3193,7 +3293,7 @@
               <div class="drawer-bar-row"><span class="drawer-bar-label">Mid-Cap Moats</span><div class="drawer-bar-track"><div class="drawer-bar-fill" style="width:18%;background:var(--gold)"></div></div><span class="drawer-bar-val tabular-nums">18.0%</span></div>
               <div class="drawer-bar-row"><span class="drawer-bar-label">Liquid Cash Sweep</span><div class="drawer-bar-track"><div class="drawer-bar-fill" style="width:10%;background:var(--sage)"></div></div><span class="drawer-bar-val tabular-nums">10.0%</span></div>
             </div>
-            <button class="btn btn-dark drawer-cta" onclick="openPortfolioModal()">Execute in Your Demat →</button>
+            <button class="btn btn-dark drawer-cta" onclick="openPortfolioArchitect('architect')">Execute in Your Demat →</button>
           </div>
         </div>
       </div>
@@ -3301,91 +3401,86 @@
         <div class="phone-3d-shadow" id="phone-shadow" aria-hidden="true"></div>
 
         <div class="luxury-phone-frame" id="luxury-phone">
-          <!-- Physical Hardware Buttons on Machined Titanium Perimeter -->
           <div class="phone-btn-left-action" aria-hidden="true"></div>
           <div class="phone-btn-left-vol-up" aria-hidden="true"></div>
           <div class="phone-btn-left-vol-down" aria-hidden="true"></div>
           <div class="phone-btn-right-power" aria-hidden="true"></div>
-
-          <!-- Multi-angle specular glass gleam -->
           <div class="phone-glass-glare" id="phone-glare"></div>
 
           <div class="phone-screen">
-            <!-- Status Bar -->
             <div class="phone-status-bar">
               <span id="phone-clock">9:41</span>
-              <div class="phone-dynamic-island">
-                <div class="di-sensor"></div>
-                <div class="di-pulse"></div>
+              <div class="phone-dynamic-island" aria-hidden="true">
+                <span class="di-lens"><i></i></span>
+                <span class="di-mic"></span>
               </div>
-              <div class="phone-icons">
-                <span>5G</span>
-                <span>100%</span>
+              <div class="phone-icons" aria-hidden="true">
+                <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="0.6"/><rect x="4.5" y="5.5" width="3" height="6.5" rx="0.6"/><rect x="9" y="3" width="3" height="9" rx="0.6"/><rect x="13.5" y="0" width="3" height="12" rx="0.6" opacity="0.35"/></svg>
+                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 4.8c3.4-3.6 9.6-3.6 13 0"/><path d="M3.4 7.1c2.2-2.2 6-2.2 8.2 0"/><circle cx="7.5" cy="10.2" r="1.1" fill="currentColor" stroke="none"/></svg>
+                <svg width="27" height="12" viewBox="0 0 27 12"><rect x="0.6" y="0.6" width="21.5" height="10.8" rx="2.4" stroke="currentColor" fill="none" stroke-width="1.1"/><rect x="2.2" y="2.2" width="18.4" height="7.6" rx="1.3" fill="currentColor"/><path d="M23.6 4v4c1.1.3 1.6.9 1.6 2s-.5 1.7-1.6 2V4z" fill="currentColor" opacity="0.45"/></svg>
               </div>
             </div>
 
-            <!-- Client Header -->
-            <div class="phone-user-header">
-              <div class="phone-user-info">
-                <div class="phone-avatar">R</div>
-                <div class="phone-welcome">
-                  <small>Private Wealth HNI</small>
-                  <b>Rohit Gupta</b>
+            <div class="phone-app">
+              <div class="phone-app-scroll" id="phone-app-scroll">
+                <div class="phone-user-header">
+                  <div class="phone-user-info">
+                    <div class="phone-avatar">R</div>
+                    <div class="phone-welcome">
+                      <small>Private Wealth HNI</small>
+                      <b>Rajesh Shah</b>
+                    </div>
+                  </div>
+                  <span class="phone-demat-badge" id="phone-badge-demat">Demat Live</span>
+                </div>
+
+                <div class="phone-portfolio-card" id="phone-card-nw">
+                  <div class="phone-card-label">
+                    <span>Net Wealth</span>
+                    <span style="color:#C7A35A; font-weight:600;">Sapt Alpha</span>
+                  </div>
+                  <div class="phone-net-worth" id="phone-nw-val">₹2,64,50,000</div>
+                  <div class="phone-gain-badge">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 15l-6-6-6 6"/></svg>
+                    +₹47,10,000 · +18.4% XIRR
+                  </div>
+                  <div class="phone-chart-wrap">
+                    <svg viewBox="0 0 280 72" fill="none" preserveAspectRatio="none">
+                      <defs>
+                        <linearGradient id="curveGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stop-color="#30D158" stop-opacity="0.32"/>
+                          <stop offset="100%" stop-color="#30D158" stop-opacity="0.0"/>
+                        </linearGradient>
+                      </defs>
+                      <path d="M0 60 Q 40 54, 80 48 T 160 32 T 220 20 T 280 8 L 280 72 L 0 72 Z" fill="url(#curveGrad)"/>
+                      <path id="phone-curve-path" d="M0 60 Q 40 54, 80 48 T 160 32 T 220 20 T 280 8" stroke="#30D158" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="320" stroke-dashoffset="0"/>
+                    </svg>
+                  </div>
+                </div>
+
+                <div class="phone-assets-list">
+                  <div class="phone-asset-item" id="phone-asset-core">
+                    <span class="name"><span class="indicator core"></span> Sapt CORE Compounders</span>
+                    <span class="val">₹1,85,15,000</span>
+                  </div>
+                  <div class="phone-asset-item" id="phone-asset-shield">
+                    <span class="name"><span class="indicator shield"></span> Sapt SHIELD Defensive</span>
+                    <span class="val">₹52,90,000</span>
+                  </div>
+                  <div class="phone-asset-item" id="phone-asset-tax">
+                    <span class="name"><span class="indicator tax"></span> Cash · §112A Harvested</span>
+                    <span class="val">₹26,45,000</span>
+                  </div>
+                </div>
+
+                <div class="phone-action-card" id="phone-action-rebalance">
+                  <div class="info">
+                    <b>1-Tap Rebalance Ready</b>
+                    <small id="phone-action-sub">§112A Tax Alpha: +₹15,625 Tax Free</small>
+                  </div>
+                  <button class="phone-tap-btn" type="button" onclick="openPortfolioArchitect()">Approve →</button>
                 </div>
               </div>
-              <span class="phone-demat-badge" id="phone-badge-demat">● Demat Connected</span>
-            </div>
-
-            <!-- Portfolio Net Worth Card -->
-            <div class="phone-portfolio-card" id="phone-card-nw">
-              <div class="phone-card-label">
-                <span>Net Wealth</span>
-                <span style="color:#B89047; font-weight:600;">Sapt Alpha</span>
-              </div>
-              <div class="phone-net-worth" id="phone-nw-val">₹2,64,50,000</div>
-              <div class="phone-gain-badge">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 15l-6-6-6 6"/></svg>
-                +₹47,10,000 (+18.4% XIRR)
-              </div>
-
-              <!-- Glowing SVG Alpha Trajectory Curve -->
-              <div class="phone-chart-wrap">
-                <svg viewBox="0 0 280 72" fill="none" preserveAspectRatio="none">
-                  <defs>
-                    <linearGradient id="curveGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#108A56" stop-opacity="0.38"/>
-                      <stop offset="100%" stop-color="#108A56" stop-opacity="0.0"/>
-                    </linearGradient>
-                  </defs>
-                  <path d="M0 60 Q 40 54, 80 48 T 160 32 T 220 20 T 280 8 L 280 72 L 0 72 Z" fill="url(#curveGrad)"/>
-                  <path id="phone-curve-path" d="M0 60 Q 40 54, 80 48 T 160 32 T 220 20 T 280 8" stroke="#108A56" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="320" stroke-dashoffset="0"/>
-                </svg>
-              </div>
-            </div>
-
-            <!-- Direct Demat Sleeve Breakdown -->
-            <div class="phone-assets-list">
-              <div class="phone-asset-item" id="phone-asset-core">
-                <span class="name"><span class="indicator core"></span> Sapt CORE Compounders</span>
-                <span class="val">₹1,85,15,000</span>
-              </div>
-              <div class="phone-asset-item" id="phone-asset-shield">
-                <span class="name"><span class="indicator shield"></span> Sapt SHIELD Defensive</span>
-                <span class="val">₹52,90,000</span>
-              </div>
-              <div class="phone-asset-item" id="phone-asset-tax">
-                <span class="name"><span class="indicator tax"></span> Cash &amp; §112A Harvested</span>
-                <span class="val">₹26,45,000</span>
-              </div>
-            </div>
-
-            <!-- 1-Tap Demat Action Banner -->
-            <div class="phone-action-card" id="phone-action-rebalance">
-              <div class="info">
-                <b>1-Tap Demat Rebalance Ready</b>
-                <small id="phone-action-sub">§112A Tax Harvest: +₹15,625 Tax Free</small>
-              </div>
-              <button class="phone-tap-btn" onclick="openPortfolioArchitect()">Approve →</button>
             </div>
 
             <div class="phone-home-indicator"></div>
@@ -3881,12 +3976,12 @@
 
 <!-- 09 CTA -->
 <section class="cta" id="cta">
-  <div class="eyebrow" style="position:absolute;left:32px;top:24px;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#5a5440;font-weight:600">Next step</div>
+  <div class="eyebrow" style="position:absolute;left:32px;top:24px;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#5a5440;font-weight:600">Next step · Bespoke Mandate</div>
   <div class="mtn"></div>
   <div class="inner">
-    <h2 class="serif reveal reveal-delay-1">Review the models.<br>Then decide.</h2>
-    <p class="reveal reveal-delay-2">No pooled account. No performance promise. A mandate you confirm.</p>
-    <div class="reveal reveal-delay-3"><button class="btn-gold" onclick="openPortfolioModal()">Build My Portfolio →</button></div>
+    <h2 class="serif reveal reveal-delay-1">Customized &amp; tailored.<br>Direct in your Demat.</h2>
+    <p class="reveal reveal-delay-2">An individualized quantitative mandate engineered around your capital, tax lots, and risk profile. No pooled funds. Zero cookie-cutter baskets.</p>
+    <div class="reveal reveal-delay-3"><button class="btn-gold" onclick="openPortfolioArchitect('architect')">Build Customized Portfolio →</button></div>
   </div>
   <div class="cta-tag">Your Demat.<br>Your order.</div>
 </section>
@@ -4288,7 +4383,7 @@
       <div class="login-divider"><span>OR QUICK SANDBOX ACCESS</span></div>
 
       <button type="button" class="login-demo-btn" onclick="quickDemoLogin()">
-        <span class="ldb-dot">●</span> Fast Demo Client Access (Rohit Gupta · HNI)
+        <span class="ldb-dot">●</span> Fast Demo Client Access (Rajesh Shah · HNI)
       </button>
     </form>
   </div>
@@ -7318,136 +7413,184 @@ if (window.location.hash) {
 
 
 // =============================================================================
-// AI Portfolio Architect Logic (SEBI RIA Suitability & Asset Allocation)
+// SEBI RIA conversational architect
 // =============================================================================
 
-let archProfile = {
-  capital: 2500000,
-  capitalStr: "₹25 Lakhs",
-  income: "₹25L – ₹50L",
-  age: "35_50",
-  buffer: "YES_6M",
-  horizon: "3_7Y",
-  objective: "GROWTH",
-  knowledge: "INTERMEDIATE",
-  dependents: "SOME",
-  reflex: "BALANCED",
-  exclusions: ["NONE"],
-  taxRegime: "NEW",
-  broker: "ZERODHA",
-  consent: false
-};
+let archProfile = { capital: 2500000, broker: 'Zerodha Kite' };
+let riaState = { sessionId: null, profile: null, busy: false, booted: false };
 
-let currentAIAlloc = {
-  corePct: 65,
-  shieldPct: 25,
-  taxPct: 10,
-  cagr: "+18.4%",
-  mdd: "-12.8%",
-  taxAlpha: "+₹15,625"
-};
-
-function updateAICapital(val) {
-  const cap = Number(val) || 2500000;
-  archProfile.capital = cap;
-  const disp = document.getElementById('ai-cap-display');
-  if (disp) disp.textContent = formatINR(cap);
-  syncAIAllocations();
+function riaEsc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-function setAIPreset(key, btn) {
-  document.querySelectorAll('.ai-preset-chip').forEach(c => c.classList.remove('active'));
-  if (btn) btn.classList.add('active');
-  const promptEl = document.getElementById('ai-mandate-prompt');
-
-  if (key === 'preservation') {
-    currentAIAlloc = {
-      corePct: 40,
-      shieldPct: 50,
-      taxPct: 10,
-      cagr: "+14.2%",
-      mdd: "-6.4%",
-      taxAlpha: "+₹15,625"
-    };
-    if (promptEl) promptEl.value = "Capital preservation mandate: Low downside volatility with sovereign debt buffer and 40% high-quality compounders.";
-  } else if (key === 'alpha') {
-    currentAIAlloc = {
-      corePct: 80,
-      shieldPct: 10,
-      taxPct: 10,
-      cagr: "+22.6%",
-      mdd: "-16.5%",
-      taxAlpha: "+₹15,625"
-    };
-    if (promptEl) promptEl.value = "Aggressive multi-factor alpha: 80% high-ROCE momentum compounders with dynamic sector tilts.";
-  } else {
-    currentAIAlloc = {
-      corePct: 65,
-      shieldPct: 25,
-      taxPct: 10,
-      cagr: "+18.4%",
-      mdd: "-12.8%",
-      taxAlpha: "+₹15,625"
-    };
-    if (promptEl) promptEl.value = "Balanced multi-factor growth: 65% core compounders, 25% defensive shield, 10% cash with §112A annual tax harvesting.";
+function riaInr(n) {
+  n = Math.round(Number(n) || 0);
+  const s = String(Math.abs(n));
+  let body;
+  if (s.length <= 3) body = s;
+  else {
+    const last3 = s.slice(-3);
+    let rest = s.slice(0, -3);
+    const groups = [];
+    while (rest.length) {
+      groups.unshift(rest.slice(-2));
+      rest = rest.slice(0, -2);
+    }
+    body = groups.join(',') + ',' + last3;
   }
-  syncAIAllocations();
+  return (n < 0 ? '−₹' : '₹') + body;
 }
 
-function setAIBroker(brokerName, btn) {
-  document.querySelectorAll('.ai-broker-btn').forEach(b => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
-  archProfile.broker = brokerName;
-  const badge = document.getElementById('ai-broker-badge');
-  if (badge) badge.textContent = 'Broker: ' + brokerName;
-  const execBtnName = document.getElementById('ai-execute-broker-btn-name');
-  if (execBtnName) execBtnName.textContent = brokerName;
+function appendRiaBubble(role, html) {
+  const stream = document.getElementById('ria-stream');
+  if (!stream) return;
+  const wrap = document.createElement('div');
+  wrap.className = 'ria-msg ' + role;
+  wrap.innerHTML = html;
+  stream.appendChild(wrap);
+  stream.scrollTop = stream.scrollHeight;
 }
 
-function syncAIAllocations() {
-  const cap = archProfile.capital || 2500000;
-  const coreVal = Math.round(cap * (currentAIAlloc.corePct / 100));
-  const shieldVal = Math.round(cap * (currentAIAlloc.shieldPct / 100));
-  const taxVal = Math.round(cap * (currentAIAlloc.taxPct / 100));
-
-  const coreText = document.getElementById('ai-alloc-core-text');
-  if (coreText) coreText.textContent = `${currentAIAlloc.corePct}% · ${formatINR(coreVal)}`;
-  const barCore = document.getElementById('ai-bar-core');
-  if (barCore) barCore.style.width = `${currentAIAlloc.corePct}%`;
-
-  const shieldText = document.getElementById('ai-alloc-shield-text');
-  if (shieldText) shieldText.textContent = `${currentAIAlloc.shieldPct}% · ${formatINR(shieldVal)}`;
-  const barShield = document.getElementById('ai-bar-shield');
-  if (barShield) barShield.style.width = `${currentAIAlloc.shieldPct}%`;
-
-  const taxText = document.getElementById('ai-alloc-tax-text');
-  if (taxText) taxText.textContent = `${currentAIAlloc.taxPct}% · ${formatINR(taxVal)}`;
-  const barTax = document.getElementById('ai-bar-tax');
-  if (barTax) barTax.style.width = `${currentAIAlloc.taxPct}%`;
-
-  const cagrEl = document.getElementById('ai-metric-cagr');
-  if (cagrEl) cagrEl.textContent = currentAIAlloc.cagr;
-  const mddEl = document.getElementById('ai-metric-mdd');
-  if (mddEl) mddEl.textContent = currentAIAlloc.mdd;
-  const taxAlphaEl = document.getElementById('ai-metric-tax');
-  if (taxAlphaEl) taxAlphaEl.textContent = currentAIAlloc.taxAlpha;
+function setRiaChips(chips) {
+  const row = document.getElementById('ria-chips');
+  if (!row) return;
+  row.innerHTML = (chips || []).map((c) =>
+    `<button type="button" class="ria-chip" onclick="sendRiaChip(this)">${riaEsc(c)}</button>`
+  ).join('');
 }
 
-function runAIOptimizer() {
-  const btn = document.getElementById('ai-synthesize-btn');
-  if (btn) {
-    btn.disabled = true;
-    btn.textContent = '⚡ Optimizing Multi-Factor Covariance...';
-    setTimeout(() => {
-      btn.disabled = false;
-      btn.textContent = '⚡ Mandate Calibrated & Locked';
-      syncAIAllocations();
-    }, 450);
+function riaMandateCard(m) {
+  return `<article class="ria-mandate">
+    <h3>${riaEsc(m.title)}</h3>
+    <p class="ria-tagline">${riaEsc(m.tagline)}</p>
+    <div class="ria-sleeve"><span>Sapt CORE Compounders</span><b class="tabular-nums">${m.core_pct}% · ${riaInr(m.core_inr)}</b></div>
+    <div class="ria-track"><div class="ria-fill core" style="width:${m.core_pct}%"></div></div>
+    <div class="ria-sleeve"><span>Sapt SHIELD Defensive</span><b class="tabular-nums">${m.shield_pct}% · ${riaInr(m.shield_inr)}</b></div>
+    <div class="ria-track"><div class="ria-fill shield" style="width:${m.shield_pct}%"></div></div>
+    <div class="ria-sleeve"><span>Cash &amp; Section 112A harvest</span><b class="tabular-nums">${m.tax_pct}% · ${riaInr(m.tax_inr)}</b></div>
+    <div class="ria-track"><div class="ria-fill tax" style="width:${m.tax_pct}%"></div></div>
+    <div class="ria-metrics">
+      <div><b class="tabular-nums">${riaEsc(m.cagr)}</b><span>Published CAGR</span></div>
+      <div><b class="tabular-nums">${riaEsc(m.vol)}</b><span>Vol cap</span></div>
+      <div><b class="tabular-nums">${riaEsc(m.tax_alpha)}</b><span>Annual 112A</span></div>
+    </div>
+    <p class="note">${riaEsc(m.tax_note)} ${riaEsc(m.disclaimer)}</p>
+    <button type="button" class="ria-push" onclick="executeMandateDemat()">Push 1-tap ticket to ${riaEsc(m.broker)}</button>
+  </article>`;
+}
+
+function showRiaTyping(on) {
+  const stream = document.getElementById('ria-stream');
+  if (!stream) return;
+  const existing = document.getElementById('ria-typing');
+  if (existing) existing.remove();
+  if (!on) return;
+  const el = document.createElement('div');
+  el.className = 'ria-msg advisor';
+  el.id = 'ria-typing';
+  el.innerHTML = '<div class="ria-typing">Writing the next question</div>';
+  stream.appendChild(el);
+  stream.scrollTop = stream.scrollHeight;
+}
+
+async function postRiaTurn(latest) {
+  if (riaState.busy) return;
+  riaState.busy = true;
+  const sendBtn = document.getElementById('ria-send');
+  if (sendBtn) sendBtn.disabled = true;
+  showRiaTyping(true);
+  try {
+    const res = await fetch('/api/v1/pipeline/advisor/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        session_id: riaState.sessionId || getArchClientId(),
+        latest: latest || '',
+        profile: riaState.profile || undefined,
+        use_llm: true
+      })
+    });
+    const data = await res.json();
+    showRiaTyping(false);
+    if (!res.ok) throw new Error(data.detail || 'Desk unavailable');
+    riaState.sessionId = data.session_id;
+    riaState.profile = data.profile;
+    if (data.profile && data.profile.deployment_capital) archProfile.capital = data.profile.deployment_capital;
+    if (data.profile && data.profile.broker) archProfile.broker = data.profile.broker;
+    appendRiaBubble('advisor', '<div class="ria-bubble">' + riaEsc(data.reply) + '</div>');
+    if (data.mandate) {
+      const card = document.createElement('div');
+      card.className = 'ria-msg advisor';
+      card.style.maxWidth = '100%';
+      card.style.alignSelf = 'stretch';
+      card.innerHTML = riaMandateCard(data.mandate);
+      document.getElementById('ria-stream').appendChild(card);
+    }
+    setRiaChips(data.chips || []);
+    const stream = document.getElementById('ria-stream');
+    if (stream) stream.scrollTop = stream.scrollHeight;
+  } catch (err) {
+    showRiaTyping(false);
+    appendRiaBubble('advisor', '<div class="ria-bubble">The desk could not complete that turn. Try again in a moment.</div>');
+  } finally {
+    riaState.busy = false;
+    if (sendBtn) sendBtn.disabled = false;
   }
 }
 
-function openPortfolioArchitect() {
-  openSuiteDrawer('architect');
+function sendRiaChip(btn) {
+  const text = (btn && btn.textContent || '').trim();
+  if (!text) return;
+  if (text === 'Revise answers') {
+    resetRiaChat();
+    return;
+  }
+  if (text === 'Push 1-tap ticket') {
+    executeMandateDemat();
+    return;
+  }
+  appendRiaBubble('client', '<div class="ria-bubble">' + riaEsc(text) + '</div>');
+  postRiaTurn(text);
+}
+
+function sendRiaTurn(evt) {
+  if (evt) evt.preventDefault();
+  const input = document.getElementById('ria-input');
+  const text = (input && input.value || '').trim();
+  if (!text) return;
+  input.value = '';
+  input.style.height = 'auto';
+  appendRiaBubble('client', '<div class="ria-bubble">' + riaEsc(text) + '</div>');
+  postRiaTurn(text);
+}
+
+function resetRiaChat() {
+  riaState = { sessionId: getArchClientId(), profile: null, busy: false, booted: true };
+  const stream = document.getElementById('ria-stream');
+  if (stream) stream.innerHTML = '';
+  setRiaChips([]);
+  postRiaTurn('');
+}
+
+function bootRiaChat() {
+  if (riaState.booted) return;
+  riaState.booted = true;
+  riaState.sessionId = getArchClientId();
+  const input = document.getElementById('ria-input');
+  if (input) {
+    input.addEventListener('input', function () {
+      this.style.height = 'auto';
+      this.style.height = Math.min(this.scrollHeight, 88) + 'px';
+    });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendRiaTurn(e);
+      }
+    });
+  }
+  postRiaTurn('');
 }
 
 function jumpToArchStep(stepNum) {
@@ -7730,6 +7873,7 @@ function openPortfolioArchitect(subTab) {
   drawer.setAttribute('aria-hidden', 'false');
   document.body.classList.add('suite-drawer-open');
   switchPortfolioTab(subTab);
+  if (subTab === 'architect') bootRiaChat();
 }
 
 function closePortfolioDrawer() {
@@ -7743,6 +7887,11 @@ function closePortfolioDrawer() {
 
 function switchPortfolioTab(tabKey) {
   const isArch = (tabKey === 'architect');
+  const drawer = document.getElementById('portfolio-drawer');
+  if (drawer) {
+    drawer.classList.toggle('mode-architect', isArch);
+    drawer.classList.toggle('mode-portfolios', !isArch);
+  }
   const pillArch = document.getElementById('pill-port-architect');
   const pillPort = document.getElementById('pill-port-portfolios');
   const paneArch = document.getElementById('port-pane-architect');
@@ -7757,6 +7906,7 @@ function switchPortfolioTab(tabKey) {
     pillPort.setAttribute('aria-selected', !isArch ? 'true' : 'false');
   }
   if (paneArch) paneArch.classList.toggle('active', isArch);
+  if (isArch) bootRiaChat();
   if (panePort) {
     panePort.classList.toggle('active', !isArch);
     if (!isArch) {
@@ -7774,7 +7924,7 @@ function switchPortfolioTab(tabKey) {
   }
 
   const bodyEl = document.querySelector('#portfolio-drawer .suite-drawer-body');
-  if (bodyEl) bodyEl.scrollTop = 0;
+  if (bodyEl && !isArch) bodyEl.scrollTop = 0;
 }
 
 function openToolsDrawer(toolKey) {
@@ -7898,7 +8048,7 @@ if (window.location.hash) {
 <!-- ========================================================================
      1. PORTFOLIO ARCHITECT & MODEL BASKETS DRAWER (#portfolio-drawer)
      ======================================================================== -->
-<div id="portfolio-drawer" class="suite-drawer" aria-hidden="true">
+<div id="portfolio-drawer" class="suite-drawer mode-architect" aria-hidden="true">
   <div class="suite-drawer-scrim" onclick="closePortfolioDrawer()"></div>
   <div class="suite-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="port-drawer-title">
     
@@ -7915,10 +8065,10 @@ if (window.location.hash) {
       <!-- Segmented Switcher: 2 Toggles -->
       <nav class="suite-tabs-nav" role="tablist" aria-label="Portfolio Mode Toggle">
         <button type="button" class="suite-tab-btn active" id="pill-port-architect" onclick="switchPortfolioTab('architect')" role="tab" aria-selected="true">
-          <span>🏛️ AI Portfolio Architect</span>
+          <span>Architect</span>
         </button>
         <button type="button" class="suite-tab-btn" id="pill-port-portfolios" onclick="switchPortfolioTab('portfolios')" role="tab" aria-selected="false">
-          <span>📦 Model Portfolios</span>
+          <span>Model books</span>
         </button>
       </nav>
 
@@ -7934,120 +8084,28 @@ if (window.location.hash) {
     <div class="suite-drawer-body">
       <!-- Toggle Pane 1: AI Portfolio Architect Wizard -->
       <div id="port-pane-architect" class="suite-pane active" role="tabpanel">
-        <!-- Single-Frame AI Portfolio Architect Studio -->
-        <div class="ai-studio-single-frame">
-          <!-- Left Column: Mandate Specification & Controls -->
-          <div class="ai-studio-col">
-            <div class="ai-studio-col-title">Mandate Specification</div>
-            <div class="ai-studio-col-sub">Direct Demat Custody · Non-Discretionary SEBI RIA Architecture</div>
-
-            <label for="ai-mandate-prompt" style="font-size:10.5px; font-weight:600; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); margin-bottom:4px; display:block;">Natural Language Mandate Prompt</label>
-            <textarea id="ai-mandate-prompt" class="ai-prompt-box" rows="2" placeholder="e.g., 35-yr-old founder, ₹25 Lakhs deployment, capital preservation priority with multi-factor alpha tilt in Zerodha Demat">Balanced multi-factor growth: 65% core compounders, 25% defensive shield, 10% cash with §112A annual tax harvesting.</textarea>
-
-            <div class="ai-preset-chips">
-              <button type="button" class="ai-preset-chip active" onclick="setAIPreset('balanced', this)">⚖️ Balanced Multi-Factor</button>
-              <button type="button" class="ai-preset-chip" onclick="setAIPreset('preservation', this)">🛡️ Capital Preservation</button>
-              <button type="button" class="ai-preset-chip" onclick="setAIPreset('alpha', this)">🚀 High Alpha Momentum</button>
-            </div>
-
-            <!-- Capital Deployment Slider -->
-            <div class="ai-capital-control">
-              <div class="ai-cap-label-row">
-                <span class="ai-cap-label">Deployable Capital</span>
-                <span id="ai-cap-display" class="ai-cap-val">₹25,00,000</span>
+        <div class="ria-chat" id="ria-chat">
+          <header class="ria-chat-head">
+            <div class="ria-chat-status">
+              <div class="ria-chat-avatar" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 100 100"><use href="#sapt-mandala"/></svg>
               </div>
-              <input type="range" id="ai-cap-slider" class="ai-cap-slider" min="500000" max="50000000" step="500000" value="2500000" oninput="updateAICapital(this.value)">
-              <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--dim); margin-top:3px; font-variant-numeric:tabular-nums;">
-                <span>₹5 Lakhs</span>
-                <span>₹1 Crore</span>
-                <span>₹5 Crores+</span>
+              <div>
+                <b>Sapt Alpha desk</b>
+                <small><span class="ria-live"></span> SEBI RIA Fiduciary AI · Online</small>
               </div>
             </div>
-
-            <!-- Execution Broker Selection -->
-            <div style="margin-bottom:12px;">
-              <div class="ai-cap-label" style="margin-bottom:6px;">Execution Demat Broker</div>
-              <div class="ai-broker-row">
-                <button type="button" class="ai-broker-btn active" onclick="setAIBroker('Zerodha Kite', this)">Zerodha Kite</button>
-                <button type="button" class="ai-broker-btn" onclick="setAIBroker('Dhan', this)">Dhan</button>
-                <button type="button" class="ai-broker-btn" onclick="setAIBroker('Angel One', this)">Angel One</button>
-                <button type="button" class="ai-broker-btn" onclick="setAIBroker('Groww', this)">Groww</button>
-              </div>
-            </div>
-
-            <button type="button" id="ai-synthesize-btn" class="ai-synthesize-btn" onclick="runAIOptimizer()">
-              ⚡ Synthesize Quantitative Mandate
-            </button>
-          </div>
-
-          <!-- Right Column: Optimized Demat Allocation & Metrics -->
-          <div class="ai-studio-col">
-            <div class="ai-output-status-bar">
-              <span>● AI Solver Active: Multi-Factor Convexity</span>
-              <span id="ai-broker-badge">Broker: Zerodha Kite</span>
-            </div>
-
-            <!-- Live Allocation Breakdown -->
-            <div class="ai-allocation-bars">
-              <!-- CORE -->
-              <div class="ai-alloc-row">
-                <div class="ai-alloc-head">
-                  <span style="color:var(--green);"><span style="color:#B89047; margin-right:4px;">●</span> Sapt CORE Compounders</span>
-                  <span id="ai-alloc-core-text" class="tabular-nums" style="font-weight:700; color:var(--green);">65% · ₹16,25,000</span>
-                </div>
-                <div class="ai-alloc-bar-track">
-                  <div id="ai-bar-core" class="ai-alloc-bar-fill core" style="width: 65%;"></div>
-                </div>
-              </div>
-
-              <!-- SHIELD -->
-              <div class="ai-alloc-row">
-                <div class="ai-alloc-head">
-                  <span style="color:var(--green);"><span style="color:#108A56; margin-right:4px;">●</span> Sapt SHIELD Defensive</span>
-                  <span id="ai-alloc-shield-text" class="tabular-nums" style="font-weight:700; color:var(--green);">25% · ₹6,25,000</span>
-                </div>
-                <div class="ai-alloc-bar-track">
-                  <div id="ai-bar-shield" class="ai-alloc-bar-fill shield" style="width: 25%;"></div>
-                </div>
-              </div>
-
-              <!-- TAX ALPHA -->
-              <div class="ai-alloc-row">
-                <div class="ai-alloc-head">
-                  <span style="color:var(--green);"><span style="color:#38BDF8; margin-right:4px;">●</span> Cash &amp; §112A Tax Alpha Sleeve</span>
-                  <span id="ai-alloc-tax-text" class="tabular-nums" style="font-weight:700; color:var(--green);">10% · ₹2,50,000</span>
-                </div>
-                <div class="ai-alloc-bar-track">
-                  <div id="ai-bar-tax" class="ai-alloc-bar-fill tax" style="width: 10%;"></div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Metrics Deck -->
-            <div class="ai-metrics-deck">
-              <div class="ai-metric-item">
-                <b id="ai-metric-cagr">+18.4%</b>
-                <span>Expected CAGR</span>
-              </div>
-              <div class="ai-metric-item">
-                <b id="ai-metric-mdd">-12.8%</b>
-                <span>Max Drawdown</span>
-              </div>
-              <div class="ai-metric-item">
-                <b id="ai-metric-tax">+₹15,625</b>
-                <span>Annual §112A Harvest</span>
-              </div>
-            </div>
-
-            <!-- Regulatory Notice -->
-            <div style="font-size:11px; line-height:1.45; color:var(--muted); margin-bottom:12px; background:var(--cream2); padding:8px 12px; border-radius:var(--radius-sm); border:1px solid var(--line);">
-              🛡️ <b>SEBI RIA Non-Discretionary Mandate</b> · 100% direct Demat custody under your personal PAN. 0% distributor kickbacks. Every rebalance ticket requires your explicit 1-tap OTP consent.
-            </div>
-
-            <!-- Approve Button -->
-            <button type="button" class="ai-execute-btn" onclick="executeMandateDemat()">
-              🚀 Approve &amp; Push 1-Tap Demat Basket to <span id="ai-execute-broker-btn-name">Zerodha Kite</span> →
-            </button>
+            <button type="button" class="ria-chat-reset" onclick="resetRiaChat()">New discovery</button>
+          </header>
+          <div class="ria-chat-stream" id="ria-stream" aria-live="polite"></div>
+          <div class="ria-chat-dock">
+            <div class="ria-chips" id="ria-chips"></div>
+            <form class="ria-composer" id="ria-form" onsubmit="sendRiaTurn(event)">
+              <textarea id="ria-input" rows="1" placeholder="Speak in your own words, or tap a reply" autocomplete="off"></textarea>
+              <button type="submit" class="ria-send" id="ria-send" aria-label="Send">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 12h14M13 6l6 6-6 6"/></svg>
+              </button>
+            </form>
           </div>
         </div>
       </div>

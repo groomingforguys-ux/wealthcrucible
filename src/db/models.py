@@ -649,7 +649,7 @@ class CRMLead(Base):
         doc="WAITLIST, CONTACTED, DISCOVERY_SCHEDULED, DISCOVERY_DONE, CHARTER_INVITED, KYC_PENDING, CONVERTED, LOST"
     )
     lead_score = Column(Integer, default=50, nullable=False)
-    assigned_to = Column(String(64), default="Aryan", nullable=True)
+    assigned_to = Column(String(64), default="Senior Advisor", nullable=True)
     notes = Column(Text, nullable=True)
     call_logs = Column(PortableJSON, default=list, nullable=True)
     source = Column(String(40), default="WAITLIST_WEB", nullable=False)

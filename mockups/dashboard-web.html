@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sapt Alpha — Advisor Dashboard</title>
+<style>
+:root{--cream:#f3f1e9;--cream2:#ebe8dd;--green:#2f4a3d;--green2:#3d5a4a;--deep:#20352b;--gold:#b89b6e;--sage:#8aa391;--ink:#2a2a26;--muted:#6f6f66;--line:#ddd9ca;--red:#c0392b;--orange:#d68910;--blue:#2471a3}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--cream);display:flex;min-height:100vh}
+.serif{font-family:Georgia,"Times New Roman",serif}
+a{color:inherit;text-decoration:none}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:11px;padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:8px 6px;border-bottom:1px solid #f0ede4}
+
+/* Sidebar */
+.sidebar{width:200px;background:var(--cream2);border-right:1px solid var(--line);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:40;padding:20px 0}
+.sb-brand{display:flex;align-items:center;gap:10px;padding:0 20px 24px}
+.sb-brand svg{color:var(--green)}
+.sb-brand b{font-family:Georgia,serif;font-size:16px}
+.sb-brand small{display:block;font-size:7px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase}
+.sb-nav{flex:1}
+.sb-item{display:flex;align-items:center;gap:10px;padding:9px 20px;font-size:13px;cursor:pointer;color:#4a4a44;border-radius:0 8px 8px 0;margin-right:12px;transition:background .15s}
+.sb-item:hover{background:rgba(47,74,61,.06)}
+.sb-item.active{background:var(--green);color:#fff;font-weight:600}
+.sb-item.locked{color:#aaa;cursor:not-allowed}
+.sb-item.locked:hover{background:transparent}
+.sb-item svg{width:18px;height:18px;flex-shrink:0}
+.sb-words{padding:20px;font-family:Georgia,serif;font-size:12px;color:#8a8a7e;line-height:1.6;font-style:italic}
+.lock-tip{display:none;position:absolute;left:210px;background:var(--ink);color:#fff;font-size:11px;padding:4px 10px;border-radius:4px;white-space:nowrap;z-index:99}
+.sb-item.locked:hover .lock-tip{display:block}
+.sb-item{position:relative}
+
+/* Main */
+.main{margin-left:200px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+
+/* Top bar */
+.topbar{display:flex;align-items:center;gap:16px;padding:14px 28px;border-bottom:1px solid var(--line);background:rgba(243,241,233,.95);backdrop-filter:blur(6px);position:sticky;top:0;z-index:30}
+.search{flex:1;max-width:420px;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px;color:var(--muted)}
+.search input{border:none;background:none;outline:none;flex:1;font-size:13px}
+.kbd{font-size:10px;background:var(--cream2);padding:2px 6px;border-radius:3px;color:var(--muted);border:1px solid var(--line)}
+.topbar-right{display:flex;align-items:center;gap:16px;margin-left:auto}
+.bell{position:relative;cursor:pointer}
+.bell svg{width:20px;height:20px;color:#555}
+.bell .badge{position:absolute;top:-4px;right:-4px;width:16px;height:16px;background:var(--red);color:#fff;font-size:9px;border-radius:50%;display:grid;place-items:center}
+.user{display:flex;align-items:center;gap:10px;cursor:pointer}
+.user-av{width:34px;height:34px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:600}
+.user b{font-size:13px}.user span{font-size:11px;color:var(--muted);display:block}
+
+/* Content */
+.content{padding:28px;flex:1}
+.greeting{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px}
+.greeting h1{font-size:28px;font-weight:400}.greeting p{font-size:14px;color:var(--muted);margin-top:4px}
+.quote-card{max-width:280px;text-align:right}
+.quote-card blockquote{font-family:Georgia,serif;font-size:16px;color:var(--green);line-height:1.4;font-style:italic}
+.quote-card blockquote::before{content:"\201C";font-size:32px;color:var(--gold);line-height:0;vertical-align:-10px;margin-right:2px}
+.quote-card .src{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-top:8px}
+.date-label{font-size:12px;color:var(--muted);text-align:right;margin-top:6px}
+
+/* KPI strip */
+.kpi{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:28px}
+.kpi-card{background:#fff;border:1px solid #ece8da;border-radius:10px;padding:14px 16px}
+.kpi-card .kl{font-size:10px;color:var(--muted);letter-spacing:.5px;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.kpi-card .kl svg{width:16px;height:16px;color:var(--sage)}
+.kpi-card .kv{font-family:Georgia,serif;font-size:22px}
+.kpi-card .ks{font-size:11px;color:var(--muted);margin-top:4px}
+.kpi-card .up{color:var(--green)}
+.kpi-card .warn{color:var(--orange)}
+.kpi-card .danger{color:var(--red)}
+
+/* Section panels */
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-bottom:22px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:22px}
+.row3b{display:grid;grid-template-columns:1fr 1fr auto;gap:18px;margin-bottom:22px}
+.panel{background:#fff;border:1px solid #ece8da;border-radius:12px;padding:18px;position:relative}
+.panel-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.panel-hd h3{font-family:Georgia,serif;font-size:15px;font-weight:400}
+.view-all{font-size:12px;color:var(--green);cursor:pointer}
+.view-all:hover{text-decoration:underline}
+
+/* Meetings */
+.meet-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #f5f2ea;align-items:flex-start}
+.meet-item:last-child{border:none}
+.meet-time{font-size:12px;color:var(--muted);min-width:60px;padding-top:2px}
+.meet-dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.meet-info b{font-size:13px;display:block}
+.meet-info span{font-size:11px;color:var(--muted)}
+.meet-badge{margin-left:auto;font-size:10px;padding:3px 8px;border-radius:4px;white-space:nowrap}
+.badge-ip{background:#e8f5e9;color:#2e7d32}
+.badge-vir{background:#e3f2fd;color:#1565c0}
+
+/* Action items */
+.act-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #f5f2ea;align-items:flex-start}
+.act-item:last-child{border:none}
+.act-icon{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;font-size:12px}
+.act-warn{background:#fff3e0;color:var(--orange)}
+.act-danger{background:#fce4ec;color:var(--red)}
+.act-info{background:#e8f5e9;color:var(--green)}
+.act-text b{font-size:13px;display:block}
+.act-text span{font-size:11px;color:var(--muted)}
+
+/* Tasks */
+.task-tabs{display:flex;gap:14px;margin-bottom:14px;font-size:12px}
+.task-tabs button{background:none;border:none;cursor:pointer;font-size:12px;color:var(--muted);padding-bottom:4px;border-bottom:2px solid transparent}
+.task-tabs button.active{color:var(--green);border-color:var(--gold);font-weight:600}
+.task-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f5f2ea;font-size:12px}
+.task-item:last-child{border:none}
+.task-item input[type=checkbox]{accent-color:var(--green);width:14px;height:14px}
+.task-item .tname{flex:1}
+.pri{font-size:10px;padding:2px 7px;border-radius:3px;font-weight:600}
+.pri-h{background:#fce4ec;color:var(--red)}
+.pri-m{background:#fff8e1;color:var(--orange)}
+.pri-l{background:#e8f5e9;color:#2e7d32}
+.task-due{font-size:11px;color:var(--muted);min-width:50px;text-align:right}
+.add-task{font-size:12px;color:var(--green);cursor:pointer;display:flex;align-items:center;gap:4px}
+
+/* Status badges */
+.st{font-size:10px;padding:3px 8px;border-radius:4px;font-weight:500;white-space:nowrap}
+.st-due{background:#fff3e0;color:var(--orange)}
+.st-ok{background:#e8f5e9;color:#2e7d32}
+.st-att{background:#fce4ec;color:var(--red)}
+.st-over{background:#fce4ec;color:var(--red)}
+.st-prog{background:#e3f2fd;color:var(--blue)}
+.st-wait{background:#fff8e1;color:var(--orange)}
+.st-done{background:#e8f5e9;color:#2e7d32}
+.st-req{background:#fce4ec;color:var(--red)}
+
+/* CTA card */
+.cta-card{background:linear-gradient(135deg,#3d5a4a,#2f4a3d);border-radius:12px;padding:28px 24px;color:#fff;display:flex;flex-direction:column;justify-content:center;min-height:200px}
+.cta-card h3{font-family:Georgia,serif;font-size:22px;font-weight:400;line-height:1.3;margin-bottom:10px}
+.cta-card p{font-size:12px;color:rgba(255,255,255,.7);line-height:1.5;margin-bottom:18px}
+.cta-card .arrow{width:36px;height:36px;border-radius:50%;background:var(--gold);display:grid;place-items:center;cursor:pointer}
+
+/* Priority client avatar */
+.cl-av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:600;color:#fff;flex-shrink:0}
+
+/* Footer */
+.dash-footer{border-top:1px solid var(--line);padding:16px 28px;font-size:11px;color:var(--muted);display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+.dash-footer svg{color:var(--green)}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-brand">
+    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M12 2l2.5 6.5L21 9l-5 4.5L17.5 20 12 16.5 6.5 20 8 13.5 3 9l6.5-.5z"/></svg>
+    <span><b>Sapt Alpha</b><small>Discipline Today. A Brighter Tomorrow.</small></span>
+  </div>
+  <nav class="sb-nav">
+    <a href="dashboard-web.html" class="sb-item active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12l9-9 9 9"/><path d="M5 10v9a1 1 0 001 1h4v-5h4v5h4a1 1 0 001-1v-9"/></svg>
+      Home
+    </a>
+    <a href="client-web.html" class="sb-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M6 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>
+      Clients
+    </a>
+    <div class="sb-item locked">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      Meetings <span class="lock-tip">Coming soon</span>
+    </div>
+    <div class="sb-item locked">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      Tasks <span class="lock-tip">Coming soon</span>
+    </div>
+    <div class="sb-item locked">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+      Service Requests <span class="lock-tip">Coming soon</span>
+    </div>
+    <div class="sb-item locked">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+      Reports <span class="lock-tip">Coming soon</span>
+    </div>
+    <div class="sb-item locked">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      Settings <span class="lock-tip">Coming soon</span>
+    </div>
+  </nav>
+  <div class="sb-words">"Better conversations create brighter tomorrows."</div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+      <input placeholder="Search clients, households, notes or documents...">
+      <span class="kbd">⌘ K</span>
+    </div>
+    <div class="topbar-right">
+      <div class="bell">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+        <span class="badge">3</span>
+      </div>
+      <div class="user">
+        <div class="user-av">WC</div>
+        <div><b>Advisory Desk</b><span>SEBI RIA</span></div>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- Greeting -->
+    <div class="greeting">
+      <div>
+        <h1 class="serif">Good morning</h1>
+        <p>Here's what needs your attention today.</p>
+      </div>
+      <div class="quote-card">
+        <div class="date-label">Tue, 10 Jun 2025</div>
+      </div>
+    </div>
+
+    <!-- KPI Strip -->
+    <div class="kpi">
+      <div class="kpi-card">
+        <div class="kl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M6 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>Total Clients</div>
+        <div class="kv">175</div>
+        <div class="ks up">▲ 6 this month</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Advisory AUM</div>
+        <div class="kv">₹ 320 Cr</div>
+        <div class="ks up">▲ 4% vs. last quarter</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Today's Meetings</div>
+        <div class="kv">5</div>
+        <div class="ks">2 in-person · 3 virtual</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Open Tasks</div>
+        <div class="kv">23</div>
+        <div class="ks warn">7 high priority</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>Service Requests</div>
+        <div class="kv">11</div>
+        <div class="ks warn">5 awaiting documents</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Compliance Alerts</div>
+        <div class="kv">4</div>
+        <div class="ks danger">2 require action</div>
+      </div>
+    </div>
+
+    <!-- Row: Meetings / Actions / Tasks -->
+    <div class="row3">
+      <!-- Today's Meetings -->
+      <div class="panel">
+        <div class="panel-hd"><h3>Today's Meetings</h3><span class="view-all">View Calendar →</span></div>
+        <div class="meet-item"><span class="meet-time">09:30 AM</span><span class="meet-dot" style="background:var(--green)"></span><div class="meet-info"><b>Rajesh Shah</b><span>Annual Review</span></div><span class="meet-badge badge-ip">In-person</span></div>
+        <div class="meet-item"><span class="meet-time">11:00 AM</span><span class="meet-dot" style="background:var(--sage)"></span><div class="meet-info"><b>Mehta Family</b><span>Goal Planning</span></div><span class="meet-badge badge-vir">Virtual</span></div>
+        <div class="meet-item"><span class="meet-time">01:00 PM</span><span class="meet-dot" style="background:var(--sage)"></span><div class="meet-info"><b>Amit Gupta</b><span>Portfolio Review</span></div><span class="meet-badge badge-vir">Virtual</span></div>
+        <div class="meet-item"><span class="meet-time">03:30 PM</span><span class="meet-dot" style="background:var(--green)"></span><div class="meet-info"><b>Iyer Family</b><span>Tax Planning</span></div><span class="meet-badge badge-ip">In-person</span></div>
+        <div class="meet-item"><span class="meet-time">05:00 PM</span><span class="meet-dot" style="background:var(--sage)"></span><div class="meet-info"><b>Kapoor Family</b><span>Introductory Call</span></div><span class="meet-badge badge-vir">Virtual</span></div>
+      </div>
+
+      <!-- Action Required -->
+      <div class="panel">
+        <div class="panel-hd"><h3>Action Required</h3><span class="view-all">View All →</span></div>
+        <div class="act-item"><div class="act-icon act-warn">⚠</div><div class="act-text"><b>Risk profile expiring</b><span>3 clients · Expires in 30 days</span></div></div>
+        <div class="act-item"><div class="act-icon act-danger">!</div><div class="act-text"><b>Annual review overdue</b><span>5 clients · Longest overdue: 118 days</span></div></div>
+        <div class="act-item"><div class="act-icon act-warn">₹</div><div class="act-text"><b>Large cash balance</b><span>2 clients > 15% in cash</span></div></div>
+        <div class="act-item"><div class="act-icon act-info">✦</div><div class="act-text"><b>Tax-saving opportunity</b><span>7 clients · Potential STCG/LTCG optimisation</span></div></div>
+      </div>
+
+      <!-- My Tasks -->
+      <div class="panel">
+        <div class="panel-hd"><h3>My Tasks</h3><span class="view-all">View All →</span> <span class="add-task" style="margin-left:8px">+ Add Task</span></div>
+        <div class="task-tabs" id="ttabs">
+          <button class="active">All (23)</button><button>High (7)</button><button>Due Today (5)</button>
+        </div>
+        <div class="task-item"><input type="checkbox"><span class="tname">Prepare retirement plan for Rajesh Shah</span><span class="pri pri-h">High</span><span class="task-due">Today</span></div>
+        <div class="task-item"><input type="checkbox"><span class="tname">Share tax-saving options (Mehta Family)</span><span class="pri pri-h">High</span><span class="task-due">Today</span></div>
+        <div class="task-item"><input type="checkbox"><span class="tname">Follow up on KYC documents (Amit Gupta)</span><span class="pri pri-m">Medium</span><span class="task-due">12 Jun</span></div>
+        <div class="task-item"><input type="checkbox"><span class="tname">Review insurance gap (Sharma Family)</span><span class="pri pri-m">Medium</span><span class="task-due">13 Jun</span></div>
+        <div class="task-item"><input type="checkbox"><span class="tname">Schedule next review meeting</span><span class="pri pri-l">Low</span><span class="task-due">14 Jun</span></div>
+      </div>
+    </div>
+
+    <!-- Row: Priority Clients / Open Service Requests / CTA -->
+    <div class="row3b">
+      <!-- Priority Clients -->
+      <div class="panel">
+        <div class="panel-hd"><h3>Priority Clients</h3><span class="view-all">View All →</span></div>
+        <table>
+          <tr><th>Client / Family</th><th>AUM</th><th>Last Meeting</th><th>Next Review</th><th>Status</th></tr>
+          <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="cl-av" style="background:var(--green)">RS</div>Rajesh Shah</div></td><td>₹ 5.2 Cr</td><td>15 May 2025</td><td>10 Jun 2025</td><td><span class="st st-due">Due soon</span></td></tr>
+          <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="cl-av" style="background:var(--gold)">MF</div>Mehta Family</div></td><td>₹ 4.8 Cr</td><td>02 May 2025</td><td>24 Jun 2025</td><td><span class="st st-ok">On track</span></td></tr>
+          <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="cl-av" style="background:var(--sage)">AG</div>Amit Gupta</div></td><td>₹ 3.1 Cr</td><td>12 Apr 2025</td><td>15 Jul 2025</td><td><span class="st st-att">Attention</span></td></tr>
+          <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="cl-av" style="background:#888">SF</div>Sharma Family</div></td><td>₹ 2.6 Cr</td><td>28 Mar 2025</td><td>30 Jun 2025</td><td><span class="st st-over">Overdue</span></td></tr>
+          <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="cl-av" style="background:var(--green2)">PF</div>Patel Family</div></td><td>₹ 2.4 Cr</td><td>10 May 2025</td><td>01 Jul 2025</td><td><span class="st st-ok">On track</span></td></tr>
+        </table>
+      </div>
+
+      <!-- Open Service Requests -->
+      <div class="panel">
+        <div class="panel-hd"><h3>Open Service Requests</h3><span class="view-all">View All →</span></div>
+        <table>
+          <tr><th>Request</th><th>Client</th><th>Status</th><th>Raised On</th></tr>
+          <tr><td>Nominee Update</td><td>Rajesh Shah</td><td><span class="st st-prog">In Progress</span></td><td>08 Jun</td></tr>
+          <tr><td>Folio Creation (MF)</td><td>Mehta Family</td><td><span class="st st-wait">Awaiting Docs</span></td><td>07 Jun</td></tr>
+          <tr><td>Redemption Request</td><td>Amit Gupta</td><td><span class="st st-done">Completed</span></td><td>05 Jun</td></tr>
+          <tr><td>Address Change</td><td>Sharma Family</td><td><span class="st st-prog">In Progress</span></td><td>04 Jun</td></tr>
+          <tr><td>Bank Mandate Change</td><td>Kapoor Family</td><td><span class="st st-req">Action Required</span></td><td>03 Jun</td></tr>
+        </table>
+      </div>
+
+      <!-- CTA Card -->
+      <div class="cta-card">
+        <h3>More time for what matters.</h3>
+        <p>We handle the operational complexity, so you can focus on your clients.</p>
+        <div class="arrow">→</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="dash-footer">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M12 2l2.5 6.5L21 9l-5 4.5L17.5 20 12 16.5 6.5 20 8 13.5 3 9l6.5-.5z"/></svg>
+    <span><b style="font-family:Georgia,serif">Sapt Alpha</b></span>
+    <span>SEBI Registered Investment Advisor</span>
+    <span>RIA Reg. No. INA000XXXXX</span>
+    <span>Confidential</span>
+    <span>For Advisor Use Only</span>
+    <span>Help & Support</span>
+  </footer>
+
+</div>
+
+<script>
+document.querySelectorAll('#ttabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#ttabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');});
+</script>
+</body>
+</html>

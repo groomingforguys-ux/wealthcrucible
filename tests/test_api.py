@@ -255,4 +255,50 @@ def test_calculators_and_advisor_surfaces():
     assert client.get("/static/journey.js").status_code == 200
     assert "The leak" in home.text
     assert "Section 112A harvest" in home.text
+    assert 'id="luxury-phone"' in home.text
+    assert 'id="ria-chat"' in home.text
+    assert "SEBI RIA Fiduciary" in home.text
+
+
+def test_advisor_chat_discovery_to_mandate():
+    open_turn = client.post(
+        "/api/v1/pipeline/advisor/chat",
+        json={"latest": "", "use_llm": False},
+    )
+    assert open_turn.status_code == 200
+    data = open_turn.json()
+    assert data["ready"] is False
+    assert "Demat" in data["reply"]
+    assert "₹25 Lakh" in data["chips"]
+    session = data["session_id"]
+    profile = data["profile"]
+
+    script = [
+        "₹25 Lakh",
+        "5 years or more",
+        "6 months or more",
+        "I hold and rebalance",
+        "Balanced compounding",
+        "Zerodha Kite",
+    ]
+    for line in script:
+        res = client.post(
+            "/api/v1/pipeline/advisor/chat",
+            json={
+                "session_id": session,
+                "latest": line,
+                "profile": profile,
+                "use_llm": False,
+            },
+        )
+        assert res.status_code == 200, line
+        payload = res.json()
+        profile = payload["profile"]
+        session = payload["session_id"]
+
+    assert payload["ready"] is True
+    assert payload["mandate"]["tax_alpha"] == "₹15,625"
+    assert payload["mandate"]["broker"] == "Zerodha Kite"
+    assert payload["mandate"]["core_pct"] >= 65
+    assert payload["scored"]["mandate_key"] in ("SAMANVAY", "TEJAS")
 

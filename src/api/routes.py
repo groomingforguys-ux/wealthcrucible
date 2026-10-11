@@ -809,7 +809,7 @@ def join_charter_waitlist(payload: WaitlistJoinPayload) -> dict[str, Any]:
                 risk_preference=payload.risk_preference,
                 pipeline_stage="WAITLIST",
                 lead_score=score,
-                assigned_to="Aryan",
+                assigned_to="Senior Advisor",
                 notes=payload.notes or "Joined via web charter waitlist.",
                 call_logs=[],
                 source="WAITLIST_WEB",

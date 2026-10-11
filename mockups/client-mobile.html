@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sapt Alpha — Client 360 (Mobile)</title>
+<style>
+:root{--cream:#f3f1e9;--cream2:#ebe8dd;--green:#2f4a3d;--green2:#3d5a4a;--gold:#b89b6e;--sage:#8aa391;--ink:#2a2a26;--muted:#6f6f66;--line:#ddd9ca;--red:#c0392b;--orange:#d68910;--blue:#2471a3}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--cream);max-width:414px;margin:0 auto;padding-bottom:70px}
+.serif{font-family:Georgia,"Times New Roman",serif}
+a{color:inherit;text-decoration:none}
+
+/* Top bar */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:rgba(243,241,233,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+.topbar-left{display:flex;align-items:center;gap:12px}
+.back-btn{font-size:20px;color:var(--muted);cursor:pointer;text-decoration:none}
+.topbar-center{font-family:Georgia,serif;font-size:15px}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.bell{position:relative}.bell svg{width:18px;height:18px;color:#555}
+.bell .badge{position:absolute;top:-4px;right:-4px;width:14px;height:14px;background:var(--red);color:#fff;font-size:8px;border-radius:50%;display:grid;place-items:center}
+.user-av{width:30px;height:30px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:600}
+
+.content{padding:16px}
+
+/* Client card */
+.cl-card{background:#fff;border:1px solid #ece8da;border-radius:12px;padding:16px;margin-bottom:16px;display:flex;gap:14px;align-items:center}
+.cl-avatar{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#5b7a63,#aebfa6);flex-shrink:0}
+.cl-info h2{font-size:18px;font-weight:400;display:flex;align-items:center;gap:8px}
+.badge-active{background:#e8f5e9;color:#2e7d32;font-size:10px;padding:2px 8px;border-radius:999px}
+.cl-meta{font-size:11px;color:var(--muted);margin-top:2px}
+.cl-arrow{margin-left:auto;color:var(--muted);font-size:18px}
+
+/* Stat row */
+.stat-row{display:flex;gap:10px;margin-bottom:16px;text-align:center}
+.stat-box{flex:1;background:#fff;border:1px solid #ece8da;border-radius:10px;padding:10px 6px}
+.stat-box .sl{font-size:9px;color:var(--muted);margin-bottom:2px}
+.stat-box .sv{font-family:Georgia,serif;font-size:14px}
+
+/* Quick actions */
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.qa{background:#fff;border:1px solid #ece8da;border-radius:10px;padding:12px 6px;text-align:center;cursor:pointer}
+.qa svg{width:20px;height:20px;color:var(--green);margin-bottom:4px}
+.qa span{font-size:9px;display:block;color:var(--muted)}
+
+/* Client Areas */
+.areas{margin-bottom:16px}
+.area-card{background:#fff;border:1px solid #ece8da;border-radius:10px;padding:14px;display:flex;align-items:center;gap:12px;margin-bottom:8px;cursor:pointer;transition:background .15s}
+.area-card:hover{background:var(--cream2)}
+.area-card.active-area{background:var(--green);color:#fff;border-color:var(--green)}
+.area-card.active-area .area-sub{color:rgba(255,255,255,.7)}
+.area-icon{width:36px;height:36px;border-radius:8px;background:var(--cream2);display:grid;place-items:center;font-size:16px;flex-shrink:0}
+.area-card.active-area .area-icon{background:rgba(255,255,255,.2)}
+.area-text{flex:1}.area-text b{font-size:13px;display:block}
+.area-sub{font-size:11px;color:var(--muted)}
+.area-arrow{color:var(--muted);font-size:16px}
+.area-card.active-area .area-arrow{color:rgba(255,255,255,.7)}
+.new-badge{font-size:9px;background:var(--green);color:#fff;padding:2px 6px;border-radius:3px;margin-left:6px}
+.area-card.active-area .new-badge{background:rgba(255,255,255,.3)}
+
+/* Section panels */
+.section{margin-bottom:16px}
+.section-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.section-hd h3{font-family:Georgia,serif;font-size:14px;font-weight:400}
+.see-all{font-size:11px;color:var(--green)}
+
+/* Phase content panels */
+.phase{display:none}.phase.active{display:block}
+
+/* Item cards */
+.item-card{background:#fff;border:1px solid #ece8da;border-radius:10px;padding:12px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start}
+.item-icon{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;font-size:10px}
+.item-text{flex:1}.item-text b{font-size:12px;display:block}.item-text span{font-size:11px;color:var(--muted);line-height:1.4}
+.st{font-size:9px;padding:2px 7px;border-radius:3px;font-weight:500;white-space:nowrap}
+.st-action{background:#fce4ec;color:var(--red)}.st-over{background:#fce4ec;color:var(--red)}
+.st-review{background:#fff8e1;color:var(--orange)}
+
+/* Progress bars */
+.prog-bar{display:flex;align-items:center;gap:6px;margin:4px 0}
+.prog-track{flex:1;height:5px;background:var(--cream2);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px}
+.prog-val{font-size:11px;color:var(--muted)}
+
+/* Donut */
+.donut-section{background:#fff;border:1px solid #ece8da;border-radius:12px;padding:14px;margin-bottom:16px}
+.donut-wrap{display:flex;align-items:center;gap:16px}
+.dl{display:flex;align-items:center;gap:5px;font-size:11px;margin:3px 0}
+.dsw{width:7px;height:7px;border-radius:2px;flex-shrink:0}
+.dl b{margin-left:auto;font-family:Georgia,serif}
+
+/* Performance stats */
+.perf-stats{display:flex;gap:12px;margin:12px 0;font-size:11px}
+.perf-stats div{text-align:center}
+.perf-stats b{font-family:Georgia,serif;font-size:14px;display:block}
+
+/* Holdings */
+.holding{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f5f2ea;font-size:12px}
+.holding:last-child{border:none}
+
+/* Report action cards */
+.report-action{background:#fff;border:1px solid #ece8da;border-radius:10px;padding:14px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.report-action:hover{background:var(--cream2)}
+.ra-icon{width:28px;height:28px;border-radius:6px;background:var(--cream2);display:grid;place-items:center;font-size:14px;flex-shrink:0}
+.ra-text b{font-size:12px;display:block}.ra-text span{font-size:11px;color:var(--muted)}
+
+/* Meeting card */
+.meet-card{background:#fff;border:1px solid #ece8da;border-radius:10px;padding:14px;margin-bottom:8px}
+.meet-card .time{font-size:11px;color:var(--muted)}
+.meet-card b{font-size:13px;display:block;margin:4px 0 2px}
+
+/* Research card */
+.res-card{background:#fff;border:1px solid #ece8da;border-radius:10px;padding:12px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start}
+.res-thumb{width:50px;height:50px;border-radius:8px;background:linear-gradient(135deg,#5b7a63,#9fb49a);flex-shrink:0}
+
+/* Bottom nav */
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:414px;background:#fff;border-top:1px solid var(--line);display:flex;z-index:40}
+.bnav a,.bnav div{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 0 6px;font-size:10px;color:var(--muted);cursor:pointer;gap:2px}
+.bnav a svg,.bnav div svg{width:20px;height:20px}
+.bnav a.active{color:var(--green);font-weight:600}
+.bnav div.locked{opacity:.4;cursor:not-allowed}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<header class="topbar">
+  <div class="topbar-left">
+    <a href="dashboard-mobile.html" class="back-btn">‹</a>
+    <span class="topbar-center">Rajesh Shah</span>
+  </div>
+  <div class="topbar-right">
+    <div class="bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg><span class="badge">3</span></div>
+    <div class="user-av">WC</div>
+    <span style="color:var(--muted);font-size:16px;cursor:pointer">⋮</span>
+  </div>
+</header>
+
+<div class="content">
+
+  <!-- Client Card -->
+  <div class="cl-card">
+    <div class="cl-avatar"></div>
+    <div class="cl-info">
+      <h2 class="serif">Rajesh Shah <span class="badge-active">Active</span></h2>
+      <div class="cl-meta">HNI · Mumbai, MH<br>Client Since Dec 2018</div>
+    </div>
+  </div>
+
+  <!-- Stat Row -->
+  <div class="stat-row">
+    <div class="stat-box"><div class="sl">AUM</div><div class="sv">₹ 5.2 Cr</div></div>
+    <div class="stat-box"><div class="sl">Net Worth</div><div class="sv">₹ 18.2 Cr</div></div>
+    <div class="stat-box"><div class="sl">Risk</div><div class="sv">Moderate</div></div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="quick">
+    <div class="qa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Meet</span></div>
+    <div class="qa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4z"/></svg><span>Note</span></div>
+    <div class="qa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg><span>Task</span></div>
+    <div class="qa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg><span>Request</span></div>
+  </div>
+
+  <!-- Client Areas -->
+  <div class="section-hd"><h3>Client Areas</h3></div>
+  <div class="areas" id="areas">
+    <div class="area-card" data-phase="overview">
+      <div class="area-icon">📋</div>
+      <div class="area-text"><b>Overview</b><span class="area-sub">Client details, goals, activity and tasks</span></div>
+      <span class="area-arrow">›</span>
+    </div>
+    <div class="area-card active-area" data-phase="portfolio">
+      <div class="area-icon">📊</div>
+      <div class="area-text"><b>Portfolio</b><span class="area-sub">Investments, performance and more</span></div>
+      <span class="area-arrow">›</span>
+    </div>
+    <div class="area-card" data-phase="research">
+      <div class="area-icon">🔍</div>
+      <div class="area-text"><b>Research & Insights <span class="new-badge">New</span></b><span class="area-sub">Market context and advisor recommendations</span></div>
+      <span class="area-arrow">›</span>
+    </div>
+    <div class="area-card" data-phase="reports">
+      <div class="area-icon">📄</div>
+      <div class="area-text"><b>Reports</b><span class="area-sub">Generate and view client-ready reports</span></div>
+      <span class="area-arrow">›</span>
+    </div>
+  </div>
+
+  <!-- ==================== PHASE: OVERVIEW ==================== -->
+  <div class="phase" id="phase-overview">
+    <div class="section">
+      <div class="section-hd"><h3>What needs attention</h3><span class="see-all">View All</span></div>
+      <div class="item-card"><div class="item-icon" style="background:#fff3e0;color:var(--orange)">⚠</div><div class="item-text"><b>Risk profile expiring</b><span>Valid till 15 Jul 2025</span></div><span class="st st-action" style="align-self:center">30 days</span></div>
+      <div class="item-card"><div class="item-icon" style="background:#fce4ec;color:var(--red)">!</div><div class="item-text"><b>Annual review overdue</b><span>Last review on 12 Apr 2024</span></div><span class="st st-over" style="align-self:center">Overdue</span></div>
+      <div class="item-card"><div class="item-icon" style="background:#e8f5e9;color:var(--green)">₹</div><div class="item-text"><b>Large cash balance</b><span>₹ 18.4 L across 2 accounts</span></div><span class="st st-review" style="align-self:center">Review</span></div>
+    </div>
+
+    <div class="section">
+      <div class="section-hd"><h3>Goals</h3><span class="see-all">View All</span></div>
+      <div class="item-card" style="flex-direction:column"><b style="font-size:12px">Retirement (2039)</b><div class="prog-bar"><div class="prog-track"><div class="prog-fill" style="width:72%;background:var(--green)"></div></div><span class="prog-val">72%</span></div></div>
+      <div class="item-card" style="flex-direction:column"><b style="font-size:12px">Child Education (Arjun, 2032)</b><div class="prog-bar"><div class="prog-track"><div class="prog-fill" style="width:68%;background:var(--sage)"></div></div><span class="prog-val">68%</span></div></div>
+      <div class="item-card" style="flex-direction:column"><b style="font-size:12px">Child Education (Riya, 2035)</b><div class="prog-bar"><div class="prog-track"><div class="prog-fill" style="width:42%;background:var(--orange)"></div></div><span class="prog-val">42%</span></div></div>
+    </div>
+
+    <div class="section">
+      <div class="section-hd"><h3>Portfolio Snapshot</h3><span class="see-all">View Details</span></div>
+      <div class="donut-section">
+        <div class="donut-wrap">
+          <svg viewBox="0 0 120 120" width="120" height="120" id="donut-m"><circle cx="60" cy="60" r="46" fill="none" stroke="#eee" stroke-width="14"/><text x="60" y="56" text-anchor="middle" font-size="13" font-family="Georgia,serif" fill="var(--green)">₹ 5.2 Cr</text><text x="60" y="68" text-anchor="middle" font-size="8" fill="var(--muted)">AUM</text></svg>
+          <div>
+            <div class="dl"><span class="dsw" style="background:#2f4a3d"></span>Equity <b>62%</b></div>
+            <div class="dl"><span class="dsw" style="background:#5b7a63"></span>Debt <b>22%</b></div>
+            <div class="dl"><span class="dsw" style="background:#8aa391"></span>Int'l <b>6%</b></div>
+            <div class="dl"><span class="dsw" style="background:#b89b6e"></span>Gold <b>5%</b></div>
+            <div class="dl"><span class="dsw" style="background:#a0a090"></span>Alts <b>3%</b></div>
+            <div class="dl"><span class="dsw" style="background:#cfd4c2"></span>Cash <b>2%</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PHASE: PORTFOLIO ==================== -->
+  <div class="phase active" id="phase-portfolio">
+    <div class="section">
+      <div class="section-hd"><h3>Portfolio Value</h3></div>
+      <div style="background:#fff;border:1px solid #ece8da;border-radius:10px;padding:14px;margin-bottom:10px">
+        <div style="font-family:Georgia,serif;font-size:24px">₹ 5.2 Cr</div>
+        <div style="font-size:12px;color:var(--green)">▲ 12.4% (1Y)</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-hd"><h3>Asset Allocation</h3></div>
+      <div class="donut-section">
+        <div class="donut-wrap">
+          <svg viewBox="0 0 120 120" width="110" height="110" id="donut-p"><circle cx="60" cy="60" r="46" fill="none" stroke="#eee" stroke-width="14"/><text x="60" y="56" text-anchor="middle" font-size="13" font-family="Georgia,serif" fill="var(--green)">₹ 5.2 Cr</text><text x="60" y="68" text-anchor="middle" font-size="8" fill="var(--muted)">AUM</text></svg>
+          <div>
+            <div class="dl"><span class="dsw" style="background:#2f4a3d"></span>Equity <b>62%</b></div>
+            <div class="dl"><span class="dsw" style="background:#5b7a63"></span>Debt <b>22%</b></div>
+            <div class="dl"><span class="dsw" style="background:#8aa391"></span>Int'l <b>6%</b></div>
+            <div class="dl"><span class="dsw" style="background:#b89b6e"></span>Gold <b>5%</b></div>
+            <div class="dl"><span class="dsw" style="background:#a0a090"></span>Alts <b>3%</b></div>
+            <div class="dl"><span class="dsw" style="background:#cfd4c2"></span>Cash <b>2%</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-hd"><h3>Performance</h3><span class="see-all">1Y ▾</span></div>
+      <div class="perf-stats">
+        <div><b style="color:var(--green)">+12.4%</b><span style="font-size:10px;color:var(--muted)">Portfolio Return</span></div>
+        <div><b>+11.8%</b><span style="font-size:10px;color:var(--muted)">Benchmark</span></div>
+        <div><b>14.8%</b><span style="font-size:10px;color:var(--muted)">XIRR</span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-hd"><h3>Top Holdings</h3><span class="see-all">View All</span></div>
+      <div style="background:#fff;border:1px solid #ece8da;border-radius:10px;padding:12px">
+        <div class="holding"><span>HDFC Bank</span><b>14.4%</b></div>
+        <div class="holding"><span>ICICI Pru Flexi Cap</span><b>10.0%</b></div>
+        <div class="holding"><span>Infosys</span><b>8.1%</b></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PHASE: RESEARCH ==================== -->
+  <div class="phase" id="phase-research">
+    <div class="section">
+      <div class="section-hd"><h3>Top Insights</h3><span class="see-all">See All</span></div>
+      <div class="item-card"><div class="item-icon" style="background:#fce4ec;color:var(--red)">▲</div><div class="item-text"><b>Equity allocation is 12% above target</b><span>Current 62% vs 50%. Consider rebalancing.</span></div></div>
+      <div class="item-card"><div class="item-icon" style="background:#fff3e0;color:var(--orange)">₹</div><div class="item-text"><b>₹ 18.4 L is lying idle in cash</b><span>Consider deploying into debt or hybrid funds.</span></div></div>
+      <div class="item-card"><div class="item-icon" style="background:#fce4ec;color:var(--red)">⬇</div><div class="item-text"><b>Retirement goal may be underfunded</b><span>Projected ₹ 8.6 Cr vs target ₹ 12 Cr.</span></div></div>
+    </div>
+
+    <div class="section">
+      <div class="section-hd"><h3>Latest Research</h3><span class="see-all">See All</span></div>
+      <div class="res-card"><div class="res-thumb"></div><div><b style="font-size:12px">RBI Policy Outlook</b><span style="font-size:11px;color:var(--muted);display:block">Rate stability may support fixed income allocations.</span><span style="font-size:10px;color:var(--muted)">09 Jun 2025 · 8 min read</span></div></div>
+    </div>
+  </div>
+
+  <!-- ==================== PHASE: REPORTS ==================== -->
+  <div class="phase" id="phase-reports">
+    <div class="section">
+      <div class="section-hd"><h3>Upcoming Meeting</h3><span class="see-all">View All</span></div>
+      <div class="meet-card">
+        <div class="time">Thu, 10 Jul 2025 · 11:00 AM</div>
+        <b>Annual Review</b>
+        <span style="font-size:11px;color:var(--muted)">In-person · Mumbai, MH</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-hd"><h3>Quick Report Actions</h3><span class="see-all">See All</span></div>
+      <div class="report-action"><div class="ra-icon">📊</div><div class="ra-text"><b>Generate Annual Review Pack</b><span>Portfolio, goals and recommendations</span></div></div>
+      <div class="report-action"><div class="ra-icon">📈</div><div class="ra-text"><b>Generate Portfolio Review</b><span>Performance and asset allocation</span></div></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bnav">
+  <a href="dashboard-mobile.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12l9-9 9 9"/><path d="M5 10v9a1 1 0 001 1h4v-5h4v5h4a1 1 0 001-1v-9"/></svg>
+    Home
+  </a>
+  <a href="client-mobile.html" class="active">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M6 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>
+    Clients
+  </a>
+  <div class="locked">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+    Meetings
+  </div>
+  <div class="locked">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+    Tasks
+  </div>
+  <div class="locked">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+    More
+  </div>
+</nav>
+
+<script>
+// Area card switching
+document.querySelectorAll('#areas .area-card').forEach(c=>c.onclick=()=>{
+  document.querySelectorAll('#areas .area-card').forEach(x=>x.classList.remove('active-area'));
+  c.classList.add('active-area');
+  document.querySelectorAll('.phase').forEach(p=>p.classList.remove('active'));
+  const id='phase-'+c.dataset.phase;
+  document.getElementById(id).classList.add('active');
+});
+
+// Donut builder
+function buildDonut(id){
+  const data=[['#2f4a3d',62],['#5b7a63',22],['#8aa391',6],['#b89b6e',5],['#a0a090',3],['#cfd4c2',2]];
+  const d=document.getElementById(id);const C=2*Math.PI*46;let off=0;
+  data.forEach(([c,v])=>{const len=C*v/100;const el=document.createElementNS('http://www.w3.org/2000/svg','circle');el.setAttribute('cx',60);el.setAttribute('cy',60);el.setAttribute('r',46);el.setAttribute('fill','none');el.setAttribute('stroke',c);el.setAttribute('stroke-width',14);el.setAttribute('stroke-dasharray',len+' '+(C-len));el.setAttribute('stroke-dashoffset',-off);el.setAttribute('transform','rotate(-90 60 60)');d.appendChild(el);off+=len;});
+}
+buildDonut('donut-m');buildDonut('donut-p');
+</script>
+</body>
+</html>

@@ -23,6 +23,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, Query, UploadFile
 
 from src.crucible.account_aggregator import process_cas_upload
+from src.crucible.advisor_chat import AdvisorChatRequest, advise_conversational_turn
 from src.crucible.pipeline_engine import (
     AaConsentRequest,
     AaVerifyConsentRequest,
@@ -91,6 +92,16 @@ def api_score_mandate(req: ConversationalRiskAnswers) -> dict[str, Any]:
         return score_conversational_mandate(req)
     except Exception as exc:
         logger.error("[PIPELINE] mandate preview failed: %s", exc)
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/advisor/chat")
+def api_advisor_chat(req: AdvisorChatRequest) -> dict[str, Any]:
+    try:
+        init_db()
+        return advise_conversational_turn(req)
+    except Exception as exc:
+        logger.error("[PIPELINE] advisor chat failed: %s", exc)
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 

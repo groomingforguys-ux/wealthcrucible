@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WealthCrucible — Mutual Fund Master Suite Spreadsheet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #FAF8F5;
+      --bg-card: #FFFFFF;
+      --navy-900: #0B192C;
+      --navy-800: #1A365D;
+      --navy-700: #2A4365;
+      --gold-600: #C5A880;
+      --gold-700: #9A7B4F;
+      --border-soft: #E5E0D8;
+      --border-grid: #E8E4DD;
+      --text-main: #1E293B;
+      --text-muted: #64748B;
+      --cell-stripe: #FDFCFA;
+      --cell-hover: #F1EFEA;
+      --cell-selected: #E8F0FE;
+      --header-bg: #0B192C;
+      --header-text: #FFFFFF;
+      --accent-green: #15803D;
+      --accent-amber: #B45309;
+      --accent-coral: #B91C1C;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Sora', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Ribbon */
+    .ribbon {
+      background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 100%);
+      color: #FFFFFF;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(197, 168, 128, 0.3);
+      box-shadow: 0 2px 8px rgba(11, 25, 44, 0.08);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: rgba(197, 168, 128, 0.15);
+      border: 1px solid var(--gold-600);
+      color: var(--gold-600);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .brand-title h1 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 20px;
+      font-weight: 500;
+      letter-spacing: 0.2px;
+    }
+
+    .ribbon-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-gold {
+      background: var(--gold-600);
+      color: var(--navy-900);
+      border-color: var(--gold-600);
+      font-weight: 600;
+    }
+
+    .btn-gold:hover {
+      background: #D4BA95;
+      color: var(--navy-900);
+    }
+
+    /* Formula & Filter Bar */
+    .toolbar {
+      background: #FFFFFF;
+      padding: 8px 24px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .cell-address {
+      background: var(--bg-cream);
+      border: 1px solid var(--border-soft);
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--navy-800);
+      min-width: 60px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .formula-bar {
+      flex: 1;
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: 4px;
+      padding: 5px 12px;
+      font-size: 13px;
+      color: var(--text-main);
+      outline: none;
+      font-family: inherit;
+    }
+
+    .formula-bar:focus {
+      border-color: var(--navy-700);
+    }
+
+    .search-box {
+      position: relative;
+      width: 260px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 5px 12px 5px 30px;
+      border: 1px solid var(--border-soft);
+      border-radius: 4px;
+      font-size: 12px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--navy-700);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 12px;
+      pointer-events: none;
+    }
+
+    /* Sheet Header Summary */
+    .sheet-desc {
+      padding: 8px 24px;
+      background: #F7F5F0;
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .sheet-desc span b {
+      color: var(--navy-900);
+    }
+
+    /* Main Grid Canvas */
+    .grid-container {
+      flex: 1;
+      overflow: auto;
+      background: #FFFFFF;
+      position: relative;
+    }
+
+    table.spreadsheet {
+      border-collapse: collapse;
+      table-layout: auto;
+      width: max-content;
+      min-width: 100%;
+      font-size: 12px;
+    }
+
+    /* Row header & Col header letters */
+    th.col-letter {
+      background: #EDEAE4;
+      color: #64748B;
+      font-weight: 600;
+      font-size: 10px;
+      text-align: center;
+      border: 1px solid var(--border-grid);
+      height: 22px;
+      padding: 0 4px;
+      user-select: none;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    th.main-header {
+      background: var(--navy-900);
+      color: #FFFFFF;
+      font-weight: 600;
+      text-align: left;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 10px 14px;
+      white-space: nowrap;
+      position: sticky;
+      top: 22px;
+      z-index: 10;
+      user-select: none;
+      cursor: pointer;
+    }
+
+    th.main-header:hover {
+      background: var(--navy-800);
+    }
+
+    td.row-number {
+      background: #EDEAE4;
+      color: #64748B;
+      font-weight: 600;
+      font-size: 10px;
+      text-align: center;
+      border: 1px solid var(--border-grid);
+      width: 40px;
+      min-width: 40px;
+      user-select: none;
+      position: sticky;
+      left: 0;
+      z-index: 5;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th.corner-cell {
+      position: sticky;
+      left: 0;
+      top: 0;
+      z-index: 20;
+      background: #E2DFD8;
+      border: 1px solid var(--border-grid);
+    }
+
+    th.corner-subcell {
+      position: sticky;
+      left: 0;
+      top: 22px;
+      z-index: 20;
+      background: var(--navy-900);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    td.cell {
+      border: 1px solid var(--border-grid);
+      padding: 8px 14px;
+      color: var(--text-main);
+      white-space: nowrap;
+      background: #FFFFFF;
+      transition: background-color 0.1s ease;
+      font-variant-numeric: tabular-nums;
+    }
+
+    tr:nth-child(even) td.cell {
+      background: var(--cell-stripe);
+    }
+
+    tr:hover td.cell {
+      background: var(--cell-hover) !important;
+    }
+
+    td.cell.selected {
+      background: var(--cell-selected) !important;
+      outline: 2px solid var(--navy-800);
+      outline-offset: -2px;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-liquid { background: #DCFCE7; color: #166534; }
+    .badge-watch { background: #FEF3C7; color: #92400E; }
+    .badge-thin { background: #FEE2E2; color: #991B1B; }
+    .badge-high { background: #FEE2E2; color: #991B1B; font-weight: 700; }
+    .badge-med { background: #FEF3C7; color: #92400E; }
+    .badge-low { background: #F3F4F6; color: #374151; }
+
+    /* Bottom Sheet Tabs */
+    .tab-bar {
+      background: #EFECE6;
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      align-items: stretch;
+      padding: 0 16px;
+      gap: 2px;
+      flex-shrink: 0;
+      height: 38px;
+    }
+
+    .sheet-tab {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 20px;
+      background: #E2DFD8;
+      border: 1px solid var(--border-soft);
+      border-bottom: none;
+      border-radius: 6px 6px 0 0;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+      margin-top: 4px;
+    }
+
+    .sheet-tab:hover {
+      background: #F4F1EC;
+      color: var(--text-main);
+    }
+
+    .sheet-tab.active {
+      background: #FFFFFF;
+      color: var(--navy-900);
+      font-weight: 600;
+      border-top: 3px solid var(--gold-600);
+      margin-top: 1px;
+      box-shadow: 0 -2px 6px rgba(0,0,0,0.04);
+    }
+
+    .sheet-tab svg {
+      width: 14px;
+      height: 14px;
+      opacity: 0.7;
+    }
+
+    .sheet-tab.active svg {
+      opacity: 1;
+      stroke: var(--navy-800);
+    }
+
+    /* Status Bar */
+    .status-bar {
+      background: #E8E4DC;
+      border-top: 1px solid #DCD7CE;
+      padding: 4px 24px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #64748B;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Ribbon -->
+  <header class="ribbon">
+    <div class="brand-title">
+      <span class="brand-badge">SEBI RA · AMFI MFD</span>
+      <h1>WealthCrucible Mutual Fund Master Suite</h1>
+    </div>
+    <div class="ribbon-actions">
+      <button class="btn btn-gold" onclick="downloadActiveCSV()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download CSV
+      </button>
+      <a class="btn" href="MUTUAL_FUND_MASTER_SUITE.xlsx" download="MUTUAL_FUND_MASTER_SUITE.xlsx">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        Download .xlsx
+      </a>
+    </div>
+  </header>
+
+  <!-- Toolbar & Formula Bar -->
+  <div class="toolbar">
+    <div class="cell-address" id="selectedAddress">A1</div>
+    <input type="text" class="formula-bar" id="formulaBar" readonly placeholder="Select a cell to view raw value...">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Filter rows..." oninput="filterRows()">
+    </div>
+  </div>
+
+  <!-- Sheet Description -->
+  <div class="sheet-desc">
+    <span id="sheetDescText">Loading sheet...</span>
+    <span id="rowCountText">15 rows · 17 columns</span>
+  </div>
+
+  <!-- Spreadsheet Grid -->
+  <main class="grid-container" id="gridContainer">
+    <table class="spreadsheet" id="spreadsheetTable">
+      <!-- Generated via JS -->
+    </table>
+  </main>
+
+  <!-- Bottom Sheet Tabs -->
+  <footer class="tab-bar" id="tabBar">
+    <!-- Generated via JS -->
+  </footer>
+
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span>Ready · Direct Demat Custody Transparency</span>
+    <span id="statCalc">Sum: - | Avg: - | Count: 0</span>
+  </div>
+
+  <script>
+    const SHEETS = {
+  "Master Fund Database": {
+    "headers": [
+      "TICKER",
+      "AMFI_CODE",
+      "SCHEME_NAME",
+      "PLAN_TYPE",
+      "SEBI_CATEGORY",
+      "AMC_HOUSE",
+      "MANDATE_ROLE",
+      "TARGET_WEIGHT_PCT",
+      "BENCHMARK",
+      "LEAD_FUND_MANAGER",
+      "FIRST_NAV_DATE",
+      "LATEST_NAV",
+      "HISTORICAL_DAYS",
+      "LIQUIDITY",
+      "TER_DIRECT_PCT",
+      "EMPIRICAL_AUM_AND_METRICS",
+      "REFERENCE_ID"
+    ],
+    "rows": [
+      [
+        "AMFI_122639",
+        "122639",
+        "Parag Parikh Flexi Cap Fund",
+        "Direct Plan - Growth",
+        "Flexi Cap",
+        "PPFAS advisory roots date to 1992; mutual-fund business began in May 2013. Adheres to the 'Law of the Farm' philosophy favoring simple products and patient ownership. Benchmark: Nifty 500 TRI.",
+        "Core Pillar",
+        "12.0%",
+        "Nifty 500 TRI",
+        "Rajeev Thakkar (Lead Manager) and Raunak Onkar (Overseas Manager) managing continuously since 24 May 2013 (13+ years)",
+        "2013-05-28",
+        "2026-10-01",
+        "3284",
+        "liquid",
+        "0.45% - 0.75%",
+        "{\"pe\": 16.36, \"pb\": 2.28, \"p_cf\": 11.7, \"long_term_earnings_growth_pct\": 11.75, \"historical_earnings_growth_pct\": 6.62, \"sales_growth_pct\": 9.32, \"cash_flow_growth_pct\": 7.27, \"alpha\": 3.62, \"beta\": 0.59, \"sharpe\": 0.59, \"std_dev_pct\": 10.09}",
+        "A01"
+      ],
+      [
+        "AMFI_152985",
+        "152985",
+        "Edelweiss Nifty500 Multicap MomQual 50 Index",
+        "Direct Plan - Growth",
+        "Factor Index",
+        "Edelweiss AMC incorporated 2007; scheme launched 31 October 2024. Premier smart-beta factor franchise.",
+        "Core Quant",
+        "12.0%",
+        "Composite Benchmark",
+        "Bharat Lahoti & Bhavesh Jain managed since launch (October 2024); Manasi Jalgaonkar joined April 2026",
+        "2024-11-05",
+        "2026-10-01",
+        "471",
+        "watch",
+        "0.45% - 0.75%",
+        "{\"style\": \"Large Growth\", \"pe\": 25.64, \"pb\": 5.55, \"long_term_earnings_growth_pct\": 11.89, \"historical_earnings_growth_pct\": 17.17, \"sales_growth_pct\": 11.63, \"cash_flow_growth_pct\": 11.58, \"turnover_pct\": 107, \"amc_std_dev_1y_pct\": 22.07, \"amc_beta_1y\": 1.0}",
+        "A09"
+      ],
+      [
+        "AMFI_129312",
+        "129312",
+        "ICICI Prudential Dividend Yield Fund",
+        "Direct Plan - Growth",
+        "Dividend Yield",
+        "ICICI Prudential AMC incorporated June 1993, sponsored by ICICI Bank and Prudential plc. Common institutional research platform.",
+        "Core Defensive",
+        "10.0%",
+        "Composite Benchmark",
+        "Mittul Kalawadia has managed the scheme since January 2018 (20 years industry experience, at AMC since Jan 2006)",
+        "2014-06-12",
+        "2026-10-01",
+        "3028",
+        "liquid",
+        "0.45% - 0.75%",
+        "{\"style\": \"Large Blend\", \"pe\": 17.62, \"pb\": 1.91, \"long_term_earnings_growth_pct\": 9.7, \"historical_earnings_growth_pct\": 9.86, \"sales_growth_pct\": 6.51, \"cash_flow_growth_pct\": 10.77, \"turnover_pct\": 26, \"alpha\": 4.17, \"beta\": 0.89, \"sharpe\": 0.52, \"std_dev_pct\": 14.6}",
+        "A02"
+      ],
+      [
+        "AMFI_147622",
+        "147622",
+        "Motilal Oswal Nifty Midcap 150 Index Fund",
+        "Direct Plan - Growth",
+        "Mid Cap",
+        "Motilal Oswal AMC. Benchmark: Nifty Midcap 150 Index TRI.",
+        "Core Growth",
+        "8.0%",
+        "Composite Benchmark",
+        "Swapnil Mayekar (Index Lead Manager)",
+        "2019-09-11",
+        "2026-10-01",
+        "1741",
+        "liquid",
+        "0.45% - 0.75%",
+        "{\"style\": \"Mid Growth\", \"pe\": 26.5, \"pb\": 4.1, \"turnover_pct\": 18}",
+        "CORE_MIDCAP"
+      ],
+      [
+        "AMFI_119727",
+        "119727",
+        "SBI Focused Fund",
+        "Direct Plan - Growth",
+        "Focused Equity",
+        "SBI Funds Management incorporated 1992 (SBI-Amundi JV). Inception: 17 September 2004, evolved from SBI Emerging Businesses into SBI Focused Fund.",
+        "Core Conviction",
+        "6.0%",
+        "Composite Benchmark",
+        "R",
+        "2013-01-02",
+        "2026-10-01",
+        "3391",
+        "liquid",
+        "0.45% - 0.75%",
+        "{\"style\": \"Large Blend\", \"pe\": 21.14, \"pb\": 2.62, \"long_term_earnings_growth_pct\": 12.92, \"historical_earnings_growth_pct\": 17.07, \"sales_growth_pct\": 11.18, \"cash_flow_growth_pct\": 24.16, \"turnover_pct\": 31, \"alpha\": 5.46, \"beta\": 0.82, \"sharpe\": 0.61, \"std_dev_pct\": 14.23}",
+        "A03"
+      ],
+      [
+        "AMFI_151895",
+        "151895",
+        "Bajaj Finserv Flexi Cap Fund",
+        "Direct Plan - Growth",
+        "Flexi Cap",
+        "Bajaj Finserv received MF registration March 2023, launched June 2023. Scheme began 14 August 2023; benchmark BSE 500 TRI.",
+        "Core Growth",
+        "6.0%",
+        "Nifty 500 TRI",
+        "Nimesh Chandan (CIO, equity since inception; ex-Canara Robeco), Sorbh Gupta (equity since inception; ex-Quantum), Siddharth Chaudhary (debt since inception; ex-Sundaram)",
+        "2023-08-16",
+        "2026-10-01",
+        "770",
+        "watch",
+        "0.45% - 0.75%",
+        "{\"pe\": 28.14, \"pb\": 2.07, \"p_cf\": 37.27, \"long_term_earnings_growth_pct\": 13.35, \"historical_earnings_growth_pct\": 13.56, \"sales_growth_pct\": 9.0, \"cash_flow_growth_pct\": 9.2, \"turnover_pct\": 132, \"alpha\": 6.17, \"beta\": 0.95, \"sharpe\": 0.63, \"std_dev_pct\": 15.64}",
+        "A05"
+      ],
+      [
+        "AMFI_154043",
+        "154043",
+        "Abakkus Flexi Cap Fund",
+        "Direct Plan - Growth",
+        "Flexi Cap",
+        "Sunil Singhania founded Abakkus in 2018 (former Reliance Mutual Fund CIO). Mutual fund operations approved 2025; allotted 29 Dec 2025.",
+        "Core Alpha",
+        "4.0%",
+        "Nifty 500 TRI",
+        "Sanjay Doshi has managed equity since inception (Head of Investments & Research; prior Reliance/Nippon India, Macquarie, JP Morgan)",
+        "2025-12-30",
+        "2026-10-01",
+        "188",
+        "thin",
+        "0.45% - 0.75%",
+        "{\"style\": \"Large Growth\", \"pb\": 2.01, \"historical_earnings_growth_pct\": 14.2, \"sales_growth_pct\": 7.19, \"cash_flow_growth_pct\": 13.5, \"large_cap_pct\": 46.37, \"mid_cap_pct\": 18.83, \"small_cap_pct\": 28.66, \"cash_pct\": 6.14}",
+        "A04"
+      ],
+      [
+        "AMFI_130503",
+        "130503",
+        "HDFC Small Cap Fund",
+        "Direct Plan - Growth",
+        "Small Cap",
+        "HDFC AMC incorporated Dec 1999. Fund inception 3 April 2008; benchmark BSE 250 SmallCap TRI.",
+        "Satellite Alpha",
+        "6.0%",
+        "Nifty Smallcap 250 TRI",
+        "Chirag Setalvad lead equity manager since 28 June 2014 (12+ years continuous tenure as lead manager)",
+        "2014-06-30",
+        "2026-10-01",
+        "3016",
+        "liquid",
+        "0.45% - 0.75%",
+        "{\"style\": \"Mid Blend\", \"pe\": 19.16, \"pb\": 1.03, \"long_term_earnings_growth_pct\": 13.71, \"historical_earnings_growth_pct\": 11.88, \"sales_growth_pct\": 10.05, \"cash_flow_growth_pct\": 18.49, \"turnover_pct\": 8, \"alpha\": -2.32, \"beta\": 0.78, \"sharpe\": 0.28, \"std_dev_pct\": 17.61}",
+        "A07"
+      ],
+      [
+        "AMFI_153679",
+        "153679",
+        "ICICI Prudential Nifty Private Bank Index Fund",
+        "Direct Plan - Growth",
+        "Sectoral / Thematic",
+        "ICICI Prudential AMC. Scheme launched July 2025; tracks Nifty Private Bank TRI.",
+        "Tactical Satellite",
+        "6.0%",
+        "Composite Benchmark",
+        "Nishit Patel & Ashwini Shinde (launch SID); Venus Ahuja (Nov 2025)",
+        "2025-07-18",
+        "2026-10-01",
+        "297",
+        "thin",
+        "0.45% - 0.75%",
+        "{\"index_pe\": 16.49, \"index_pb\": 1.91, \"historical_avg_index_pb\": 2.51, \"pe_percentile\": \"28th historical percentile\", \"projected_eps_growth_fy28\": \"~18% CAGR (Macquarie banking model)\"}",
+        "A10"
+      ],
+      [
+        "AMFI_119212",
+        "119212",
+        "DSP Small Cap Fund",
+        "Direct Plan - Growth",
+        "Small Cap",
+        "DSP began as Merrill Lynch JV in 1996, later DSP BlackRock, returned to DSP ownership in 2018. Fund launched June 2007 as DSP Microcap, became DSP Small Cap in 2018.",
+        "Satellite Alpha",
+        "4.0%",
+        "Nifty Smallcap 250 TRI",
+        "Vinit Sambre has managed the scheme since June 2010 (16 years unbroken continuity on this fund; 28 years work experience)",
+        "2013-01-02",
+        "2026-10-01",
+        "3386",
+        "liquid",
+        "0.45% - 0.75%",
+        "{\"style\": \"Mid Growth\", \"pe\": 26.39, \"pb\": 5.35, \"long_term_earnings_growth_pct\": 16.7, \"historical_earnings_growth_pct\": 6.72, \"sales_growth_pct\": 11.28, \"cash_flow_growth_pct\": 0.8, \"turnover_pct\": 24, \"alpha\": 3.72, \"beta\": 0.93, \"sharpe\": 0.58, \"std_dev_pct\": 21.33}",
+        "A08"
+      ],
+      [
+        "AMFI_147946",
+        "147946",
+        "Bandhan Small Cap Fund",
+        "Direct Plan - Growth",
+        "Small Cap",
+        "Formerly IDFC AMC. Ownership transition completed 2022, Bandhan identity introduced 2023. Backed by extensive small-cap research coverage.",
+        "Satellite Alpha",
+        "4.0%",
+        "Nifty Smallcap 250 TRI",
+        "Manish Gunwani managed since 28 January 2023 (>30 years equity experience, former CIO at Reliance MF)",
+        "2020-02-26",
+        "2026-10-01",
+        "1636",
+        "liquid",
+        "0.45% - 0.75%",
+        "{\"style\": \"Mid Blend\", \"pe\": 15.18, \"pb\": 1.32, \"long_term_earnings_growth_pct\": 11.22, \"historical_earnings_growth_pct\": 12.04, \"sales_growth_pct\": 10.57, \"cash_flow_growth_pct\": 5.0, \"turnover_pct\": 23, \"alpha\": 8.77, \"beta\": 0.91, \"sharpe\": 0.84, \"std_dev_pct\": 20.51}",
+        "A06"
+      ],
+      [
+        "AMFI_119788",
+        "119788",
+        "SBI Gold Fund",
+        "Direct Plan - Growth",
+        "Commodity / Gold",
+        "SBI Mutual Fund dates to 1987 (SBI-Amundi JV). Fund started 12 September 2011; Direct Plan 1 January 2013. FoF investing via SBI Gold ETF.",
+        "Real Asset Hedge",
+        "5.0%",
+        "Composite Benchmark",
+        "Viral Chhadva has managed the FoF and underlying ETF since 1 March 2026 (confirmed by AMFI; >19 years experience)",
+        "2013-01-02",
+        "2026-10-01",
+        "3333",
+        "liquid",
+        "0.45% - 0.75%",
+        "{\"sharpe_3y\": 1.38, \"std_dev_3y_pct\": 18.91, \"turnover_pct\": 5}",
+        "A12"
+      ],
+      [
+        "AMFI_154548",
+        "154548",
+        "Edelweiss Nifty REITs & Realty Index Fund",
+        "Direct Plan - Growth",
+        "REITs / Real Estate",
+        "Edelweiss AMC. Scheme launched August 2026; tracks Nifty REITs & Realty TRI.",
+        "Yield & Inflation Hedge",
+        "5.0%",
+        "Composite Benchmark",
+        "Bharat Lahoti (19 yrs experience, AMC since Sept 2015) & Manasi Jalgaonkar (AMC since April 2022)",
+        "2026-08-28",
+        "2026-10-01",
+        "24",
+        "thin",
+        "0.45% - 0.75%",
+        "{\"base_expense_ratio_pct\": 0.25, \"index_security_count\": 15, \"per_security_cap_pct\": 15.0, \"same_group_cap_pct\": 32.0, \"office_absorption_yoy_pct\": 8.0}",
+        "A11"
+      ],
+      [
+        "",
+        "N/A",
+        "Cash & Liquid Reserve",
+        "Overnight / Liquid T-Bills",
+        "Liquid Reserve",
+        "",
+        "Tactical Dry Powder",
+        "12.0%",
+        "Composite Benchmark",
+        "Investment Committee",
+        "",
+        "N/A",
+        "3,000+",
+        "liquid",
+        "0.45% - 0.75%",
+        "",
+        ""
+      ]
+    ],
+    "desc": "13 Core and Satellite Mutual Funds + Liquid Reserves with AMFI codes, SEBI categories, historical NAV records, and manager tenures."
+  },
+  "Reconciler Anomaly Audit": {
+    "headers": [
+      "AUDIT_ID",
+      "AMFI_CODE",
+      "SCHEME_NAME",
+      "DATA_SOURCE",
+      "IDENTIFIED_DATA_ISSUE",
+      "SEVERITY",
+      "QUANT_CLEANSING_RULE_PROPOSED",
+      "RESOLUTION_STATUS",
+      "COMPLIANCE_REVIEW"
+    ],
+    "rows": [
+      [
+        "REC-001",
+        "122639",
+        "Parag Parikh Flexi Cap Fund",
+        "Daily MF Reconciler Dump",
+        "Foreign equity sleeve (Alphabet, Meta, Microsoft) NAV valuation timing lag (US close vs IST 11pm cutoff)",
+        "MEDIUM",
+        "Apply T-1 US closing price conversion rule for overseas sleeve NAV audit",
+        "PENDING QUANT REVIEW",
+        "Flagged for quant rule specification"
+      ],
+      [
+        "REC-002",
+        "154043",
+        "Abakkus Flexi Cap Fund",
+        "Daily MF Reconciler Dump",
+        "NFO launch late 2025: historical 5Y backtest series lacks pre-2025 NAV records",
+        "HIGH",
+        "Synthetic proxy imputation using underlying portfolio index factor weights",
+        "PENDING QUANT REVIEW",
+        "Flagged for mathematical proxy rule"
+      ],
+      [
+        "REC-003",
+        "154548",
+        "Edelweiss Nifty REITs & Realty",
+        "AMFI NAV Feed",
+        "Low trading liquidity in underlying REIT lots causing intermittent stale NAV prints on illiquid days",
+        "MEDIUM",
+        "Last-traded-price fallback with 3-day stale filter",
+        "PENDING QUANT REVIEW",
+        "Flagged for rule specification"
+      ],
+      [
+        "REC-004",
+        "119788",
+        "SBI Gold Fund",
+        "AMFI Daily NAV",
+        "Cash buffer drag divergence between FoF NAV and underlying Gold ETF bullion spot",
+        "LOW",
+        "Reconcile tracking difference threshold at max 25 bps",
+        "PENDING QUANT REVIEW",
+        "Flagged for threshold rule"
+      ],
+      [
+        "REC-005",
+        "N/A",
+        "Raajmarg Infra InvIT",
+        "Depository / BSE Feed",
+        "Listed Infrastructure Investment Trust traded on BSE/NSE but missing from standard AMFI mutual fund reconciler feed",
+        "HIGH",
+        "Bifurcate InvIT into listed equities/bonds scraper rather than mutual fund API",
+        "PENDING QUANT REVIEW",
+        "Bifurcation agreed in strategy review"
+      ],
+      [
+        "REC-006",
+        "ALL",
+        "13 Core Schemes",
+        "Consolidated CAS / Depository",
+        "ISIN to AMFI Code mapping discrepancy across brokers (Zerodha vs Dhan vs Angel One)",
+        "HIGH",
+        "Build immutable cross-reference lookup table matching ISIN (INF...) to AMFI Code",
+        "PENDING QUANT REVIEW",
+        "Master mapping verified in database"
+      ]
+    ],
+    "desc": "Prioritized audit of NAV valuation timing lags, proxy imputation rules, illiquid prints, and depository ISIN cross-references."
+  },
+  "Backtest Strategies": {
+    "headers": [
+      "STRATEGY",
+      "PERIOD",
+      "YEARS",
+      "INITIAL_CAPITAL_INR",
+      "FINAL_NAV_INR",
+      "TOTAL_RETURN_PCT",
+      "CAGR_PCT",
+      "ANNUALIZED_VOL_PCT",
+      "SHARPE_RATIO",
+      "SORTINO_RATIO",
+      "CALMAR_RATIO",
+      "MAX_DRAWDOWN_PCT",
+      "MAX_DD_DAYS",
+      "TOTAL_FRICTION_INR",
+      "FRICTION_DRAG_PCT"
+    ],
+    "rows": [
+      [
+        "Buy & Hold (Zero Rebalance)",
+        "2020-01-01 \u2192 2026-10-01",
+        "6.65",
+        "Rs. 10,000,000.0",
+        "Rs. 24,688,117.04",
+        "146.88%",
+        "14.56%",
+        "12.71%",
+        "0.63",
+        "0.75",
+        "0.64",
+        "-22.85%",
+        "213",
+        "Rs. 0.0",
+        "0.00%"
+      ],
+      [
+        "Annual Contrarian Rebalance",
+        "2020-01-01 \u2192 2026-10-01",
+        "6.65",
+        "Rs. 10,000,000.0",
+        "Rs. 22,502,835.16",
+        "125.03%",
+        "12.98%",
+        "8.31%",
+        "0.78",
+        "0.90",
+        "0.83",
+        "-15.70%",
+        "172",
+        "Rs. 515,556.14",
+        "5.16%"
+      ],
+      [
+        "Momentum Weighted Rebalance",
+        "2020-01-01 \u2192 2026-10-01",
+        "6.65",
+        "Rs. 10,000,000.0",
+        "Rs. 25,304,375.55",
+        "153.04%",
+        "14.99%",
+        "9.50%",
+        "0.89",
+        "1.04",
+        "0.95",
+        "-15.70%",
+        "171",
+        "Rs. 554,276.64",
+        "5.54%"
+      ]
+    ],
+    "desc": "Comparative empirical backtest of Multi-Asset Mutual Fund Basket simulating Buy-and-Hold, Contrarian, and Momentum rebalance regimes."
+  }
+};
+    let activeSheetKey = "Master Fund Database";
+    let activeCell = null;
+
+    function colLetter(n) {
+      let s = "";
+      while (n >= 0) {
+        s = String.fromCharCode((n % 26) + 65) + s;
+        n = Math.floor(n / 26) - 1;
+      }
+      return s;
+    }
+
+    function initTabs() {
+      const tabBar = document.getElementById("tabBar");
+      tabBar.innerHTML = "";
+      Object.keys(SHEETS).forEach(key => {
+        const btn = document.createElement("div");
+        btn.className = `sheet-tab ${key === activeSheetKey ? "active" : ""}`;
+        btn.innerHTML = `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          ${key}
+        `;
+        btn.onclick = () => switchSheet(key);
+        tabBar.appendChild(btn);
+      });
+    }
+
+    function switchSheet(key) {
+      activeSheetKey = key;
+      initTabs();
+      document.getElementById("searchInput").value = "";
+      renderGrid();
+    }
+
+    function renderGrid() {
+      const sheet = SHEETS[activeSheetKey];
+      const table = document.getElementById("spreadsheetTable");
+      document.getElementById("sheetDescText").innerHTML = `<b>${activeSheetKey}</b>: ${sheet.desc}`;
+      document.getElementById("rowCountText").innerText = `${sheet.rows.length} rows · ${sheet.headers.length} columns`;
+
+      let html = "<thead>";
+      // Top col letter headers
+      html += "<tr><th class='col-letter corner-cell'></th>";
+      sheet.headers.forEach((_, idx) => {
+        html += `<th class='col-letter'>${colLetter(idx)}</th>`;
+      });
+      html += "</tr>";
+
+      // Main descriptive headers
+      html += "<tr><th class='main-header corner-subcell'>#</th>";
+      sheet.headers.forEach((h, idx) => {
+        html += `<th class='main-header' onclick='sortTable(${idx})'>${h} ⇕</th>`;
+      });
+      html += "</tr></thead><tbody>";
+
+      // Data Rows
+      sheet.rows.forEach((row, rIdx) => {
+        html += `<tr data-row-idx="${rIdx}">`;
+        html += `<td class='row-number'>${rIdx + 1}</td>`;
+        row.forEach((val, cIdx) => {
+          let cellHtml = val;
+          if (val === "liquid") cellHtml = `<span class='badge badge-liquid'>Liquid</span>`;
+          else if (val === "watch") cellHtml = `<span class='badge badge-watch'>Watch</span>`;
+          else if (val === "thin") cellHtml = `<span class='badge badge-thin'>Thin</span>`;
+          else if (val === "HIGH") cellHtml = `<span class='badge badge-high'>High</span>`;
+          else if (val === "MEDIUM") cellHtml = `<span class='badge badge-med'>Medium</span>`;
+          else if (val === "LOW") cellHtml = `<span class='badge badge-low'>Low</span>`;
+
+          const cellCoord = `${colLetter(cIdx)}${rIdx + 1}`;
+          html += `<td class='cell' data-coord='${cellCoord}' data-col='${cIdx}' data-val='${encodeURIComponent(val)}' onclick='selectCell(this)'>${cellHtml}</td>`;
+        });
+        html += "</tr>";
+      });
+      html += "</tbody>";
+
+      table.innerHTML = html;
+      selectFirstCell();
+    }
+
+    function selectFirstCell() {
+      const first = document.querySelector("td.cell");
+      if (first) selectCell(first);
+    }
+
+    function selectCell(cell) {
+      if (activeCell) activeCell.classList.remove("selected");
+      activeCell = cell;
+      activeCell.classList.add("selected");
+
+      const coord = cell.getAttribute("data-coord");
+      const val = decodeURIComponent(cell.getAttribute("data-val") || "");
+      document.getElementById("selectedAddress").innerText = coord;
+      document.getElementById("formulaBar").value = val;
+    }
+
+    function filterRows() {
+      const query = document.getElementById("searchInput").value.toLowerCase();
+      const rows = document.querySelectorAll("#spreadsheetTable tbody tr");
+      let visible = 0;
+      rows.forEach(r => {
+        const text = r.innerText.toLowerCase();
+        if (text.includes(query)) {
+          r.style.display = "";
+          visible++;
+        } else {
+          r.style.display = "none";
+        }
+      });
+      document.getElementById("rowCountText").innerText = `${visible} of ${rows.length} rows visible`;
+    }
+
+    let sortAsc = true;
+    function sortTable(colIdx) {
+      const sheet = SHEETS[activeSheetKey];
+      sortAsc = !sortAsc;
+      sheet.rows.sort((a, b) => {
+        let vA = a[colIdx] || "";
+        let vB = b[colIdx] || "";
+        let numA = parseFloat(vA.replace(/[^0-9.-]/g, ""));
+        let numB = parseFloat(vB.replace(/[^0-9.-]/g, ""));
+        if (!isNaN(numA) && !isNaN(numB)) {
+          return sortAsc ? numA - numB : numB - numA;
+        }
+        return sortAsc ? vA.localeCompare(vB) : vB.localeCompare(vA);
+      });
+      renderGrid();
+    }
+
+    function downloadActiveCSV() {
+      const sheet = SHEETS[activeSheetKey];
+      let csvContent = "data:text/csv;charset=utf-8," 
+        + [sheet.headers, ...sheet.rows].map(e => e.map(x => `"${x.replace(/"/g, '""')}"`).join(",")).join("\n");
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", `${activeSheetKey.replace(/\s+/g, "_")}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    initTabs();
+    renderGrid();
+  </script>
+</body>
+</html>
