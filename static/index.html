@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Tiro+Devanagari+Hindi&family=Noto+Serif+Devanagari:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/journey.css?v=3">
+<link rel="stylesheet" href="/static/portfolio_funnel.css?v=1">
 <style>
   :root{
     --cream:#FBF9F5;
@@ -337,28 +338,41 @@
   .center:active{transform:translate(-50%,-50%) scale(var(--press))}
   .tagline{position:absolute;right:8px;bottom:8px;text-align:right;font-family:var(--font-serif);font-style:italic;letter-spacing:2.5px;font-size:11px;color:rgba(163,176,169,.55);line-height:2;text-transform:uppercase;pointer-events:none}
 
-  /* mandate + research — one editorial spread */
-  .mandate-section{border-top:1px solid var(--line)}
-  .mandate-spread{display:grid;grid-template-columns:1fr 1fr;gap:28px 40px;align-items:start}
-  .mandate-section h2{font-size:30px}
-  .mandate-section .lead{margin:10px 0 0;font-size:14px}
+  /* mandate + research — elevated agency-tier editorial spread */
+  .mandate-section{border-top:1px solid var(--line);background:var(--cream)}
+  .mandate-spread{display:grid;grid-template-columns:1fr 1fr;gap:40px 48px;align-items:start}
+  .mandate-section h2{font-size:32px;line-height:1.18;color:var(--green);margin-bottom:8px}
+  .mandate-section .lead{margin:8px 0 20px;font-size:14px;color:var(--body-text);line-height:1.55;max-width:54ch}
   .mandate-section .desk-notes{margin:0;padding:0;border:none}
-  .mandate-section .desk-notes .cards4{grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-  .mandate-section .desk-notes .thumb{height:84px}
-  .mandate-section .desk-notes .fcard h3{font-size:14px;line-height:1.25;margin-bottom:0}
-  .mandate-section .desk-notes .fcard .body{padding:10px 12px 12px}
-  .mandate-section .desk-notes .arrows{display:none}
-  .mandate-section #about .cards3{grid-template-columns:1fr;gap:10px;margin-top:16px}
-  .mandate-section #about .fcard{flex-direction:row}
-  .mandate-section #about .thumb{width:108px;height:108px;flex-shrink:0}
-  .mandate-section #about .thumb-cap{font-size:12px;padding:8px 10px;line-height:1.25}
-  .mandate-section #about .fcard .body{padding:10px 12px}
-  .mandate-section #about .fcard h3{font-size:15px;margin-bottom:2px}
-  .mandate-section #about .meta{margin:0 0 4px}
-  .mandate-section #about .check{margin:2px 0;font-size:12px}
-  .rquote{font-family:var(--font-serif);font-size:16px;line-height:1.35;color:var(--green);max-width:100%;text-align:right;font-style:italic}
+
+  /* Fiduciary Codex (Left Column) */
+  .fiduciary-codex{display:flex;flex-direction:column;gap:12px;margin-top:20px}
+  .fc-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);padding:18px 20px;display:flex;gap:16px;align-items:flex-start;transition:border-color var(--dur-hover) ease,box-shadow var(--dur-ui) var(--ease-out),transform var(--dur-hover) ease}
+  .fc-card:hover{border-color:var(--gold-light);box-shadow:var(--shadow-card-hover);transform:translateY(-1px)}
+  .fc-num{font-family:var(--font-serif);font-size:22px;font-style:italic;color:var(--gold);line-height:1;flex-shrink:0;padding-top:2px;font-variant-numeric:tabular-nums}
+  .fc-content{flex:1}
+  .fc-head-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:3px;flex-wrap:wrap}
+  .fc-card h3{font-family:var(--font-serif);font-size:17.5px;line-height:1.25;color:var(--green);font-weight:500;margin:0}
+  .fc-badge{font-family:var(--font-sans);font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:var(--gold-dark);background:rgba(184,144,71,0.08);border:1px solid rgba(184,144,71,0.22);padding:2px 7px;border-radius:var(--radius-sm);font-weight:700;white-space:nowrap}
+  .fc-spec{font-family:var(--font-sans);font-size:11px;color:var(--gold-dark);font-weight:600;letter-spacing:.3px;margin-bottom:6px}
+  .fc-text{font-family:var(--font-sans);font-size:12.5px;line-height:1.55;color:var(--body-text);margin:0}
+
+  /* Memo Ledger (Right Column) */
+  .memo-ledger{display:flex;flex-direction:column;gap:12px;margin-top:20px}
+  .memo-item{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);padding:18px 20px;transition:border-color var(--dur-hover) ease,box-shadow var(--dur-ui) var(--ease-out),background-color var(--dur-hover) ease;cursor:pointer}
+  .memo-item:hover{border-color:var(--gold-light);box-shadow:var(--shadow-sm);background:rgba(255,255,255,0.95)}
+  .memo-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px}
+  .memo-tag{font-family:var(--font-sans);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);font-weight:700}
+  .memo-status{font-family:var(--font-sans);font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .memo-item h3{font-family:var(--font-serif);font-size:16.5px;line-height:1.3;color:var(--green);font-weight:500;margin:0 0 5px}
+  .memo-abstract{font-family:var(--font-sans);font-size:12px;line-height:1.5;color:var(--body-text);margin:0 0 10px}
+  .memo-foot{display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+  .memo-foot b{color:var(--green);font-variant-numeric:tabular-nums;font-weight:600}
+  .memo-cta{font-family:var(--font-sans);font-size:11px;color:var(--gold-dark);font-weight:600;display:flex;align-items:center;gap:4px;transition:gap .2s ease}
+  .memo-item:hover .memo-cta{gap:6px;color:var(--gold)}
+  .rquote{font-family:var(--font-serif);font-size:15px;line-height:1.4;color:var(--green);font-style:italic;margin:0;padding-left:14px;border-left:2px solid var(--gold-light);max-width:34ch}
   .rquote::before{content:''}
-  .date{font-family:var(--font-sans);font-size:11px;color:var(--muted);margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-weight:500}
+  @media(max-width:900px){.mandate-spread{grid-template-columns:1fr;gap:36px}}
 
   /* testimonials — refined */
   .testimonial-section{background:var(--surface-soft);border-top:1px solid var(--line)}
@@ -2132,6 +2146,32 @@
     background: var(--cream) !important;
   }
 
+  /* Funnel container & chat fallback — same full-height treatment */
+  #portfolio-drawer .ria-funnel-container.active,
+  #portfolio-drawer .ria-funnel-chat-fallback.active {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    width: 100% !important;
+    overflow: hidden !important;
+    background: var(--cream, #FBF8F2) !important;
+  }
+
+  #portfolio-drawer .ria-funnel-container {
+    display: none;
+  }
+
+  #portfolio-drawer .ria-funnel-chat-fallback {
+    display: none;
+  }
+
+  /* Funnel body within drawer */
+  #portfolio-drawer .ria-funnel-body {
+    scrollbar-color: rgba(184, 144, 71, 0.4) transparent !important;
+  }
+
   #portfolio-drawer .ria-chat-head {
     flex-shrink: 0 !important;
     display: flex !important;
@@ -3096,6 +3136,98 @@
   @media (max-width: 560px) {
     .tax-alpha-section h2 { font-size: 22px; }
   }
+
+  /* ======================================================================
+     PORTFOLIO X-RAY ACQUISITION HOOK
+     High-conversion pre-login interactive tool
+     Benchmark: Dezerv Portfolio X-Ray + INDmoney Analytics
+     ====================================================================== */
+  .xray-section{background:linear-gradient(170deg,var(--cream) 0%,var(--cream2) 50%,var(--cream3) 100%);border-top:1px solid var(--line);position:relative;overflow:hidden}
+  .xray-section::before{content:'';position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:.08}
+  .xray-wrap{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:48px 36px 44px}
+  .xray-eyebrow{font-family:var(--font-sans);font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .xray-eyebrow::before{content:'';display:block;width:20px;height:1.5px;background:var(--gold)}
+  .xray-title{font-family:var(--font-serif);font-size:36px;line-height:1.15;font-weight:500;color:var(--green);margin:0 0 10px;letter-spacing:-.02em}
+  .xray-subtitle{font-size:14.5px;color:var(--body-text);line-height:1.6;max-width:56ch;margin:0 0 32px}
+  .xray-form{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:28px 32px 32px;box-shadow:var(--shadow-card);margin-bottom:0}
+  .xray-form-row{display:grid;grid-template-columns:1fr 1fr 140px;gap:16px;align-items:end}
+  .xray-form .field-label{font-family:var(--font-sans);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:8px;font-weight:700}
+  .xray-form input,.xray-form select{width:100%;padding:12px 14px;border:1px solid var(--line-medium);border-radius:var(--radius-sm);font-size:14px;background:var(--surface);font-family:var(--font-sans);color:var(--green);outline:none;transition:border-color .2s var(--ease-out),box-shadow .2s var(--ease-out)}
+  .xray-form input:focus,.xray-form select:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-tint)}
+  .xray-form input::placeholder{color:var(--dim)}
+  .xray-run-btn{width:100%;padding:14px 24px;background:var(--green);color:var(--inverse);border:none;border-radius:var(--radius-sm);font-size:14px;font-family:var(--font-sans);font-weight:600;cursor:pointer;transition:transform var(--dur-press) var(--ease-out),background-color var(--dur-hover) ease;letter-spacing:.2px;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+  .xray-run-btn:active{transform:scale(var(--press))}
+  .xray-run-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+  .xray-run-btn .spinner{display:none;width:16px;height:16px;border:2px solid rgba(255,255,255,.25);border-top-color:var(--inverse);border-radius:50%;animation:spin .6s linear infinite}
+  .xray-run-btn.loading .spinner{display:inline-block}
+  .xray-run-btn.loading .btn-text{display:none}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* X-Ray Results Grid (Zero Height Until Run) */
+  .xray-results{display:none;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:28px;opacity:0;transform:translateY(12px);transition:opacity 480ms var(--ease-out),transform 480ms var(--ease-out);pointer-events:none}
+  .xray-results.visible{display:grid;opacity:1;transform:translateY(0);pointer-events:auto}
+  .xray-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:22px 24px;box-shadow:var(--shadow-sm);transition:box-shadow var(--dur-ui) var(--ease-out),border-color var(--dur-hover) ease}
+  .xray-card:hover{box-shadow:var(--shadow-card-hover);border-color:var(--gold-light)}
+  .xray-card-header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .xray-card-icon{width:36px;height:36px;border-radius:var(--radius-sm);display:grid;place-items:center;font-size:16px;flex-shrink:0}
+  .xray-card-icon.leakage{background:rgba(120,100,80,.1);color:var(--gold-dark)}
+  .xray-card-icon.concentration{background:rgba(16,138,86,.1);color:var(--accent-emerald)}
+  .xray-card-icon.var{background:rgba(200,60,60,.08);color:#C83C3C}
+  .xray-card-icon.tax{background:rgba(184,144,71,.12);color:var(--gold)}
+  .xray-card-title{font-family:var(--font-sans);font-size:11.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);font-weight:700;line-height:1.2}
+  .xray-card-signal{font-family:var(--font-serif);font-size:32px;line-height:1.2;color:var(--green);margin:4px 0 8px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .xray-card-signal.benefit{color:var(--accent-emerald)}
+  .xray-card-signal.risk{color:#C83C3C}
+  .xray-card-desc{font-size:12.5px;color:var(--body-text);line-height:1.55;margin:0}
+  .xray-card-meta{display:flex;gap:16px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);font-weight:500}
+  .xray-card-meta b{color:var(--green);font-variant-numeric:tabular-nums}
+  .xray-card-meter{margin-top:14px}
+  .xray-meter-bar{height:6px;background:var(--cream3);border-radius:3px;overflow:hidden;position:relative}
+  .xray-meter-fill{height:100%;border-radius:3px;transition:width 800ms var(--ease-out)}
+  .xray-meter-fill.green{background:linear-gradient(90deg,var(--accent-emerald),#16A364)}
+  .xray-meter-fill.gold{background:linear-gradient(90deg,var(--gold),#D4AA5E)}
+  .xray-meter-fill.red{background:linear-gradient(90deg,#C83C3C,#E06060)}
+  .xray-meter-label{display:flex;justify-content:space-between;font-size:10px;color:var(--dim);margin-top:4px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+
+  /* X-Ray Summary Row (Zero Height Until Run) */
+  .xray-summary{display:none;margin-top:20px;padding:20px 24px;background:linear-gradient(135deg,rgba(16,138,86,.04),rgba(184,144,71,.06));border:1px solid rgba(184,144,71,.2);border-radius:var(--radius-md);align-items:center;justify-content:space-between;gap:16px;opacity:0;transform:translateY(8px);transition:opacity 480ms var(--ease-out) 200ms,transform 480ms var(--ease-out) 200ms;pointer-events:none}
+  .xray-summary.visible{display:flex;opacity:1;transform:translateY(0);pointer-events:auto}
+  .xray-summary-text{font-size:13.5px;color:var(--body-text);line-height:1.5}
+  .xray-summary-text b{color:var(--green);font-variant-numeric:tabular-nums}
+  .xray-summary .btn{white-space:nowrap}
+
+  /* X-Ray Loading State (Zero Height Until Active) */
+  .xray-loading{display:none;text-align:center;padding:32px 24px;opacity:0;transition:opacity 300ms ease}
+  .xray-loading.active{display:block;opacity:1}
+  .xray-loading-ring{width:40px;height:40px;margin:0 auto 12px;border:3px solid var(--cream3);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite}
+  .xray-loading-text{font-size:13px;color:var(--muted);font-weight:500}
+
+  /* ======================================================================
+     RESPONSIVE — Portfolio X-Ray
+     ====================================================================== */
+  @media(max-width:1024px){
+    .xray-wrap{padding:40px 24px}
+    .xray-title{font-size:30px}
+    .xray-form-row{grid-template-columns:1fr 1fr}
+    .xray-run-btn{grid-column:1/-1}
+  }
+  @media(max-width:768px){
+    .xray-wrap{padding:32px 20px}
+    .xray-title{font-size:26px}
+    .xray-subtitle{font-size:13.5px}
+    .xray-form{padding:20px 18px 24px}
+    .xray-form-row{grid-template-columns:1fr}
+    .xray-results{grid-template-columns:1fr;gap:12px}
+    .xray-card{padding:18px 20px}
+    .xray-card-signal{font-size:28px}
+    .xray-summary{flex-direction:column;text-align:center}
+  }
+  @media(max-width:640px){
+    .xray-wrap{padding:24px 16px}
+    .xray-title{font-size:22px}
+    .xray-card-signal{font-size:24px}
+    .xray-card-icon{width:32px;height:32px;font-size:14px}
+  }
 </style>
 
 <style>
@@ -3363,6 +3495,148 @@
       <div class="stat"><b>1,20,000+</b><span>Investors</span></div>
       <div class="stat"><b>98.7%</b><span>Client Retention</span></div>
       <div class="stat"><b>15+ Years</b><span>Investment Expertise</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 01.5 PORTFOLIO X-RAY ACQUISITION HOOK -->
+<section class="xray-section" id="portfolio-xray">
+  <div class="xray-wrap">
+    <div class="xray-eyebrow">Portfolio Diagnostics</div>
+    <h2 class="xray-title">What's really in your portfolio?<br>See in 60 seconds.</h2>
+    <p class="xray-subtitle">Expose hidden distributor commissions, portfolio overlap, crisis VaR, and tax alpha in 60 seconds.</p>
+
+    <div class="xray-form" id="xray-form">
+      <div class="xray-form-row">
+        <div>
+          <label class="field-label" for="xray-portfolio-value">Portfolio Value (INR)</label>
+          <input type="text" id="xray-portfolio-value" placeholder="e.g. 50,00,000" autocomplete="off">
+        </div>
+        <div>
+          <label class="field-label" for="xray-asset-mix">Current Asset Mix</label>
+          <select id="xray-asset-mix">
+            <option value="regular_mf">Regular Mutual Funds</option>
+            <option value="mixed">Mixed — Regular + Direct</option>
+            <option value="direct" selected>Direct Demat / Direct MF</option>
+            <option value="pooled">Pooled / Umbrella Fund</option>
+          </select>
+        </div>
+        <div>
+          <button class="xray-run-btn" id="xray-run" type="button" onclick="runPortfolioXRay()">
+            <span class="spinner"></span>
+            <span class="btn-text">Run X-Ray →</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div class="xray-loading" id="xray-loading">
+      <div class="xray-loading-ring"></div>
+      <div class="xray-loading-text">Running multi-factor diagnostics...</div>
+    </div>
+
+    <!-- Results Grid -->
+    <div class="xray-results" id="xray-results">
+      <!-- Commission Leakage -->
+      <div class="xray-card" id="xray-card-leakage">
+        <div class="xray-card-header">
+          <div class="xray-card-icon leakage">⚡</div>
+          <div class="xray-card-title">Commission Leakage</div>
+        </div>
+        <div class="xray-card-signal" id="xray-leakage-value">—</div>
+        <p class="xray-card-desc" id="xray-leakage-desc">Annual expense ratio drag from regular-plan distributor commissions.</p>
+        <div class="xray-card-meter">
+          <div class="xray-meter-bar">
+            <div class="xray-meter-fill gold" id="xray-leakage-meter" style="width:0%"></div>
+          </div>
+          <div class="xray-meter-label">
+            <span>Regular Plan Drag</span>
+            <span id="xray-leakage-pct">—</span>
+          </div>
+        </div>
+        <div class="xray-card-meta">
+          <span>5Y Accumulated: <b id="xray-leakage-5y">—</b></span>
+          <span>vs Direct: <b id="xray-leakage-direct">—</b></span>
+        </div>
+      </div>
+
+      <!-- Hidden Concentration Risk -->
+      <div class="xray-card" id="xray-card-concentration">
+        <div class="xray-card-header">
+          <div class="xray-card-icon concentration">◇</div>
+          <div class="xray-card-title">Hidden Concentration</div>
+        </div>
+        <div class="xray-card-signal" id="xray-concentration-value">—</div>
+        <p class="xray-card-desc" id="xray-concentration-desc">Redundant, overlapping holdings across your funds inflating single-stock risk.</p>
+        <div class="xray-card-meter">
+          <div class="xray-meter-bar">
+            <div class="xray-meter-fill green" id="xray-concentration-meter" style="width:0%"></div>
+          </div>
+          <div class="xray-meter-label">
+            <span>Overlap Index</span>
+            <span id="xray-concentration-pct">—</span>
+          </div>
+        </div>
+        <div class="xray-card-meta">
+          <span>Active ISINs: <b id="xray-isin-count">—</b></span>
+          <span>Unique holdings: <b id="xray-unique-count">—</b></span>
+        </div>
+      </div>
+
+      <!-- Aladdin Stress VaR -->
+      <div class="xray-card" id="xray-card-var">
+        <div class="xray-card-header">
+          <div class="xray-card-icon var">⚠</div>
+          <div class="xray-card-title">Aladdin Stress VaR (99%)</div>
+        </div>
+        <div class="xray-card-signal risk" id="xray-var-value">—</div>
+        <p class="xray-card-desc" id="xray-var-desc">Maximum one-day loss under a Simulated 2008-style crisis scenario.</p>
+        <div class="xray-card-meter">
+          <div class="xray-meter-bar">
+            <div class="xray-meter-fill red" id="xray-var-meter" style="width:0%"></div>
+          </div>
+          <div class="xray-meter-label">
+            <span>Stress Severity</span>
+            <span id="xray-var-pct">—</span>
+          </div>
+        </div>
+        <div class="xray-card-meta">
+          <span>CVaR (Tail): <b id="xray-cvar-value">—</b></span>
+          <span>Scenario: <b id="xray-var-scenario">—</b></span>
+        </div>
+      </div>
+
+      <!-- Tax-Loss Harvesting Alpha -->
+      <div class="xray-card" id="xray-card-tax">
+        <div class="xray-card-header">
+          <div class="xray-card-icon tax">₹</div>
+          <div class="xray-card-title">Tax-Loss Harvesting Alpha</div>
+        </div>
+        <div class="xray-card-signal benefit" id="xray-tax-value">—</div>
+        <p class="xray-card-desc" id="xray-tax-desc">Annual capital gains tax offset via strategic loss harvesting (Post-July 2024 rules).</p>
+        <div class="xray-card-meter">
+          <div class="xray-meter-bar">
+            <div class="xray-meter-fill green" id="xray-tax-meter" style="width:0%"></div>
+          </div>
+          <div class="xray-meter-label">
+            <span>Effective Tax Savings</span>
+            <span id="xray-tax-pct">—</span>
+          </div>
+        </div>
+        <div class="xray-card-meta">
+          <span>LTCG Exemption: <b id="xray-ltcg-exempt">₹ 1,25,000</b></span>
+          <span>STCG Offset: <b id="xray-stcg-offset">—</b></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- X-Ray Summary CTA -->
+    <div class="xray-summary" id="xray-summary">
+      <div class="xray-summary-text" id="xray-summary-text">
+        Your portfolio could be generating <b>₹0</b> in hidden alpha through cost optimization and tax harvesting.
+      </div>
+      <button class="btn btn-dark" onclick="openPortfolioArchitect()">Connect Demat for Full Report →</button>
     </div>
   </div>
 </section>
@@ -3662,28 +3936,24 @@
     <!-- 4 Proprietary Features -->
     <div class="tax-features-grid reveal reveal-delay-2">
       <div class="tax-feat-card">
-        <div class="tax-feat-icon">⚡</div>
-        <div class="tax-feat-badge">FREE ₹15,625 EVERY MARCH</div>
-        <h4 class="serif">Section 112A Basis Reset</h4>
-        <p>The first ₹1,25,000 of annual LTCG is tax-free under Indian law. Every March, our engine automatically sells and rebuys qualifying lots, locking in ₹15,625 in tax savings without altering your portfolio.</p>
+        <div class="tax-feat-badge">ANNUAL LTCG ALPHA</div>
+        <h4 class="serif">Section 112A Basis Step-Up</h4>
+        <p>Automated FIFO lot harvesting resets gains up to ₹1,25,000 every March, capturing ₹15,625 in tax-free alpha without changing your allocation.</p>
       </div>
       <div class="tax-feat-card">
-        <div class="tax-feat-icon">🔒</div>
-        <div class="tax-feat-badge">100% ZERO-CUSTODY</div>
+        <div class="tax-feat-badge">SOVEREIGN PAN CUSTODY</div>
         <h4 class="serif">Direct Demat Ownership</h4>
-        <p>Never transfer funds to a third-party pool or PMS custodian. Every stock is bought directly in your personal Demat account at Zerodha, Dhan, or Angel One. 1-tap consent for every rebalance.</p>
+        <p>Shares reside directly in your personal Demat at Zerodha, Dhan, or Angel One. Zero pooled accounts, zero custody risk, 1-tap rebalance consent.</p>
       </div>
       <div class="tax-feat-card">
-        <div class="tax-feat-icon">⚖️</div>
-        <div class="tax-feat-badge">TRUE PERSONALIZATION</div>
-        <h4 class="serif">Single-Stock &amp; ESOP Lockout</h4>
-        <p>Hold ₹20L in Infosys, TCS, or startup ESOPs? Our quadratic knapsack solver locks out company shares and mathematically redistributes factor weights to uncorrelated sectors to eliminate concentration risk.</p>
+        <div class="tax-feat-badge">KNAPSACK FACTOR SOLVER</div>
+        <h4 class="serif">ESOP &amp; Stock Lockout</h4>
+        <p>Hold concentrated company equity? Our optimizer locks out single stocks and redistributes factor weights to eliminate concentration drag.</p>
       </div>
       <div class="tax-feat-card">
-        <div class="tax-feat-icon">📑</div>
-        <div class="tax-feat-badge">ITR-READY AUDIT VAULT</div>
-        <h4 class="serif">RIA Co-Pilot &amp; FIFO Ledger</h4>
-        <p>Section 45(2A) compliant FIFO accounting logs every lot. Export pre-formatted capital gains tax statements and cryptographic SHA-256 audit manifests for your tax filing and RIA fiduciary audits in 60 seconds.</p>
+        <div class="tax-feat-badge">SECTION 45(2A) LEDGER</div>
+        <h4 class="serif">FIFO Tax &amp; Audit Vault</h4>
+        <p>Lot-level FIFO accounting generates pre-formatted capital gains schedules and cryptographic audit receipts for friction-free filing.</p>
       </div>
     </div>
     </div>
@@ -3740,100 +4010,100 @@
 <section class="section mandate-section" id="mandate">
   <div class="wrap mandate-spread">
     <div id="about">
-    <div class="eyebrow reveal">Mandate &amp; desk</div>
-    <h2 class="serif reveal reveal-delay-1">No pooled book. No borrowed custody.</h2>
-    <p class="lead reveal reveal-delay-1">Quantitative factor models on a written calendar. Execution stays in your own brokerage account.</p>
-    <div class="cards3">
-      <div class="fcard reveal reveal-delay-1">
-        <div class="thumb" style="background:url('/static/images/story_custody.jpg?v=3') center/cover no-repeat, linear-gradient(135deg,#5b7a63,#9fb49a)"><span class="thumb-cap">Your Demat. Your name on the shares.</span></div>
-        <div class="body">
-          <h3>Your Name on the Ledger</h3>
-          <p class="meta">Invest through your own Demat account.</p>
-          <div class="check"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>No custody transfer</div>
-          <div class="check"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>You remain in control</div>
-          <div class="check"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>Seamless broker integration</div>
+      <div class="eyebrow reveal">Fiduciary Covenant</div>
+      <h2 class="serif reveal reveal-delay-1">No pooled book. No borrowed custody.</h2>
+      <p class="lead reveal reveal-delay-1">Direct ownership, mathematical execution, and zero distributor kickbacks. The structural invariants of sovereign private wealth.</p>
+      
+      <div class="fiduciary-codex reveal reveal-delay-2">
+        <div class="fc-card">
+          <span class="fc-num">01</span>
+          <div class="fc-content">
+            <div class="fc-head-row">
+              <h3>Sovereign Demat Custody</h3>
+              <span class="fc-badge">Zero Custody Risk</span>
+            </div>
+            <div class="fc-spec">Direct CDSL / NSDL Ledger · Zerodha · Dhan · Angel One</div>
+            <p class="fc-text">Every share is registered directly under your personal PAN. We never pool, hold, or route client funds through third-party omnibus vehicles.</p>
+          </div>
+        </div>
+
+        <div class="fc-card">
+          <span class="fc-num">02</span>
+          <div class="fc-content">
+            <div class="fc-head-row">
+              <h3>Algorithmic Mandate</h3>
+              <span class="fc-badge">Client 1-Tap Consent</span>
+            </div>
+            <div class="fc-spec">Scheduled Rebalance · Zero Style Drift</div>
+            <p class="fc-text">Factor allocations are computed by the Sapt Engine and rebalanced strictly on a written calendar. Orders require your conscious 1-tap confirmation.</p>
+          </div>
+        </div>
+
+        <div class="fc-card">
+          <span class="fc-num">03</span>
+          <div class="fc-content">
+            <div class="fc-head-row">
+              <h3>Fee-Only Fiduciary Alignment</h3>
+              <span class="fc-badge">₹0 Commissions</span>
+            </div>
+            <div class="fc-spec">SEBI Corporate RIA Standard · Pure Alpha Incentive</div>
+            <p class="fc-text">Zero distributor commissions, zero broker kickbacks, and zero transaction churn. Direct plans only—our sole incentive is your post-tax compounded wealth.</p>
+          </div>
         </div>
       </div>
-      <div class="fcard">
-        <div class="thumb" style="background:url('/static/images/story_engine.jpg?v=3') center/cover no-repeat, linear-gradient(135deg,#4a5f52,#c7b48a)"><span class="thumb-cap">Six agents. One coordinated book.</span></div>
-        <div class="body">
-          <h3>Multi-Agent Quant Intelligence</h3>
-          <p class="meta">Multiple specialised AI models working together.</p>
-          <div class="check"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>Research agents</div>
-          <div class="check"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>Allocation agents</div>
-          <div class="check"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>Risk &amp; execution agents</div>
-          <div class="check"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>Continuous learning</div>
-        </div>
-      </div>
-      <div class="fcard">
-        <div class="thumb" style="background:url('/static/images/story_risk.jpg?v=3') center/cover no-repeat, linear-gradient(135deg,#8aa391,#d6e0d2)"><span class="thumb-cap">Limits first. Then the return.</span></div>
-        <div class="body">
-          <h3>Capital Preservation First</h3>
-          <p class="meta">Rules-based, transparent and disciplined processes.</p>
-          <div class="check"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>Position sizing</div>
-          <div class="check"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>Diversification controls</div>
-          <div class="check"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>Real-time risk monitoring</div>
-          <div class="check"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>Regulatory compliance</div>
-        </div>
-      </div>
-    </div>
-  
-    </div>
-    <div class="desk-notes" id="research">
-      <div class="eyebrow reveal">Research</div>
-    <div class="top reveal reveal-delay-1" style="align-items:flex-start">
-      <div>
-        <h2 class="serif">Notes from the desk.</h2>
-        <p class="lead">What we are reading, and why it changes a weight — or does not.</p>
-        <span class="link" onclick="openPortfolioModal()">Explore all insights →</span>
-      </div>
-      <p class="rquote serif">A weight should survive a question.</p>
     </div>
 
-    <div class="cards4 reveal reveal-delay-2" style="margin-top:0">
-      <div class="fcard">
-        <div class="thumb" style="background:url('/static/images/story_manufacturing.jpg?v=3') center/cover no-repeat, linear-gradient(135deg,#5b7a63,#9fb49a)">
-          <span class="tag">Macro Outlook</span>
-          <span class="thumb-cap">India’s manufacturing decade.</span>
+    <div class="desk-notes" id="research">
+      <div class="eyebrow reveal">Desk Dispatches</div>
+      <div class="top reveal reveal-delay-1" style="align-items:flex-start">
+        <div>
+          <h2 class="serif">Notes from the desk.</h2>
+          <p class="lead" style="margin-bottom:8px">Institutional research memos from our quantitative and tax desks.</p>
+          <span class="link" onclick="openPortfolioModal()">View research vault →</span>
         </div>
-        <div class="body">
-          <h3 style="font-size:16px;line-height:1.3">India's Next Decade: The Manufacturing Opportunity</h3>
-          <div class="date">12 Sep 2024 · 8 min read</div>
+        <p class="rquote serif">“A weight should survive a question.”</p>
+      </div>
+
+      <div class="memo-ledger reveal reveal-delay-2">
+        <div class="memo-item" onclick="openPortfolioModal()">
+          <div class="memo-top">
+            <span class="memo-tag">MEMO 26-04 · FACTOR COVARIANCE</span>
+            <span class="memo-status">Research Memo</span>
+          </div>
+          <h3>Multi-Factor Dispersion in Volatility Regimes</h3>
+          <p class="memo-abstract">Preserving downside capital without sacrificing compounding momentum during rate transition cycles.</p>
+          <div class="memo-foot">
+            <span><b>October 2026</b> · Quantitative Desk</span>
+            <span class="memo-cta">Read Dispatch →</span>
+          </div>
+        </div>
+
+        <div class="memo-item" onclick="openPortfolioModal()">
+          <div class="memo-top">
+            <span class="memo-tag">MEMO 26-03 · TAX ARBITRAGE</span>
+            <span class="memo-status">Tax Whitepaper</span>
+          </div>
+          <h3>Section 112A Basis Step-Up: Harvesting ₹1.25L</h3>
+          <p class="memo-abstract">Automated FIFO lot harvesting under Post-July 2024 capital gains rules to eliminate tax drag.</p>
+          <div class="memo-foot">
+            <span><b>September 2026</b> · Fiduciary Tax Desk</span>
+            <span class="memo-cta">Read Dispatch →</span>
+          </div>
+        </div>
+
+        <div class="memo-item" onclick="openPortfolioModal()">
+          <div class="memo-top">
+            <span class="memo-tag">MEMO 26-02 · MARKET STRUCTURE</span>
+            <span class="memo-status">Empirical Study</span>
+          </div>
+          <h3>Direct Demat vs. Pooled AMC Vehicles: Net Friction</h3>
+          <p class="memo-abstract">15-year empirical attribution of mutual fund expense ratios, cash drag, and execution slippage.</p>
+          <div class="memo-foot">
+            <span><b>August 2026</b> · Governance Desk</span>
+            <span class="memo-cta">Read Dispatch →</span>
+          </div>
         </div>
       </div>
-      <div class="fcard">
-        <div class="thumb" style="background:url('/static/images/story_quality.jpg?v=3') center/cover no-repeat, linear-gradient(135deg,#8a8f7c,#d0d3bf)">
-          <span class="tag">Investing</span>
-          <span class="thumb-cap">Quality businesses, held for years.</span>
-        </div>
-        <div class="body">
-          <h3 style="font-size:16px;line-height:1.3">Why Quality Compounds in Uncertain Markets</h3>
-          <div class="date">6 Sep 2024 · 6 min read</div>
-        </div>
-      </div>
-      <div class="fcard">
-        <div class="thumb" style="background:url('/static/images/story_tax.jpg?v=3') center/cover no-repeat, linear-gradient(135deg,#4a6350,#86a287)">
-          <span class="tag">Tax &amp; Wealth</span>
-          <span class="thumb-cap">Keep more of what you earn.</span>
-        </div>
-        <div class="body">
-          <h3 style="font-size:16px;line-height:1.3">A Practical Guide to Tax-Efficient Investing</h3>
-          <div class="date">2 Sep 2024 · 7 min read</div>
-        </div>
-      </div>
-      <div class="fcard">
-        <div class="thumb" style="background:url('/static/images/story_diversify.jpg?v=3') center/cover no-repeat, linear-gradient(135deg,#6b7d68,#c7cdb6)">
-          <span class="tag">Perspective</span>
-          <span class="thumb-cap">More than one market, one name.</span>
-        </div>
-        <div class="body">
-          <h3 style="font-size:16px;line-height:1.3">The New Age of Diversification</h3>
-          <div class="date">28 Aug 2024 · 9 min read</div>
-        </div>
-      </div>
-    </div>
-    <div class="arrows"><button>←</button><button>→</button></div>
-  
     </div>
   </div>
 </section>
@@ -7874,7 +8144,7 @@ function openPortfolioArchitect(subTab) {
   drawer.setAttribute('aria-hidden', 'false');
   document.body.classList.add('suite-drawer-open');
   switchPortfolioTab(subTab);
-  if (subTab === 'architect') bootRiaChat();
+  // Funnel boots inside switchPortfolioTab now
 }
 
 function closePortfolioDrawer() {
@@ -7907,7 +8177,14 @@ function switchPortfolioTab(tabKey) {
     pillPort.setAttribute('aria-selected', !isArch ? 'true' : 'false');
   }
   if (paneArch) paneArch.classList.toggle('active', isArch);
-  if (isArch) bootRiaChat();
+  if (isArch) {
+    // Boot the guided funnel by default (not the chat)
+    if (typeof window._funnelBoot === 'function') {
+      window._funnelBoot();
+    } else {
+      bootRiaChat();
+    }
+  }
   if (panePort) {
     panePort.classList.toggle('active', !isArch);
     if (!isArch) {
@@ -8083,30 +8360,47 @@ if (window.location.hash) {
 
     <!-- Drawer Body -->
     <div class="suite-drawer-body">
-      <!-- Toggle Pane 1: AI Portfolio Architect Wizard -->
+      <!-- Toggle Pane 1: AI Portfolio Architect (Guided Funnel + Chat Fallback) -->
       <div id="port-pane-architect" class="suite-pane active" role="tabpanel">
-        <div class="ria-chat" id="ria-chat">
-          <header class="ria-chat-head">
-            <div class="ria-chat-status">
-              <div class="ria-chat-avatar" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 100 100"><use href="#sapt-mandala"/></svg>
+        <!-- Mode Toggle: Guided / Chat -->
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 28px 4px;flex-shrink:0;">
+          <span style="font-family:'Sora',sans-serif;font-size:11px;font-weight:500;color:var(--text-muted,#9B968B);text-transform:uppercase;letter-spacing:0.05em;">Discovery Mode</span>
+          <div class="ria-funnel-mode-toggle">
+            <button class="ria-funnel-mode-btn active" data-mode="guided" onclick="window._funnelSwitchToGuided();this.parentElement.querySelectorAll('.ria-funnel-mode-btn').forEach(b=>b.classList.toggle('active',b.getAttribute('data-mode')==='guided'))">Guided</button>
+            <button class="ria-funnel-mode-btn" data-mode="chat" onclick="window._funnelSwitchToChat();this.parentElement.querySelectorAll('.ria-funnel-mode-btn').forEach(b=>b.classList.toggle('active',b.getAttribute('data-mode')==='chat'))">Chat</button>
+          </div>
+        </div>
+
+        <!-- Guided Funnel Container -->
+        <div class="ria-funnel-container active" id="ria-funnel-container">
+          <!-- Populated by portfolio_funnel.js -->
+        </div>
+
+        <!-- Chat Fallback (hidden by default) -->
+        <div class="ria-funnel-chat-fallback" id="ria-funnel-chat-fallback">
+          <div class="ria-chat" id="ria-chat">
+            <header class="ria-chat-head">
+              <div class="ria-chat-status">
+                <div class="ria-chat-avatar" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 100 100"><use href="#sapt-mandala"/></svg>
+                </div>
+                <div>
+                  <b>Sapt Alpha desk</b>
+                  <small><span class="ria-live"></span> SEBI RIA Fiduciary AI · Online</small>
+                </div>
               </div>
-              <div>
-                <b>Sapt Alpha desk</b>
-                <small><span class="ria-live"></span> SEBI RIA Fiduciary AI · Online</small>
-              </div>
+              <button type="button" class="ria-chat-reset" onclick="resetRiaChat()">New discovery</button>
+            </header>
+            <div class="ria-chat-stream" id="ria-stream" aria-live="polite"></div>
+            <div class="ria-chat-dock">
+              <div class="ria-chips" id="ria-chips"></div>
+              <form class="ria-composer" id="ria-form" onsubmit="sendRiaTurn(event)">
+                <textarea id="ria-input" rows="1" placeholder="Speak in your own words, or tap a reply" autocomplete="off"></textarea>
+                <button type="submit" class="ria-send" id="ria-send" aria-label="Send">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 12h14M13 6l6 6-6 6"/></svg>
+                </button>
+              </form>
             </div>
-            <button type="button" class="ria-chat-reset" onclick="resetRiaChat()">New discovery</button>
-          </header>
-          <div class="ria-chat-stream" id="ria-stream" aria-live="polite"></div>
-          <div class="ria-chat-dock">
-            <div class="ria-chips" id="ria-chips"></div>
-            <form class="ria-composer" id="ria-form" onsubmit="sendRiaTurn(event)">
-              <textarea id="ria-input" rows="1" placeholder="Speak in your own words, or tap a reply" autocomplete="off"></textarea>
-              <button type="submit" class="ria-send" id="ria-send" aria-label="Send">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 12h14M13 6l6 6-6 6"/></svg>
-              </button>
-            </form>
           </div>
         </div>
       </div>
@@ -8559,6 +8853,7 @@ if (window.location.hash) {
 </div>
 
 <script src="/static/journey.js?v=2" defer></script>
+<script src="/static/portfolio_funnel.js?v=1" defer></script>
 <div class="byld-dock" id="byld-dock" style="opacity:0; transform:translateX(-50%) translateY(30px); pointer-events:none;">
   <span class="byld-dock-text"><span class="dot"></span> SEBI Corporate RIA · Zero Custody Risk</span>
   <button class="byld-dock-btn" onclick="openPortfolioArchitect()">Reserve Priority Access →</button>

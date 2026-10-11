@@ -12,32 +12,34 @@
   --phone-titanium: #323337;
 }
 
-/* 1. Master Container Runway (280vh of scrollable runway) */
+/* 1. Master Container Runway (Single Frame, Natural Flow — Zero Scroll Trap) */
 .journey-stage {
   position: relative;
-  min-height: 280vh;
+  min-height: auto;
+  padding: 68px 0 84px;
   background: var(--cream);
   background-image: 
-    radial-gradient(ellipse 70% 50% at 50% 35%, rgba(184, 144, 71, 0.14), transparent 70%),
+    radial-gradient(ellipse 70% 50% at 50% 35%, rgba(184, 144, 71, 0.12), transparent 70%),
     linear-gradient(180deg, var(--cream) 0%, var(--cream2) 50%, var(--cream) 100%);
   isolation: isolate;
-  overflow: clip;
+  overflow: visible;
+  border-top: 1px solid var(--line);
 }
 
-/* 2. Pinned Sticky Viewport (100vh / 100dvh) */
+/* 2. Responsive Stage Viewport Container */
 .journey-sticky-viewport {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100dvh;
+  position: relative;
   width: 100%;
-  overflow: hidden;
+  max-width: 1240px;
+  margin: 0 auto;
+  min-height: auto;
+  overflow: visible;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
   align-items: center;
-  padding-top: 64px; /* Guaranteed clearance below sticky navbar */
-  padding-bottom: 16px; /* Clean breathing room, zero cropping */
+  padding-top: 0;
+  padding-bottom: 0;
   padding-left: 28px;
   padding-right: 28px;
   box-sizing: border-box;
@@ -701,23 +703,25 @@
 }
 
 .story-card {
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--line-medium);
   border-radius: var(--radius-lg);
   padding: 18px 20px;
   box-shadow: var(--shadow-card);
-  opacity: 0.32;
-  transform: translateY(12px) scale(0.98);
-  transition: opacity 0.35s ease, transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+  opacity: 0.92;
+  transform: translateY(0) scale(1);
+  transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+  cursor: pointer;
 }
 
+.story-card:hover,
 .story-card.is-active {
   opacity: 1;
-  transform: translateY(0) scale(1);
-  border-color: rgba(184, 144, 71, 0.45);
-  box-shadow: var(--shadow-card-hover), 0 0 24px rgba(184, 144, 71, 0.1);
+  transform: translateY(-2px) scale(1.01);
+  border-color: rgba(184, 144, 71, 0.55);
+  box-shadow: var(--shadow-card-hover), 0 6px 24px rgba(184, 144, 71, 0.12);
 }
 
 .story-card-tag {
@@ -994,14 +998,14 @@
   }
 
   .journey-sticky-viewport {
-    padding-top: 64px !important;
-    padding-bottom: 20px !important;
+    padding-top: 24px !important;
+    padding-bottom: 24px !important;
     padding-left: 16px !important;
     padding-right: 16px !important;
   }
 
   :root {
-    --phone-height: min(385px, calc(100vh - 275px));
+    --phone-height: 400px;
     --phone-width: calc(var(--phone-height) / 2.08);
     --phone-radius: 34px;
     --phone-screen-radius: 28px;

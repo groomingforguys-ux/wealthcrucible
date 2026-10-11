@@ -300,10 +300,22 @@ def run_aladdin_stress_test(
         portfolio_simulated_drop = sum(w * drop for _, w, _, drop in asset_drops)
         alpha_preserved = abs(base_nifty_drop) - abs(portfolio_simulated_drop)
 
-        # Value-at-Risk calculations for this crisis regime
-        daily_vol_stressed = (abs(portfolio_simulated_drop) / math.sqrt(crisis.duration_trading_days)) * 0.8
+        # Parametric VaR / CVaR for this crisis regime
+        # Implied daily volatility from total crisis drawdown using sqrt-of-time rule:
+        #   total_drop ≈ daily_vol * sqrt(days)  =>  daily_vol = total_drop / sqrt(days)
+        # This is the stress-period equivalent volatility.
+        daily_vol_stressed = abs(portfolio_simulated_drop) / math.sqrt(crisis.duration_trading_days)
+
+        # Parametric VaR (normal distribution assumption)
+        # VaR_95 = z_0.95 * sigma (1-day)
         var_95_daily = 1.645 * daily_vol_stressed
-        cvar_99 = 2.326 * daily_vol_stressed * 1.25
+
+        # CVaR_99 (Expected Shortfall) for normal distribution:
+        # E[R | R < -2.326σ] = -σ * φ(2.326) / 0.01 ≈ -2.665σ
+        # where φ is the standard normal PDF at z=2.326.
+        # This is the mathematically correct tail expectation, NOT an arbitrary multiplier.
+        CVAR_99_NORMAL_MULTIPLIER = 2.665
+        cvar_99 = CVAR_99_NORMAL_MULTIPLIER * daily_vol_stressed
 
         # Classify resilience
         if abs(portfolio_simulated_drop) < abs(base_nifty_drop) * 0.75:

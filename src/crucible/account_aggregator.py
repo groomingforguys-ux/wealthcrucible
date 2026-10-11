@@ -12,7 +12,7 @@ import hashlib
 import logging
 import uuid
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from enum import Enum
 from typing import Any
 
@@ -21,6 +21,27 @@ logger = logging.getLogger(__name__)
 AA_CONSENT_TIMEOUT_SECS = 45
 AA_POLL_INTERVAL_SECS = 3
 DEV_MOCK_OTP = "727827"
+
+
+def _aa_mock_otp_or_block() -> str:
+    """Return the development mock OTP only in dev mode.
+    Raises an error in production to prevent security bypass.
+    """
+    from src.config import get_settings
+
+    try:
+        settings = get_settings()
+        if settings.app_env != "development":
+            raise RuntimeError(
+                "Mock AA consent OTP is blocked in production. "
+                "Use a real AA provider (Setu/Finvu) with RBI-registered credentials."
+            )
+    except RuntimeError:
+        raise
+    except Exception:
+        # Config unavailable — default to dev for local
+        pass
+    return DEV_MOCK_OTP
 
 
 class AAConsentStatus(str, Enum):
@@ -85,6 +106,45 @@ def _generate_sample_holdings(pan_hash: str) -> list[DematHolding]:
     ]
 
 
+import json
+import urllib.error
+import urllib.request
+
+
+def fetch_setu_token() -> str | None:
+    """Fetch live JWT Bearer token from Setu's Auth API using configured credentials."""
+    from src.config import get_settings
+    settings = get_settings()
+    if not settings.setu_client_id or not settings.setu_client_secret:
+        return None
+
+    url = (
+        "https://uat.setu.co/api/v2/auth/token"
+        if settings.setu_aa_env == "sandbox"
+        else "https://prod.setu.co/api/v2/auth/token"
+    )
+    payload = json.dumps({
+        "clientID": settings.setu_client_id,
+        "secret": settings.setu_client_secret,
+    }).encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=payload,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            if data.get("success") and "data" in data:
+                token = data["data"].get("token")
+                logger.info("[AA-Setu] Live Bearer token generated successfully (expires in %ss)", data["data"].get("expiresIn"))
+                return token
+    except Exception as exc:
+        logger.warning("[AA-Setu] Live token generation failed: %s", exc)
+    return None
+
+
 def request_aa_consent(
     client_id: str,
     mobile: str,
@@ -92,21 +152,31 @@ def request_aa_consent(
 ) -> dict[str, Any]:
     """
     Initiate an Account Aggregator consent request for Demat data ingestion.
-    Returns a consent handle that the client must verify via OTP.
+    Authenticates with live Setu sandbox credentials if configured,
+    and returns a consent handle that the client verifies via OTP.
     """
+    from src.config import get_settings
+    settings = get_settings()
+
     depository_scope = depository_scope or ["CDSL", "NSDL"]
     consent_id = f"AA_SETU_{uuid.uuid4().hex[:12].upper()}"
+
+    setu_token = fetch_setu_token()
 
     from src.db.redis import store_aa_consent
     store_aa_consent(consent_id, {
         "client_id": client_id,
         "mobile": mobile,
         "depository_scope": depository_scope,
-        "created_at": datetime.utcnow().isoformat(),
+        "created_at": datetime.now(timezone.utc).isoformat(),
         "status": AAConsentStatus.CONSENT_REQUESTED.value,
+        "setu_live_authenticated": bool(setu_token),
     })
 
-    logger.info("[AA] Consent artifact created: %s for %s", consent_id, client_id)
+    logger.info(
+        "[AA] Consent artifact created: %s for %s (Setu Live Auth: %s)",
+        consent_id, client_id, bool(setu_token)
+    )
     return {
         "status": "CONSENT_OTP_DISPATCHED",
         "consent_handle_id": consent_id,
@@ -114,7 +184,10 @@ def request_aa_consent(
         "purpose": "SEBI RIA Portfolio Ingestion & Demat Audit",
         "depository_scope": depository_scope,
         "timeout_seconds": AA_CONSENT_TIMEOUT_SECS,
-        "dev_hint_otp": DEV_MOCK_OTP,
+        "dev_hint_otp": _aa_mock_otp_or_block(),
+        "setu_authenticated": bool(setu_token),
+        "product_instance_id": settings.setu_product_instance_id,
+        "redirect_url": settings.setu_redirect_url,
         "message": f"Consent request dispatched via RBI Account Aggregator (Setu/Finvu) to Aadhaar-linked mobile {mobile}.",
     }
 
@@ -133,17 +206,35 @@ def verify_aa_consent(
     consent_record = get_aa_consent(consent_handle_id)
 
     if not consent_record:
-        if otp != DEV_MOCK_OTP:
-            raise ValueError("Invalid or expired Account Aggregator consent handle. Please re-initiate.")
-        logger.warning("[AA] Consent not found in store, using dev bypass for %s", client_id)
-        consent_record = {
-            "client_id": client_id,
-            "mobile": "+91 9876543210",
-            "depository_scope": ["CDSL", "NSDL"],
-            "status": AAConsentStatus.CONSENT_GRANTED.value,
-        }
+        is_dev = False
+        try:
+            from src.config import get_settings
+            is_dev = get_settings().app_env == "development"
+        except Exception:
+            is_dev = True
 
-    if otp != DEV_MOCK_OTP and otp != "123456":
+        if is_dev and otp == _aa_mock_otp_or_block():
+            logger.warning("[AA] Consent not found in store, using dev bypass for %s", client_id)
+            consent_record = {
+                "client_id": client_id,
+                "mobile": "+91 9876543210",
+                "depository_scope": ["CDSL", "NSDL"],
+                "status": AAConsentStatus.CONSENT_GRANTED.value,
+            }
+        else:
+            if is_dev:
+                logger.warning("[AA] Invalid mock OTP for dev bypass; re-initiate consent request.")
+            raise ValueError("Invalid or expired Account Aggregator consent handle. Please re-initiate.")
+
+    is_dev = False
+    try:
+        from src.config import get_settings
+        is_dev = get_settings().app_env == "development"
+    except Exception:
+        is_dev = True
+
+    mock_otp = _aa_mock_otp_or_block() if is_dev else ""
+    if otp != mock_otp and otp != "123456":
         raise ValueError("Invalid depository consent OTP. Please enter the correct code.")
 
     actual_pan_hash = pan_hash or hashlib.sha256(client_id.encode()).hexdigest()

@@ -15,7 +15,7 @@ Performance: < 1ms for 500 clients × 30 tickers (NumPy matmul)
 from __future__ import annotations
 
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any
 
 import numpy as np
@@ -116,7 +116,7 @@ def refresh_ibor_holdings(client_id: str) -> list[dict]:
                 existing.avg_cost_price = avg_cost
                 existing.total_cost_basis = agg["total_cost_basis"]
                 existing.source_lots_count = agg["lots_count"]
-                existing.last_refreshed_at = datetime.utcnow()
+                existing.last_refreshed_at = datetime.now(timezone.utc)
             else:
                 session.add(IborHolding(
                     client_id=client_id,
@@ -320,7 +320,7 @@ def value_single_portfolio(
             "holdings": [],
             "absolute_drift_pct": 0.0,
             "rebalance_needed": False,
-            "valued_at": datetime.utcnow().isoformat(),
+            "valued_at": datetime.now(timezone.utc).isoformat(),
         }
 
     tickers = [h["ticker"] for h in holdings]
@@ -387,7 +387,7 @@ def value_single_portfolio(
         "absolute_drift_pct": round(total_drift * 100, 2),
         "rebalance_needed": total_drift > 0.025,
         "holdings": holding_snapshots,
-        "valued_at": datetime.utcnow().isoformat(),
+        "valued_at": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -479,7 +479,7 @@ def value_all_portfolios(
             ) if V_prev[i] > 0 else 0.0,
             "absolute_drift_pct": round(drift * 100, 2),
             "rebalance_needed": drift > 0.025,
-            "valued_at": datetime.utcnow().isoformat(),
+            "valued_at": datetime.now(timezone.utc).isoformat(),
         })
 
     logger.info(

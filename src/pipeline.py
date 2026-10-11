@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import json
 import logging
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from typing import Any
 
 from src.agents.committee_graph import analyze_stock, CommitteeState
@@ -209,7 +209,7 @@ def run_rebalance_pipeline(
 
     # ── Step 8: Compile Final Output ─────────────────────────────
     pipeline_output = {
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "dry_run": dry_run,
         "regime": regime_diag,
         "funnel": {

@@ -6,7 +6,7 @@ import hashlib
 import json
 import logging
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from typing import Any
 
 from src.crucible.suitability import SuitabilityResult
@@ -69,7 +69,7 @@ def persist_assessment(client_id: str, result: SuitabilityResult, broker: str) -
             account.capital_band = result.capital_band.value
             account.last_risk_profile = result.risk_profile.value
             account.last_basket = result.assigned_basket
-            account.updated_at = datetime.utcnow()
+            account.updated_at = datetime.now(timezone.utc)
 
             row = SuitabilityAssessment(
                 client_id=client_id,
@@ -261,7 +261,7 @@ def persist_factbase(client_id: str, payload: dict[str, Any], facts_hash: str) -
             else:
                 row.payload = payload
                 row.facts_hash = facts_hash
-                row.updated_at = datetime.utcnow()
+                row.updated_at = datetime.now(timezone.utc)
     except Exception as exc:
         logger.warning("[CRUCIBLE] persist_factbase failed: %s", exc)
 

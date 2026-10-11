@@ -55,6 +55,14 @@ class Settings(BaseSettings):
     # ── Data Feeds ───────────────────────────────────────────────
     eodhd_api_key: str = "demo"
 
+    # ── Setu Account Aggregator (Sandbox / Prod) ─────────────────
+    setu_client_id: str = "66d44f59-b02e-4a48-a636-9822ed284167"
+    setu_client_secret: str = "ekdA4zL1YYMh3d22a3J5OWWPnJ8cebCu"
+    setu_product_instance_id: str = "497637f8-cf02-4bef-9f62-35066480edae"
+    setu_aa_env: str = "sandbox"
+    setu_redirect_url: str = "https://wealthcrucible-e6hvbwerf5cghyac.indiasouthcentral-01.azurewebsites.net/static/index.html"
+    setu_webhook_url: str = "https://wealthcrucible-e6hvbwerf5cghyac.indiasouthcentral-01.azurewebsites.net/api/v1/webhooks/aa/setu/fi-ready"
+
     # ── Agent Tuning ─────────────────────────────────────────────
     # Max stocks that pass quant screen into triage
     funnel_stage1_top_n: int = 50

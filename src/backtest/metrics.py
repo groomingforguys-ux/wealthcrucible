@@ -36,6 +36,22 @@ class PerformanceMetrics(BaseModel):
     friction_drag_pct: float
     risk_free_rate_pct: float = 6.5  # RBI 91-day T-Bill benchmark
 
+    def model_dump(self, **kwargs):
+        """Override to ensure infinity values are serialized safely.
+        
+        Float('inf') cannot be serialized to JSON directly, so we cap it
+        to 99.99 (clearly distinguishable from any realistic ratio).
+        We also attach a sentinel flag so downstream code knows the true value was infinite.
+        """
+        data = super().model_dump(**kwargs)
+        if data.get('sortino_ratio') == float('inf'):
+            data['sortino_ratio'] = 99.99
+            data['sortino_infinity'] = True
+        if data.get('sharpe_ratio') == float('inf'):
+            data['sharpe_ratio'] = 99.99
+            data['sharpe_infinity'] = True
+        return data
+
 
 def calculate_performance_metrics(
     daily_nav: list[float],
@@ -117,7 +133,10 @@ def calculate_performance_metrics(
         downside_vol = float(np.std(downside_returns, ddof=1)) * np.sqrt(252.0)
         sortino = (cagr - risk_free_rate) / downside_vol if downside_vol > 1e-6 else 0.0
     else:
-        sortino = 10.0 if cagr > risk_free_rate else 0.0
+        # Zero downside deviation: all days are non-negative returns.
+        # CAGR > risk-free rate → sortino approaches infinity.
+        # CAGR <= risk-free rate → sortino = 0 (no upside over risk-free).
+        sortino = float('inf') if cagr > risk_free_rate else 0.0
 
     # Maximum Drawdown (Peak-to-Trough)
     peaks = np.maximum.accumulate(navs)

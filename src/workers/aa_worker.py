@@ -11,7 +11,7 @@ from __future__ import annotations
 import hashlib
 import logging
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
 from src.crucible.account_aggregator import (
     AA_CONSENT_TIMEOUT_SECS,
@@ -36,9 +36,9 @@ def poll_aa_fi_data(consent_handle_id: str, client_id: str, pan_hash: str = "") 
     try:
         created_at = datetime.fromisoformat(created_at_raw)
     except (ValueError, TypeError):
-        created_at = datetime.utcnow()
+        created_at = datetime.now(timezone.utc)
 
-    if (datetime.utcnow() - created_at).total_seconds() > AA_CONSENT_TIMEOUT_SECS:
+    if (datetime.now(timezone.utc) - created_at).total_seconds() > AA_CONSENT_TIMEOUT_SECS:
         logger.warning("[AA Worker] Consent %s timed out for %s", consent_handle_id, client_id)
         delete_aa_consent(consent_handle_id)
         return {"status": "TIMED_OUT", "client_id": client_id, "fallback": "CAS_UPLOAD"}

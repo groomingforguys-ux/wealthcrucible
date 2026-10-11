@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import logging
 import math
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any
 
 try:
@@ -278,11 +278,11 @@ class PersonalizationSolver:
                 "orderType": "LIMIT",
             })
 
-        timestamp_str = datetime.utcnow().isoformat()
+        timestamp_str = datetime.now(timezone.utc).isoformat()
         hash_sig = RebalanceProposal.generate_hash(client.client_id, trades, timestamp_str)
 
         proposal = RebalanceProposal(
-            proposal_id=f"PROP_{client.client_id}_{int(datetime.utcnow().timestamp())}",
+            proposal_id=f"PROP_{client.client_id}_{int(datetime.now(timezone.utc).timestamp())}",
             client_id=client.client_id,
             model_tier=model_tier,
             model_version_id=model_version_id,

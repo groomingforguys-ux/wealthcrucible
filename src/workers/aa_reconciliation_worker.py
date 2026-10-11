@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 
 from src.crucible.account_aggregator import _generate_sample_holdings
 from src.crucible.valuation_engine import refresh_ibor_holdings
@@ -46,7 +46,7 @@ def nightly_aa_reconciliation() -> dict:
         active_consents = (
             session.query(AARecurringConsent)
             .filter_by(is_active=True)
-            .filter(AARecurringConsent.consent_expires_at > datetime.utcnow())
+            .filter(AARecurringConsent.consent_expires_at > datetime.now(timezone.utc))
             .all()
         )
         consent_data = [
@@ -143,7 +143,7 @@ def reconcile_single_client(client_id: str, consent_handle_id: str) -> dict:
             .one_or_none()
         )
         if consent:
-            consent.last_fetch_at = datetime.utcnow()
+            consent.last_fetch_at = datetime.now(timezone.utc)
             consent.last_fetch_status = "DISCREPANCY" if events else "RECONCILED"
             consent.fetch_count += 1
 
@@ -159,7 +159,7 @@ def reconcile_single_client(client_id: str, consent_handle_id: str) -> dict:
                 "demat_tickers": list(demat_holdings.keys()),
             },
             hash_signature=hashlib.sha256(
-                f"{client_id}:RECON:{datetime.utcnow().isoformat()}".encode()
+                f"{client_id}:RECON:{datetime.now(timezone.utc).isoformat()}".encode()
             ).hexdigest(),
         ))
 
@@ -194,7 +194,7 @@ def resolve_reconciliation_event(
 
         event.resolution = resolution
         event.resolved_by = resolved_by
-        event.resolved_at = datetime.utcnow()
+        event.resolved_at = datetime.now(timezone.utc)
 
         if resolution == "INCORPORATED" and event.delta > 0:
             # Create a new tax lot for the externally acquired shares

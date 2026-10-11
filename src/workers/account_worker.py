@@ -8,7 +8,7 @@ after authentication. Runs in 'account' queue.
 from __future__ import annotations
 
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 
 from src.db.models import ClientAccount
 from src.db.session import session_scope
@@ -50,7 +50,7 @@ def update_pipeline_phase(client_id: str, new_phase: str) -> dict:
             account = session.query(ClientAccount).filter_by(client_id=client_id).one_or_none()
             if account:
                 account.pipeline_phase = new_phase
-                account.updated_at = datetime.utcnow()
+                account.updated_at = datetime.now(timezone.utc)
                 logger.info("Pipeline phase updated: %s -> %s", client_id, new_phase)
                 return {"status": "UPDATED", "client_id": client_id, "phase": new_phase}
         return {"status": "NOT_FOUND", "client_id": client_id}
@@ -60,7 +60,7 @@ def update_pipeline_phase(client_id: str, new_phase: str) -> dict:
 
 
 def _current_fy() -> str:
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     if now.month >= 4:
         return f"FY{now.year}-{str(now.year + 1)[-2:]}"
     return f"FY{now.year - 1}-{str(now.year)[-2:]}"

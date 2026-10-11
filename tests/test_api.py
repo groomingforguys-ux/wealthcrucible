@@ -324,3 +324,232 @@ def test_partnership_model_and_term_sheet():
     assert len(res_pdf.content) > 50_000
 
 
+# ═════════════════════════════════════════════════════════════════════════════
+# RIA Knowledge Base Tests
+# ═════════════════════════════════════════════════════════════════════════════
+
+
+def test_ria_knowledge_glossary_lookup_term_definitions():
+    """Verify RIA glossary returns SEBI-vetted definitions for financial terms."""
+    from src.personalization.ria_knowledge import lookup_term, resolve_term, get_term_definition
+
+    # Core investment terms
+    assert lookup_term("sip") is not None
+    assert "Systematic Investment Plan" in lookup_term("sip")["definition"]
+    assert lookup_term("sip")["category"] == "mutual_fund"
+
+    assert lookup_term("ltcg") is not None
+    assert "12.5%" in lookup_term("ltcg")["definition"]
+    assert "Section 112A" in lookup_term("ltcg")["reference"]
+
+    assert lookup_term("nps") is not None
+    assert "National Pension System" in lookup_term("nps")["definition"]
+
+    # Alias resolution
+    assert resolve_term("s.i.p.") == "sip"
+    assert resolve_term("l.t.c.g.") == "ltcg"
+    assert resolve_term("fixed deposit") == "fd"
+    assert resolve_term("demat account") == "demat"
+
+    # Non-existent term
+    assert lookup_term("nonexistent_term_xyz") is None
+
+
+def test_ria_knowledge_advisory_boundaries():
+    """Verify advisory boundary checks correctly identify permitted/prohibited activities."""
+    from src.personalization.ria_knowledge import check_advisory_boundary
+
+    # Permitted activities
+    assert check_advisory_boundary("investment advice")["permitted"] is True
+    assert check_advisory_boundary("tax planning")["permitted"] is True
+    assert check_advisory_boundary("retirement planning")["permitted"] is True
+
+    # Prohibited activities
+    assert check_advisory_boundary("insurance sales")["permitted"] is False
+    assert check_advisory_boundary("estate planning")["permitted"] is False
+    assert check_advisory_boundary("stock broking")["permitted"] is False
+    assert check_advisory_boundary("crypto advice")["permitted"] is False
+    assert check_advisory_boundary("mutual fund distribution")["permitted"] is False
+
+    # Each has regulatory basis
+    for activity in ("investment_advice", "insurance_sales", "crypto_advice"):
+        result = check_advisory_boundary(activity)
+        assert result["regulatory_basis"], f"{activity} should have regulatory_basis"
+
+
+def test_ria_knowledge_product_regulatory_info():
+    """Verify product regulatory map covers all major financial product categories."""
+    from src.personalization.ria_knowledge import get_product_regulatory_info
+
+    categories = [
+        "equity shares", "mutual funds", "etfs", "bonds",
+        "insurance", "fixed deposits", "ppf", "nps", "gold", "aif"
+    ]
+    for cat in categories:
+        info = get_product_regulatory_info(cat)
+        assert info is not None, f"Missing regulatory info for: {cat}"
+        assert "regulator" in info
+        assert "ria_advice_allowed" in info
+        assert "key_regulation" in info
+
+    # Mutual funds must show Direct Plan guidance
+    mf_info = get_product_regulatory_info("mutual fund")
+    assert "Direct Plans" in mf_info["ria_advice_allowed"]
+
+    # Crypto must be marked as unregulated
+    crypto_info = get_product_regulatory_info("crypto")
+    assert crypto_info is not None
+    assert "No" in crypto_info["ria_advice_allowed"]
+
+
+def test_ria_copilot_glossary_lookup_via_api():
+    """Verify RIA Co-Pilot API returns glossary definitions for term queries."""
+    # Term definition query
+    res = client.post("/api/v1/ria-copilot", json={"query": "What is LTCG?"})
+    assert res.status_code == 200
+    data = res.json()
+    assert data.get("found") is True
+    assert "12.5%" in data.get("definition", "")
+    assert "Section 112A" in data.get("reference", "")
+
+    # SIP definition
+    res = client.post("/api/v1/ria-copilot", json={"query": "Explain SIP"})
+    assert res.status_code == 200
+    data = res.json()
+    assert "Systematic" in data.get("definition", "")
+
+    # Unknown term should not hallucinate
+    res = client.post("/api/v1/ria-copilot", json={"query": "Explain xyz_unknown_term_123"})
+    assert res.status_code == 200
+    data = res.json()
+    # Should not return a fabricated definition
+    definition = data.get("definition", "")
+    if definition:
+        assert "invent" not in definition.lower()
+
+
+def test_ria_copilot_boundary_check_via_api():
+    """Verify RIA Co-Pilot API correctly identifies advisory boundaries."""
+    # Permitted
+    res = client.post("/api/v1/ria-copilot", json={"query": "Can RIA do tax planning?"})
+    assert res.status_code == 200
+    data = res.json()
+    assert data.get("permitted") is True or data.get("category") == "RIA_BOUNDARY_CHECK"
+
+    # Prohibited
+    res = client.post("/api/v1/ria-copilot", json={"query": "Can investment adviser sell insurance?"})
+    assert res.status_code == 200
+    data = res.json()
+    # Should indicate not permitted somewhere
+    answer = data.get("answer_markdown", "")
+    assert "cannot" in answer.lower() or "not permitted" in answer.lower() or "outside" in answer.lower()
+
+
+def test_ria_copilot_disclosures_via_api():
+    """Verify SEBI RIA mandatory disclosures endpoint."""
+    res = client.post("/api/v1/ria-copilot", json={"query": "Mandatory disclosures for RIA"})
+    assert res.status_code == 200
+    data = res.json()
+    assert data["category"] == "RIA_DISCLOSURES"
+    assert "SEBI" in data["answer_markdown"]
+    assert "fiduciary" in data["answer_markdown"].lower() or "fee" in data["answer_markdown"].lower()
+
+
+def test_ria_knowledge_glossary_esop_rsu():
+    """Verify ESOP and RSU definitions with tax treatment."""
+    from src.personalization.ria_knowledge import lookup_term
+
+    esop = lookup_term("esop")
+    assert esop is not None
+    assert "Employee Stock Option" in esop["definition"]
+    assert "17(2)" in esop["reference"]
+
+    rsu = lookup_term("rsu")
+    assert rsu is not None
+    assert "Restricted Stock Unit" in rsu["definition"]
+
+    # Both should flag concentrated position risk
+    assert "concentrated" in esop["advisory_note"].lower()
+    assert ("concentrated" in rsu["advisory_note"].lower()
+            or "concentration" in rsu["advisory_note"].lower())
+
+
+def test_ria_knowledge_disclosure_requirements():
+    """Verify all mandatory SEBI RIA disclosures are present."""
+    from src.personalization.ria_knowledge import RIA_DISCLOSURE_REQUIREMENTS
+
+    mandatory_topics = [
+        "registration",
+        "fee",
+        "conflict",
+        "risk",
+        "guaranteed",
+        "grievance",
+        "audit",
+    ]
+    text = " ".join(RIA_DISCLOSURE_REQUIREMENTS).lower()
+    for topic in mandatory_topics:
+        assert topic in text, f"Disclosure missing required topic: {topic}"
+
+
+def test_ria_knowledge_search_glossary():
+    """Verify glossary search returns relevant results."""
+    from src.personalization.ria_knowledge import search_glossary
+
+    # Search for retirement-related terms
+    results = search_glossary("retirement", limit=5)
+    assert len(results) > 0
+    terms = [r["term"] for r in results]
+    assert "nps" in terms or "pension" in terms
+
+    # Search for tax-related terms
+    results = search_glossary("tax", limit=10)
+    assert len(results) >= 5  # Should have multiple tax terms
+
+
+def test_ria_knowledge_classify_expanded_intent():
+    """Verify expanded intent classification for RIA-specific queries."""
+    from src.personalization.ria_knowledge import classify_expanded_intent
+
+    assert classify_expanded_intent("What is the SEBI RIA registration process?") == "ria_compliance"
+    assert classify_expanded_intent("Tell me about mutual funds") == "product_info"
+    assert classify_expanded_intent("How does Demat account work?") == "market_infra"
+    assert classify_expanded_intent("Should I exercise my ESOPs?") == "esop_rsu"
+    assert classify_expanded_intent("Is cryptocurrency a good investment?") == "fiduciary"
+
+
+def test_ria_knowledge_no_hallucination_on_fabricated_terms():
+    """Verify the system refuses to invent definitions for unknown terms."""
+    from src.personalization.ria_knowledge import (
+        lookup_term,
+        format_glossary_response,
+        resolve_term,
+    )
+
+    # Pure gibberish
+    assert resolve_term("xyzabc123_fake_term") is None
+    assert lookup_term("completely_made_up_term") is None
+
+    # Response for unknown term should indicate "not found"
+    response = format_glossary_response("nonexistent_financial_term_999")
+    assert response["found"] is False
+    assert "not found" in response["answer_markdown"].lower()
+    assert "inventing" in response["answer_markdown"].lower()
+
+
+def test_ria_knowledge_all_glossary_entries_have_required_fields():
+    """Every glossary entry must have definition, reference, advisory_note, risk_level, category."""
+    from src.personalization.ria_knowledge import RIA_GLOSSARY
+
+    required = {"definition", "reference", "advisory_note", "risk_level", "category"}
+    valid_risk_levels = {"NONE", "VERY_LOW", "LOW", "LOW_TO_MODERATE", "MODERATE", "MARKET", "HIGH", "VARIES"}
+
+    for term, entry in RIA_GLOSSARY.items():
+        missing = required - set(entry.keys())
+        assert not missing, f"Term '{term}' missing fields: {missing}"
+        assert entry["risk_level"] in valid_risk_levels, (
+            f"Term '{term}' has invalid risk_level: {entry['risk_level']}"
+        )
+        assert len(entry["definition"]) > 30, f"Term '{term}' definition too short"
+
+

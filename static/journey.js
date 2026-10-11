@@ -1,7 +1,6 @@
 /**
- * Sapt Alpha — Luxury 3D Phone Scroll Physics & Journey Controller
- * Silky 60fps requestAnimationFrame scroll-bound 3D transforms & inertial mouse parallax
- * Agency-tier physics: Phone elevates with realistic 3D perspective, physical titanium extrusion & specular glare
+ * Sapt Alpha — Luxury 3D Phone Inertial Physics & Direct Demat Controller
+ * Agency-tier physics: Single-frame natural scroll, photorealistic titanium perspective & interactive milestone explorer
  */
 
 (function () {
@@ -57,194 +56,95 @@
   ];
 
   let currentStep = -1;
-  let targetProgress = 0;
-  let currentProgress = 0;
   let mouseTiltX = 0;
   let mouseTiltY = 0;
   let targetTiltX = 0;
   let targetTiltY = 0;
   let rafId = null;
 
-  function calculateScrollProgress() {
-    const rect = stage.getBoundingClientRect();
-    const stageHeight = stage.offsetHeight;
-    const windowHeight = window.innerHeight;
-    const scrollDistance = -rect.top;
-    const maxScroll = stageHeight - windowHeight;
+  function setStep(stepIndex) {
+    if (stepIndex < 0 || stepIndex >= MILESTONES.length) return;
+    currentStep = stepIndex;
+    const ms = MILESTONES[stepIndex];
 
-    if (maxScroll <= 0) return 0;
-    return Math.min(1, Math.max(0, scrollDistance / maxScroll));
+    // Update Desktop Flanking Cards
+    cards.forEach((card, idx) => {
+      card.classList.toggle('is-active', idx === stepIndex);
+    });
+
+    // Update Mobile Narrative Pill
+    if (jmBadge && ms) jmBadge.textContent = ms.badge;
+    if (jmTitle && ms) jmTitle.textContent = ms.title;
+    if (jmDesc && ms) jmDesc.textContent = ms.desc;
+
+    jmPips.forEach((pip, idx) => {
+      pip.classList.toggle('active', idx === stepIndex);
+    });
+
+    // Update Phone Internal Screen Highlights smoothly
+    if (elDemat) elDemat.classList.toggle('highlight', stepIndex === 0);
+    if (elCardNW) elCardNW.classList.toggle('highlight', stepIndex >= 1);
+    if (elAssetCore) elAssetCore.classList.toggle('highlight', stepIndex === 1);
+    if (elAssetShield) elAssetShield.classList.toggle('highlight', stepIndex === 1);
+    if (elAssetTax) elAssetTax.classList.toggle('highlight', stepIndex === 2);
+    if (elAction) elAction.classList.toggle('highlight', stepIndex === 3);
+
+    requestTick();
   }
 
   function renderFrame() {
     rafId = null;
 
     const isMobile = window.innerWidth <= 900;
-    targetProgress = calculateScrollProgress();
 
-    // Smooth continuous lerp for buttery motion
-    if (reduceMotion) {
-      currentProgress = targetProgress;
+    // Smooth inertial lerp for desktop gyroscopic mouse parallax
+    if (!reduceMotion && !isMobile) {
+      mouseTiltX += (targetTiltX - mouseTiltX) * 0.1;
+      mouseTiltY += (targetTiltY - mouseTiltY) * 0.1;
+    } else {
       mouseTiltX = 0;
       mouseTiltY = 0;
-    } else {
-      currentProgress += (targetProgress - currentProgress) * 0.16;
-      if (Math.abs(targetProgress - currentProgress) < 0.0004) {
-        currentProgress = targetProgress;
-      }
-
-      if (!isMobile) {
-        mouseTiltX += (targetTiltX - mouseTiltX) * 0.08;
-        mouseTiltY += (targetTiltY - mouseTiltY) * 0.08;
-      } else {
-        mouseTiltX = 0;
-        mouseTiltY = 0;
-      }
     }
 
-    const p = currentProgress;
+    // Refined photorealistic perspective: stable agency-tier presentation
+    const baseRotX = isMobile ? 3 : 5.5;
+    const baseRotY = isMobile ? 0 : -4;
+    const baseRotZ = isMobile ? 0 : 0.6;
 
-    // --- 1. CONTINUOUS CINEMATIC 3D PERSPECTIVE PHYSICS ---
-    let rotateX, rotateY, rotateZ, translateY, scale;
-
-    if (reduceMotion) {
-      rotateX = 0;
-      rotateY = 0;
-      rotateZ = 0;
-      translateY = 0;
-      scale = 1;
-    } else if (p <= 0.38) {
-      // Phase 1: Rising from dramatic 3D hero inclination to reveal extruded titanium chassis
-      const u = p / 0.38;
-      const s = u * u * (3 - 2 * u); // Smooth cubic Hermite
-
-      const startRotX = isMobile ? 22 : 28;
-      const startRotY = isMobile ? -8 : -15;
-      const startRotZ = isMobile ? 1.0 : 2.2;
-      const startTY = isMobile ? 2.5 : 3.5;
-      const startScale = isMobile ? 0.94 : 0.92;
-
-      const midRotX = isMobile ? 5 : 7;
-      const midRotY = isMobile ? -3 : -7;
-      const midRotZ = isMobile ? 0.3 : 0.9;
-
-      rotateX = startRotX - (startRotX - midRotX) * s;
-      rotateY = startRotY - (startRotY - midRotY) * s;
-      rotateZ = startRotZ - (startRotZ - midRotZ) * s;
-      translateY = startTY * (1 - s);
-      scale = startScale + (1.0 - startScale) * s;
-    } else if (p <= 0.76) {
-      // Phase 2: Gentle organic breathing float while client studies drift & tax harvest
-      const v = (p - 0.38) / 0.38;
-      const baseRotX = isMobile ? 5 : 7;
-      const baseRotY = isMobile ? -3 : -7;
-      const baseRotZ = isMobile ? 0.3 : 0.9;
-
-      rotateX = baseRotX + Math.sin(v * Math.PI) * 1.0;
-      rotateY = baseRotY + Math.cos(v * Math.PI) * 0.7;
-      rotateZ = baseRotZ;
-      translateY = Math.sin(v * Math.PI) * -0.22;
-      scale = 1.0;
-    } else {
-      // Phase 3: Direct upright focal square-up for 1-Tap Rebalance approval
-      const w = (p - 0.76) / 0.24;
-      const sw = w * w * (3 - 2 * w);
-
-      const baseRotX = isMobile ? 5 : 7;
-      const baseRotY = isMobile ? -3 : -7;
-      const baseRotZ = isMobile ? 0.3 : 0.9;
-
-      rotateX = baseRotX * (1 - sw) + (isMobile ? 1 : 2) * sw;
-      rotateY = baseRotY * (1 - sw) + (isMobile ? -1 : -2) * sw;
-      rotateZ = baseRotZ * (1 - sw);
-      translateY = -0.28 * sw;
-      scale = 1.0 + (0.015 * sw);
-    }
-
-    // Blend desktop gyroscopic mouse parallax
-    if (!reduceMotion && !isMobile) {
-      rotateX += mouseTiltX;
-      rotateY += mouseTiltY;
-    }
+    const rotateX = reduceMotion ? 0 : (baseRotX + mouseTiltX);
+    const rotateY = reduceMotion ? 0 : (baseRotY + mouseTiltY);
+    const rotateZ = reduceMotion ? 0 : baseRotZ;
 
     // Apply 3D transform to phone
-    phone.style.transform = `translate3d(0, ${translateY.toFixed(2)}vh, 0) scale(${scale.toFixed(3)}) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) rotateZ(${rotateZ.toFixed(2)}deg)`;
+    phone.style.transform = `perspective(1100px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) rotateZ(${rotateZ.toFixed(2)}deg)`;
 
-    // --- 2. GROUND CONTACT SHADOW DYNAMICS ---
+    // Contact shadow
     if (shadow) {
-      const shadowScale = (scale * (1 + (translateY * 0.018))).toFixed(3);
-      const shadowOpacity = (0.76 - (translateY * 0.04)).toFixed(2);
-      shadow.style.transform = `translateX(-50%) rotateX(75deg) scale(${shadowScale})`;
-      shadow.style.opacity = Math.max(0.35, Math.min(0.88, shadowOpacity));
+      shadow.style.transform = `translateX(-50%) rotateX(75deg) scale(1.02)`;
+      shadow.style.opacity = '0.72';
     }
 
-    // --- 3. DYNAMIC SPECULAR GLARE REFLECTION ---
+    // Dynamic specular glare reflection
     if (glare) {
-      const glareAngle = 122 + (rotateY * 1.9);
-      const glareOpacity = (0.16 + (Math.abs(rotateY) * 0.012)).toFixed(2);
-      glare.style.opacity = Math.max(0.12, Math.min(0.38, glareOpacity));
-      glare.style.background = `linear-gradient(${glareAngle.toFixed(1)}deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.03) 26%, transparent 56%)`;
+      const glareAngle = 124 + (rotateY * 2.2);
+      glare.style.opacity = '0.22';
+      glare.style.background = `linear-gradient(${glareAngle.toFixed(1)}deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0.03) 26%, transparent 56%)`;
     }
 
-    // --- 4. AMBIENT RADIAL AURA ---
+    // Ambient radial aura behind phone
     if (glow) {
-      const glowOpacity = 0.35 + (0.65 * p);
-      const glowScale = 0.88 + (0.22 * p);
-      glow.style.opacity = glowOpacity.toFixed(2);
-      glow.style.transform = `translate(-50%, -45%) scale(${glowScale.toFixed(2)})`;
+      glow.style.opacity = '0.75';
+      glow.style.transform = `translate(-50%, -45%) scale(1.0)`;
     }
 
-    // --- 5. DYNAMIC ALPHA TRAJECTORY DRAW ---
+    // Draw full chart path
     if (chartPath) {
-      const totalLen = 320;
-      const drawProgress = Math.min(1, Math.max(0, (p - 0.08) * 2.3));
-      chartPath.style.strokeDashoffset = (totalLen * (1 - drawProgress)).toFixed(1);
+      chartPath.style.strokeDashoffset = '0';
     }
 
-    // --- 6. STEP SYNCHRONIZATION ---
-    let stepIndex = 0;
-    if (p < 0.28) {
-      stepIndex = 0;
-    } else if (p < 0.52) {
-      stepIndex = 1;
-    } else if (p < 0.76) {
-      stepIndex = 2;
-    } else {
-      stepIndex = 3;
-    }
-
-    if (stepIndex !== currentStep) {
-      currentStep = stepIndex;
-      const ms = MILESTONES[stepIndex];
-
-      // Update Desktop Flanking Cards
-      cards.forEach((card, idx) => {
-        card.classList.toggle('is-active', idx === stepIndex);
-      });
-
-      // Update Mobile Narrative Pill
-      if (jmBadge && ms) jmBadge.textContent = ms.badge;
-      if (jmTitle && ms) jmTitle.textContent = ms.title;
-      if (jmDesc && ms) jmDesc.textContent = ms.desc;
-
-      jmPips.forEach((pip, idx) => {
-        pip.classList.toggle('active', idx === stepIndex);
-      });
-
-      // Update Phone Internal Screen Highlights smoothly
-      if (elDemat) elDemat.classList.toggle('highlight', stepIndex === 0);
-      if (elCardNW) elCardNW.classList.toggle('highlight', stepIndex >= 1);
-      if (elAssetCore) elAssetCore.classList.toggle('highlight', stepIndex === 1);
-      if (elAssetShield) elAssetShield.classList.toggle('highlight', stepIndex === 1);
-      if (elAssetTax) elAssetTax.classList.toggle('highlight', stepIndex === 2);
-      if (elAction) elAction.classList.toggle('highlight', stepIndex === 3);
-    }
-
-    // --- 7. FLOATING DOCK VISIBILITY ---
-    const rect = stage.getBoundingClientRect();
-    const inJourney = (rect.top <= (window.innerHeight * 0.85) && rect.bottom >= 120);
+    // Floating dock visibility (clean, stable)
     if (dock) {
-      if (window.scrollY > 260 && !inJourney) {
+      if (window.scrollY > 300) {
         dock.style.opacity = '1';
         dock.style.transform = 'translateX(-50%) translateY(0)';
         dock.style.pointerEvents = 'auto';
@@ -255,10 +155,9 @@
       }
     }
 
-    // Keep animating if not settled
-    const progressDiff = Math.abs(targetProgress - currentProgress);
+    // Keep animating if mouse tilt has not settled
     const tiltDiff = Math.abs(targetTiltX - mouseTiltX) + Math.abs(targetTiltY - mouseTiltY);
-    if (progressDiff > 0.0004 || tiltDiff > 0.04) {
+    if (tiltDiff > 0.04) {
       requestTick();
     }
   }
@@ -269,39 +168,51 @@
     }
   }
 
-  function onScrollOrResize() {
-    requestTick();
-  }
+  // Bind interactive card hovering and clicking
+  cards.forEach((card, idx) => {
+    card.addEventListener('mouseenter', () => setStep(idx));
+    card.addEventListener('click', () => setStep(idx));
+  });
 
-  window.addEventListener('scroll', onScrollOrResize, { passive: true });
-  window.addEventListener('resize', onScrollOrResize, { passive: true });
+  jmPips.forEach((pip, idx) => {
+    pip.addEventListener('click', () => setStep(idx));
+  });
 
-  window.addEventListener('mousemove', function (e) {
+  window.addEventListener('scroll', () => {
+    // Check dock visibility on scroll
+    if (dock) {
+      if (window.scrollY > 300) {
+        dock.style.opacity = '1';
+        dock.style.transform = 'translateX(-50%) translateY(0)';
+        dock.style.pointerEvents = 'auto';
+      } else {
+        dock.style.opacity = '0';
+        dock.style.transform = 'translateX(-50%) translateY(30px)';
+        dock.style.pointerEvents = 'none';
+      }
+    }
+  }, { passive: true });
+
+  window.addEventListener('resize', requestTick, { passive: true });
+
+  stage.addEventListener('mousemove', function (e) {
     if (window.innerWidth > 900) {
-      const normX = (e.clientX / window.innerWidth) - 0.5;
-      const normY = (e.clientY / window.innerHeight) - 0.5;
-      targetTiltY = normX * 6.5;
-      targetTiltX = -normY * 4.5;
+      const rect = stage.getBoundingClientRect();
+      const normX = ((e.clientX - rect.left) / rect.width) - 0.5;
+      const normY = ((e.clientY - rect.top) / rect.height) - 0.5;
+      targetTiltY = normX * 7.0;
+      targetTiltX = -normY * 5.0;
       requestTick();
     }
   }, { passive: true });
 
-  window.addEventListener('mouseleave', function () {
+  stage.addEventListener('mouseleave', function () {
     targetTiltX = 0;
     targetTiltY = 0;
     requestTick();
   });
 
-  jmPips.forEach((pip, idx) => {
-    pip.addEventListener('click', function () {
-      const stageHeight = stage.offsetHeight;
-      const windowHeight = window.innerHeight;
-      const maxScroll = stageHeight - windowHeight;
-      const targetP = [0.15, 0.40, 0.65, 0.90][idx];
-      const targetY = stage.offsetTop + (targetP * maxScroll);
-      window.scrollTo({ top: targetY, behavior: 'smooth' });
-    });
-  });
-
+  // Initialize with step 0 active
+  setStep(0);
   requestTick();
 })();

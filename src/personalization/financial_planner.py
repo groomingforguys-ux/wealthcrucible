@@ -105,6 +105,9 @@ def _hash_payload(payload: dict[str, Any]) -> str:
 
 
 def classify_advisory_intent(query: str) -> str:
+    """Classify the user's query intent for routing to the appropriate solver."""
+    from src.personalization.ria_knowledge import classify_expanded_intent
+
     q = query.lower()
     if any(k in q for k in ("emergency", "runway", "buffer", "liquid fund", "6 month", "12 month")):
         return "emergency"
@@ -126,7 +129,16 @@ def classify_advisory_intent(query: str) -> str:
         return "hra"
     if any(k in q for k in ("household", "financial plan", "net worth", "asset mix", "cfo")):
         return "household"
+    # Delegate to expanded RIA knowledge classifier for: ria_compliance, product_info,
+    # market_infra, esop_rsu, and other RIA-specific intents
+    expanded = classify_expanded_intent(query)
+    if expanded != "fiduciary":
+        return expanded
     return "fiduciary"
+
+RIA_KNOWLEDGE_INTENTS = frozenset({
+    "ria_compliance", "product_info", "market_infra", "esop_rsu",
+})
 
 
 def factbase_from_context(ctx: dict[str, Any] | None) -> HouseholdFactbase | None:

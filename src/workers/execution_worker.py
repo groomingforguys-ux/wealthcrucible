@@ -12,7 +12,7 @@ import hashlib
 import json
 import logging
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
 from src.db.models import AdvisoryProposal, BrokerFillLog, ClientAuditLog
 from src.db.session import session_scope
@@ -105,7 +105,7 @@ def execute_broker_basket_async(
         "client_id": client_id,
         "broker": broker,
         "exchange_batch_id": exchange_batch_id,
-        "executed_at": datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S IST"),
+        "executed_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S IST"),
         "total_turnover_inr": round(total_filled, 2),
         "fills": fills,
         "settlement_cycle": "T+1",

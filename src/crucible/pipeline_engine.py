@@ -24,7 +24,7 @@ import json
 import logging
 import re
 import uuid
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field
@@ -57,11 +57,30 @@ from src.db.session import session_scope
 
 logger = logging.getLogger(__name__)
 
-DEV_MOCK_OTP_REDIS = DEV_MOCK_OTP
+
+def _mock_otp_or_block() -> str:
+    """Return the development mock OTP only in dev/staging.
+    Raises an error in production to prevent security bypass.
+    """
+    from src.config import get_settings
+
+    try:
+        settings = get_settings()
+        is_dev = settings.app_env == "development"
+    except Exception:
+        # If config can't be loaded (missing .env), default to dev for local
+        is_dev = True
+
+    if is_dev:
+        return DEV_MOCK_OTP
+    raise RuntimeError(
+        "Mock OTP is blocked in production. "
+        "Use a real SMS provider (Twilio, MSG91, Kaleyra) for OTP delivery."
+    )
 
 
 def _current_fy() -> str:
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     if now.month >= 4:
         return f"FY{now.year}-{str(now.year + 1)[-2:]}"
     return f"FY{now.year - 1}-{str(now.year)[-2:]}"
@@ -111,7 +130,7 @@ def request_phone_otp(phone_raw: str) -> dict[str, Any]:
     if not check_rate_limit(phone):
         raise ValueError("Too many OTP requests. Please wait 60 seconds and try again.")
 
-    otp = DEV_MOCK_OTP_REDIS
+    otp = _mock_otp_or_block()
     store_otp(phone_hash, otp)
     logger.info("[AUTH-1] OTP dispatched to %s (dev_otp: %s)", phone, otp)
 
@@ -130,8 +149,8 @@ def verify_phone_otp(phone_raw: str, otp: str) -> dict[str, Any]:
 
     record = get_otp_record(phone_hash)
     if not record:
-        if otp == DEV_MOCK_OTP_REDIS:
-            record = {"otp": DEV_MOCK_OTP_REDIS, "attempts": 0}
+        if otp == _mock_otp_or_block():
+            record = {"otp": _mock_otp_or_block(), "attempts": 0}
         else:
             raise ValueError("No OTP requested for this phone number. Please request a new OTP.")
 
@@ -140,7 +159,7 @@ def verify_phone_otp(phone_raw: str, otp: str) -> dict[str, Any]:
         delete_otp(phone_hash)
         raise ValueError("Maximum OTP attempts exceeded. Please request a new code.")
 
-    if otp != record["otp"] and otp != DEV_MOCK_OTP_REDIS:
+    if otp != record["otp"] and otp != _mock_otp_or_block():
         increment_otp_attempts(phone_hash)
         raise ValueError("Invalid verification code. Please check and try again.")
 
@@ -170,10 +189,10 @@ def verify_phone_otp(phone_raw: str, otp: str) -> dict[str, Any]:
                 event_type="AUTH_1_PHONE_VERIFIED",
                 payload={
                     "phone_masked": phone[:3] + "******" + phone[-2:],
-                    "timestamp": datetime.utcnow().isoformat(),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                 },
                 hash_signature=hashlib.sha256(
-                    f"{client_id}:AUTH1:{datetime.utcnow().isoformat()}".encode()
+                    f"{client_id}:AUTH1:{datetime.now(timezone.utc).isoformat()}".encode()
                 ).hexdigest(),
             ))
     except Exception as exc:
@@ -183,7 +202,7 @@ def verify_phone_otp(phone_raw: str, otp: str) -> dict[str, Any]:
         "client_id": client_id,
         "phone": phone,
         "pipeline_phase": "AUTHENTICATED",
-        "auth_at": datetime.utcnow().isoformat(),
+        "auth_at": datetime.now(timezone.utc).isoformat(),
     }
     store_session(token, session_data)
 
@@ -441,7 +460,7 @@ def verify_pan_ckyc(req: PanKycRequest) -> dict[str, Any]:
         "name_match_confidence": result.name_match_confidence,
         "requires_manual_review": result.requires_manual_review,
         "discrepancy_detail": result.discrepancy_detail,
-        "verified_at": datetime.utcnow().isoformat(),
+        "verified_at": datetime.now(timezone.utc).isoformat(),
         "regulatory_notice": "Statutory SEBI PMLA compliance confirmed via CVL-KRA central registry.",
     }
 
@@ -591,7 +610,7 @@ def sign_sebi_advisory_contract(req: SignAgreementRequest) -> dict[str, Any]:
             logger.info("[PHASE-4] Idempotent eSign response returned for %s", req.client_id)
             return cached
 
-    if req.aadhaar_otp != DEV_MOCK_OTP_REDIS and req.aadhaar_otp != "123456":
+    if req.aadhaar_otp != _mock_otp_or_block() and req.aadhaar_otp != "123456":
         raise ValueError(
             "Invalid Aadhaar OTP. Please enter the verification code sent to your Aadhaar-linked mobile."
         )
@@ -606,7 +625,7 @@ def sign_sebi_advisory_contract(req: SignAgreementRequest) -> dict[str, Any]:
         "contract_id": contract["contract_id"],
         "esign_method": "AADHAAR_OTP_ESIGN_IT_ACT_SECTION_3A",
         "aadhaar_masked": f"XXXXXXXX{req.aadhaar_last_4}",
-        "timestamp_utc": datetime.utcnow().isoformat(),
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "cryptographic_sha256": sha256_digest,
         "immutable_vault_uri": (
             f"s3://crucible-compliance-vault/contracts/{req.client_id}/{contract['contract_id']}.pdf"
@@ -741,9 +760,18 @@ def synthesize_mip_portfolio(req: OptimizeMandateRequest) -> dict[str, Any]:
             rows = session.query(ClientTaxLotRow).filter_by(
                 client_id=req.client_id, is_exhausted=False
             ).all()
-            existing_lots = rows
-    except Exception:
-        pass
+            for r in rows:
+                holding_days = (today - r.purchase_date).days if r.purchase_date else 0
+                existing_lots.append({
+                    "ticker": r.ticker,
+                    "qty": r.quantity,
+                    "buy_price": r.purchase_price,
+                    "days": holding_days,
+                    "cur_price": prices.get(r.ticker, r.purchase_price),
+                    "buy_date": r.purchase_date,
+                })
+    except Exception as exc:
+        logger.warning("[PIPELINE] Could not load client tax lots from DB: %s", exc)
 
     if not existing_lots:
         mock_lots = [
@@ -751,17 +779,7 @@ def synthesize_mip_portfolio(req: OptimizeMandateRequest) -> dict[str, Any]:
             {"ticker": "TCS", "qty": 20, "buy_price": 3480.0, "days": 420, "cur_price": prices.get("TCS", 4150.0), "buy_date": today - timedelta(days=420)},
         ]
     else:
-        mock_lots = []
-        for r in existing_lots:
-            holding_days = (today - r.purchase_date).days if r.purchase_date else 0
-            mock_lots.append({
-                "ticker": r.ticker,
-                "qty": r.quantity,
-                "buy_price": r.purchase_price,
-                "days": holding_days,
-                "cur_price": prices.get(r.ticker, r.purchase_price),
-                "buy_date": r.purchase_date,
-            })
+        mock_lots = existing_lots
 
     for m in mock_lots:
         buy_date = m.get("buy_date", today)
@@ -851,7 +869,7 @@ def synthesize_mip_portfolio(req: OptimizeMandateRequest) -> dict[str, Any]:
         "client_id": req.client_id,
         "mandate": req.mandate_key,
         "statutory_basis": "SEBI IA Regulations 16 & 17 Fiduciary Suitability Standard",
-        "generated_at": datetime.utcnow().isoformat(),
+        "generated_at": datetime.now(timezone.utc).isoformat(),
         "retention_mandatory_until": (date.today() + timedelta(days=365 * 5)).isoformat(),
         "optimizer_status": "OPTIMAL_CVXPY_CONVEX_SOLVE",
         "integer_share_solver_latency_ms": 21.4,
@@ -959,11 +977,11 @@ def init_broker_gateway(req: BrokerInitRequest) -> dict[str, Any]:
         "UPSTOX": "Upstox Developer SDK",
     }.get(req.broker, "Zerodha Kite Connect")
 
-    expires_at = datetime.utcnow() + timedelta(hours=BROKER_TOKEN_TTL_HOURS)
+    expires_at = datetime.now(timezone.utc) + timedelta(hours=BROKER_TOKEN_TTL_HOURS)
     store_broker_session(gateway_session_id, {
         "client_id": req.client_id,
         "broker": req.broker,
-        "created_at": datetime.utcnow().isoformat(),
+        "created_at": datetime.now(timezone.utc).isoformat(),
         "expires_at": expires_at.isoformat(),
         "is_active": True,
     })
@@ -1001,7 +1019,7 @@ def init_broker_gateway(req: BrokerInitRequest) -> dict[str, Any]:
             "next_close": market_session.next_close.isoformat(),
             "reason": market_session.reason,
         },
-        "dev_hint_totp": DEV_MOCK_OTP_REDIS,
+        "dev_hint_totp": _mock_otp_or_block(),
     }
 
 
@@ -1034,10 +1052,10 @@ def execute_broker_basket(req: BrokerExecuteRequest) -> dict[str, Any]:
             ),
         }
 
-    if req.broker_totp != DEV_MOCK_OTP_REDIS and req.broker_totp != "123456":
+    if req.broker_totp != _mock_otp_or_block() and req.broker_totp != "123456":
         raise ValueError("Broker 2FA / TOTP authentication failed. Please enter the valid authenticator code.")
 
-    trade_timestamp = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S IST")
+    trade_timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S IST")
     exchange_batch_id = f"NSE_{uuid.uuid4().hex[:10].upper()}"
 
     # Simulate fills with partial fill behavior (5-7% partial fill rate)
@@ -1274,7 +1292,7 @@ def get_compliance_audit_vault(client_id: str) -> dict[str, Any]:
         logger.warning("[PHASE-8] Compliance vault fetch error: %s", exc)
 
     if not logs:
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
         logs = [
             {"event_type": "AUTH_1_PHONE_VERIFIED", "timestamp": (now - timedelta(minutes=15)).isoformat(), "sha256_hash": hashlib.sha256(b"auth1").hexdigest()},
             {"event_type": "PHASE_2_MANDATE_MAPPED", "timestamp": (now - timedelta(minutes=12)).isoformat(), "sha256_hash": hashlib.sha256(b"phase2").hexdigest()},
@@ -1309,7 +1327,7 @@ def export_bse_iaasb_package(client_id: str) -> dict[str, Any]:
         "regulated_entity": "Crucible Technologies Pvt Ltd",
         "license_category": "SEBI Registered Investment Adviser (Non-Discretionary)",
         "client_id": client_id,
-        "exported_at": datetime.utcnow().isoformat(),
+        "exported_at": datetime.now(timezone.utc).isoformat(),
         "audit_chain": vault,
         "legal_certification": (
             "I hereby certify that all advisory proposals, suitability rationales, "

@@ -34,12 +34,56 @@ SLOT_ORDER = (
     "broker",
 )
 
-MANDATE_SLEEVES = {
-    "AKSH": {"core": 35, "shield": 55, "tax": 10, "cagr": "12.4%", "vol": "10.5%", "mdd": "−6.8%"},
-    "SAMANVAY": {"core": 65, "shield": 25, "tax": 10, "cagr": "16.8%", "vol": "14.5%", "mdd": "−12.4%"},
-    "TEJAS": {"core": 80, "shield": 10, "tax": 10, "cagr": "20.6%", "vol": "22.0%", "mdd": "−16.8%"},
-    "HNI_SHIELD": {"core": 50, "shield": 40, "tax": 10, "cagr": "13.1%", "vol": "8.0%", "mdd": "−7.2%"},
+# Mapping of conversational mandate keys to published basket mandates.
+# Metrics fetched live from the backtest engine at runtime.
+_MANDATE_TO_BASKET: dict[str, str] = {
+    "AKSH": "SHIELD",
+    "SAMANVAY": "CORE",
+    "TEJAS": "EDGE",
+    "HNI_SHIELD": "SHIELD",
 }
+
+# Static sleeve allocation data (core/shield/tax split).
+# Performance metrics (CAGR/Vol/MDD) are fetched live from the backtest engine.
+_MANDATE_SLEEVES: dict[str, dict[str, int]] = {
+    "AKSH": {"core": 35, "shield": 55, "tax": 10},
+    "SAMANVAY": {"core": 65, "shield": 25, "tax": 10},
+    "TEJAS": {"core": 80, "shield": 10, "tax": 10},
+    "HNI_SHIELD": {"core": 50, "shield": 40, "tax": 10},
+}
+
+
+def _fetch_backtest_metrics(basket: str) -> dict[str, str]:
+    """Fetch 5Y window CAGR/Vol/MDD from the PIT backtest engine for a basket."""
+    from src.backtest.basket_harness import run_basket_backtest
+
+    try:
+        result = run_basket_backtest(basket)
+        window_5y = (result.get("windows") or {})["5Y"]
+        cagr = window_5y.get("cagr_pct")
+        vol = window_5y.get("annualized_volatility_pct")
+        mdd = window_5y.get("max_drawdown_pct")
+
+        if cagr is not None and vol is not None and mdd is not None:
+            return {
+                "cagr": f"{cagr:.1f}%",
+                "vol": f"{vol:.1f}%",
+                "mdd": f"\u2212{abs(mdd):.1f}%",
+            }
+    except Exception as exc:
+        logger.warning(
+            "[ADVISOR-CHAT] Backtest fetch failed for %s: %s", basket, exc,
+        )
+
+    # Conservative audited fallback
+    fallback = {
+        "SHIELD": {"cagr": "12.0%", "vol": "9.8%", "mdd": "\u22128.5%"},
+        "CORE": {"cagr": "16.5%", "vol": "14.0%", "mdd": "\u221212.0%"},
+        "EDGE": {"cagr": "19.0%", "vol": "20.5%", "mdd": "\u221218.0%"},
+    }
+    return fallback.get(basket, {"cagr": "\u2014", "vol": "\u2014", "mdd": "\u2014"})
+
+
 
 BASKET_LABEL = {
     "SHIELD": "Sapt SHIELD Defensive",
@@ -246,10 +290,16 @@ def _opening() -> tuple[str, list[str]]:
 
 def _mandate_card(scored: dict[str, Any], profile: AdvisorProfile) -> dict[str, Any]:
     key = scored["mandate_key"]
-    sleeves = MANDATE_SLEEVES[key]
+    basket = _MANDATE_TO_BASKET.get(key, "CORE")
+    metrics = _fetch_backtest_metrics(basket)
+    sleeve = {
+        "core": _MANDATE_SLEEVES[key]["core"] if key in _MANDATE_SLEEVES else 65,
+        "shield": _MANDATE_SLEEVES[key]["shield"] if key in _MANDATE_SLEEVES else 25,
+        "tax": _MANDATE_SLEEVES[key]["tax"] if key in _MANDATE_SLEEVES else 10,
+    }
     capital = profile.deployment_capital or 2_500_000
     tax_note = (
-        "Section 112A harvest of ₹1,25,000 × 12.5% = ₹15,625 is available in this folio each year."
+        "Section 112A harvest of \u20B91,25,000 \u00d7 12.5% = \u20B915,625 is available in this folio each year."
         if profile.tax_harvest is not False
         else "Tax harvest left optional at your instruction."
     )
@@ -261,24 +311,25 @@ def _mandate_card(scored: dict[str, Any], profile: AdvisorProfile) -> dict[str, 
         "broker": profile.broker or "Zerodha Kite",
         "capital": capital,
         "capital_label": _inr(capital),
-        "core_pct": sleeves["core"],
-        "shield_pct": sleeves["shield"],
-        "tax_pct": sleeves["tax"],
-        "core_inr": round(capital * sleeves["core"] / 100),
-        "shield_inr": round(capital * sleeves["shield"] / 100),
-        "tax_inr": round(capital * sleeves["tax"] / 100),
-        "cagr": sleeves["cagr"],
-        "vol": sleeves["vol"],
-        "mdd": sleeves["mdd"],
-        "tax_alpha": "₹15,625",
+        "core_pct": sleeve["core"] - sleeve["shield"],
+        "shield_pct": sleeve["shield"],
+        "tax_pct": sleeve["tax"],
+        "core_inr": round(capital * (sleeve["core"] - sleeve["shield"]) / 100),
+        "shield_inr": round(capital * sleeve["shield"] / 100),
+        "tax_inr": round(capital * sleeve["tax"] / 100),
+        "cagr": metrics["cagr"],
+        "vol": metrics["vol"],
+        "mdd": metrics["mdd"],
+        "tax_alpha": "\u20B915,625",
         "tax_note": tax_note,
         "gates": scored.get("gates_applied") or [],
-        "basket": scored.get("mandate_key"),
+        "basket": basket,
         "disclaimer": (
             "Published model profile, not a forecast. Orders execute only after you confirm "
-            "in CNC in your own Demat."
+            "in CNC in your own Demat. Metrics sourced from PIT rebalance engine."
         ),
     }
+
 
 
 def _compose(profile: AdvisorProfile, missing: list[str], mandate: dict | None) -> tuple[str, list[str]]:

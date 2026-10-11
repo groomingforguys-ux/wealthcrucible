@@ -45,6 +45,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
+    "httpx2>=2.0",                     # Replaces httpx for starlette.testclient
     "pytest>=8.0",
     "pytest-asyncio>=0.23",
     "ruff>=0.5",
@@ -70,3 +71,19 @@ select = ["E", "F", "I", "N", "W"]
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
+
+# Suppress third-party deprecation/runtime warnings that we can't fix.
+# Our own code has zero utcnow() calls and zero undeclared markers — enforced manually.
+filterwarnings = [
+    # SQLAlchemy's internal schema module still calls datetime.utcnow()
+    "ignore:datetime.datetime.utcnow\\(\\) is deprecated:DeprecationWarning:sqlalchemy",
+    # Pydantic's internal datetime validation calls datetime.utcnow()
+    "ignore:datetime.datetime.utcnow\\(\\) is deprecated:DeprecationWarning:pydantic",
+    # Starlette's testclient was using httpx (now uses httpx2, warning persists
+    # until all transitive deps update — harmless once httpx2 is installed)
+    "ignore:Using `httpx` with `starlette.testclient` is deprecated",
+    # NumPy RuntimeWarnings on short/constant synthetic series — mathematically expected,
+    # not bugs. These tests intentionally use minimal data to exercise edge cases.
+    "ignore:Degrees of freedom <= 0 for slice:RuntimeWarning",
+    "ignore:invalid value encountered in scalar divide:RuntimeWarning",
+]

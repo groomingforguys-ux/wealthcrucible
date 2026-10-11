@@ -25,7 +25,7 @@ import hashlib
 import json
 import logging
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any, Literal
 from urllib.parse import quote, urlencode
 
@@ -107,7 +107,7 @@ def generate_deep_link(
     ).hexdigest()[:8]
     short_url = f"{base_url}/rb/{short_code}"
 
-    expires_at = datetime.utcnow() + timedelta(hours=LINK_EXPIRY_HOURS)
+    expires_at = (datetime.now(timezone.utc) + timedelta(hours=LINK_EXPIRY_HOURS)).replace(tzinfo=None)
 
     # Persist tracking record
     with session_scope() as session:
@@ -122,7 +122,7 @@ def generate_deep_link(
             state="CREATED",
             expires_at=expires_at,
             approved_by=approved_by or "SYSTEM",
-            approved_at=datetime.utcnow(),
+            approved_at=datetime.now(timezone.utc).replace(tzinfo=None),
             batch_id=batch_id,
         ))
 
@@ -248,7 +248,7 @@ def update_deep_link_state(
         target_client_id = link.client_id
         ts_field = timestamp_field_map.get(new_state)
         if ts_field and getattr(link, ts_field) is None:
-            setattr(link, ts_field, datetime.utcnow())
+            setattr(link, ts_field, datetime.now(timezone.utc).replace(tzinfo=None))
 
     logger.info(
         "[DeepLink] State transition: %s → %s for link %s (client %s)",
@@ -259,14 +259,14 @@ def update_deep_link_state(
 
 def expire_stale_deep_links() -> int:
     """Expire all deep-links past their 72h window. Called by Celery Beat."""
-    now = datetime.utcnow()
+    now_utc = datetime.now(timezone.utc)
     count = 0
     with session_scope() as session:
         stale = (
             session.query(RebalanceDeepLink)
             .filter(
                 RebalanceDeepLink.state.in_(["CREATED", "DISPATCHED", "DELIVERED"]),
-                RebalanceDeepLink.expires_at < now,
+                RebalanceDeepLink.expires_at < now_utc.replace(tzinfo=None),
             )
             .all()
         )
@@ -294,14 +294,21 @@ def resolve_short_link(short_code: str) -> dict[str, Any]:
         if not link:
             raise ValueError(f"Deep link short code '{short_code}' not found")
 
-        now = datetime.utcnow()
-        if link.expires_at and link.expires_at < now:
+        now_utc = datetime.now(timezone.utc)
+        # Normalize expires_at to aware for comparison (DB stores naive UTC datetimes)
+        expires_at = link.expires_at
+        if expires_at is not None and expires_at.tzinfo is None:
+            expires_at_aware = expires_at.replace(tzinfo=timezone.utc)
+        else:
+            expires_at_aware = expires_at
+        if expires_at_aware and now_utc > expires_at_aware:
             link.state = "EXPIRED"
             raise ValueError(f"Deep link '{short_code}' expired at {link.expires_at.isoformat()}")
 
         if link.state in ("CREATED", "DISPATCHED", "DELIVERED"):
             link.state = "OPENED"
-            link.opened_at = now
+            # Strip tzinfo for naive DB column
+            link.opened_at = now_utc.replace(tzinfo=None)
 
         gateway = link.gateway_provider
         orders = link.basket_payload or {}

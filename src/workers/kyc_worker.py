@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 
 from src.crucible.ckyc import verify_pan_against_ckyc
 from src.db.models import ClientAccount, ClientAuditLog
@@ -24,7 +24,7 @@ def verify_ckyc_async(client_id: str, pan: str, dob: str, expected_name: str | N
     result = verify_pan_against_ckyc(pan, dob, client_id, expected_name)
 
     sha_sig = hashlib.sha256(
-        f"{client_id}:CKYC:{result.kra_id}:{datetime.utcnow().isoformat()}".encode()
+        f"{client_id}:CKYC:{result.kra_id}:{datetime.now(timezone.utc).isoformat()}".encode()
     ).hexdigest()
 
     try:
@@ -73,7 +73,7 @@ def flag_manual_review(client_id: str, reason: str) -> dict:
             session.add(ClientAuditLog(
                 client_id=client_id,
                 event_type="AML_MANUAL_REVIEW_REQUIRED",
-                payload={"reason": reason, "flagged_at": datetime.utcnow().isoformat()},
+                payload={"reason": reason, "flagged_at": datetime.now(timezone.utc).isoformat()},
                 hash_signature=hashlib.sha256(f"{client_id}:AML:{reason}".encode()).hexdigest(),
             ))
             account = session.query(ClientAccount).filter_by(client_id=client_id).one_or_none()

@@ -9,7 +9,7 @@ Validates:
 5. Ops Console API endpoints and RBAC validation
 """
 
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 import pytest
 from fastapi.testclient import TestClient
@@ -182,7 +182,7 @@ def test_deeplink_basket_formats_and_generation():
             status="OPTIMIZED_PENDING_1TAP",
             payload={"orders": order_batch},
             hash_signature="sig_test_123",
-            created_at=datetime.utcnow(),
+            created_at=datetime.now(timezone.utc),
         ))
 
     # Generate Smallcase deep-link

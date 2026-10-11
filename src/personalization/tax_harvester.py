@@ -48,16 +48,66 @@ def compute_section_112a_coa(
     purchase_date: date,
     purchase_price: float,
     fmv_jan31_2018: float | None = None,
+    sale_price: float | None = None,
 ) -> float:
     """
-    For shares acquired before Feb 1, 2018:
-    Cost of Acquisition = max(actual cost, FMV as on January 31, 2018)
+    Compute Cost of Acquisition (COA) under Section 55(2) of the Income Tax Act, 1961.
+
+    For shares acquired before Feb 1, 2018, the COA is the higher of:
+      1. Actual cost of acquisition, OR
+      2. Fair Market Value (FMV) as on January 31, 2018
+
+    Additional guard: FMV cannot exceed the actual sale price, per
+    judicial precedent that prevents negative LTCG through inflated cost basis.
+
+    Parameters
+    ----------
+    purchase_date : date
+        Date of original acquisition.
+    purchase_price : float
+        Actual price paid by the investor.
+    fmv_jan31_2018 : float, optional
+        Official NSE FMV as of January 31, 2018. REQUIRED for pre-Feb-2018 lots.
+        If not provided, falls back to actual cost (conservative) with a warning.
+    sale_price : float, optional
+        Actual sale price. When provided, FMV is capped at this value to prevent
+        negative LTCG outcomes per case law.
+
+    Returns
+    -------
+    float
+        Computed Cost of Acquisition for LTCG/STCG calculation.
+
+    Notes
+    -----
+    Per the Finance Act (No. 2) 2024 and judicial precedent, when FMV as of
+    Jan 31, 2018 exceeds the purchase price, the investor can elect the higher
+    FMV as cost basis. However, COA must never exceed the actual sale price
+    (prevents negative capital gains manipulation).
     """
     if purchase_date >= SECTION_112A_GRANDFATHER_DATE:
         return purchase_price
-    default_fmv = purchase_price * 0.92
-    fmv = fmv_jan31_2018 if fmv_jan31_2018 is not None else default_fmv
-    return max(purchase_price, fmv)
+
+    if fmv_jan31_2018 is not None:
+        # User-provided official FMV; cap at sale_price to prevent negative LTCG
+        if sale_price is not None:
+            effective_fmv = min(fmv_jan31_2018, sale_price)
+        else:
+            effective_fmv = fmv_jan31_2018
+        return max(purchase_price, effective_fmv)
+    else:
+        # No FMV provided — fall back to actual cost (conservative per IT Act)
+        # This is the legal fallback: when FMV is not established, use actual cost.
+        logger.warning(
+            "Section 112A: FMV as of Jan 31, 2018 not provided for %s (purchased %s). "
+            "Falling back to actual acquisition cost of %.2f. "
+            "For accurate LTCG computation on pre-Feb-2018 lots, the official NSE FMV "
+            "should be supplied via fmv_jan31_2018 parameter.",
+            "unknown_ticker",
+            purchase_date.isoformat(),
+            purchase_price,
+        )
+        return purchase_price
 
 
 @dataclass

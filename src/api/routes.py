@@ -457,19 +457,25 @@ class ModelRebalanceRequest(BaseModel):
 
 
 @router.get("/model-portfolio")
-def get_model_portfolio() -> dict[str, Any]:
+def get_model_portfolio(
+    mandate: str = Query(default=None, description="Basket mandate filter: SHIELD, CORE, EDGE, or default (all)"),
+) -> dict[str, Any]:
     """
     Returns the current active SEBI RA Quantitative Model Portfolio:
     - Sapt Alpha 8-Stock Conviction Basket (Target weights, CMP, thesis)
     - Mutual Fund Core Allocation Basket (Direct growth plans)
     - Rebalance Schedule & Governance Status
+
+    Query params:
+      mandate: Optional basket filter (SHIELD | CORE | EDGE). If omitted, returns the full composite model.
     """
-    now_ist = datetime.now(IST)
+    now_utc = datetime.now(timezone.utc)
+    mandate_key = mandate.upper() if mandate else None
     return {
         "model_name": "Sapt Alpha Quantitative Conviction Portfolio",
         "regulatory_framework": "SEBI Registered Research Analyst (RA)",
         "rebalance_cadence": "Bi-Weekly (Alternate Mondays 08:30 IST)",
-        "next_rebalance_date": "2026-10-12 08:30 IST",
+        "last_updated_at": now_utc.isoformat(),
         "factor_engine": "Multi-Factor Momentum & Aladdin Covariance Risk Budgeting",
         "target_universe": [
             {"ticker": "SHRIRAMFIN", "name": "Shriram Finance Ltd", "sector": "Financials / NBFC", "weight_pct": 15.0, "cmp": 3250.0},
@@ -492,8 +498,31 @@ def get_model_portfolio() -> dict[str, Any]:
             "registration": "SEBI RA & AMFI MFD Applicant",
             "custody": "100% Direct Demat Custody at Client Broker",
             "fiduciary_disclaimer": "Model portfolios published for research subscription. Execution performed directly by clients."
-        }
+        },
+        "note": "CMP (Current Market Price) values are static snapshots. For live execution prices, use the backtest endpoint or connect a broker API.",
     }
+
+
+@router.get("/model-portfolio/{mandate}")
+def get_model_portfolio_by_mandate(
+    mandate: str,
+) -> dict[str, Any]:
+    """
+    Returns the model portfolio filtered to a specific basket mandate.
+    Path parameter: mandate = SHIELD | CORE | EDGE
+    """
+    full = get_model_portfolio()
+    mandate_upper = mandate.upper()
+    if mandate_upper not in ("SHIELD", "CORE", "EDGE"):
+        raise HTTPException(status_code=404, detail=f"Unknown mandate '{mandate}'. Valid: SHIELD, CORE, EDGE")
+
+    # Return backtest-validated metrics for the specific basket
+    basket_metrics = get_one_basket_backtest(mandate_upper)
+
+    filtered = dict(full)
+    filtered["mandate_filter"] = mandate_upper
+    filtered["backtest_metrics"] = basket_metrics
+    return filtered
 
 
 @router.post("/model-rebalance")
@@ -563,16 +592,76 @@ def query_ria_copilot(req: RIACopilotRequest) -> dict[str, Any]:
     from src.personalization.advisory_rules import rules_current
     from src.personalization.financial_planner import (
         PLAN_INTENTS,
+        RIA_KNOWLEDGE_INTENTS,
         classify_advisory_intent,
         compose_plan,
         factbase_from_context,
         missing_plan_fields,
         render_statutory_markdown,
     )
+    from src.personalization.ria_knowledge import (
+        format_boundary_response,
+        format_glossary_response,
+        format_product_regulatory_response,
+        get_disclosure_text,
+        RIA_DISCLOSURE_REQUIREMENTS,
+        resolve_term,
+    )
 
     intent = classify_advisory_intent(req.query)
     facts = factbase_from_context(req.client_context)
 
+    # ── Definition / glossary queries (checked BEFORE household routing) ──
+    q_lower = req.query.lower().strip()
+    is_definition_query = any(
+        q_lower.startswith(p) for p in (
+            "what is", "explain", "define", "tell me about",
+            "what are", "how does", "meaning of", "definition",
+        )
+    )
+    if is_definition_query:
+        resolved = resolve_term(req.query)
+        if resolved:
+            return format_glossary_response(req.query)
+
+    # ── RIA Knowledge Intents ──
+    if intent in RIA_KNOWLEDGE_INTENTS:
+        return _handle_ria_knowledge_intent(req.query, intent)
+
+    # ── Boundary check queries ──
+    is_boundary_query = any(kw in q_lower for kw in (
+        "can ria", "can investment adviser", "is ria allowed",
+        "can i advise", "permitted", "allowed to",
+    ))
+    if is_boundary_query:
+        for activity in ("estate planning", "insurance sales", "mutual fund distribution",
+                         "stock broking", "pms management", "crypto advice",
+                         "legal advice", "banking", "lending"):
+            if activity.replace("_", " ") in q_lower:
+                return format_boundary_response(activity)
+        return {
+            "query": req.query,
+            "category": "RIA_BOUNDARY_CHECK",
+            "summary": "Advisory boundary inquiry",
+            "applicable_sections": ["SEBI (Investment Advisers) Regulations, 2013"],
+            "answer_markdown": "### Advisory Boundary Check\n\nPlease specify which activity you are asking about. SEBI RIAs can provide investment advice, tax-efficient planning, and retirement planning. They cannot sell insurance, distribute mutual funds, execute trades, manage PMS, or advise on crypto/unregulated products.\n\n" + get_disclosure_text(),
+            "zero_math_invariant": True,
+            "confidentiality_guarantee": _PRIVACY,
+        }
+
+    # ── Disclosures query ──
+    if any(kw in q_lower for kw in ("disclosure", "mandatory disclosure", "compliance requirements", "record keeping")):
+        return {
+            "query": req.query,
+            "category": "RIA_DISCLOSURES",
+            "summary": "SEBI RIA Mandatory Disclosures",
+            "applicable_sections": ["SEBI (Investment Advisers) Regulations, 2013, Regulations 15, 18, 19, 20"],
+            "answer_markdown": get_disclosure_text(),
+            "zero_math_invariant": True,
+            "confidentiality_guarantee": _PRIVACY,
+        }
+
+    # ── Household financial plan ──
     if facts is not None:
         plan = compose_plan(facts, focus=intent, issued=False)
         return {
@@ -625,6 +714,172 @@ def query_ria_copilot(req: RIACopilotRequest) -> dict[str, Any]:
         "missing_inputs": [],
         "confidentiality_guarantee": _PRIVACY,
     }
+
+
+def _is_fiduciary_commission_query(query: str) -> bool:
+    """Check if a market_infra-looking query is actually about commission/fiduciary topics."""
+    q = query.lower()
+    return any(kw in q for kw in (
+        "direct demat", "direct plan", "regular plan", "commission bleed",
+        "commission", "trail", "distributor", "arn", "expense ratio",
+        "direct vs", "regular vs",
+    ))
+
+
+def _handle_ria_knowledge_intent(query: str, intent: str) -> dict[str, Any]:
+    """Route RIA knowledge queries to the appropriate knowledge formatter."""
+    from src.personalization.ria_knowledge import (
+        lookup_term,
+        search_glossary,
+        format_glossary_response,
+        format_boundary_response,
+        format_product_regulatory_response,
+        get_disclosure_text,
+    )
+
+    q = query.lower()
+
+    # Redirect commission/trail queries that look like market_infra to fiduciary
+    if intent == "market_infra" and _is_fiduciary_commission_query(query):
+        intent = "fiduciary"
+        return {
+            "query": query,
+            "category": "FIDUCIARY_FINANCIAL_ADVISORY",
+            "summary": "Institutional fiduciary guidance",
+            "applicable_sections": ["SEBI (Investment Advisers) Regulations, 2013", "Income Tax Act, 1961"],
+            "answer_markdown": (
+                "### Fiduciary note (FY2026-27)\n\n"
+                "1. Direct Demat equity and direct mutual funds carry zero distributor trail.\n"
+                "2. A household plan requires age, take-home income, and mandatory expenses in the factbase. "
+                "The language layer will not invent those figures.\n"
+                "3. Assets remain in the client's own PAN Demat at CDSL/NSDL.\n"
+            ),
+            "zero_math_invariant": True,
+            "confidentiality_guarantee": _PRIVACY,
+        }
+
+    if intent == "ria_compliance":
+        return {
+            "query": query,
+            "category": "RIA_COMPLIANCE",
+            "summary": "SEBI RIA Compliance Framework",
+            "applicable_sections": [
+                "SEBI (Investment Advisers) Regulations, 2013",
+                "NISM X-A & X-B Certification",
+            ],
+            "answer_markdown": get_disclosure_text(),
+            "zero_math_invariant": True,
+            "confidentiality_guarantee": _PRIVACY,
+        }
+
+    if intent == "product_info":
+        # Try product regulatory info first
+        for product_key in ("equity shares", "mutual fund", "etf", "bond", "insurance",
+                            "ppf", "nps", "gold", "reit", "invit", "aif", "pms", "crypto",
+                            "fixed deposit", "sgb"):
+            if product_key in q:
+                return format_product_regulatory_response(product_key)
+        # Fall back to glossary search
+        matches = search_glossary(query, limit=3)
+        if matches:
+            return format_glossary_response(matches[0]["term"])
+        return {
+            "query": query,
+            "category": "PRODUCT_INFO",
+            "summary": "Product information inquiry",
+            "applicable_sections": ["SEBI IA Regulations 2013"],
+            "answer_markdown": "### Product Information\n\nPlease specify the financial product you'd like to learn about (e.g., 'mutual fund', 'NPS', 'ETF', 'REIT', 'PPF'). The AI layer is forbidden from inventing product details without specific references.",
+            "zero_math_invariant": True,
+            "confidentiality_guarantee": _PRIVACY,
+        }
+
+    if intent == "market_infra":
+        # If it's a fiduciary/commission query, redirect
+        if _is_fiduciary_commission_query(query):
+            return {
+                "query": query,
+                "category": "FIDUCIARY_FINANCIAL_ADVISORY",
+                "summary": "Institutional fiduciary guidance",
+                "applicable_sections": ["SEBI (Investment Advisers) Regulations, 2013"],
+                "answer_markdown": (
+                    "### Fiduciary note\n\n"
+                    "1. Direct Demat equity and direct mutual funds carry zero distributor trail.\n"
+                    "2. Assets remain in the client's own PAN Demat at CDSL/NSDL.\n"
+                ),
+                "zero_math_invariant": True,
+                "confidentiality_guarantee": _PRIVACY,
+            }
+        matches = search_glossary(query, limit=3)
+        if matches:
+            return format_glossary_response(matches[0]["term"])
+        return {
+            "query": query,
+            "category": "MARKET_INFRASTRUCTURE",
+            "summary": "Market infrastructure inquiry",
+            "applicable_sections": ["Depositories Act, 1996", "SEBI (Stock Brokers) Regulations, 1992"],
+            "answer_markdown": "### Market Infrastructure\n\nPlease specify what you'd like to know about — Demat accounts, CDSL/NSDL, brokers, trading accounts, or the Account Aggregator framework.",
+            "zero_math_invariant": True,
+            "confidentiality_guarantee": _PRIVACY,
+        }
+
+    if intent == "esop_rsu":
+        entry = lookup_term("esop")
+        if entry:
+            md = (
+                "### ESOP & RSU Advisory\n\n"
+                f"**ESOP:** {entry['definition']}\n\n"
+                f"**Advisory Note:** {entry['advisory_note']}\n\n"
+                f"**Regulatory Reference:** {entry['reference']}"
+            )
+            rsu_entry = lookup_term("rsu")
+            if rsu_entry:
+                md += f"\n\n**RSU:** {rsu_entry['definition']}\n\n"
+                md += f"**Advisory Note:** {rsu_entry['advisory_note']}"
+            return {
+                "query": query,
+                "category": "ESOP_RSU_ADVISORY",
+                "summary": "ESOP and RSU advisory framework",
+                "applicable_sections": ["Section 17(2)(vi), Income Tax Act", "Companies Act, 2013 §62(1)(b)"],
+                "answer_markdown": md,
+                "zero_math_invariant": True,
+                "confidentiality_guarantee": _PRIVACY,
+            }
+
+    # Generic fallback
+    matches = search_glossary(query, limit=5)
+    if matches:
+        first = matches[0]
+        md = format_glossary_response(first["term"])["answer_markdown"]
+        if len(matches) > 1:
+            md += "\n\n### Related Terms\n"
+            for m in matches[1:]:
+                md += f"- **{m['term'].replace('_', ' ').title()}**: {m['definition'][:120]}...\n"
+        return {
+            "query": query,
+            "category": "RIA_KNOWLEDGE",
+            "summary": f"RIA Knowledge: {first['term'].replace('_', ' ').title()}",
+            "applicable_sections": [first.get("reference", "SEBI IA Regulations 2013")],
+            "answer_markdown": md,
+            "zero_math_invariant": True,
+            "confidentiality_guarantee": _PRIVACY,
+        }
+
+    return {
+        "query": query,
+        "category": "FIDUCIARY_NOTE",
+        "summary": "Fiduciary guidance",
+        "applicable_sections": ["SEBI (Investment Advisers) Regulations, 2013"],
+        "answer_markdown": (
+            "### Fiduciary Note\n\n"
+            "1. RIAs provide non-discretionary, fee-only advice. Assets remain in the client's own Demat.\n"
+            "2. Investment advice requires a documented suitability assessment and signed IA agreement.\n"
+            "3. RIAs may not sell products, earn commissions, or execute trades on behalf of clients.\n"
+            "4. For specific regulatory questions, consult SEBI IA Regulations 2013 or speak with a Principal Officer.\n"
+        ),
+        "zero_math_invariant": True,
+        "confidentiality_guarantee": _PRIVACY,
+    }
+
 
 query_ca_copilot = query_ria_copilot
 

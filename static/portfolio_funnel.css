@@ -1,0 +1,758 @@
+/*
+ * Portfolio Architect — Guided Funnel
+ * ====================================
+ * SEBI RIA Suitability Assessment (Regulations 16 & 17)
+ * Sequential question wizard with premium option cards.
+ * Quiet luxury aesthetic: warm cream canvas, midnight navy accents,
+ * Newsreader & Sora typography.
+ */
+
+/* ── Funnel Container ── */
+.ria-funnel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--surface-primary, #FBF8F2);
+  overflow: hidden;
+  position: relative;
+}
+
+/* ── Progress Bar ── */
+.ria-funnel-progress {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 20px 28px 0;
+  flex-shrink: 0;
+}
+
+.ria-funnel-step-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--border-soft, #D9D2C5);
+  background: var(--surface-primary, #FBF8F2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Sora', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted, #9B968B);
+  transition: all 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.ria-funnel-step-dot.completed {
+  background: var(--accent-midnight, #1A2421);
+  border-color: var(--accent-midnight, #1A2421);
+  color: #FBF8F2;
+}
+
+.ria-funnel-step-dot.active {
+  border-color: var(--accent-gold, #B8973E);
+  background: var(--accent-gold, #B8973E);
+  color: #FBF8F2;
+  box-shadow: 0 0 0 4px rgba(184, 151, 62, 0.15);
+}
+
+.ria-funnel-step-line {
+  flex: 1;
+  height: 2px;
+  background: var(--border-soft, #D9D2C5);
+  transition: background 0.35s ease;
+  min-width: 12px;
+}
+
+.ria-funnel-step-line.filled {
+  background: var(--accent-midnight, #1A2421);
+}
+
+/* ── Step Labels ── */
+.ria-funnel-labels {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 28px 0;
+  flex-shrink: 0;
+}
+
+.ria-funnel-label {
+  font-family: 'Sora', sans-serif;
+  font-size: 9px;
+  font-weight: 500;
+  color: var(--text-muted, #9B968B);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-align: center;
+  transition: color 0.35s ease;
+  white-space: nowrap;
+}
+
+.ria-funnel-label.active {
+  color: var(--accent-midnight, #1A2421);
+  font-weight: 600;
+}
+
+.ria-funnel-label.completed {
+  color: var(--text-secondary, #6B6660);
+}
+
+/* ── Step Content Area ── */
+.ria-funnel-body {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 32px 28px;
+  display: flex;
+  flex-direction: column;
+  scroll-behavior: smooth;
+}
+
+/* ── Step Panes ── */
+.ria-funnel-pane {
+  display: none;
+  flex-direction: column;
+  animation: funnelSlideIn 0.4s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+.ria-funnel-pane.active {
+  display: flex;
+}
+
+@keyframes funnelSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── Question Header ── */
+.ria-funnel-q-head {
+  margin-bottom: 28px;
+}
+
+.ria-funnel-q-step {
+  font-family: 'Sora', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-gold, #B8973E);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+}
+
+.ria-funnel-q-title {
+  font-family: 'Newsreader', 'Georgia', serif;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--accent-midnight, #1A2421);
+  margin: 0 0 10px;
+}
+
+.ria-funnel-q-subtitle {
+  font-family: 'Sora', sans-serif;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-secondary, #6B6660);
+  margin: 0;
+}
+
+.ria-funnel-q-reg-basis {
+  font-family: 'Sora', sans-serif;
+  font-size: 10px;
+  color: var(--text-muted, #9B968B);
+  margin-top: 8px;
+  font-style: italic;
+}
+
+/* ── Welcome Step ── */
+.ria-funnel-welcome {
+  text-align: center;
+  padding: 40px 8px;
+}
+
+.ria-funnel-welcome-mark {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 24px;
+  background: var(--accent-midnight, #1A2421);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-gold, #B8973E);
+  font-size: 24px;
+}
+
+.ria-funnel-welcome h2 {
+  font-family: 'Newsreader', 'Georgia', serif;
+  font-size: 26px;
+  font-weight: 400;
+  color: var(--accent-midnight, #1A2421);
+  margin: 0 0 12px;
+}
+
+.ria-funnel-welcome p {
+  font-family: 'Sora', sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-secondary, #6B6660);
+  max-width: 360px;
+  margin: 0 auto 32px;
+}
+
+.ria-funnel-privacy-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Sora', sans-serif;
+  font-size: 11px;
+  color: var(--text-muted, #9B968B);
+  padding: 6px 14px;
+  border: 1px solid var(--border-soft, #D9D2C5);
+  border-radius: 20px;
+  margin-bottom: 28px;
+}
+
+/* ── Option Cards Grid ── */
+.ria-funnel-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.ria-funnel-options.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.ria-funnel-options.grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 520px) {
+  .ria-funnel-options.grid-3 {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}
+
+/* ── Option Card ── */
+.ria-funnel-option {
+  background: var(--surface-secondary, #FFFFFF);
+  border: 1.5px solid var(--border-soft, #D9D2C5);
+  border-radius: 14px;
+  padding: 18px 20px;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.25, 0.1, 0.25, 1);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  position: relative;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ria-funnel-option:hover {
+  border-color: var(--accent-gold, #B8973E);
+  background: rgba(251, 248, 242, 0.6);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(26, 36, 33, 0.06);
+}
+
+.ria-funnel-option:active {
+  transform: scale(0.985);
+  transition: transform 0.1s ease;
+}
+
+.ria-funnel-option.selected {
+  border-color: var(--accent-midnight, #1A2421);
+  background: rgba(26, 36, 33, 0.04);
+  box-shadow: 0 0 0 1px var(--accent-midnight, #1A2421);
+}
+
+.ria-funnel-option .opt-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 18px;
+  background: var(--surface-primary, #FBF8F2);
+  transition: background 0.25s ease;
+}
+
+.ria-funnel-option.selected .opt-icon {
+  background: var(--accent-midnight, #1A2421);
+  color: #FBF8F2;
+}
+
+.ria-funnel-option .opt-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.ria-funnel-option .opt-label {
+  font-family: 'Sora', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent-midnight, #1A2421);
+  margin-bottom: 2px;
+  line-height: 1.3;
+}
+
+.ria-funnel-option .opt-desc {
+  font-family: 'Sora', sans-serif;
+  font-size: 11px;
+  color: var(--text-muted, #9B968B);
+  line-height: 1.4;
+}
+
+.ria-funnel-option .opt-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--border-soft, #D9D2C5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.25s ease;
+  font-size: 11px;
+  color: transparent;
+}
+
+.ria-funnel-option.selected .opt-check {
+  background: var(--accent-midnight, #1A2421);
+  border-color: var(--accent-midnight, #1A2421);
+  color: #FBF8F2;
+}
+
+/* ── Philosophy Cards (larger, more visual) ── */
+.ria-funnel-option.phil-card {
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 24px 20px;
+  gap: 12px;
+  text-align: left;
+}
+
+.ria-funnel-option.phil-card .opt-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  font-size: 22px;
+}
+
+.ria-funnel-option.phil-card .opt-label {
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+
+.ria-funnel-option.phil-card .opt-desc {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.ria-funnel-option.phil-card .opt-metrics {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
+  font-family: 'Sora', sans-serif;
+  font-size: 10px;
+  color: var(--text-muted, #9B968B);
+}
+
+.ria-funnel-option.phil-card .opt-metrics span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ── Broker logo cards ── */
+.ria-funnel-option.broker-card .opt-icon {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  background: var(--accent-midnight, #1A2421);
+  color: #FBF8F2;
+}
+
+/* ── Custom Input ── */
+.ria-funnel-custom {
+  margin-top: 4px;
+}
+
+.ria-funnel-custom-input {
+  width: 100%;
+  padding: 14px 18px;
+  border: 1.5px solid var(--border-soft, #D9D2C5);
+  border-radius: 12px;
+  font-family: 'Sora', sans-serif;
+  font-size: 14px;
+  color: var(--accent-midnight, #1A2421);
+  background: var(--surface-secondary, #FFFFFF);
+  outline: none;
+  transition: border-color 0.25s ease;
+}
+
+.ria-funnel-custom-input:focus {
+  border-color: var(--accent-gold, #B8973E);
+}
+
+.ria-funnel-custom-input::placeholder {
+  color: var(--text-muted, #9B968B);
+}
+
+.ria-funnel-custom-hint {
+  font-family: 'Sora', sans-serif;
+  font-size: 10px;
+  color: var(--text-muted, #9B968B);
+  margin-top: 6px;
+}
+
+/* ── ESOP Ticker Input ── */
+.ria-funnel-esop-input {
+  display: none;
+  margin-top: 12px;
+}
+
+.ria-funnel-esop-input.visible {
+  display: block;
+  animation: funnelSlideIn 0.3s ease;
+}
+
+/* ── Navigation ── */
+.ria-funnel-nav {
+  display: flex;
+  gap: 10px;
+  padding: 16px 28px 20px;
+  border-top: 1px solid var(--border-soft, #D9D2C5);
+  flex-shrink: 0;
+  background: var(--surface-primary, #FBF8F2);
+}
+
+.ria-funnel-btn-back {
+  padding: 12px 20px;
+  border: 1.5px solid var(--border-soft, #D9D2C5);
+  border-radius: 12px;
+  background: transparent;
+  font-family: 'Sora', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary, #6B6660);
+  cursor: pointer;
+  transition: all 0.25s ease;
+  white-space: nowrap;
+}
+
+.ria-funnel-btn-back:hover {
+  border-color: var(--accent-midnight, #1A2421);
+  color: var(--accent-midnight, #1A2421);
+}
+
+.ria-funnel-btn-back:active {
+  transform: scale(0.97);
+}
+
+.ria-funnel-btn-next {
+  flex: 1;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 12px;
+  background: var(--accent-midnight, #1A2421);
+  font-family: 'Sora', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: #FBF8F2;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  white-space: nowrap;
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.ria-funnel-btn-next.enabled {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ria-funnel-btn-next.enabled:hover {
+  background: #2A3633;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(26, 36, 33, 0.2);
+}
+
+.ria-funnel-btn-next.enabled:active {
+  transform: scale(0.98);
+}
+
+/* ── Mandate Card (inside funnel) ── */
+.ria-funnel-mandate {
+  text-align: center;
+  padding: 12px 0;
+}
+
+.ria-funnel-mandate-badge {
+  display: inline-block;
+  font-family: 'Sora', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent-gold, #B8973E);
+  padding: 4px 12px;
+  border: 1px solid var(--accent-gold, #B8973E);
+  border-radius: 20px;
+  margin-bottom: 20px;
+}
+
+.ria-funnel-mandate h3 {
+  font-family: 'Newsreader', 'Georgia', serif;
+  font-size: 28px;
+  font-weight: 400;
+  color: var(--accent-midnight, #1A2421);
+  margin: 0 0 8px;
+}
+
+.ria-funnel-mandate-tagline {
+  font-family: 'Sora', sans-serif;
+  font-size: 13px;
+  color: var(--text-secondary, #6B6660);
+  margin: 0 0 24px;
+  line-height: 1.5;
+}
+
+.ria-funnel-allocation {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.ria-funnel-alloc-bar {
+  height: 8px;
+  border-radius: 4px;
+  transition: flex 0.5s ease;
+}
+
+.ria-funnel-alloc-bar.core {
+  background: var(--accent-gold, #B8973E);
+}
+
+.ria-funnel-alloc-bar.shield {
+  background: #4A7C6F;
+}
+
+.ria-funnel-alloc-bar.tax {
+  background: #C4BBAF;
+}
+
+.ria-funnel-alloc-legend {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  font-family: 'Sora', sans-serif;
+  font-size: 11px;
+  margin-bottom: 20px;
+}
+
+.ria-funnel-alloc-legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary, #6B6660);
+}
+
+.ria-funnel-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.ria-funnel-metric {
+  background: var(--surface-secondary, #FFFFFF);
+  border: 1px solid var(--border-soft, #D9D2C5);
+  border-radius: 12px;
+  padding: 16px 12px;
+  text-align: center;
+}
+
+.ria-funnel-metric .met-value {
+  font-family: 'Sora', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-midnight, #1A2421);
+  margin-bottom: 4px;
+}
+
+.ria-funnel-metric .met-label {
+  font-family: 'Sora', sans-serif;
+  font-size: 10px;
+  color: var(--text-muted, #9B968B);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ria-funnel-mandate-note {
+  font-family: 'Sora', sans-serif;
+  font-size: 11px;
+  color: var(--text-muted, #9B968B);
+  line-height: 1.5;
+  margin-bottom: 20px;
+  max-width: 340px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.ria-funnel-execute-btn {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  background: var(--accent-midnight, #1A2421);
+  font-family: 'Sora', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: #FBF8F2;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.ria-funnel-execute-btn:hover {
+  background: #2A3633;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(26, 36, 33, 0.2);
+}
+
+.ria-funnel-execute-btn:active {
+  transform: scale(0.98);
+}
+
+.ria-funnel-revise-link {
+  display: block;
+  margin-top: 16px;
+  font-family: 'Sora', sans-serif;
+  font-size: 13px;
+  color: var(--text-secondary, #6B6660);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.25s ease;
+}
+
+.ria-funnel-revise-link:hover {
+  color: var(--accent-midnight, #1A2421);
+}
+
+/* ── Mode Toggle (Guided / Chat) ── */
+.ria-funnel-mode-toggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface-secondary, #FFFFFF);
+  border: 1px solid var(--border-soft, #D9D2C5);
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.ria-funnel-mode-btn {
+  padding: 6px 14px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  font-family: 'Sora', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted, #9B968B);
+  cursor: pointer;
+  transition: all 0.25s ease;
+  white-space: nowrap;
+}
+
+.ria-funnel-mode-btn.active {
+  background: var(--accent-midnight, #1A2421);
+  color: #FBF8F2;
+}
+
+/* ── Chat fallback (hidden when funnel is active) ── */
+.ria-funnel-chat-fallback {
+  display: none;
+  flex-direction: column;
+  height: 100%;
+}
+
+.ria-funnel-chat-fallback.active {
+  display: flex;
+}
+
+.ria-funnel-container {
+  display: none;
+  flex-direction: column;
+  height: 100%;
+}
+
+.ria-funnel-container.active {
+  display: flex;
+}
+
+/* ── Responsive ── */
+@media (max-width: 480px) {
+  .ria-funnel-progress {
+    padding: 16px 16px 0;
+  }
+
+  .ria-funnel-labels {
+    padding: 6px 16px 0;
+  }
+
+  .ria-funnel-body {
+    padding: 24px 16px;
+  }
+
+  .ria-funnel-nav {
+    padding: 12px 16px 16px;
+  }
+
+  .ria-funnel-q-title {
+    font-size: 20px;
+  }
+
+  .ria-funnel-options.grid-2,
+  .ria-funnel-options.grid-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .ria-funnel-metrics {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .ria-funnel-metric .met-value {
+    font-size: 17px;
+  }
+
+  .ria-funnel-step-dot {
+    width: 24px;
+    height: 24px;
+    font-size: 10px;
+  }
+
+  .ria-funnel-step-line {
+    min-width: 6px;
+  }
+}

@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import json
 import logging
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from src.config import get_settings
@@ -34,6 +34,15 @@ IDEMPOTENCY_TTL_SECS = 86400
 BROKER_SESSION_TTL_SECS = 86400
 RATE_LIMIT_TTL_SECS = 60
 MAX_OTP_REQUESTS_PER_MINUTE = 3
+
+
+def _is_dev_env() -> bool:
+    """Check whether we are in development mode."""
+    try:
+        settings = get_settings()
+        return settings.app_env == "development"
+    except Exception:
+        return False
 
 
 def _get_redis() -> Any:
@@ -60,7 +69,7 @@ class _InMemoryFallback:
         self._expiry: dict[str, datetime] = {}
 
     def _clean_expired(self, key: str) -> bool:
-        if key in self._expiry and datetime.utcnow() > self._expiry[key]:
+        if key in self._expiry and datetime.now(timezone.utc) > self._expiry[key]:
             self._store.pop(key, None)
             self._expiry.pop(key, None)
             return True
@@ -68,7 +77,7 @@ class _InMemoryFallback:
 
     def setex(self, key: str, ttl_secs: int, value: str) -> None:
         self._store[key] = json.loads(value)
-        self._expiry[key] = datetime.utcnow() + timedelta(seconds=ttl_secs)
+        self._expiry[key] = datetime.now(timezone.utc) + timedelta(seconds=ttl_secs)
 
     def get(self, key: str) -> str | None:
         if self._clean_expired(key):
@@ -87,14 +96,14 @@ class _InMemoryFallback:
     def incr(self, key: str) -> int:
         self._clean_expired(key)
         if key not in self._store:
-            self._expiry[key] = datetime.utcnow() + timedelta(seconds=RATE_LIMIT_TTL_SECS)
+            self._expiry[key] = datetime.now(timezone.utc) + timedelta(seconds=RATE_LIMIT_TTL_SECS)
             self._store[key] = 0
         self._store[key] += 1
         return self._store[key]
 
     def expire(self, key: str, ttl_secs: int) -> None:
         if key in self._store:
-            self._expiry[key] = datetime.utcnow() + timedelta(seconds=ttl_secs)
+            self._expiry[key] = datetime.now(timezone.utc) + timedelta(seconds=ttl_secs)
 
     def ping(self) -> bool:
         return True
@@ -103,7 +112,7 @@ class _InMemoryFallback:
         payload = mapping or kwargs.get("mapping") or {}
         data = {k: json.dumps(v) if not isinstance(v, str) else v for k, v in payload.items()}
         self._store[key] = data
-        self._expiry[key] = datetime.utcnow() + timedelta(seconds=BROKER_SESSION_TTL_SECS)
+        self._expiry[key] = datetime.now(timezone.utc) + timedelta(seconds=BROKER_SESSION_TTL_SECS)
 
     def hgetall(self, key: str) -> dict:
         self._clean_expired(key)
@@ -220,7 +229,7 @@ def is_broker_session_active(gateway_session_id: str) -> bool:
         return False
     try:
         expires = datetime.fromisoformat(expires_str)
-        return datetime.utcnow() < expires
+        return datetime.now(timezone.utc) < expires
     except (ValueError, TypeError):
         return False
 

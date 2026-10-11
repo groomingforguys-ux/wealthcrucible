@@ -11,7 +11,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 from src.db.models import ClientAuditLog
 from src.db.session import session_scope
@@ -81,7 +81,7 @@ def generate_iaasb_export(client_id: str) -> dict:
         "regulated_entity": "Crucible Technologies Pvt Ltd",
         "license_category": "SEBI Registered Investment Adviser (Non-Discretionary)",
         "client_id": client_id,
-        "generated_at": datetime.utcnow().isoformat(),
+        "generated_at": datetime.now(timezone.utc).isoformat(),
         "master_sha256": chain.get("master_sha256", ""),
         "chain_length": chain.get("chain_length", 0),
         "retention_until": (date.today() + timedelta(days=365 * 5)).isoformat(),

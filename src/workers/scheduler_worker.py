@@ -9,7 +9,7 @@ Runs in 'scheduler' queue.
 from __future__ import annotations
 
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 
 from src.workers.celery_app import SCHEDULER_QUEUE, app
 
@@ -23,7 +23,7 @@ def daily_drift_scan() -> dict:
     from src.db.models import ClientAccount
     from src.db.session import session_scope
 
-    logger.info("[Scheduler] Daily drift scan triggered at %s", datetime.utcnow())
+    logger.info("[Scheduler] Daily drift scan triggered at %s", datetime.now(timezone.utc))
     with session_scope() as session:
         accounts = session.query(ClientAccount).filter(
             ClientAccount.pipeline_phase.in_(
@@ -39,7 +39,7 @@ def daily_drift_scan() -> dict:
 
     return {
         "status": "SCAN_COMPLETE",
-        "scanned_at": datetime.utcnow().isoformat(),
+        "scanned_at": datetime.now(timezone.utc).isoformat(),
         "portfolios_checked": len(valuations),
         "drift_breaches": len(breaches),
         "pending_reviews": [v["client_id"] for v in breaches],
@@ -52,7 +52,7 @@ def daily_corporate_action_scan() -> dict:
     logger.info("[Scheduler] Daily CA scan triggered")
     return {
         "status": "SCAN_COMPLETE",
-        "scanned_at": datetime.utcnow().isoformat(),
+        "scanned_at": datetime.now(timezone.utc).isoformat(),
         "corporate_actions_detected": 0,
     }
 
