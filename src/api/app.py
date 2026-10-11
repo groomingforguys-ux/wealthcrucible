@@ -56,6 +56,7 @@ app.add_middleware(
 )
 
 MOCKUPS_DIR = Path(__file__).resolve().parent.parent.parent / "mockups"
+MOBILE_DIST_DIR = Path(__file__).resolve().parent.parent.parent / "mobile" / "dist-web"
 
 # Mount static folder for CSS, JS, and JSON assets
 if STATIC_DIR.exists():
@@ -63,6 +64,22 @@ if STATIC_DIR.exists():
 
 if MOCKUPS_DIR.exists():
     app.mount("/mockups", StaticFiles(directory=str(MOCKUPS_DIR)), name="mockups")
+
+if (MOBILE_DIST_DIR / "_expo").exists():
+    app.mount("/_expo", StaticFiles(directory=str(MOBILE_DIST_DIR / "_expo")), name="expo")
+
+if (MOBILE_DIST_DIR / "assets").exists():
+    app.mount("/assets", StaticFiles(directory=str(MOBILE_DIST_DIR / "assets")), name="mobile_assets")
+
+@app.api_route("/favicon.ico", methods=["GET", "HEAD"])
+def get_favicon():
+    fav = MOBILE_DIST_DIR / "favicon.ico"
+    if fav.exists():
+        return FileResponse(fav)
+    svg_fav = STATIC_DIR / "favicon.svg"
+    if svg_fav.exists():
+        return FileResponse(svg_fav, media_type="image/svg+xml")
+    raise HTTPException(status_code=404, detail="Favicon not found")
 
 app.include_router(router)
 app.include_router(crucible_router)
@@ -87,6 +104,16 @@ def get_dashboard():
 @app.get("/dashboard")
 def get_dashboard_alias():
     return get_dashboard()
+
+
+@app.api_route("/app", methods=["GET", "HEAD"])
+@app.api_route("/mobile", methods=["GET", "HEAD"])
+def get_mobile_app():
+    """Serve the real compiled React Native / Expo web client."""
+    index_file = MOBILE_DIST_DIR / "index.html"
+    if index_file.exists():
+        return FileResponse(index_file, headers={"Cache-Control": "no-store, max-age=0"})
+    raise HTTPException(status_code=404, detail="Mobile web bundle not found")
 
 
 @app.get("/ops")
@@ -151,8 +178,9 @@ def get_spreadsheet_viewer():
     raise HTTPException(status_code=404, detail="Spreadsheet viewer not found")
 
 
-@app.get("/mockups-preview")
-@app.get("/mockups")
+@app.api_route("/mockups-preview", methods=["GET", "HEAD"])
+@app.api_route("/mockups", methods=["GET", "HEAD"])
+@app.api_route("/preview", methods=["GET", "HEAD"])
 def get_mockups_preview():
     """Serve Rohit's side-by-side Desktop and Mobile mockups inspector."""
     f = MOCKUPS_DIR / "preview.html"

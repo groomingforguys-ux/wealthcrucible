@@ -1,7 +1,7 @@
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import React, { useEffect, useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { Alert, Platform, StyleSheet, View } from 'react-native';
 
 import { BottomTabBar } from './src/components/BottomTabBar';
 import { Header } from './src/components/Header';
@@ -17,7 +17,9 @@ import { COLORS } from './src/theme';
 import { useAppFonts } from './src/theme/fonts';
 import { StackView, TabType } from './src/types';
 
-SplashScreen.preventAutoHideAsync();
+if (Platform.OS !== 'web') {
+  SplashScreen.preventAutoHideAsync().catch(() => {});
+}
 
 export default function App() {
   const [fontsLoaded] = useAppFonts();
@@ -30,8 +32,8 @@ export default function App() {
   const [hideBalances, setHideBalances] = useState(false);
 
   useEffect(() => {
-    if (fontsLoaded) {
-      SplashScreen.hideAsync();
+    if (fontsLoaded && Platform.OS !== 'web') {
+      SplashScreen.hideAsync().catch(() => {});
     }
   }, [fontsLoaded]);
 
@@ -56,7 +58,7 @@ export default function App() {
     );
   };
 
-  if (!fontsLoaded) {
+  if (!fontsLoaded && Platform.OS !== 'web') {
     return null;
   }
 

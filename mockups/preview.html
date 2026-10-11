@@ -240,6 +240,25 @@
       border-radius: 34px;
       background: #F3F1E9;
     }
+    .phone-tab-btn {
+      background: transparent;
+      border: 1px solid #374151;
+      color: #9CA3AF;
+      padding: 3px 8px;
+      font-size: 10px;
+      font-weight: 500;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .phone-tab-btn.active {
+      background: rgba(184, 144, 71, 0.25);
+      border-color: #B89047;
+      color: #F3F1E9;
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
@@ -249,14 +268,14 @@
       <div class="brand-logo">स</div>
       <div class="brand-title">
         <span>SEBI RIA Operations & Fiduciary Desk</span>
-        <h1>Sapt Alpha — Terminal & Advisor Mockup Inspector</h1>
+        <h1>Sapt Alpha — Terminal & Live App Inspector</h1>
       </div>
     </div>
 
     <div class="controls">
       <div class="view-toggle">
         <button class="toggle-btn active" id="btnDash" onclick="setMode('dashboard')">
-          📊 Advisor Dashboard (Home)
+          📊 Advisor Dashboard
         </button>
         <button class="toggle-btn" id="btnClient" onclick="setMode('client')">
           👤 Client 360 (Rajesh Shah)
@@ -265,11 +284,14 @@
     </div>
 
     <div class="actions">
+      <a class="btn-link" id="linkLiveApp" href="/app" target="_blank" style="background: rgba(184, 144, 71, 0.18); border-color: rgba(184, 144, 71, 0.5); color: #DFC894; font-weight: 600;">
+        ⚡ Open Live App
+      </a>
       <a class="btn-link" id="linkDesk" href="/mockups/dashboard-web.html" target="_blank">
         ↗ Open Desktop
       </a>
-      <a class="btn-link" id="linkMob" href="/mockups/dashboard-mobile.html" target="_blank">
-        ↗ Open Mobile
+      <a class="btn-link" id="linkMob" href="/app" target="_blank">
+        📱 Open Mobile
       </a>
     </div>
   </header>
@@ -290,48 +312,74 @@
     <div class="pane-mobile">
       <div class="pane-header" style="width: 414px; border-radius: 8px 8px 0 0; margin-top: 4px;">
         <div>
-          <b>Mobile / Phone View</b> — <span id="mobTitle">Advisor On-the-Go</span>
+          <b>Mobile View</b> — <span id="mobTitle">Live React Native App</span>
         </div>
-        <span class="tag" style="background: rgba(47, 74, 61, 0.4); color: #8AA391;">414px Canvas</span>
+        <div style="display: flex; gap: 4px; align-items: center;">
+          <button class="phone-tab-btn active" id="tabLive" onclick="setMobileSource('live')">⚡ Live App</button>
+          <button class="phone-tab-btn" id="tabMockup" onclick="setMobileSource('mockup')">📄 Mockup</button>
+        </div>
       </div>
       <div class="phone-mockup">
         <div class="phone-notch">
           <div class="lens"></div>
         </div>
-        <iframe id="iframeMobile" src="/mockups/dashboard-mobile.html"></iframe>
+        <iframe id="iframeMobile" src="/app"></iframe>
       </div>
     </div>
   </main>
 
   <script>
+    let currentMode = 'dashboard';
+    let currentMobSource = 'live';
+
+    function setMobileSource(source) {
+      currentMobSource = source;
+      const tabLive = document.getElementById('tabLive');
+      const tabMockup = document.getElementById('tabMockup');
+      const ifMob = document.getElementById('iframeMobile');
+      const mobTitle = document.getElementById('mobTitle');
+      const linkMob = document.getElementById('linkMob');
+
+      if (source === 'live') {
+        tabLive.classList.add('active');
+        tabMockup.classList.remove('active');
+        ifMob.src = '/app';
+        mobTitle.innerText = 'Live React Native App';
+        linkMob.href = '/app';
+      } else {
+        tabMockup.classList.add('active');
+        tabLive.classList.remove('active');
+        const mockupUrl = currentMode === 'dashboard' ? '/mockups/dashboard-mobile.html' : '/mockups/client-mobile.html';
+        ifMob.src = mockupUrl;
+        mobTitle.innerText = currentMode === 'dashboard' ? 'Advisor Mobile Mockup' : 'Client 360 Mobile Mockup';
+        linkMob.href = mockupUrl;
+      }
+    }
+
     function setMode(mode) {
+      currentMode = mode;
       const btnDash = document.getElementById('btnDash');
       const btnClient = document.getElementById('btnClient');
       const ifDesk = document.getElementById('iframeDesktop');
-      const ifMob = document.getElementById('iframeMobile');
       const deskTitle = document.getElementById('deskTitle');
-      const mobTitle = document.getElementById('mobTitle');
       const linkDesk = document.getElementById('linkDesk');
-      const linkMob = document.getElementById('linkMob');
 
       if (mode === 'dashboard') {
         btnDash.classList.add('active');
         btnClient.classList.remove('active');
         ifDesk.src = '/mockups/dashboard-web.html';
-        ifMob.src = '/mockups/dashboard-mobile.html';
-        deskTitle.innerText = 'Advisor Dashboard (Home)';
-        mobTitle.innerText = 'Advisor Dashboard (Mobile)';
+        deskTitle.innerText = 'Advisor Dashboard';
         linkDesk.href = '/mockups/dashboard-web.html';
-        linkMob.href = '/mockups/dashboard-mobile.html';
       } else {
         btnClient.classList.add('active');
         btnDash.classList.remove('active');
         ifDesk.src = '/mockups/client-web.html';
-        ifMob.src = '/mockups/client-mobile.html';
         deskTitle.innerText = 'Client 360 (Rajesh Shah)';
-        mobTitle.innerText = 'Client 360 (Mobile)';
         linkDesk.href = '/mockups/client-web.html';
-        linkMob.href = '/mockups/client-mobile.html';
+      }
+
+      if (currentMobSource === 'mockup') {
+        setMobileSource('mockup');
       }
     }
   </script>
