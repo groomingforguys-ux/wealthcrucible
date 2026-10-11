@@ -110,6 +110,17 @@ def get_equity_calculator():
     raise HTTPException(status_code=404, detail="Equity calculator not found")
 
 
+@app.get("/partnership-model")
+@app.get("/sovereign-model")
+@app.get("/term-sheet-viewer")
+def get_partnership_model():
+    """Serve the interactive Sovereign Cap Table & Dynamic Partnership Simulator."""
+    f = STATIC_DIR / "partnership_model.html"
+    if f.exists():
+        return FileResponse(f, headers={"Cache-Control": "no-store, max-age=0"})
+    raise HTTPException(status_code=404, detail="Partnership model simulator not found")
+
+
 @app.get("/term-sheet")
 @app.get("/founder-term-sheet")
 @app.get("/download/term-sheet")

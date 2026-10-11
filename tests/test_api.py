@@ -307,3 +307,20 @@ def test_advisor_chat_discovery_to_mandate():
     assert payload["mandate"]["core_pct"] >= 65
     assert payload["scored"]["mandate_key"] in ("SAMANVAY", "TEJAS")
 
+
+def test_partnership_model_and_term_sheet():
+    """Verify Sovereign Cap Table Simulator and 20-Page Term Sheet PDF endpoints."""
+    res_part = client.get("/partnership-model")
+    assert res_part.status_code == 200
+    assert "Sovereign Cap Table" in res_part.text
+    assert "Priyankit Raj" in res_part.text
+
+    res_eq = client.get("/equity")
+    assert res_eq.status_code == 200
+
+    res_pdf = client.get("/term-sheet")
+    assert res_pdf.status_code == 200
+    assert res_pdf.headers["content-type"] == "application/pdf"
+    assert len(res_pdf.content) > 50_000
+
+

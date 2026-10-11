@@ -58,6 +58,7 @@ scratch/
 opencode.json
 *.bak
 *.pdf
+!static/Crucible_Technologies_Founder_Sovereign_Cap_Table_Term_Sheet.pdf
 .agents/
 skills-lock.json
 
