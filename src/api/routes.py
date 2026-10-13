@@ -661,7 +661,7 @@ def query_ria_copilot(req: RIACopilotRequest) -> dict[str, Any]:
             "confidentiality_guarantee": _PRIVACY,
         }
 
-    # ── Household financial plan ──
+    # ── Household financial plan (when complete factbase provided) ──
     if facts is not None:
         plan = compose_plan(facts, focus=intent, issued=False)
         return {
@@ -678,8 +678,16 @@ def query_ria_copilot(req: RIACopilotRequest) -> dict[str, Any]:
             "confidentiality_guarantee": _PRIVACY,
         }
 
+    # ── Explicit personal household plan request with incomplete factbase ──
+    is_personal_plan_request = any(
+        phrase in q_lower for phrase in (
+            "plan my", "my financial plan", "my retirement plan", "plan for me",
+            "calculate my", "evaluate my finances", "build my plan", "my budget",
+        )
+    ) or (req.client_context is not None and bool(req.client_context.get("factbase")))
+
     missing = missing_plan_fields(req.client_context)
-    if intent in PLAN_INTENTS:
+    if is_personal_plan_request and intent in PLAN_INTENTS:
         listed = ", ".join(missing) if missing else "age, monthly_take_home_income, monthly_mandatory_expenses"
         answer = (
             "### Household engine needs inputs\n\n"
@@ -698,6 +706,31 @@ def query_ria_copilot(req: RIACopilotRequest) -> dict[str, Any]:
             "missing_inputs": missing or list(missing_plan_fields({})),
             "confidentiality_guarantee": _PRIVACY,
         }
+
+    # ── Statutory Tax Rules (Budget 2024 / FY2025-26 IT Act Sections) ──
+    STATUTORY_INTENTS = frozenset({"regime", "capital_gains", "advance_tax", "real_estate", "hra"})
+    if intent in STATUTORY_INTENTS:
+        category, summary, sections, answer = render_statutory_markdown(intent, rules_current())
+        from src.personalization.advisory_rules import statutory_named_keys
+
+        return {
+            "query": req.query,
+            "category": category,
+            "summary": summary,
+            "applicable_sections": sections,
+            "answer_markdown": answer,
+            "verified_facts": statutory_named_keys(rules_current()),
+            "zero_math_invariant": True,
+            "plan_status": "STATUTORY",
+            "missing_inputs": [],
+            "confidentiality_guarantee": _PRIVACY,
+        }
+
+    # ── Grounded NISM Series X-A Knowledge & Case Studies Vault ──
+    from src.personalization.nism_curriculum import generate_nism_grounded_advisory
+    nism_resp = generate_nism_grounded_advisory(req.query, use_llm=True)
+    if nism_resp is not None:
+        return nism_resp
 
     category, summary, sections, answer = render_statutory_markdown(intent, rules_current())
     from src.personalization.advisory_rules import statutory_named_keys
