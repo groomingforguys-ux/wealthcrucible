@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Tiro+Devanagari+Hindi&family=Noto+Serif+Devanagari:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/journey.css?v=6">
+<link rel="stylesheet" href="/static/journey.css?v=7">
 <link rel="stylesheet" href="/static/portfolio_funnel.css?v=1">
 <style>
   :root{
@@ -4129,162 +4129,367 @@
 
             <div class="phone-app">
               <div class="phone-app-inner" id="phone-app-scroll">
-                <div class="phone-app-track" id="phone-app-track">
-                  <!-- Top Client & Broker Demat Status Bar -->
-                <div class="phone-user-header">
-                  <div class="phone-user-info">
-                    <div class="phone-avatar-box">
-                      <span class="phone-avatar-txt">RS</span>
-                      <span class="phone-avatar-dot"></span>
-                    </div>
-                    <div class="phone-welcome">
-                      <div class="phone-client-row">
-                        <b>Rajesh Shah</b>
-                        <span class="phone-verified-badge" title="SEBI Registered Client">✓</span>
+                <div class="phone-tabs-track" id="phone-tabs-track">
+
+                  <!-- ========================================================
+                       TAB 0: PORTFOLIO (Milestone 01: Sovereign Custody)
+                       ======================================================== -->
+                  <div class="phone-tab-pane" id="phone-pane-portfolio" data-pane="0">
+                    <!-- Top Client & Broker Demat Status Bar -->
+                    <div class="phone-user-header">
+                      <div class="phone-user-info">
+                        <div class="phone-avatar-box">
+                          <span class="phone-avatar-txt">RS</span>
+                          <span class="phone-avatar-dot"></span>
+                        </div>
+                        <div class="phone-welcome">
+                          <div class="phone-client-row">
+                            <b>Rajesh Shah</b>
+                            <span class="phone-verified-badge" title="SEBI Registered Client">✓</span>
+                          </div>
+                          <small>PAN: ••••8241K · CDSL DEMAT</small>
+                        </div>
                       </div>
-                      <small>PAN: ••••8241K · CDSL DEMAT</small>
-                    </div>
-                  </div>
-                  <div class="phone-demat-badge" id="phone-badge-demat">
-                    <span class="phone-demat-live-dot"></span>
-                    <span class="phone-demat-text">Kite Live</span>
-                  </div>
-                </div>
-
-                <!-- Sovereign Demat Net Wealth Hero Card -->
-                <div class="phone-portfolio-card" id="phone-card-nw">
-                  <div class="phone-card-label">
-                    <span>DEMAT NET WEALTH</span>
-                    <span class="phone-mandate-badge">SAPT ALPHA</span>
-                  </div>
-                  <div class="phone-net-worth" id="phone-nw-val">₹2,64,50,000</div>
-                  
-                  <div class="phone-metrics-subline">
-                    <div class="phone-gain-badge">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 15l-6-6-6 6"/></svg>
-                      <span>+18.4% XIRR · +₹47.1L</span>
-                    </div>
-                    <span class="phone-alpha-metric">+5.2% vs NIFTY</span>
-                  </div>
-
-                  <!-- Financial Chart Area -->
-                  <div class="phone-chart-wrap">
-                    <svg viewBox="0 0 280 64" fill="none" preserveAspectRatio="none">
-                      <defs>
-                        <linearGradient id="phoneCurveGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stop-color="#30D158" stop-opacity="0.32"/>
-                          <stop offset="100%" stop-color="#30D158" stop-opacity="0.0"/>
-                        </linearGradient>
-                      </defs>
-                      <line x1="0" y1="20" x2="280" y2="20" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 3"/>
-                      <line x1="0" y1="42" x2="280" y2="42" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 3"/>
-                      <path d="M0 54 Q 38 48, 76 42 T 152 28 T 214 16 T 280 4 L 280 64 L 0 64 Z" fill="url(#phoneCurveGrad)"/>
-                      <path id="phone-curve-path" d="M0 54 Q 38 48, 76 42 T 152 28 T 214 16 T 280 4" stroke="#30D158" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="320" stroke-dashoffset="0"/>
-                    </svg>
-                    <div class="phone-timeframes" aria-hidden="true">
-                      <span>1M</span>
-                      <span>3M</span>
-                      <span class="active">1Y</span>
-                      <span>3Y</span>
-                      <span>ALL</span>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Institutional Mandate Allocation Bar Strip -->
-                <div class="phone-alloc-strip">
-                  <div class="phone-alloc-meta">
-                    <span class="phone-alloc-title">MANDATE ALLOCATION</span>
-                    <span class="phone-alloc-drift">Drift: <b>&lt; 0.4%</b></span>
-                  </div>
-                  <div class="phone-alloc-bar">
-                    <div class="pab-segment core" style="width: 70%;" title="70% Sapt CORE Compounders"></div>
-                    <div class="pab-segment shield" style="width: 20%;" title="20% Sapt SHIELD Defensive"></div>
-                    <div class="pab-segment tax" style="width: 10%;" title="10% Liquid Cash / §112A Tax Alpha"></div>
-                  </div>
-                </div>
-
-                <!-- Demat Sleeve Holdings Breakdown -->
-                <div class="phone-assets-list">
-                  <div class="phone-asset-item" id="phone-asset-core">
-                    <div class="pai-left">
-                      <span class="indicator core">✦</span>
-                      <div class="pai-text">
-                        <span class="name">CORE™ Compounders</span>
-                        <span class="sub">18 Factors · 70% Target</span>
+                      <div class="phone-demat-badge" id="phone-badge-demat">
+                        <span class="phone-demat-live-dot"></span>
+                        <span class="phone-demat-text">Kite Live</span>
                       </div>
                     </div>
-                    <div class="pai-right">
-                      <span class="val">₹1,85,15,000</span>
-                      <span class="stat positive">+21.2%</span>
-                    </div>
-                  </div>
 
-                  <div class="phone-asset-item" id="phone-asset-shield">
-                    <div class="pai-left">
-                      <span class="indicator shield">🛡</span>
-                      <div class="pai-text">
-                        <span class="name">SHIELD™ Defensive</span>
-                        <span class="sub">G-Sec 7.18% · 20% Target</span>
+                    <!-- Sovereign Demat Net Wealth Hero Card -->
+                    <div class="phone-portfolio-card" id="phone-card-nw">
+                      <div class="phone-card-label">
+                        <span>DEMAT NET WEALTH</span>
+                        <span class="phone-mandate-badge">SAPT ALPHA</span>
+                      </div>
+                      <div class="phone-net-worth" id="phone-nw-val">₹2,64,50,000</div>
+                      
+                      <div class="phone-metrics-subline">
+                        <div class="phone-gain-badge">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 15l-6-6-6 6"/></svg>
+                          <span>+18.4% XIRR · +₹47.1L</span>
+                        </div>
+                        <span class="phone-alpha-metric">+5.2% vs NIFTY</span>
+                      </div>
+
+                      <!-- Financial Chart Area -->
+                      <div class="phone-chart-wrap">
+                        <svg viewBox="0 0 280 64" fill="none" preserveAspectRatio="none">
+                          <defs>
+                            <linearGradient id="phoneCurveGrad" x1="0" y1="0" x2="0" y2="1">
+                              <stop offset="0%" stop-color="#108A56" stop-opacity="0.22"/>
+                              <stop offset="100%" stop-color="#108A56" stop-opacity="0.0"/>
+                            </linearGradient>
+                          </defs>
+                          <line x1="0" y1="20" x2="280" y2="20" stroke="rgba(28,35,30,0.06)" stroke-dasharray="3 3"/>
+                          <line x1="0" y1="42" x2="280" y2="42" stroke="rgba(28,35,30,0.06)" stroke-dasharray="3 3"/>
+                          <path d="M0 54 Q 38 48, 76 42 T 152 28 T 214 16 T 280 4 L 280 64 L 0 64 Z" fill="url(#phoneCurveGrad)"/>
+                          <path id="phone-curve-path" d="M0 54 Q 38 48, 76 42 T 152 28 T 214 16 T 280 4" stroke="#108A56" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="320" stroke-dashoffset="0"/>
+                        </svg>
+                        <div class="phone-timeframes" aria-hidden="true">
+                          <span>1M</span>
+                          <span>3M</span>
+                          <span class="active">1Y</span>
+                          <span>3Y</span>
+                          <span>ALL</span>
+                        </div>
                       </div>
                     </div>
-                    <div class="pai-right">
-                      <span class="val">₹52,90,000</span>
-                      <span class="stat positive">+7.8%</span>
-                    </div>
-                  </div>
 
-                  <div class="phone-asset-item" id="phone-asset-tax">
-                    <div class="pai-left">
-                      <span class="indicator tax">§</span>
-                      <div class="pai-text">
-                        <span class="name">§112A Tax Harvest</span>
-                        <span class="sub">₹1.25L Exemption Reset</span>
+                    <!-- Mandate Allocation Bar Strip -->
+                    <div class="phone-alloc-strip">
+                      <div class="phone-alloc-meta">
+                        <span class="phone-alloc-title">MANDATE ALLOCATION</span>
+                        <span class="phone-alloc-drift">Drift: <b>&lt; 0.4%</b></span>
+                      </div>
+                      <div class="phone-alloc-bar">
+                        <div class="pab-segment core" style="width: 70%;" title="70% Sapt CORE Compounders"></div>
+                        <div class="pab-segment shield" style="width: 20%;" title="20% Sapt SHIELD Defensive"></div>
+                        <div class="pab-segment tax" style="width: 10%;" title="10% Liquid Cash / §112A Tax Alpha"></div>
                       </div>
                     </div>
-                    <div class="pai-right">
-                      <span class="val">₹26,45,000</span>
-                      <span class="stat tax-tag">+₹15,625 Free</span>
-                    </div>
-                  </div>
-                </div>
 
-                <!-- 1-Tap Institutional Demat Rebalance Ticket -->
-                <div class="phone-action-card" id="phone-action-rebalance">
-                  <div class="pac-ticket-info">
-                    <div class="pac-ticket-tag">
-                      <span class="pac-order-code">TICKET #26-Q3</span>
-                      <span class="pac-churn-badge">0% Churn</span>
+                    <!-- Sovereign Custody Guarantee Strip -->
+                    <div class="phone-custody-strip">
+                      <div class="pcs-left">
+                        <span class="pcs-shield">🛡️</span>
+                        <div class="pcs-text">
+                          <b>Zero Third-Party Pool Risk</b>
+                          <small>100% held under PAN ••••8241K in CDSL</small>
+                        </div>
+                      </div>
+                      <span class="pcs-tag">Sovereign</span>
                     </div>
-                    <div class="pac-order-summary">1-Tap Demat Drift Correction</div>
                   </div>
-                  <button class="phone-tap-btn" type="button" onclick="openPortfolioArchitect()">
-                    <span>Authorize ➔</span>
-                  </button>
-                </div>
+
+                  <!-- ========================================================
+                       TAB 1: SLEEVES (Milestone 02: Algorithmic Precision)
+                       ======================================================== -->
+                  <div class="phone-tab-pane" id="phone-pane-sleeves" data-pane="1">
+                    <div class="phone-pane-header">
+                      <div>
+                        <div class="pph-title">MULTI-FACTOR SLEEVES</div>
+                        <div class="pph-sub">3 Active Quantitative Mandates · Drift &lt; 0.4%</div>
+                      </div>
+                      <span class="pph-badge">Active</span>
+                    </div>
+
+                    <!-- Sleeve Card 1: CORE -->
+                    <div class="phone-sleeve-card sleeve-core">
+                      <div class="psc-top">
+                        <div class="psc-title-wrap">
+                          <span class="psc-icon core">✦</span>
+                          <div>
+                            <div class="psc-name">CORE™ Compounders</div>
+                            <div class="psc-spec">18 Factors · 70% Target</div>
+                          </div>
+                        </div>
+                        <div class="psc-vals">
+                          <div class="psc-val">₹1,85,15,000</div>
+                          <div class="psc-ret positive">+21.2% CAGR</div>
+                        </div>
+                      </div>
+                      <div class="psc-holdings-line">
+                        <span>RELIANCE 12.4%</span>
+                        <span>HDFCBANK 11.8%</span>
+                        <span>TCS 9.6%</span>
+                        <span>L&T 8.2%</span>
+                      </div>
+                      <div class="psc-meter-row">
+                        <div class="psc-meter-bar"><div class="pmb-fill core" style="width: 69.8%;"></div></div>
+                        <div class="psc-drift-text">Target 70% · Drift <b>-0.2%</b></div>
+                      </div>
+                    </div>
+
+                    <!-- Sleeve Card 2: SHIELD -->
+                    <div class="phone-sleeve-card sleeve-shield">
+                      <div class="psc-top">
+                        <div class="psc-title-wrap">
+                          <span class="psc-icon shield">🛡</span>
+                          <div>
+                            <div class="psc-name">SHIELD™ Defensive</div>
+                            <div class="psc-spec">Sovereign G-Secs · 20% Target</div>
+                          </div>
+                        </div>
+                        <div class="psc-vals">
+                          <div class="psc-val">₹52,90,000</div>
+                          <div class="psc-ret positive">+7.8% YTM</div>
+                        </div>
+                      </div>
+                      <div class="psc-holdings-line">
+                        <span>GOI 7.18% 2033 (14.0%)</span>
+                        <span>SGB 2029-VI (6.1%)</span>
+                      </div>
+                      <div class="psc-meter-row">
+                        <div class="psc-meter-bar"><div class="pmb-fill shield" style="width: 20.1%;"></div></div>
+                        <div class="psc-drift-text">Target 20% · Drift <b>+0.1%</b></div>
+                      </div>
+                    </div>
+
+                    <!-- Sleeve Card 3: TACTICAL -->
+                    <div class="phone-sleeve-card sleeve-tactical">
+                      <div class="psc-top">
+                        <div class="psc-title-wrap">
+                          <span class="psc-icon tactical">⚡</span>
+                          <div>
+                            <div class="psc-name">TACTICAL Momentum</div>
+                            <div class="psc-spec">Adaptive Momentum · 10% Target</div>
+                          </div>
+                        </div>
+                        <div class="psc-vals">
+                          <div class="psc-val">₹26,45,000</div>
+                          <div class="psc-ret positive">+28.4% Return</div>
+                        </div>
+                      </div>
+                      <div class="psc-holdings-line">
+                        <span>TRENT 3.8%</span>
+                        <span>BEL 3.4%</span>
+                        <span>DIXON 2.9%</span>
+                      </div>
+                      <div class="psc-meter-row">
+                        <div class="psc-meter-bar"><div class="pmb-fill tactical" style="width: 10.1%;"></div></div>
+                        <div class="psc-drift-text">Target 10% · Drift <b>+0.1%</b></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- ========================================================
+                       TAB 2: REBALANCE (Milestone 03: Section 112A Tax Alpha)
+                       ======================================================== -->
+                  <div class="phone-tab-pane" id="phone-pane-rebalance" data-pane="2">
+                    <div class="phone-pane-header">
+                      <div>
+                        <div class="pph-title">REBALANCE TICKET #26-Q3</div>
+                        <div class="pph-sub">Quarterly Drift &amp; Section 112A Tax Reset</div>
+                      </div>
+                      <span class="pph-badge badge-alert">1-Tap Ready</span>
+                    </div>
+
+                    <!-- Tax Alpha Highlight Banner -->
+                    <div class="phone-tax-alpha-banner">
+                      <div class="ptab-left">
+                        <span class="ptab-symbol">§</span>
+                        <div>
+                          <b>Section 112A Tax Alpha Harvest</b>
+                          <small>Exempt ₹1.25L LTCG gain reset tax-free</small>
+                        </div>
+                      </div>
+                      <div class="ptab-val">+₹15,625 Free</div>
+                    </div>
+
+                    <!-- Discrete Integer Orders List -->
+                    <div class="phone-orders-list">
+                      <div class="phone-order-row">
+                        <span class="por-badge sell">SELL</span>
+                        <div class="por-desc">
+                          <b>18 INFY</b> <small>@ ₹1,940</small>
+                        </div>
+                        <div class="por-meta">
+                          <span class="por-reason">Tax-Loss Reset</span>
+                          <span class="por-amt">₹34,920</span>
+                        </div>
+                      </div>
+
+                      <div class="phone-order-row">
+                        <span class="por-badge sell">SELL</span>
+                        <div class="por-desc">
+                          <b>40 ITC</b> <small>@ ₹512</small>
+                        </div>
+                        <div class="por-meta">
+                          <span class="por-reason">Profit Trim</span>
+                          <span class="por-amt">₹20,480</span>
+                        </div>
+                      </div>
+
+                      <div class="phone-order-row">
+                        <span class="por-badge buy">BUY</span>
+                        <div class="por-desc">
+                          <b>12 TCS</b> <small>@ ₹4,180</small>
+                        </div>
+                        <div class="por-meta">
+                          <span class="por-reason">Factor Upgrade</span>
+                          <span class="por-amt">₹50,160</span>
+                        </div>
+                      </div>
+
+                      <div class="phone-order-row">
+                        <span class="por-badge buy">BUY</span>
+                        <div class="por-desc">
+                          <b>25 HDFCBANK</b> <small>@ ₹1,710</small>
+                        </div>
+                        <div class="por-meta">
+                          <span class="por-reason">Core Re-weight</span>
+                          <span class="por-amt">₹42,750</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- 1-Tap Action Ticket Card -->
+                    <div class="phone-action-card highlight">
+                      <div class="pac-ticket-info">
+                        <div class="pac-ticket-tag">
+                          <span class="pac-order-code">DRIFT 2.8% ➔ 0.1%</span>
+                          <span class="pac-churn-badge">0% Churn</span>
+                        </div>
+                        <div class="pac-order-summary">Zero Cash Drag Execution</div>
+                      </div>
+                      <button class="phone-tap-btn" type="button" onclick="openPortfolioArchitect()">
+                        <span>Authorize ➔</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- ========================================================
+                       TAB 3: ADVISORY (Milestone 04: Fiduciary RIA Standard)
+                       ======================================================== -->
+                  <div class="phone-tab-pane" id="phone-pane-advisory" data-pane="3">
+                    <div class="phone-pane-header">
+                      <div>
+                        <div class="pph-title">FIDUCIARY ADVISORY</div>
+                        <div class="pph-sub">SEBI Registered Investment Adviser Standard</div>
+                      </div>
+                      <span class="pph-badge badge-gold">SEBI RIA</span>
+                    </div>
+
+                    <!-- Fiduciary Covenant Card -->
+                    <div class="phone-fiduciary-card">
+                      <div class="pfc-row">
+                        <span class="pfc-label">Advisory Entity</span>
+                        <span class="pfc-val">Crucible Wealth Advisory Pvt Ltd</span>
+                      </div>
+                      <div class="pfc-row">
+                        <span class="pfc-label">SEBI License</span>
+                        <span class="pfc-val highlight">INA000018942 · Non-Discretionary</span>
+                      </div>
+                      <div class="pfc-row">
+                        <span class="pfc-label">Fiduciary Model</span>
+                        <span class="pfc-val">Fee-Only (0% Product Commissions)</span>
+                      </div>
+                      <div class="pfc-row">
+                        <span class="pfc-label">Demat Custody</span>
+                        <span class="pfc-val">Direct CDSL Demat (Zero Pool)</span>
+                      </div>
+                    </div>
+
+                    <!-- Investor Risk Profile Card -->
+                    <div class="phone-profile-card">
+                      <div class="ppc-header">
+                        <span class="ppc-icon">⚖️</span>
+                        <div>
+                          <b>Investor Risk Profile</b>
+                          <small>SEBI Mandated Suitability Assessment</small>
+                        </div>
+                      </div>
+                      <div class="ppc-chips">
+                        <span class="ppc-chip">Growth Affluent</span>
+                        <span class="ppc-chip">5+ Yr Horizon</span>
+                        <span class="ppc-chip">18.5% Max Drawdown</span>
+                      </div>
+                    </div>
+
+                    <!-- Compliance Dossiers -->
+                    <div class="phone-dossier-list">
+                      <div class="phone-dossier-row">
+                        <span class="pdr-icon">📄</span>
+                        <div class="pdr-info">
+                          <b>Q3 Factor Risk &amp; Performance Audit</b>
+                          <small>Signed SHA-256 Ledger • PDF</small>
+                        </div>
+                        <span class="pdr-badge">Audit</span>
+                      </div>
+                      <div class="phone-dossier-row">
+                        <span class="pdr-icon">🧾</span>
+                        <div class="pdr-info">
+                          <b>FIFO Tax-Lot Harvesting Ledger</b>
+                          <small>Section 112A Realized Alpha • PDF</small>
+                        </div>
+                        <span class="pdr-badge">FY26-27</span>
+                      </div>
+                    </div>
+                  </div>
 
                 </div>
               </div>
 
-              <!-- Native iOS Bottom Tab Navigation Bar (Pinned) -->
-              <div class="phone-tab-bar" aria-hidden="true">
-                <div class="ptab-tab active">
+              <!-- Native iOS Bottom Tab Navigation Bar (Pinned Interactive) -->
+              <div class="phone-tab-bar" role="tablist" aria-label="Sapt Alpha Mobile Screens">
+                <button class="ptab-tab active" data-tab="0" type="button" role="tab" aria-selected="true" title="Milestone 01: Portfolio">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
                   <span>Portfolio</span>
-                </div>
-                <div class="ptab-tab">
+                </button>
+                <button class="ptab-tab" data-tab="1" type="button" role="tab" aria-selected="false" title="Milestone 02: Multi-Factor Sleeves">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>
                   <span>Sleeves</span>
-                </div>
-                <div class="ptab-tab has-badge">
+                </button>
+                <button class="ptab-tab has-badge" data-tab="2" type="button" role="tab" aria-selected="false" title="Milestone 03: §112A Tax Alpha Rebalance">
                   <span class="ptab-notif-dot">1</span>
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
                   <span>Rebalance</span>
-                </div>
-                <div class="ptab-tab">
+                </button>
+                <button class="ptab-tab" data-tab="3" type="button" role="tab" aria-selected="false" title="Milestone 04: SEBI RIA Advisory Standard">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                   <span>Advisory</span>
-                </div>
+                </button>
               </div>
             </div>
 
@@ -9923,7 +10128,7 @@ if (window.location.hash) {
   </div>
 </div>
 
-<script src="/static/journey.js?v=6" defer></script>
+<script src="/static/journey.js?v=7" defer></script>
 <script src="/static/portfolio_funnel.js?v=1" defer></script>
 <div class="byld-dock" id="byld-dock" style="opacity:0; transform:translateX(-50%) translateY(30px); pointer-events:none;">
   <span class="byld-dock-text"><span class="dot"></span> SEBI Corporate RIA · Zero Custody Risk</span>

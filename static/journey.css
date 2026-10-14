@@ -287,13 +287,14 @@
 }
 
 /* Inner OLED Phone Screen Canvas */
+/* Inner Sapt Alpha Phone Screen Canvas (Warm Linen & Cream) */
 .phone-screen {
   position: relative;
   width: 100%;
   height: 100%;
-  background: #090D0B; /* Deepest Obsidian Green/Black OLED */
+  background: #FBF9F5; /* Authentic Sapt Alpha Warm Linen/Cream Canvas */
   border-radius: var(--phone-screen-radius);
-  color: #F5F5F7;
+  color: #18221D;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -302,7 +303,7 @@
   z-index: 10;
   box-sizing: border-box;
   font-family: var(--font-sans);
-  box-shadow: inset 0 0 0 0.8px rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(28, 35, 30, 0.08);
 }
 
 /* Phone Status Bar */
@@ -315,7 +316,7 @@
   font-size: 11px;
   font-weight: 600;
   letter-spacing: -0.01em;
-  color: #F5F5F7;
+  color: #18221D;
   position: relative;
   z-index: 30;
   flex-shrink: 0;
@@ -375,7 +376,7 @@
   display: flex;
   gap: 5px;
   align-items: center;
-  color: #F5F5F7;
+  color: #18221D;
 }
 
 .phone-icons svg {
@@ -399,17 +400,43 @@
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  padding: 6px 10px 14px;
+  padding: 0;
   position: relative;
+  display: flex;
 }
 
-.phone-app-track {
+.phone-tabs-track {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  width: 400%;
+  min-width: 400%;
+  max-width: 400%;
+  flex: 0 0 400%;
+  height: 100%;
+  transform: translate3d(0%, 0, 0);
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.phone-tab-pane {
+  width: 25%;
+  min-width: 25%;
+  max-width: 25%;
+  flex: 0 0 25%;
+  height: 100%;
+  overflow: hidden;
+  padding: 4px 7.5px 6px;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 11px;
-  width: 100%;
-  will-change: transform;
-  transform: translate3d(0, 0px, 0);
+  gap: 5px;
+  scrollbar-width: none;
+  user-select: none;
+}
+
+.phone-tab-pane::-webkit-scrollbar {
+  display: none;
 }
 
 /* 1. Client & Demat Header */
@@ -434,11 +461,11 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #C7A35A 0%, #8A6520 100%);
+  background: linear-gradient(135deg, #B89047 0%, #8A6520 100%);
   display: grid;
   place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(184, 144, 71, 0.35);
+  box-shadow: 0 1px 4px rgba(13, 22, 20, 0.12);
   flex-shrink: 0;
 }
 
@@ -456,8 +483,8 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #30D158;
-  border: 1px solid #090D0B;
+  background: #108A56;
+  border: 1px solid #FFFFFF;
 }
 
 .phone-welcome {
@@ -474,7 +501,7 @@
 
 .phone-client-row b {
   font-size: 10.5px;
-  color: #F5F5F7;
+  color: #18221D;
   font-weight: 600;
   letter-spacing: -0.01em;
   white-space: nowrap;
@@ -488,8 +515,8 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #30D158;
-  color: #090D0B;
+  background: #108A56;
+  color: #FFFFFF;
   font-size: 7px;
   font-weight: 800;
   line-height: 1;
@@ -498,7 +525,7 @@
 
 .phone-welcome small {
   font-size: 7px;
-  color: #8C9992;
+  color: #78857E;
   font-weight: 600;
   letter-spacing: 0.03em;
   text-transform: uppercase;
@@ -511,9 +538,9 @@
   font-weight: 600;
   letter-spacing: 0.02em;
   padding: 2px 6.5px;
-  background: rgba(48, 209, 88, 0.12);
-  color: #30D158;
-  border: 1px solid rgba(48, 209, 88, 0.28);
+  background: rgba(16, 138, 86, 0.08);
+  color: #108A56;
+  border: 1px solid rgba(16, 138, 86, 0.25);
   border-radius: 999px;
   white-space: nowrap;
   flex-shrink: 0;
@@ -527,40 +554,41 @@
   width: 3.5px;
   height: 3.5px;
   border-radius: 50%;
-  background: #30D158;
-  box-shadow: 0 0 5px #30D158;
+  background: #108A56;
+  box-shadow: 0 0 4px rgba(16, 138, 86, 0.5);
 }
 
 .phone-demat-badge.highlight {
-  background: rgba(48, 209, 88, 0.28);
-  border-color: #30D158;
-  box-shadow: 0 0 10px rgba(48, 209, 88, 0.4);
+  background: rgba(16, 138, 86, 0.18);
+  border-color: #108A56;
+  box-shadow: 0 0 10px rgba(16, 138, 86, 0.25);
   transform: scale(1.04);
 }
 
-/* 2. Direct Demat Net Wealth Hero Card */
+/* 2. Direct Demat Net Wealth Hero Card (Warm Ivory & Gold Top Hairline) */
 .phone-portfolio-card {
-  background: linear-gradient(160deg, #132018 0%, #0C1510 100%);
-  border: 1px solid rgba(184, 144, 71, 0.22);
+  background: #FFFFFF;
+  border: 1px solid rgba(28, 35, 30, 0.08);
+  border-top: 2px solid rgba(184, 144, 71, 0.45);
   border-radius: 11px;
   padding: 6px 8px 3px;
   position: relative;
   overflow: hidden;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 3px 10px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 4px 14px rgba(13, 22, 20, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.8);
   transition: border-color 0.4s ease, box-shadow 0.4s ease;
   flex-shrink: 0;
 }
 
 .phone-portfolio-card.highlight {
-  border-color: rgba(184, 144, 71, 0.65);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 18px rgba(184, 144, 71, 0.24);
+  border-color: rgba(184, 144, 71, 0.75);
+  box-shadow: 0 4px 18px rgba(184, 144, 71, 0.18);
 }
 
 .phone-card-label {
   font-size: 7.5px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #8C9992;
+  color: #96702E;
   font-weight: 600;
   margin-bottom: 1.5px;
   display: flex;
@@ -571,9 +599,9 @@
 .phone-mandate-badge {
   font-size: 7px;
   font-weight: 700;
-  color: #C7A35A;
-  background: rgba(199, 163, 90, 0.12);
-  border: 1px solid rgba(199, 163, 90, 0.25);
+  color: #96702E;
+  background: rgba(184, 144, 71, 0.10);
+  border: 1px solid rgba(184, 144, 71, 0.30);
   padding: 1px 4.5px;
   border-radius: 999px;
   letter-spacing: 0.04em;
@@ -583,7 +611,7 @@
   font-family: var(--font-serif);
   font-size: 18.5px;
   line-height: 1.1;
-  color: #FAF8F5;
+  color: #18221D;
   font-weight: 600;
   letter-spacing: -0.02em;
   margin: 1px 0 2px;
@@ -603,7 +631,11 @@
   gap: 2.5px;
   font-size: 8px;
   font-weight: 600;
-  color: #34D399;
+  color: #108A56;
+  background: rgba(16, 138, 86, 0.08);
+  border: 1px solid rgba(16, 138, 86, 0.22);
+  padding: 1px 4.5px;
+  border-radius: 999px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -611,15 +643,16 @@
 .phone-gain-badge svg {
   width: 8px;
   height: 8px;
-  stroke: #34D399;
+  stroke: #108A56;
   flex-shrink: 0;
 }
 
 .phone-alpha-metric {
   font-size: 7px;
   font-weight: 600;
-  color: #C7A35A;
-  background: rgba(199, 163, 90, 0.1);
+  color: #96702E;
+  background: rgba(184, 144, 71, 0.10);
+  border: 1px solid rgba(184, 144, 71, 0.22);
   padding: 1px 4px;
   border-radius: 4px;
   font-variant-numeric: tabular-nums;
@@ -648,7 +681,7 @@
 .phone-timeframes span {
   font-size: 6.5px;
   font-weight: 600;
-  color: #6E7B74;
+  color: #78857E;
   letter-spacing: 0.03em;
   padding: 0.5px 3px;
   border-radius: 3px;
@@ -656,24 +689,26 @@
 }
 
 .phone-timeframes span.active {
-  color: #30D158;
-  background: rgba(48, 209, 88, 0.12);
+  color: #108A56;
+  background: rgba(16, 138, 86, 0.10);
+  font-weight: 700;
 }
 
 /* 3. Institutional Mandate Allocation Bar Strip */
 .phone-alloc-strip {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: #FFFFFF;
+  border: 1px solid rgba(28, 35, 30, 0.08);
   border-radius: 9px;
   padding: 5px 8px;
   flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(13, 22, 20, 0.04);
   transition: all 0.3s ease;
 }
 
 .phone-alloc-strip.highlight {
-  background: rgba(199, 163, 90, 0.12);
-  border-color: rgba(199, 163, 90, 0.45);
-  box-shadow: 0 0 12px rgba(199, 163, 90, 0.2);
+  background: #FFFFFF;
+  border-color: rgba(184, 144, 71, 0.65);
+  box-shadow: 0 0 12px rgba(184, 144, 71, 0.2);
 }
 
 .phone-alloc-meta {
@@ -684,12 +719,12 @@
   font-size: 6.5px;
   font-weight: 600;
   letter-spacing: 0.05em;
-  color: #8C9992;
+  color: #78857E;
   text-transform: uppercase;
 }
 
 .phone-alloc-drift b {
-  color: #30D158;
+  color: #108A56;
   font-variant-numeric: tabular-nums;
 }
 
@@ -699,7 +734,7 @@
   height: 4.5px;
   border-radius: 999px;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.06);
+  background: #F0EBE1;
   gap: 1.5px;
 }
 
@@ -710,169 +745,542 @@
 }
 
 .pab-segment.core {
-  background: #C7A35A;
-  box-shadow: 0 0 5px rgba(199, 163, 90, 0.4);
+  background: #B89047;
 }
 
 .pab-segment.shield {
   background: #108A56;
-  box-shadow: 0 0 5px rgba(16, 138, 86, 0.4);
 }
 
 .pab-segment.tax {
-  background: #38BDF8;
-  box-shadow: 0 0 5px rgba(56, 189, 248, 0.4);
+  background: #78857E;
 }
 
-/* 4. Demat Sleeve Holdings Breakdown */
-.phone-assets-list {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  flex-shrink: 0;
-}
-
-.phone-asset-item {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+/* Sovereign Demat Custody Guarantee Strip */
+.phone-custody-strip {
+  background: #FFFFFF;
+  border: 1px solid rgba(28, 35, 30, 0.08);
   border-radius: 8px;
-  padding: 3.5px 7px;
+  padding: 4px 6px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  transition: background 0.3s ease, border-color 0.3s ease, transform 0.25s ease;
+  gap: 6px;
+  box-shadow: 0 1px 4px rgba(13, 22, 20, 0.03);
 }
 
-.phone-asset-item.highlight {
-  background: rgba(184, 144, 71, 0.16);
-  border-color: rgba(184, 144, 71, 0.4);
-  transform: translateX(1px);
-}
-
-#phone-asset-tax.highlight {
-  background: rgba(56, 189, 248, 0.16);
-  border-color: rgba(56, 189, 248, 0.4);
-  transform: translateX(1px);
-}
-
-.pai-left {
+.pcs-left {
   display: flex;
   align-items: center;
   gap: 5px;
   min-width: 0;
-  flex: 1;
 }
 
-.indicator {
-  width: 14px;
-  height: 14px;
-  border-radius: 4px;
-  display: grid;
-  place-items: center;
-  font-size: 8px;
-  flex-shrink: 0;
-  line-height: 1;
+.pcs-shield {
+  font-size: 11px;
 }
 
-.indicator.core {
-  background: rgba(199, 163, 90, 0.18);
-  color: #C7A35A;
-  border: 1px solid rgba(199, 163, 90, 0.3);
-}
-
-.indicator.shield {
-  background: rgba(16, 138, 86, 0.18);
-  color: #34D399;
-  border: 1px solid rgba(16, 138, 86, 0.3);
-}
-
-.indicator.tax {
-  background: rgba(56, 189, 248, 0.18);
-  color: #38BDF8;
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  font-weight: 700;
-}
-
-.pai-text {
+.pcs-text {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  flex: 1;
 }
 
-.phone-asset-item .name {
-  font-size: 8.5px;
-  color: #E2E8F0;
+.pcs-text b {
+  font-size: 7.5px;
+  color: #18221D;
   font-weight: 600;
   line-height: 1.15;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
-.phone-asset-item .sub {
-  font-size: 6.5px;
-  color: #8C9992;
+.pcs-text small {
+  font-size: 6px;
+  color: #78857E;
   line-height: 1.1;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
-.pai-right {
+.pcs-tag {
+  font-size: 6px;
+  font-weight: 700;
+  color: #108A56;
+  background: rgba(16, 138, 86, 0.08);
+  border: 1px solid rgba(16, 138, 86, 0.22);
+  padding: 1px 4px;
+  border-radius: 999px;
+  text-transform: uppercase;
+}
+
+/* Tab Pane Header */
+.phone-pane-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1px 1px 0;
+  margin-bottom: 1px;
+}
+
+.pph-title {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #96702E;
+  line-height: 1.2;
+}
+
+.pph-sub {
+  font-size: 6px;
+  color: #78857E;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.pph-badge {
+  font-size: 6px;
+  font-weight: 700;
+  color: #108A56;
+  background: rgba(16, 138, 86, 0.08);
+  border: 1px solid rgba(16, 138, 86, 0.22);
+  padding: 1px 4px;
+  border-radius: 999px;
+  text-transform: uppercase;
+}
+
+.pph-badge.badge-alert {
+  color: #B89047;
+  background: rgba(184, 144, 71, 0.1);
+  border-color: rgba(184, 144, 71, 0.3);
+}
+
+.pph-badge.badge-gold {
+  color: #96702E;
+  background: rgba(184, 144, 71, 0.12);
+  border-color: rgba(184, 144, 71, 0.35);
+}
+
+/* Multi-Factor Sleeve Cards */
+.phone-sleeve-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(28, 35, 30, 0.08);
+  border-left: 2.5px solid #B89047;
+  border-radius: 8px;
+  padding: 4.5px 6.5px;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  flex-shrink: 0;
-  margin-left: 4px;
+  gap: 3.5px;
+  box-shadow: 0 1px 4px rgba(13, 22, 20, 0.03);
 }
 
-.phone-asset-item .val {
-  font-family: var(--font-sans);
-  font-size: 9px;
-  color: #FFFFFF;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
+.phone-sleeve-card.sleeve-shield {
+  border-left-color: #108A56;
+}
+
+.phone-sleeve-card.sleeve-tactical {
+  border-left-color: #7C3AED;
+}
+
+.psc-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.psc-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4.5px;
+}
+
+.psc-icon {
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  display: grid;
+  place-items: center;
+  font-size: 7.5px;
+  flex-shrink: 0;
+}
+
+.psc-icon.core {
+  background: rgba(184, 144, 71, 0.12);
+  color: #96702E;
+}
+
+.psc-icon.shield {
+  background: rgba(16, 138, 86, 0.10);
+  color: #108A56;
+}
+
+.psc-icon.tactical {
+  background: rgba(124, 58, 237, 0.10);
+  color: #7C3AED;
+}
+
+.psc-name {
+  font-size: 8px;
+  font-weight: 700;
+  color: #18221D;
   line-height: 1.15;
 }
 
-.phone-asset-item .stat {
-  font-size: 6.5px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+.psc-spec {
+  font-size: 6px;
+  color: #78857E;
   line-height: 1.1;
 }
 
-.phone-asset-item .stat.positive {
-  color: #30D158;
+.psc-vals {
+  text-align: right;
 }
 
-.phone-asset-item .stat.tax-tag {
-  color: #38BDF8;
-  background: rgba(56, 189, 248, 0.12);
-  padding: 0.5px 3px;
+.psc-val {
+  font-size: 8.5px;
+  font-weight: 700;
+  color: #18221D;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.psc-ret.positive {
+  font-size: 6px;
+  font-weight: 600;
+  color: #108A56;
+  font-variant-numeric: tabular-nums;
+}
+
+.psc-holdings-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2.5px;
+}
+
+.psc-holdings-line span {
+  font-size: 5.5px;
+  font-weight: 600;
+  color: #49544E;
+  background: #F5F1EA;
+  padding: 1px 3px;
+  border-radius: 2.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.psc-meter-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.psc-meter-bar {
+  flex: 1;
+  height: 3px;
+  background: #F0EBE1;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.pmb-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.pmb-fill.core { background: #B89047; }
+.pmb-fill.shield { background: #108A56; }
+.pmb-fill.tactical { background: #7C3AED; }
+
+.psc-drift-text {
+  font-size: 5.5px;
+  color: #78857E;
+  white-space: nowrap;
+}
+
+.psc-drift-text b {
+  color: #108A56;
+}
+
+/* Rebalance Tab: Tax Alpha Banner & Discrete Orders */
+.phone-tax-alpha-banner {
+  background: #FFFFFF;
+  border: 1px solid rgba(2, 132, 199, 0.25);
+  border-top: 2px solid #0284c7;
+  border-radius: 8px;
+  padding: 4.5px 6.5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 1px 4px rgba(13, 22, 20, 0.03);
+}
+
+.ptab-left {
+  display: flex;
+  align-items: center;
+  gap: 4.5px;
+}
+
+.ptab-symbol {
+  width: 14px;
+  height: 14px;
+  border-radius: 3.5px;
+  background: rgba(2, 132, 199, 0.10);
+  color: #0284c7;
+  display: grid;
+  place-items: center;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.ptab-left b {
+  display: block;
+  font-size: 7.5px;
+  color: #18221D;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.ptab-left small {
+  display: block;
+  font-size: 5.8px;
+  color: #78857E;
+  line-height: 1.1;
+}
+
+.ptab-val {
+  font-size: 8px;
+  font-weight: 700;
+  color: #0284c7;
+  background: rgba(2, 132, 199, 0.08);
+  padding: 1.5px 4.5px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.phone-orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5px;
+}
+
+.phone-order-row {
+  background: #FFFFFF;
+  border: 1px solid rgba(28, 35, 30, 0.08);
+  border-radius: 7px;
+  padding: 3px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+
+.por-badge {
+  font-size: 6px;
+  font-weight: 700;
+  padding: 1px 3.5px;
+  border-radius: 2px;
+  letter-spacing: 0.02em;
+}
+
+.por-badge.sell {
+  background: rgba(184, 144, 71, 0.12);
+  color: #96702E;
+  border: 1px solid rgba(184, 144, 71, 0.25);
+}
+
+.por-badge.buy {
+  background: rgba(16, 138, 86, 0.10);
+  color: #108A56;
+  border: 1px solid rgba(16, 138, 86, 0.25);
+}
+
+.por-desc {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.15;
+}
+
+.por-desc b {
+  font-size: 7.5px;
+  color: #18221D;
+}
+
+.por-desc small {
+  font-size: 6px;
+  color: #78857E;
+}
+
+.por-meta {
+  text-align: right;
+  line-height: 1.15;
+}
+
+.por-reason {
+  display: block;
+  font-size: 5.5px;
+  color: #78857E;
+  font-weight: 600;
+}
+
+.por-amt {
+  font-size: 7.5px;
+  color: #18221D;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Advisory Tab: Fiduciary, Suitability & Compliance Dossiers */
+.phone-fiduciary-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(184, 144, 71, 0.3);
+  border-top: 2px solid #B89047;
+  border-radius: 8px;
+  padding: 4px 6.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  box-shadow: 0 1px 4px rgba(13, 22, 20, 0.03);
+}
+
+.pfc-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 6.5px;
+}
+
+.pfc-label {
+  color: #78857E;
+  font-weight: 500;
+}
+
+.pfc-val {
+  color: #18221D;
+  font-weight: 600;
+  text-align: right;
+}
+
+.pfc-val.highlight {
+  color: #108A56;
+}
+
+.phone-profile-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(28, 35, 30, 0.08);
+  border-radius: 8px;
+  padding: 4px 6.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ppc-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ppc-icon {
+  font-size: 9px;
+}
+
+.ppc-header b {
+  display: block;
+  font-size: 7.5px;
+  color: #18221D;
+  line-height: 1.15;
+}
+
+.ppc-header small {
+  display: block;
+  font-size: 5.8px;
+  color: #78857E;
+  line-height: 1.1;
+}
+
+.ppc-chips {
+  display: flex;
+  gap: 2.5px;
+  flex-wrap: wrap;
+}
+
+.ppc-chip {
+  font-size: 5.5px;
+  font-weight: 600;
+  color: #18221D;
+  background: #F5F1EA;
+  border: 1px solid rgba(28, 35, 30, 0.08);
+  padding: 1px 3.5px;
   border-radius: 3px;
+}
+
+.phone-dossier-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5px;
+}
+
+.phone-dossier-row {
+  background: #FFFFFF;
+  border: 1px solid rgba(28, 35, 30, 0.08);
+  border-radius: 7px;
+  padding: 3px 6px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pdr-icon {
+  font-size: 9px;
+}
+
+.pdr-info {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.15;
+}
+
+.pdr-info b {
+  display: block;
+  font-size: 7px;
+  color: #18221D;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pdr-info small {
+  display: block;
+  font-size: 5.5px;
+  color: #78857E;
+}
+
+.pdr-badge {
+  font-size: 5.5px;
+  font-weight: 700;
+  color: #96702E;
+  background: rgba(184, 144, 71, 0.10);
+  border: 1px solid rgba(184, 144, 71, 0.25);
+  padding: 1px 3.5px;
+  border-radius: 2px;
 }
 
 /* 5. 1-Tap Institutional Demat Rebalance Ticket */
 .phone-action-card {
-  background: linear-gradient(135deg, rgba(184, 144, 71, 0.16) 0%, rgba(18, 28, 22, 0.9) 100%);
-  border: 1px solid rgba(184, 144, 71, 0.32);
+  background: #FFFFFF;
+  border: 1px solid rgba(184, 144, 71, 0.35);
+  border-left: 3px solid #B89047;
   border-radius: 9px;
   padding: 4.5px 7px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 3px 8px rgba(184, 144, 71, 0.10);
   transition: border-color 0.4s ease, box-shadow 0.4s ease, transform 0.3s ease;
   flex-shrink: 0;
 }
 
 .phone-action-card.highlight {
   border-color: rgba(184, 144, 71, 0.85);
-  box-shadow: 0 0 14px rgba(184, 144, 71, 0.35);
+  box-shadow: 0 0 14px rgba(184, 144, 71, 0.25);
   transform: translateY(-1px);
 }
 
@@ -892,22 +1300,22 @@
   font-size: 6.5px;
   font-weight: 700;
   letter-spacing: 0.05em;
-  color: #C7A35A;
+  color: #96702E;
   text-transform: uppercase;
 }
 
 .pac-churn-badge {
   font-size: 6px;
   font-weight: 600;
-  color: #30D158;
-  background: rgba(48, 209, 88, 0.12);
+  color: #108A56;
+  background: rgba(16, 138, 86, 0.08);
   padding: 0.5px 3px;
   border-radius: 2px;
 }
 
 .pac-order-summary {
   font-size: 8px;
-  color: #FAF8F5;
+  color: #18221D;
   font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.2;
@@ -915,9 +1323,9 @@
 }
 
 .phone-tap-btn {
-  background: linear-gradient(135deg, #C7A35A 0%, #A67D2E 100%);
-  color: #0E1612;
-  border: none;
+  background: #18221D;
+  color: #FAF8F5;
+  border: 1px solid rgba(184, 144, 71, 0.4);
   border-radius: 999px;
   font-size: 8px;
   font-weight: 700;
@@ -925,30 +1333,29 @@
   padding: 4.5px 9px;
   cursor: pointer;
   white-space: nowrap;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 2px 6px rgba(13, 22, 20, 0.2);
   transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background 0.2s ease, box-shadow 0.2s ease;
   flex-shrink: 0;
 }
 
 .phone-tap-btn:hover {
-  background: linear-gradient(135deg, #D4B26F 0%, #B88E3E 100%);
-  box-shadow: 0 2px 10px rgba(184, 144, 71, 0.45);
+  background: #1B2E28;
+  color: #DFC894;
+  box-shadow: 0 2px 10px rgba(184, 144, 71, 0.35);
 }
 
 .phone-tap-btn:active {
   transform: scale(0.95);
 }
 
-/* 6. Native iOS Bottom Tab Bar (Pinned) */
+/* 6. Native iOS Bottom Tab Bar (Pinned - Deep Forest Navy & Gold) */
 .phone-tab-bar {
   display: flex;
   justify-content: space-around;
   align-items: center;
   height: 28px;
-  background: rgba(9, 13, 11, 0.92);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: #1B2E28;
+  border-top: 1px solid rgba(184, 144, 71, 0.22);
   padding: 3px 12px 1px;
   margin-top: 0;
   flex-shrink: 0;
@@ -960,13 +1367,30 @@
   flex-direction: column;
   align-items: center;
   gap: 1.5px;
-  color: #6E7B74;
+  color: #A3B0A9;
   position: relative;
-  cursor: default;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  padding: 2px 7px;
+  border-radius: 5px;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ptab-tab:hover {
+  color: #FAF8F5;
+  transform: translateY(-1px);
+}
+
+.ptab-tab:active {
+  transform: scale(0.92);
 }
 
 .ptab-tab svg {
   display: block;
+  transition: transform 0.22s ease, filter 0.22s ease;
 }
 
 .ptab-tab span {
@@ -976,7 +1400,11 @@
 }
 
 .ptab-tab.active {
-  color: #30D158;
+  color: #DFC894;
+}
+
+.ptab-tab.active svg {
+  filter: drop-shadow(0 0 3px rgba(223, 200, 148, 0.45));
 }
 
 .ptab-tab.has-badge .ptab-notif-dot {
@@ -986,8 +1414,8 @@
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: #C7A35A;
-  color: #0E1612;
+  background: #B89047;
+  color: #18221D;
   font-size: 5.5px;
   font-weight: 800;
   display: grid;
@@ -999,7 +1427,7 @@
 .phone-home-indicator {
   width: 68px;
   height: 3px;
-  background: rgba(255, 255, 255, 0.35);
+  background: rgba(28, 35, 30, 0.25);
   border-radius: 100px;
   margin: 2px auto 4px;
   opacity: 0.85;

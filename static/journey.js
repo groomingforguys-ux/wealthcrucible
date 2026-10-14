@@ -14,7 +14,8 @@
   const cards = document.querySelectorAll('.story-card');
   const dock = document.getElementById('byld-dock');
   const chartPath = document.getElementById('phone-curve-path');
-  const phoneAppTrack = document.getElementById('phone-app-track');
+  const phoneTabsTrack = document.getElementById('phone-tabs-track');
+  const ptabTabs = document.querySelectorAll('.ptab-tab');
 
   // Mobile narrative elements
   const jmBadge = document.getElementById('jm-badge');
@@ -24,14 +25,6 @@
   const btnPrev = document.getElementById('jm-btn-prev');
   const btnNext = document.getElementById('jm-btn-next');
 
-  // Phone internal highlight elements
-  const elDemat = document.getElementById('phone-badge-demat');
-  const elCardNW = document.getElementById('phone-card-nw');
-  const elAllocStrip = document.querySelector('.phone-alloc-strip');
-  const elAssetCore = document.getElementById('phone-asset-core');
-  const elAssetShield = document.getElementById('phone-asset-shield');
-  const elAssetTax = document.getElementById('phone-asset-tax');
-  const elAction = document.getElementById('phone-action-rebalance');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   if (!stage || !phone) return;
@@ -59,16 +52,12 @@
     }
   ];
 
-  const STEP_GLIDES = [0, 95, 185, 275];
-
   let currentStep = -1;
   let mouseTiltX = 0;
   let mouseTiltY = 0;
   let targetTiltX = 0;
   let targetTiltY = 0;
   let scrollProgress = 0;
-  let currentGlide = 0;
-  let targetGlide = 0;
   let rafId = null;
   let userInteractedTimeout = null;
   let autoCycleTimer = null;
@@ -77,8 +66,12 @@
     if (stepIndex < 0 || stepIndex >= MILESTONES.length) return;
     if (stepIndex === currentStep && !userInitiated) return;
     currentStep = stepIndex;
-    targetGlide = STEP_GLIDES[stepIndex] || 0;
     const ms = MILESTONES[stepIndex];
+
+    // Slide phone track smoothly to active tab with native GPU acceleration
+    if (phoneTabsTrack) {
+      phoneTabsTrack.style.transform = `translate3d(-${stepIndex * 25}%, 0, 0)`;
+    }
 
     // Update Desktop Flanking Story Cards
     cards.forEach((card, idx) => {
@@ -94,14 +87,12 @@
       pip.classList.toggle('active', idx === stepIndex);
     });
 
-    // Update Phone Internal Screen Highlights smoothly
-    if (elDemat) elDemat.classList.toggle('highlight', stepIndex === 0);
-    if (elCardNW) elCardNW.classList.toggle('highlight', stepIndex === 0 || stepIndex === 1);
-    if (elAllocStrip) elAllocStrip.classList.toggle('highlight', stepIndex === 1);
-    if (elAssetCore) elAssetCore.classList.toggle('highlight', stepIndex === 1);
-    if (elAssetShield) elAssetShield.classList.toggle('highlight', stepIndex === 1);
-    if (elAssetTax) elAssetTax.classList.toggle('highlight', stepIndex === 2);
-    if (elAction) elAction.classList.toggle('highlight', stepIndex === 3);
+    // Synchronize Active Phone Bottom Navigation Tab
+    ptabTabs.forEach((tab, idx) => {
+      const isActive = idx === stepIndex;
+      tab.classList.toggle('active', isActive);
+      tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    });
 
     requestTick();
   }
@@ -110,17 +101,16 @@
     if (userInteractedTimeout) clearTimeout(userInteractedTimeout);
     userInteractedTimeout = setTimeout(() => {
       userInteractedTimeout = null;
-    }, 1800);
+    }, 1400);
 
     setStep(stepIndex, true);
-    targetGlide = STEP_GLIDES[stepIndex] || 0;
 
     if (shouldScroll && stage) {
       const stageRect = stage.getBoundingClientRect();
       const stageHeight = stage.offsetHeight;
       const windowHeight = window.innerHeight;
       const maxScroll = Math.max(1, stageHeight - windowHeight);
-      const stepP = [0.10, 0.36, 0.64, 0.90][stepIndex];
+      const stepP = [0.12, 0.38, 0.62, 0.88][stepIndex];
       const targetY = window.scrollY + stageRect.top + (stepP * maxScroll);
       window.scrollTo({ top: targetY, behavior: 'smooth' });
     }
@@ -185,12 +175,6 @@
       glow.style.transform = `translate(-50%, -45%) scale(${glowScale})`;
     }
 
-    // Smooth internal screen glide lerp (GPU translate3d)
-    if (phoneAppTrack) {
-      currentGlide += (targetGlide - currentGlide) * 0.14;
-      phoneAppTrack.style.transform = `translate3d(0, -${currentGlide.toFixed(2)}px, 0)`;
-    }
-
     // Chart curve draw progress synced with scroll
     if (chartPath) {
       const totalLen = 320;
@@ -198,10 +182,9 @@
       chartPath.style.strokeDashoffset = (totalLen * (1 - drawProgress)).toFixed(1);
     }
 
-    // Keep animating if mouse tilt or phone glide has not fully settled
+    // Keep animating if mouse tilt has not fully settled
     const tiltDiff = Math.abs(targetTiltX - mouseTiltX) + Math.abs(targetTiltY - mouseTiltY);
-    const glideDiff = Math.abs(targetGlide - currentGlide);
-    if (tiltDiff > 0.04 || glideDiff > 0.4) {
+    if (tiltDiff > 0.04) {
       requestTick();
     }
   }
@@ -243,17 +226,17 @@
     const p = Math.max(0, Math.min(1, scrolled / maxScroll));
     scrollProgress = p;
 
-    // Calculate milestone step from scroll
+    // Calculate milestone step from scroll (4 distinct quarters)
     if (inJourney) {
       let stepIndex = 0;
-      if (p < 0.22) {
-        stepIndex = 0;
-      } else if (p < 0.48) {
-        stepIndex = 1;
-      } else if (p < 0.74) {
-        stepIndex = 2;
+      if (p < 0.25) {
+        stepIndex = 0; // Tab 0: Portfolio
+      } else if (p < 0.50) {
+        stepIndex = 1; // Tab 1: Sleeves
+      } else if (p < 0.75) {
+        stepIndex = 2; // Tab 2: Rebalance
       } else {
-        stepIndex = 3;
+        stepIndex = 3; // Tab 3: Advisory
       }
 
       if (!userInteractedTimeout) {
@@ -261,24 +244,51 @@
       }
     }
 
-    // Continuous internal phone glide mapping
-    if (!userInteractedTimeout) {
-      if (p < 0.15) {
-        targetGlide = 0;
-      } else if (p < 0.45) {
-        const t = (p - 0.15) / 0.30;
-        targetGlide = t * 95;
-      } else if (p < 0.75) {
-        const t = (p - 0.45) / 0.30;
-        targetGlide = 95 + t * (185 - 95);
-      } else {
-        const t = Math.min(1, (p - 0.75) / 0.25);
-        targetGlide = 185 + t * (275 - 185);
-      }
-    }
-
     requestTick();
   }
+
+  // Forward wheel scrolling on the phone frame directly to page scroll
+  phone.addEventListener('wheel', function (e) {
+    window.scrollBy({ top: e.deltaY, behavior: 'auto' });
+    e.preventDefault();
+  }, { passive: false });
+
+  // Touch swipe support for mobile phone exploration
+  let touchStartX = 0;
+  let touchStartY = 0;
+  phone.addEventListener('touchstart', function (e) {
+    if (e.touches.length > 0) {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }
+  }, { passive: true });
+
+  phone.addEventListener('touchend', function (e) {
+    if (e.changedTouches.length > 0) {
+      const diffX = e.changedTouches[0].clientX - touchStartX;
+      const diffY = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(diffX) > 40 && Math.abs(diffX) > Math.abs(diffY)) {
+        if (diffX < 0) {
+          // Swipe left -> advance to next tab
+          const next = Math.min(MILESTONES.length - 1, currentStep + 1);
+          goToStep(next, true);
+        } else {
+          // Swipe right -> return to previous tab
+          const prev = Math.max(0, currentStep - 1);
+          goToStep(prev, true);
+        }
+      }
+    }
+  }, { passive: true });
+
+  // Bind phone bottom navigation tabs
+  ptabTabs.forEach((tab, idx) => {
+    tab.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      goToStep(idx, true);
+    });
+  });
 
   // Bind interactive story cards
   cards.forEach((card, idx) => {
