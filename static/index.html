@@ -2171,13 +2171,14 @@
       line-height: 1.6
     }
 
-    /* agents — orbital diagram */
+    /* how it works — warm linen orbital diagram (no dark-box jump) */
     .agents-section {
-      background: radial-gradient(ellipse 55% 70% at 72% 48%, rgba(184, 144, 71, .16), transparent 58%), radial-gradient(ellipse 40% 45% at 12% 18%, rgba(16, 138, 86, .07), transparent 50%), var(--deep);
-      border-top: 1px solid rgba(184, 144, 71, .18);
+      background: radial-gradient(ellipse 55% 70% at 72% 48%, rgba(184, 144, 71, .10), transparent 58%), var(--cream2);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
       overflow: hidden;
       min-height: calc(100dvh - 58px);
-      padding: 56px 0;
+      padding: 64px 0;
       display: flex;
       align-items: center
     }
@@ -2187,22 +2188,22 @@
     }
 
     .agents-section .eyebrow {
-      color: var(--inverse-muted)
+      color: var(--gold-dark)
     }
 
     .agents-section h2,
     .agents-section .agrid h2 {
-      color: var(--inverse)
+      color: var(--green)
     }
 
     .agents-section .lead {
-      color: rgba(250, 248, 245, .78)
+      color: var(--body-text)
     }
 
     .agents-section .btn-dark {
-      background: var(--gold);
+      background: var(--green);
       color: var(--inverse);
-      box-shadow: 0 4px 14px rgba(184, 144, 71, .24)
+      box-shadow: 0 4px 14px rgba(24, 34, 29, .14)
     }
 
     .agrid {
@@ -2289,7 +2290,7 @@
     }
 
     .spoke {
-      stroke: rgba(223, 200, 148, .22);
+      stroke: rgba(184, 144, 71, .35);
       stroke-width: 1;
       transition: stroke .25s var(--ease-out), stroke-width .25s var(--ease-out)
     }
@@ -2327,14 +2328,14 @@
       font-family: var(--font-sans);
       font-size: 12px;
       display: block;
-      color: var(--inverse);
+      color: var(--green);
       font-weight: 600
     }
 
     .node span {
       font-family: var(--font-sans);
-      font-size: 10.5px;
-      color: var(--inverse-muted);
+      font-size: 11px;
+      color: var(--muted);
       line-height: 1.4;
       display: block;
       margin-top: 3px
@@ -2389,7 +2390,7 @@
       font-style: italic;
       letter-spacing: 2.5px;
       font-size: 11px;
-      color: rgba(163, 176, 169, .55);
+      color: rgba(73, 84, 78, .58);
       line-height: 2;
       text-transform: uppercase;
       pointer-events: none
@@ -2458,8 +2459,8 @@
 
     .cv-card-sovereign {
       background: var(--surface);
-      border: 1.5px solid rgba(184, 144, 71, 0.45);
-      box-shadow: var(--shadow-card), 0 8px 30px rgba(16, 138, 86, 0.08)
+      border: 1px solid rgba(184, 144, 71, 0.35);
+      box-shadow: 0 2px 6px rgba(24, 34, 29, 0.04), 0 14px 32px -10px rgba(24, 34, 29, 0.08)
     }
 
     .cv-card:hover {
@@ -2492,10 +2493,9 @@
     }
 
     .cv-badge-emerald {
-      background: rgba(16, 138, 86, 0.12);
+      background: rgba(16, 138, 86, 0.08);
       color: #0D7A4B;
-      border: 1px solid rgba(16, 138, 86, 0.32);
-      box-shadow: 0 0 10px rgba(16, 138, 86, 0.15)
+      border: 1px solid rgba(16, 138, 86, 0.22)
     }
 
     .cv-subtag {
@@ -11376,7 +11376,7 @@
         <div class="mini reveal reveal-delay-1">The Sikka Wealth Process</div>
         <h2 class="serif reveal reveal-delay-1">Six steps. One calm portfolio.</h2>
         <p class="lead reveal reveal-delay-2">Every step works around your existing Demat holdings. Nothing is bought or sold without your 1-tap approval.</p>
-        <p id="agent-detail-card" class="reveal reveal-delay-2" style="margin-top:20px; font-size:15px; line-height:1.65; color:rgba(250,248,245,0.86); max-width:38ch;"></p>
+        <p id="agent-detail-card" class="reveal reveal-delay-2" style="margin-top:20px; font-size:15px; line-height:1.65; color:var(--body-text); max-width:38ch;"></p>
       </div>
       <div class="diagram reveal reveal-delay-2">
         <svg viewBox="0 0 460 460" aria-hidden="true">
