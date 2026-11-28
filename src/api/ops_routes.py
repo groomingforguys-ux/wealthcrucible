@@ -1808,3 +1808,34 @@ def get_high_intent_radar() -> dict[str, Any]:
             "signals": high_intent[:10],
         }
 
+
+@router.get("/engine/custom-policies")
+def get_custom_portfolio_policies() -> dict[str, Any]:
+    """List Crucible optimization methods, goal policies, and custom universe for Ops."""
+    from src.portfolio.crucible_allocator import OptimizationMethod
+    from src.portfolio.rebalance_policies import (
+        CUSTOM_EQUITY_UNIVERSE,
+        RebalanceGoal,
+        RebalanceMethod,
+    )
+
+    return {
+        "optimizers": [m.value for m in OptimizationMethod],
+        "goals": [g.value for g in RebalanceGoal],
+        "rebalance_methods": [m.value for m in RebalanceMethod],
+        "universe_count": len(CUSTOM_EQUITY_UNIVERSE),
+        "universe": CUSTOM_EQUITY_UNIVERSE,
+    }
+
+
+@router.post("/engine/custom-backtest")
+def ops_run_custom_backtest(payload: dict[str, Any]) -> dict[str, Any]:
+    """Allow Ops Console to backtest any 3-basket or custom AI portfolio allocation."""
+    from src.crucible.custom_portfolio_service import (
+        BacktestPortfolioRequest,
+        backtest_any_portfolio,
+    )
+
+    req = BacktestPortfolioRequest(**payload)
+    return backtest_any_portfolio(req)
+

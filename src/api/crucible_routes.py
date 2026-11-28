@@ -19,6 +19,14 @@ from src.crucible.service import (
     smart_sip,
     tax_harvest,
 )
+from src.crucible.custom_portfolio_service import (
+    BacktestPortfolioRequest,
+    CustomPortfolioRequest,
+    GoalRebalanceRequest,
+    backtest_any_portfolio,
+    build_custom_ai_portfolio,
+    goal_based_rebalance,
+)
 from src.crucible.suitability import SuitabilityAnswers, score_suitability
 from src.db.session import init_db
 from src.exceptions import InfeasiblePortfolioError, SuitabilityError
@@ -104,4 +112,46 @@ def household_plan(req: HouseholdPlanRequest) -> dict[str, Any]:
         raise HTTPException(status_code=code, detail=msg) from exc
     except Exception as exc:
         logger.error("[CRUCIBLE] household plan failed: %s", exc, exc_info=True)
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@router.post("/custom-portfolio")
+def create_custom_ai_portfolio(req: CustomPortfolioRequest) -> dict[str, Any]:
+    """4th Offering: Build an AI-personalized portfolio with Crucible optimizers & backtest."""
+    try:
+        init_db()
+        return build_custom_ai_portfolio(req)
+    except SuitabilityError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except InfeasiblePortfolioError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        logger.error("[CRUCIBLE] custom-portfolio failed: %s", exc, exc_info=True)
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@router.post("/backtest-portfolio")
+def run_portfolio_backtest(req: BacktestPortfolioRequest) -> dict[str, Any]:
+    """Backtest any of the 3 published baskets or a custom weight allocation."""
+    try:
+        return backtest_any_portfolio(req)
+    except SuitabilityError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        logger.error("[CRUCIBLE] backtest-portfolio failed: %s", exc, exc_info=True)
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@router.post("/goal-rebalance")
+def run_goal_rebalance(req: GoalRebalanceRequest) -> dict[str, Any]:
+    """Rebalance a portfolio using Crucible's goal-based policies (drift, cash-flow, tax-aware)."""
+    try:
+        init_db()
+        return goal_based_rebalance(req)
+    except SuitabilityError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except InfeasiblePortfolioError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        logger.error("[CRUCIBLE] goal-rebalance failed: %s", exc, exc_info=True)
         raise HTTPException(status_code=500, detail=str(exc)) from exc

@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <!-- Outer Coin Milled Rim Gradient -->
+    <linearGradient id="coin-rim-grad" x1="64" y1="64" x2="448" y2="448" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FCE79C"/>
+      <stop offset="28%" stop-color="#D4AF37"/>
+      <stop offset="65%" stop-color="#9A731E"/>
+      <stop offset="100%" stop-color="#E8C667"/>
+    </linearGradient>
+
+    <!-- Brushed Gold Coin Face -->
+    <radialGradient id="coin-face-grad" cx="38%" cy="32%" r="72%" fx="38%" fy="32%">
+      <stop offset="0%" stop-color="#FFF0B8"/>
+      <stop offset="32%" stop-color="#E6C35C"/>
+      <stop offset="70%" stop-color="#C89D32"/>
+      <stop offset="100%" stop-color="#9E761B"/>
+    </radialGradient>
+
+    <!-- Inner Recessed Coin Well -->
+    <linearGradient id="coin-well-grad" x1="110" y1="110" x2="402" y2="402" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#B88D28"/>
+      <stop offset="45%" stop-color="#E4C15A"/>
+      <stop offset="100%" stop-color="#F7DF8E"/>
+    </linearGradient>
+
+    <!-- Subtle Specular Sheen -->
+    <linearGradient id="coin-sheen" x1="90" y1="70" x2="360" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.32"/>
+      <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.0"/>
+      <stop offset="100%" stop-color="#4A3205" stop-opacity="0.16"/>
+    </linearGradient>
+
+    <!-- Midnight Navy / Royal Blue Ink for the सW Mark -->
+    <linearGradient id="sa-w-ink" x1="140" y1="170" x2="360" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0A192F"/>
+      <stop offset="55%" stop-color="#112A4E"/>
+      <stop offset="100%" stop-color="#071222"/>
+    </linearGradient>
+
+    <filter id="coin-shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#0A1424" flood-opacity="0.32"/>
+    </filter>
+
+    <filter id="mark-emboss" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="1.5" flood-color="#FFF5C8" flood-opacity="0.55"/>
+    </filter>
+  </defs>
+
+  <!-- Main Gold Coin Body -->
+  <g filter="url(#coin-shadow)">
+    <!-- Outer Rim -->
+    <circle cx="256" cy="256" r="228" fill="url(#coin-rim-grad)"/>
+
+    <!-- Milled / Reeded Coin Edge Ring -->
+    <circle cx="256" cy="256" r="219" fill="none" stroke="#6E4E0D" stroke-width="5" stroke-dasharray="3.5 5.5" stroke-linecap="butt" opacity="0.55"/>
+    <circle cx="256" cy="256" r="219" fill="none" stroke="#FFF3C4" stroke-width="2" stroke-dasharray="3.5 5.5" stroke-dashoffset="1.5" opacity="0.45"/>
+
+    <!-- Raised Bevel -->
+    <circle cx="256" cy="256" r="208" fill="url(#coin-face-grad)"/>
+
+    <!-- Inner Recessed Ring -->
+    <circle cx="256" cy="256" r="184" fill="url(#coin-well-grad)"/>
+    <circle cx="256" cy="256" r="182" fill="url(#coin-face-grad)"/>
+
+    <!-- Fine Inner Heritage Hairline -->
+    <circle cx="256" cy="256" r="172" fill="none" stroke="#7D5A12" stroke-width="1.5" opacity="0.45"/>
+    <circle cx="256" cy="256" r="169" fill="none" stroke="#FFF2BD" stroke-width="1" opacity="0.5"/>
+
+    <!-- Top-left Specular Sheen -->
+    <circle cx="256" cy="256" r="208" fill="url(#coin-sheen)"/>
+  </g>
+
+  <!-- Centered Hindi 'स' + 'W' Ligature Mark -->
+  <g id="sikka-sa-w-mark" filter="url(#mark-emboss)">
+    <!-- Unified Shirorekha (Top Bar) -->
+    <path d="M 134 196 H 348 L 336 212 H 146 Z" fill="url(#sa-w-ink)"/>
+
+    <!-- Devanagari 'स' (Sa) Left Loop & Tail + Stem -->
+    <path d="M 177 210
+             C 198 220, 206 242, 198 262
+             C 192 276, 178 282, 166 280
+             C 178 298, 196 318, 215 332
+             L 204 342
+             C 182 325, 161 300, 146 274
+             C 141 264, 145 253, 155 252
+             C 163 251, 169 258, 172 264
+             C 181 264, 187 255, 188 244
+             C 189 230, 180 218, 166 212
+             Z" fill="url(#sa-w-ink)"/>
+
+    <!-- Connecting Horizontal Bridge from 'स' curve to 'W' left leg -->
+    <path d="M 196 260
+             C 214 270, 232 265, 248 250
+             L 255 264
+             C 236 282, 213 285, 191 273
+             Z" fill="url(#sa-w-ink)"/>
+
+    <!-- Integrated 'W' Ligature Sharing the Vertical Stem -->
+    <path d="M 239 208
+             L 255 208
+             L 278 294
+             L 304 230
+             L 318 230
+             L 343 294
+             L 368 196
+             L 386 196
+             L 351 334
+             L 336 334
+             L 311 268
+             L 285 334
+             L 270 334
+             Z" fill="url(#sa-w-ink)"/>
+  </g>
+</svg>

@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Sikka Wealth — Fiduciary Planning &amp; Direct Portfolios</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Sora:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FBF9F5;
+    --cream-2: #F4EFE6;
+    --surface: #FFFFFF;
+    --forest: #18221D;
+    --forest-deep: #111815;
+    --forest-2: #22312A;
+    --body: #49544E;
+    --muted: #727E77;
+    --gold: #B89047;
+    --gold-dark: #8E6A28;
+    --emerald: #108A56;
+    --emerald-tint: rgba(16, 138, 86, 0.08);
+    --amber: #B45309;
+    --amber-tint: rgba(180, 83, 9, 0.08);
+    --line: rgba(24, 34, 29, 0.08);
+    --line-strong: rgba(24, 34, 29, 0.16);
+
+    --font-serif: 'Newsreader', Georgia, serif;
+    --font-sans: 'Sora', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-pill: 9999px;
+
+    --shadow-sm: 0 1px 2px rgba(17, 24, 21, 0.03);
+    --shadow-md: 0 10px 28px -8px rgba(17, 24, 21, 0.07);
+    --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+  body {
+    font-family: var(--font-sans);
+    background: var(--cream);
+    color: var(--body);
+    font-size: 15px;
+    line-height: 1.68;
+    overflow-x: clip;
+  }
+
+  .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+
+  /* Header */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(251, 249, 245, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .header-inner {
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 7px;
+    text-decoration: none;
+    color: var(--forest-deep);
+  }
+  .brand-name {
+    font-family: var(--font-serif);
+    font-size: 21px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+  }
+  .brand-sub {
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    list-style: none;
+  }
+  .nav-links a {
+    text-decoration: none;
+    color: var(--body);
+    font-size: 13.5px;
+    font-weight: 500;
+    transition: color 180ms var(--ease);
+  }
+  .nav-links a:hover { color: var(--forest-deep); }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    font-weight: 500;
+    padding: 11px 20px;
+    border-radius: var(--radius-pill);
+    border: 1px solid transparent;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 140ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease);
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--forest); color: #FAF8F5; }
+  .btn-primary:hover { background: var(--forest-2); }
+  .btn-secondary { background: var(--surface); color: var(--forest); border-color: var(--line-strong); }
+  .btn-secondary:hover { background: var(--cream-2); }
+  .btn-outline { background: transparent; color: var(--forest); border-color: var(--line-strong); padding: 9px 18px; }
+  .btn-outline:hover { border-color: var(--forest); }
+
+  /* Hero */
+  .hero {
+    padding: 76px 0 68px;
+    border-bottom: 1px solid var(--line);
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.08fr 0.92fr;
+    gap: 56px;
+    align-items: center;
+  }
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold-dark);
+    margin-bottom: 18px;
+  }
+  .hero h1 {
+    font-family: var(--font-serif);
+    font-size: clamp(38px, 4.3vw, 54px);
+    line-height: 1.09;
+    font-weight: 400;
+    color: var(--forest-deep);
+    letter-spacing: -0.02em;
+    margin-bottom: 20px;
+  }
+  .hero h1 em { font-style: italic; color: var(--gold-dark); }
+  .hero-sub {
+    font-size: 16px;
+    color: var(--body);
+    max-width: 48ch;
+    margin-bottom: 28px;
+  }
+  .hero-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .trust-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .trust-item { display: inline-flex; align-items: center; gap: 6px; }
+  .trust-item svg { width: 14px; height: 14px; color: var(--emerald); }
+
+  /* Minimal Desk Card */
+  .desk-card {
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+  }
+  .desk-head {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .desk-title {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--forest);
+  }
+  .custody-tag {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--emerald);
+    background: var(--emerald-tint);
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+  }
+  .desk-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 6px;
+    gap: 4px;
+    background: var(--cream);
+    border-bottom: 1px solid var(--line);
+  }
+  .desk-tab {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 8px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 160ms var(--ease);
+  }
+  .desk-tab.active {
+    background: var(--surface);
+    color: var(--forest-deep);
+    box-shadow: var(--shadow-sm);
+  }
+  .desk-body { padding: 22px; }
+  .desk-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .metric-box {
+    background: var(--cream);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+  }
+  .metric-label { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+  .metric-val {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--forest-deep);
+  }
+  .metric-val.pos { color: var(--emerald); }
+  .alloc-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+  .alloc-bar {
+    height: 8px;
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+    display: flex;
+    gap: 2px;
+    margin-bottom: 14px;
+  }
+  .alloc-seg { height: 100%; transition: width 280ms var(--ease); }
+  .alloc-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 16px;
+    font-size: 12.5px;
+  }
+  .alloc-row { display: flex; justify-content: space-between; align-items: center; }
+  .alloc-key { display: inline-flex; align-items: center; gap: 7px; }
+  .swatch { width: 7px; height: 7px; border-radius: 2px; }
+
+  /* Sections */
+  section { padding: 72px 0; }
+  .section-soft {
+    background: var(--cream-2);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .section-head { max-width: 62ch; margin-bottom: 40px; }
+  .section-head h2 {
+    font-family: var(--font-serif);
+    font-size: clamp(28px, 3vw, 38px);
+    line-height: 1.16;
+    font-weight: 400;
+    color: var(--forest-deep);
+    letter-spacing: -0.02em;
+    margin-bottom: 10px;
+  }
+
+  /* 3-Pillar Grid */
+  .pillar-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .pillar-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 26px;
+  }
+  .pillar-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--gold-dark);
+    margin-bottom: 12px;
+  }
+  .pillar-card h3 {
+    font-family: var(--font-serif);
+    font-size: 21px;
+    font-weight: 500;
+    color: var(--forest-deep);
+    margin-bottom: 8px;
+  }
+  .pillar-card p { font-size: 13.5px; color: var(--body); }
+
+  /* Calculators */
+  .calc-shell {
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .calc-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 14px 22px;
+    background: var(--cream);
+    border-bottom: 1px solid var(--line);
+  }
+  .calc-tab {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--body);
+    cursor: pointer;
+    transition: all 160ms var(--ease);
+  }
+  .calc-tab.active { background: var(--forest); color: #FAF8F5; border-color: var(--forest); }
+  .calc-panel { display: none; }
+  .calc-panel.active { display: block; }
+  .calc-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; }
+  .calc-inputs {
+    padding: 28px;
+    border-right: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .field-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 6px;
+  }
+  .field-label { font-size: 13px; font-weight: 500; color: var(--forest-deep); }
+  .field-val {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--forest-deep);
+  }
+  input[type="range"] { width: 100%; accent-color: var(--forest); cursor: pointer; }
+  .calc-output {
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--emerald-tint);
+    color: var(--emerald);
+    width: fit-content;
+  }
+  .badge.warn { background: var(--amber-tint); color: var(--amber); }
+  .result-hero {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(28px, 3vw, 36px);
+    font-weight: 600;
+    color: var(--forest-deep);
+    margin: 8px 0 4px;
+  }
+  .breakdown-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .breakdown-item {
+    background: var(--cream);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+  }
+  .breakdown-k { font-size: 11.5px; color: var(--muted); margin-bottom: 3px; }
+  .breakdown-v {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--forest-deep);
+  }
+  .assumptions { font-size: 12px; color: var(--muted); }
+
+  /* FAQ */
+  .faq-list { max-width: 780px; display: flex; flex-direction: column; gap: 10px; }
+  .faq-item {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+  }
+  .faq-q {
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: 0;
+    padding: 17px 20px;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--forest-deep);
+    display: flex;
+    justify-content: space-between;
+    cursor: pointer;
+  }
+  .faq-a { display: none; padding: 0 20px 18px; font-size: 13.5px; color: var(--body); }
+  .faq-item.open .faq-a { display: block; }
+
+  /* Footer */
+  .site-footer {
+    background: var(--forest-deep);
+    color: #C7D1CB;
+    padding: 52px 0 32px;
+  }
+  .footer-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 32px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: 20px;
+  }
+  .footer-brand { font-family: var(--font-serif); font-size: 22px; color: #FAF8F5; margin-bottom: 6px; }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 22px; list-style: none; font-size: 13px; }
+  .footer-links a { color: #B5C1BA; text-decoration: none; }
+  .footer-links a:hover { color: #FAF8F5; }
+  .footer-legal { font-size: 12px; color: #87948D; line-height: 1.6; }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(17, 24, 21, 0.5);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-lg);
+    max-width: 440px;
+    width: 100%;
+    padding: 28px;
+  }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .modal-head h3 { font-family: var(--font-serif); font-size: 23px; color: var(--forest-deep); }
+  .modal-close {
+    background: var(--cream-2);
+    border: 0;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    cursor: pointer;
+    font-size: 16px;
+  }
+  .form-input, .form-select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    background: var(--cream);
+  }
+
+  @media (max-width: 920px) {
+    .hero-grid, .calc-grid, .pillar-grid { grid-template-columns: 1fr; }
+    .calc-inputs { border-right: 0; border-bottom: 1px solid var(--line); }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a href="#top" class="brand">
+      <span class="brand-name">SIKKA</span>
+      <span class="brand-sub">Wealth</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#portfolios">Model Portfolios</a></li>
+      <li><a href="#how">How we help</a></li>
+      <li><a href="#calculators">Plan &amp; Calculate</a></li>
+      <li><a href="#faq">Questions</a></li>
+    </ul>
+    <button type="button" class="btn btn-outline" onclick="openInviteModal()">Request Invitation</button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow">Fiduciary Planning · Direct Demat Custody</div>
+        <h1>Plan your wealth with patience and <em>full custody.</em></h1>
+        <p class="hero-sub">
+          Try our planning calculators first with zero login—or explore quantitative direct-equity portfolios held in your own Demat account.
+        </p>
+        <div class="hero-ctas">
+          <a href="#calculators" class="btn btn-primary">Start Readiness Check →</a>
+          <a href="#portfolios" class="btn btn-secondary">View Model Portfolios</a>
+        </div>
+        <div class="trust-strip">
+          <span class="trust-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+            Your shares stay in your Demat
+          </span>
+          <span class="trust-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+            Calculator inputs never leave your browser
+          </span>
+        </div>
+      </div>
+
+      <!-- Minimal Portfolio Desk -->
+      <div class="desk-card" id="portfolios">
+        <div class="desk-head">
+          <span class="desk-title">Sikka Model Desk</span>
+          <span class="custody-tag">Direct Demat</span>
+        </div>
+        <div class="desk-tabs">
+          <button class="desk-tab active" onclick="selectMandate('conservative', this)">Conservative</button>
+          <button class="desk-tab" onclick="selectMandate('balanced', this)">Balanced</button>
+          <button class="desk-tab" onclick="selectMandate('alpha', this)">Focused Alpha</button>
+        </div>
+        <div class="desk-body">
+          <div class="desk-metrics">
+            <div class="metric-box">
+              <div class="metric-label">5Y Model CAGR</div>
+              <div class="metric-val pos" id="m-cagr">13.4%</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Max Drawdown</div>
+              <div class="metric-val" id="m-dd">-9.2%</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Min Ticket</div>
+              <div class="metric-val" id="m-min">₹10L</div>
+            </div>
+          </div>
+          <div class="alloc-sub" id="m-subtitle">Capital Preservation &amp; Quality Compounders</div>
+          <div class="alloc-bar">
+            <div class="alloc-seg" id="bar-1" style="width:45%;background:#18221D"></div>
+            <div class="alloc-seg" id="bar-2" style="width:30%;background:#108A56"></div>
+            <div class="alloc-seg" id="bar-3" style="width:15%;background:#B89047"></div>
+            <div class="alloc-seg" id="bar-4" style="width:10%;background:#94A3B8"></div>
+          </div>
+          <div class="alloc-list">
+            <div class="alloc-row"><span class="alloc-key"><span class="swatch" style="background:#18221D"></span>Large-Cap Core</span><span class="num" id="a-1">45%</span></div>
+            <div class="alloc-row"><span class="alloc-key"><span class="swatch" style="background:#108A56"></span>Direct G-Sec / Debt</span><span class="num" id="a-2">30%</span></div>
+            <div class="alloc-row"><span class="alloc-key"><span class="swatch" style="background:#B89047"></span>Gold Hedge</span><span class="num" id="a-3">15%</span></div>
+            <div class="alloc-row"><span class="alloc-key"><span class="swatch" style="background:#94A3B8"></span>Liquid T-Bills</span><span class="num" id="a-4">10%</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3-Pillar Method -->
+  <section id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">How We Help</div>
+        <h2>Institutional discipline, without giving up control.</h2>
+      </div>
+      <div class="pillar-grid">
+        <div class="pillar-card">
+          <div class="pillar-num">01 / CUSTODY</div>
+          <h3>The process is ours. The shares are yours.</h3>
+          <p>Zero pooled funds. Equities, ETFs, and debt stay in your own CDSL/NSDL Demat account.</p>
+        </div>
+        <div class="pillar-card">
+          <div class="pillar-num">02 / RISK &amp; TAX</div>
+          <h3>Stress-tested &amp; tax-aware.</h3>
+          <p>Systematic rebalancing respects 12-month LTCG windows and screens portfolios against historical drawdowns.</p>
+        </div>
+        <div class="pillar-card">
+          <div class="pillar-num">03 / ALIGNMENT</div>
+          <h3>Fee-only clarity.</h3>
+          <p>We do not sell funds, policies, or commission-led products. One transparent advisory fee.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Plan & Calculate -->
+  <section id="calculators" class="section-soft">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Plan &amp; Calculate</div>
+        <h2>Run your numbers first.</h2>
+      </div>
+
+      <div class="calc-shell">
+        <div class="calc-tabs">
+          <button class="calc-tab active" onclick="switchCalc('readiness', this)">Financial Readiness Check</button>
+          <button class="calc-tab" onclick="switchCalc('sip', this)">Goal &amp; SIP Planner</button>
+          <button class="calc-tab" onclick="switchCalc('retire', this)">Retirement Readiness</button>
+        </div>
+
+        <div class="calc-panel active" id="panel-readiness">
+          <div class="calc-grid">
+            <div class="calc-inputs">
+              <div>
+                <div class="field-label-row"><label class="field-label" for="r-income">Monthly take-home income</label><span class="field-val" id="r-income-out">₹2,50,000</span></div>
+                <input id="r-income" type="range" min="40000" max="1500000" step="10000" value="250000" oninput="calcReadiness()">
+              </div>
+              <div>
+                <div class="field-label-row"><label class="field-label" for="r-expense">Monthly essential expenses</label><span class="field-val" id="r-expense-out">₹95,000</span></div>
+                <input id="r-expense" type="range" min="20000" max="800000" step="5000" value="95000" oninput="calcReadiness()">
+              </div>
+              <div>
+                <div class="field-label-row"><label class="field-label" for="r-emi">Monthly EMIs</label><span class="field-val" id="r-emi-out">₹35,000</span></div>
+                <input id="r-emi" type="range" min="0" max="500000" step="5000" value="35000" oninput="calcReadiness()">
+              </div>
+              <div>
+                <div class="field-label-row"><label class="field-label" for="r-liquid">Liquid emergency reserve</label><span class="field-val" id="r-liquid-out">₹7,50,000</span></div>
+                <input id="r-liquid" type="range" min="0" max="5000000" step="50000" value="750000" oninput="calcReadiness()">
+              </div>
+            </div>
+            <div class="calc-output">
+              <div>
+                <div class="badge" id="r-badge">Strong Foundation</div>
+                <div class="result-hero" id="r-runway">7.9 months</div>
+                <p style="font-size:13.5px" id="r-summary">Your liquid reserve covers 7.9 months of essential expenses.</p>
+              </div>
+              <div class="breakdown-grid">
+                <div class="breakdown-item"><div class="breakdown-k">Investable Surplus</div><div class="breakdown-v" id="r-surplus">₹1,20,000</div></div>
+                <div class="breakdown-item"><div class="breakdown-k">Savings Rate</div><div class="breakdown-v" id="r-rate">48.0%</div></div>
+                <div class="breakdown-item"><div class="breakdown-k">EMI Load</div><div class="breakdown-v" id="r-emi-ratio">14.0%</div></div>
+                <div class="breakdown-item"><div class="breakdown-k">Term Cover Benchmark</div><div class="breakdown-v" id="r-cover">₹3.00 Cr</div></div>
+              </div>
+              <div class="assumptions">Illustrative client-side estimate. Target: 6+ months runway and EMIs ≤ 30% of net income.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="calc-panel" id="panel-sip">
+          <div class="calc-grid">
+            <div class="calc-inputs">
+              <div>
+                <div class="field-label-row"><label class="field-label" for="s-target">Target goal (today's value)</label><span class="field-val" id="s-target-out">₹1,00,00,000</span></div>
+                <input id="s-target" type="range" min="500000" max="100000000" step="500000" value="10000000" oninput="calcSip()">
+              </div>
+              <div>
+                <div class="field-label-row"><label class="field-label" for="s-years">Time horizon</label><span class="field-val" id="s-years-out">10 years</span></div>
+                <input id="s-years" type="range" min="2" max="30" step="1" value="10" oninput="calcSip()">
+              </div>
+              <div>
+                <div class="field-label-row"><label class="field-label" for="s-return">Expected annual return</label><span class="field-val" id="s-return-out">12.0%</span></div>
+                <input id="s-return" type="range" min="6" max="16" step="0.5" value="12" oninput="calcSip()">
+              </div>
+              <div>
+                <div class="field-label-row"><label class="field-label" for="s-infl">Inflation rate</label><span class="field-val" id="s-infl-out">6.0%</span></div>
+                <input id="s-infl" type="range" min="0" max="9" step="0.5" value="6" oninput="calcSip()">
+              </div>
+            </div>
+            <div class="calc-output">
+              <div>
+                <div class="badge">Inflation-Adjusted SIP</div>
+                <div class="result-hero" id="s-monthly">₹77,150 / mo</div>
+                <p style="font-size:13.5px" id="s-sub">Monthly investment required for an inflation-adjusted goal of ₹1.79 Cr.</p>
+              </div>
+              <div class="breakdown-grid">
+                <div class="breakdown-item"><div class="breakdown-k">Future Goal Value</div><div class="breakdown-v" id="s-fv">₹1.79 Cr</div></div>
+                <div class="breakdown-item"><div class="breakdown-k">Total Invested</div><div class="breakdown-v" id="s-invested">₹92.58 L</div></div>
+              </div>
+              <div class="assumptions">Monthly compounding with inflation escalation. Market returns vary year to year.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="calc-panel" id="panel-retire">
+          <div class="calc-grid">
+            <div class="calc-inputs">
+              <div>
+                <div class="field-label-row"><label class="field-label" for="ret-exp">Current monthly lifestyle expense</label><span class="field-val" id="ret-exp-out">₹1,20,000</span></div>
+                <input id="ret-exp" type="range" min="30000" max="600000" step="10000" value="120000" oninput="calcRetire()">
+              </div>
+              <div>
+                <div class="field-label-row"><label class="field-label" for="ret-yrs">Years to retirement</label><span class="field-val" id="ret-yrs-out">20 years</span></div>
+                <input id="ret-yrs" type="range" min="5" max="35" step="1" value="20" oninput="calcRetire()">
+              </div>
+              <div>
+                <div class="field-label-row"><label class="field-label" for="ret-swr">Safe withdrawal rate</label><span class="field-val" id="ret-swr-out">3.5%</span></div>
+                <input id="ret-swr" type="range" min="2.5" max="5.0" step="0.25" value="3.5" oninput="calcRetire()">
+              </div>
+            </div>
+            <div class="calc-output">
+              <div>
+                <div class="badge">Target Corpus</div>
+                <div class="result-hero" id="ret-corpus">₹13.20 Cr</div>
+                <p style="font-size:13.5px" id="ret-sub">Assumes 6% annual inflation and a 3.5% safe withdrawal rate.</p>
+              </div>
+              <div class="breakdown-grid">
+                <div class="breakdown-item"><div class="breakdown-k">Monthly Spend at Retirement</div><div class="breakdown-v" id="ret-future-exp">₹3.85 L / mo</div></div>
+                <div class="breakdown-item"><div class="breakdown-k">Corpus Multiple</div><div class="breakdown-v" id="ret-mult">28.6×</div></div>
+              </div>
+              <div class="assumptions">Capitalizes future annual lifestyle spend by 1 / SWR for longevity resilience.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Questions</div>
+        <h2>Clear answers before we ever speak.</h2>
+      </div>
+      <div class="faq-list">
+        <div class="faq-item open">
+          <button class="faq-q" onclick="this.parentElement.classList.toggle('open')"><span>Where are my investments held?</span><span>+</span></button>
+          <div class="faq-a">Always in your own Demat and bank account. Sikka Wealth never takes custody of client funds or securities.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" onclick="this.parentElement.classList.toggle('open')"><span>Do I need to log in to use the calculators?</span><span>+</span></button>
+          <div class="faq-a">No. Every calculator runs locally in your browser with zero login and zero data collection.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" onclick="this.parentElement.classList.toggle('open')"><span>What is the minimum portfolio size for advisory?</span><span>+</span></button>
+          <div class="faq-a">The planning calculators are open to all. Managed direct-Demat mandates start at ₹10 Lakhs.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div>
+        <div class="footer-brand">SIKKA WEALTH</div>
+        <p style="font-size:13px;color:#9CA8A1">Fiduciary planning &amp; direct-Demat portfolios for Indian families.</p>
+      </div>
+      <ul class="footer-links">
+        <li><a href="#portfolios">Model Portfolios</a></li>
+        <li><a href="#how">How we help</a></li>
+        <li><a href="#calculators">Plan &amp; Calculate</a></li>
+        <li><a href="/advisor.html">Advisor Console</a></li>
+      </ul>
+    </div>
+    <div class="footer-legal">
+      Educational estimates and illustrative allocations only. Securities investments are subject to market risks. Past performance is not indicative of future returns.
+    </div>
+  </div>
+</footer>
+
+<div class="modal-backdrop" id="inviteModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="modalTitle">Request Invitation</h3>
+      <button class="modal-close" onclick="closeInviteModal()" aria-label="Close">×</button>
+    </div>
+    <p style="font-size:13.5px;color:var(--body);margin-bottom:16px">
+      Share your details for a private walkthrough with an adviser.
+    </p>
+    <form onsubmit="submitInvite(event)" style="display:flex;flex-direction:column;gap:12px">
+      <input class="form-input" type="text" required placeholder="Full Name">
+      <input class="form-input" type="email" required placeholder="Email Address">
+      <select class="form-select">
+        <option>₹10L – ₹50L (Core Portfolio)</option>
+        <option>₹50L – ₹2Cr (Private Wealth)</option>
+        <option>₹2Cr+ (Family Office)</option>
+      </select>
+      <button type="submit" class="btn btn-primary" style="width:100%;margin-top:4px">Request Walkthrough</button>
+      <div id="invite-status" style="font-size:12.5px;color:var(--emerald);display:none">
+        Request noted (local prototype). No data was transmitted.
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  const MANDATES = {
+    conservative: { cagr: '13.4%', dd: '-9.2%', min: '₹10L', sub: 'Capital Preservation & Quality Compounders', alloc: [45, 30, 15, 10] },
+    balanced: { cagr: '16.8%', dd: '-14.6%', min: '₹25L', sub: 'Core Factor + Midcap Quality + G-Sec Buffer', alloc: [55, 20, 15, 10] },
+    alpha: { cagr: '21.2%', dd: '-19.8%', min: '₹50L', sub: 'Concentrated Quantitative Alpha + Cash Hedge', alloc: [68, 12, 10, 10] }
+  };
+  function selectMandate(key, btn) {
+    document.querySelectorAll('.desk-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    const m = MANDATES[key];
+    document.getElementById('m-cagr').textContent = m.cagr;
+    document.getElementById('m-dd').textContent = m.dd;
+    document.getElementById('m-min').textContent = m.min;
+    document.getElementById('m-subtitle').textContent = m.sub;
+    m.alloc.forEach((pct, i) => {
+      document.getElementById('bar-' + (i + 1)).style.width = pct + '%';
+      document.getElementById('a-' + (i + 1)).textContent = pct + '%';
+    });
+  }
+  function switchCalc(id, btn) {
+    document.querySelectorAll('.calc-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.calc-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + id).classList.add('active');
+  }
+  const fmtINR = n => '₹' + Math.round(n).toLocaleString('en-IN');
+  const fmtCompact = n => n >= 1e7 ? '₹' + (n / 1e7).toFixed(2) + ' Cr' : (n >= 1e5 ? '₹' + (n / 1e5).toFixed(2) + ' L' : fmtINR(n));
+
+  function calcReadiness() {
+    const inc = +document.getElementById('r-income').value;
+    const exp = +document.getElementById('r-expense').value;
+    const emi = +document.getElementById('r-emi').value;
+    const liq = +document.getElementById('r-liquid').value;
+    document.getElementById('r-income-out').textContent = fmtINR(inc);
+    document.getElementById('r-expense-out').textContent = fmtINR(exp);
+    document.getElementById('r-emi-out').textContent = fmtINR(emi);
+    document.getElementById('r-liquid-out').textContent = fmtINR(liq);
+    const runway = exp > 0 ? liq / exp : 0;
+    const surplus = Math.max(0, inc - exp - emi);
+    const rate = inc > 0 ? (surplus / inc) * 100 : 0;
+    const emiRatio = inc > 0 ? (emi / inc) * 100 : 0;
+    document.getElementById('r-runway').textContent = runway.toFixed(1) + ' months';
+    document.getElementById('r-surplus').textContent = fmtINR(surplus);
+    document.getElementById('r-rate').textContent = rate.toFixed(1) + '%';
+    document.getElementById('r-emi-ratio').textContent = emiRatio.toFixed(1) + '%';
+    document.getElementById('r-cover').textContent = fmtCompact(inc * 12 * 10);
+    const badge = document.getElementById('r-badge');
+    const summary = document.getElementById('r-summary');
+    if (runway >= 6 && emiRatio <= 30) {
+      badge.textContent = 'Strong Foundation'; badge.className = 'badge';
+      summary.textContent = `Your liquid reserve covers ${runway.toFixed(1)} months of essential expenses.`;
+    } else {
+      badge.textContent = 'Build Buffer First'; badge.className = 'badge warn';
+      summary.textContent = `Reserve covers ${runway.toFixed(1)} months; aim for 6+ months and EMIs ≤ 30%.`;
+    }
+  }
+  function calcSip() {
+    const target = +document.getElementById('s-target').value;
+    const years = +document.getElementById('s-years').value;
+    const ret = +document.getElementById('s-return').value / 100;
+    const infl = +document.getElementById('s-infl').value / 100;
+    document.getElementById('s-target-out').textContent = fmtINR(target);
+    document.getElementById('s-years-out').textContent = years + ' years';
+    document.getElementById('s-return-out').textContent = (ret * 100).toFixed(1) + '%';
+    document.getElementById('s-infl-out').textContent = (infl * 100).toFixed(1) + '%';
+    const fv = target * Math.pow(1 + infl, years);
+    const r = ret / 12, n = years * 12;
+    const sip = fv * r / ((Math.pow(1 + r, n) - 1) * (1 + r));
+    document.getElementById('s-monthly').textContent = fmtINR(sip) + ' / mo';
+    document.getElementById('s-fv').textContent = fmtCompact(fv);
+    document.getElementById('s-invested').textContent = fmtCompact(sip * n);
+    document.getElementById('s-sub').textContent = `Monthly investment required for an inflation-adjusted goal of ${fmtCompact(fv)}.`;
+  }
+  function calcRetire() {
+    const exp = +document.getElementById('ret-exp').value;
+    const yrs = +document.getElementById('ret-yrs').value;
+    const swr = +document.getElementById('ret-swr').value / 100;
+    document.getElementById('ret-exp-out').textContent = fmtINR(exp);
+    document.getElementById('ret-yrs-out').textContent = yrs + ' years';
+    document.getElementById('ret-swr-out').textContent = (swr * 100).toFixed(2).replace(/\.00$/, '.0') + '%';
+    const futureMonthly = exp * Math.pow(1.06, yrs);
+    const corpus = (futureMonthly * 12) / swr;
+    document.getElementById('ret-corpus').textContent = fmtCompact(corpus);
+    document.getElementById('ret-future-exp').textContent = fmtCompact(futureMonthly) + ' / mo';
+    document.getElementById('ret-mult').textContent = (1 / swr).toFixed(1) + '×';
+    document.getElementById('ret-sub').textContent = `Assumes 6% annual inflation and a ${(swr * 100).toFixed(1)}% safe withdrawal rate.`;
+  }
+  function openInviteModal() { document.getElementById('inviteModal').classList.add('open'); }
+  function closeInviteModal() { document.getElementById('inviteModal').classList.remove('open'); }
+  function submitInvite(e) { e.preventDefault(); document.getElementById('invite-status').style.display = 'block'; }
+  calcReadiness(); calcSip(); calcRetire();
+</script>
+</body>
+</html>
