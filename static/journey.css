@@ -4,10 +4,10 @@
    ============================================================================= */
 
 :root {
-  --phone-height: min(600px, calc(100vh - 130px), calc(100dvh - 130px));
+  --phone-height: min(560px, calc(100vh - 195px), calc(100dvh - 195px));
   --phone-width: calc(var(--phone-height) / 2.02);
-  --phone-radius: 38px;
-  --phone-screen-radius: 32px;
+  --phone-radius: 36px;
+  --phone-screen-radius: 31px;
   --phone-bezel: 5px;
   --phone-titanium: #323337;
 }
@@ -30,18 +30,18 @@
 .journey-sticky-viewport {
   position: sticky;
   top: 0;
-  height: 100vh;
-  height: 100dvh;
+  min-height: 100vh;
+  min-height: 100dvh;
   width: 100%;
   max-width: 1240px;
   margin: 0 auto;
-  overflow: hidden;
+  overflow: visible;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
+  justify-content: center;
   align-items: center;
-  padding-top: max(20px, calc((100vh - (var(--phone-height) + 115px)) / 2));
-  padding-bottom: max(14px, 1.8vh);
+  padding-top: 74px;
+  padding-bottom: 28px;
   padding-left: clamp(16px, 2.5vw, 32px);
   padding-right: clamp(16px, 2.5vw, 32px);
   box-sizing: border-box;
@@ -198,6 +198,8 @@
   will-change: transform;
   transform-origin: center center;
   transform-style: preserve-3d;
+  transform: perspective(1200px) rotateY(-6deg) rotateX(3deg);
+  transition: transform 0.35s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .luxury-phone-frame::before {
