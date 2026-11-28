@@ -4,12 +4,12 @@
    ============================================================================= */
 
 :root {
-  --phone-height: min(640px, calc(100vh - 120px), calc(100dvh - 120px));
-  --phone-width: min(380px, calc(var(--phone-height) / 1.72));
-  --phone-radius: 28px;
-  --phone-screen-radius: 26px;
-  --phone-bezel: 0px;
-  --phone-titanium: #18221D;
+  --phone-height: min(600px, calc(100vh - 130px), calc(100dvh - 130px));
+  --phone-width: calc(var(--phone-height) / 2.02);
+  --phone-radius: 38px;
+  --phone-screen-radius: 32px;
+  --phone-bezel: 5px;
+  --phone-titanium: #323337;
 }
 
 /* 1. Master Container Runway (Interactive Scroll Progression Runway) */
@@ -170,33 +170,103 @@
   transition: opacity 0.2s ease;
 }
 
-/* Clean Architectural Sikka App Frame (No Apple Hardware Bezel) */
+/* Realistic Titanium Phone Frame */
 .luxury-phone-frame {
   position: relative;
   width: var(--phone-width);
   height: var(--phone-height);
   border-radius: var(--phone-radius);
-  background: #FBF9F5;
-  padding: 0;
+  background: linear-gradient(150deg, #3d3e42 0%, #25262a 20%, #161719 55%, #2c2d31 100%);
+  padding: var(--phone-bezel);
   box-sizing: border-box;
-  border: 1px solid rgba(28, 35, 30, 0.14);
   box-shadow:
-    0 2px 6px rgba(24, 34, 29, 0.05),
-    0 20px 44px -12px rgba(24, 34, 29, 0.14),
-    0 36px 72px -18px rgba(184, 144, 71, 0.14);
-  overflow: hidden;
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.45),
+    inset 1px 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset -1px -1px 1px 0 rgba(0, 0, 0, 0.75),
+    0 0 0 0.8px rgba(255, 255, 255, 0.12),
+    0 0 0 2px #18191b,
+    1px 1px 0 0 #2a2b2f,
+    2px 2px 0 0 #242528,
+    3px 2px 0 0 #1f2022,
+    4px 3px 0 0 #1b1c1d,
+    5px 3px 0 0 #161718,
+    6px 4px 0 0 #121314,
+    0 0 42px rgba(184, 144, 71, 0.14),
+    12px 18px 25px -4px rgba(0, 0, 0, 0.38),
+    24px 38px 56px -8px rgba(10, 16, 13, 0.42);
+  overflow: visible;
   will-change: transform;
   transform-origin: center center;
+  transform-style: preserve-3d;
 }
 
-.luxury-phone-frame::before,
+.luxury-phone-frame::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: calc(var(--phone-radius) + 1px);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.35) 0%, rgba(184, 144, 71, 0.2) 20%, transparent 45%, rgba(0, 0, 0, 0.6) 100%);
+  pointer-events: none;
+  z-index: 2;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
 .phone-btn-left-action,
 .phone-btn-left-vol-up,
 .phone-btn-left-vol-down,
-.phone-btn-right-power,
-.phone-glass-glare,
-.phone-dynamic-island {
-  display: none !important;
+.phone-btn-right-power {
+  position: absolute;
+  background: linear-gradient(180deg, #6c6d72 0%, #35363a 45%, #18191b 100%);
+  z-index: 12;
+  pointer-events: none;
+}
+
+.phone-btn-left-action {
+  left: -3.5px;
+  top: 17%;
+  width: 3.5px;
+  height: 4.8%;
+  border-radius: 2.5px 0 0 2.5px;
+  box-shadow: -1px 0 1.5px rgba(0, 0, 0, 0.55), inset 0 0.8px 0 rgba(255, 255, 255, 0.45);
+}
+
+.phone-btn-left-vol-up {
+  left: -3.5px;
+  top: 24.5%;
+  width: 3.5px;
+  height: 7.6%;
+  border-radius: 2.5px 0 0 2.5px;
+  box-shadow: -1px 0 1.5px rgba(0, 0, 0, 0.55), inset 0 0.8px 0 rgba(255, 255, 255, 0.45);
+}
+
+.phone-btn-left-vol-down {
+  left: -3.5px;
+  top: 33.5%;
+  width: 3.5px;
+  height: 7.6%;
+  border-radius: 2.5px 0 0 2.5px;
+  box-shadow: -1px 0 1.5px rgba(0, 0, 0, 0.55), inset 0 0.8px 0 rgba(255, 255, 255, 0.45);
+}
+
+.phone-btn-right-power {
+  right: -3.5px;
+  top: 26.5%;
+  width: 3.5px;
+  height: 11.5%;
+  border-radius: 0 2.5px 2.5px 0;
+  box-shadow: 1px 0 1.5px rgba(0, 0, 0, 0.55), inset 0 0.8px 0 rgba(255, 255, 255, 0.45);
+}
+
+.phone-glass-glare {
+  position: absolute;
+  inset: var(--phone-bezel);
+  border-radius: var(--phone-screen-radius);
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.02) 26%, transparent 54%);
+  pointer-events: none;
+  z-index: 45;
+  mix-blend-mode: screen;
+  will-change: background, opacity;
+  transition: opacity 0.15s ease;
 }
 
 /* Inner OLED Phone Screen Canvas */
@@ -340,12 +410,12 @@
   height: 100%;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 8px 10px 10px;
+  padding: 6px 9px 8px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 7px;
+  justify-content: flex-start;
+  gap: 5.5px;
   scrollbar-width: none;
   user-select: none;
 }
