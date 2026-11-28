@@ -416,19 +416,30 @@
 
     .nav-links {
       display: flex;
-      gap: 22px;
+      align-items: center;
+      gap: 24px;
       font-size: 13px;
       font-weight: 500
     }
 
-    .nav-links a {
-      color: rgba(250, 248, 245, .80);
+    .nav-links a,
+    .nav-drop-btn {
+      color: rgba(250, 248, 245, .82);
       transition: color var(--dur-hover) ease;
-      position: relative
+      position: relative;
+      background: none;
+      border: 0;
+      font: inherit;
+      cursor: pointer;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
 
     .nav-links a:hover,
-    .nav-links a.active {
+    .nav-links a.active,
+    .nav-drop-btn:hover {
       color: #FAF8F5
     }
 
@@ -442,6 +453,58 @@
       height: 4px;
       border-radius: 50%;
       background: var(--gold-light)
+    }
+
+    .nav-dropdown {
+      position: relative;
+    }
+
+    .nav-drop-menu {
+      position: absolute;
+      top: calc(100% + 14px);
+      left: 50%;
+      transform: translateX(-50%) translateY(6px);
+      min-width: 190px;
+      background: rgba(18, 26, 22, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(223, 200, 148, 0.22);
+      border-radius: 14px;
+      padding: 8px;
+      box-shadow: 0 20px 44px -10px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+      z-index: 100;
+    }
+
+    .nav-dropdown:hover .nav-drop-menu,
+    .nav-dropdown:focus-within .nav-drop-menu {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .nav-drop-menu a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      color: rgba(250, 248, 245, 0.85);
+      text-decoration: none;
+    }
+
+    .nav-drop-menu a:hover {
+      background: rgba(223, 200, 148, 0.12);
+      color: var(--gold-light);
+    }
+
+    .nav-drop-menu a.active::after {
+      display: none;
     }
 
     .nav-right {
@@ -733,12 +796,12 @@
 
     .hero h1 {
       font-family: var(--font-serif);
-      font-size: 56px;
-      line-height: 1.08;
-      font-weight: 400;
-      max-width: 22ch;
+      font-size: clamp(40px, 4.2vw, 56px);
+      line-height: 1.06;
+      font-weight: 500;
+      max-width: 19ch;
       color: #FAF8F5;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.025em;
       text-wrap: balance
     }
 
@@ -9618,24 +9681,24 @@
 
   <nav>
     <div class="nav-in">
-      <a href="/" class="brand" style="text-decoration:none; display:flex; align-items:center; gap:12px;">
-        <img src="/static/images/sikka_coin_logo.jpg" alt="Sikka Wealth" class="brand-mark" width="34" height="34" style="border-radius:50%;object-fit:cover;display:block;flex-shrink:0;">
-        <span>
-          <b class="wordmark" aria-label="Sikka Wealth"><span class="wm-sapt">SIKKA</span><span
-              class="wm-alpha">Wealth</span></b>
-          <small style="display:flex; align-items:center; gap:5px;"><span
-              style="color:var(--gold-light); font-weight:600;">Direct Demat</span> · Direct Custody</small>
-        </span>
+      <a href="/" class="brand" style="text-decoration:none; display:flex; align-items:center; gap:11px;">
+        <img src="/static/images/sikka_coin_logo.jpg" alt="Sikka Wealth" class="brand-mark" width="36" height="36" style="border-radius:50%;object-fit:cover;display:block;flex-shrink:0;">
+        <b class="wordmark" aria-label="Sikka Wealth"><span class="wm-sapt">SIKKA</span><span
+            class="wm-alpha">Wealth</span></b>
       </a>
       <div class="nav-links">
         <a href="#journey">Custody</a>
-        <a href="#methodology">Methodology</a>
-        <a href="#calculators" onclick="openToolsDrawer('plan'); return false;">Calculators</a>
-        <a href="#diagnostic" onclick="openDiagnosticDrawer(); return false;">Diagnostic</a>
-        <a href="/about">About</a>
+        <a href="#performance">Performance</a>
+        <div class="nav-dropdown">
+          <button type="button" class="nav-drop-btn" aria-haspopup="true">Tools <span style="font-size:10px;opacity:0.7;">▾</span></button>
+          <div class="nav-drop-menu" role="menu">
+            <a href="#calculators" onclick="openToolsDrawer('plan'); return false;">Calculators</a>
+            <a href="#diagnostic" onclick="openDiagnosticDrawer(); return false;">Portfolio Diagnostic</a>
+            <a href="/about">About Sikka</a>
+          </div>
+        </div>
       </div>
       <div class="nav-right">
-        <button type="button" class="btn btn-ghost" onclick="openLogin()">Log in</button>
         <button type="button" class="btn btn-dark" onclick="openInviteModal()">Request Invitation</button>
       </div>
     </div>
@@ -9654,9 +9717,8 @@
       <div class="vwords">Discipline<br>Custody<br>Consent</div>
       <div class="wrap hero-in">
         <div>
-          <div class="mini reveal" style="color:var(--gold-light);margin-bottom:14px;letter-spacing:2px">PERSONALISED DIRECT-DEMAT PORTFOLIOS</div>
-          <h1 class="serif reveal reveal-delay-1">Get a personalised portfolio that adapts <em>to the market and to you.</em></h1>
-          <p class="lead reveal reveal-delay-2">Built around the stocks you already own, held safely in your own Demat, and rebalanced automatically as markets move.</p>
+          <h1 class="serif reveal reveal-delay-1">A personalised portfolio that adapts <em>to markets and to you.</em></h1>
+          <p class="lead reveal reveal-delay-2">Built around the stocks you own, held in your Demat, and rebalanced as markets move.</p>
           <div class="cta-row reveal reveal-delay-3">
             <button class="btn btn-dark" onclick="openInviteModal()">Request Invitation →</button>
             <button class="btn btn-ghost" onclick="openPortfolioArchitect()">Explore Baskets</button>
@@ -10632,19 +10694,17 @@
         <!-- Left Flanking Story Cards (Desktop) -->
         <div class="journey-story-left">
           <div class="story-card is-active" id="sc-1">
-            <div class="story-card-tag">01 — The leak (Direct Custody)</div>
-            <h3>Your Demat. Your Shares. No Pooled Funds.</h3>
-            <p>Every stock and ETF sits in your own Zerodha, Dhan, or Angel One Demat under your PAN. We never pool or
-              hold your money.</p>
-            <div class="story-metric-pill">Supported Brokers: <b>Zerodha Kite · Dhan · Angel One</b></div>
+            <div class="story-card-tag">01 — Direct Custody</div>
+            <h3>Your Demat. Your Shares.</h3>
+            <p>Every stock stays in your own Zerodha, Dhan, or Angel One account. We never hold your money.</p>
+            <div class="story-metric-pill">Brokers: <b>Zerodha · Dhan · Angel One</b></div>
           </div>
 
           <div class="story-card" id="sc-2">
-            <div class="story-card-tag">02 — Disciplined Rebalancing</div>
-            <h3>Automatic Drift Checks &amp; Scheduled Rebalances</h3>
-            <p>We track your portfolio against your chosen model on a set calendar and send simple rebalance alerts when
-              weights drift—removing emotional guesswork.</p>
-            <div class="story-metric-pill">Rebalance Guardrail: <b>&lt; 2.5% Weight Drift</b></div>
+            <div class="story-card-tag">02 — Smart Rebalancing</div>
+            <h3>Automatic Drift Checks</h3>
+            <p>When market moves shift your weights, we send a simple rebalance alert—no guesswork.</p>
+            <div class="story-metric-pill">Guardrail: <b>&lt; 2.5% Weight Drift</b></div>
           </div>
         </div>
 
@@ -11086,19 +11146,17 @@
         <!-- Right Flanking Story Cards (Desktop) -->
         <div class="journey-story-right">
           <div class="story-card" id="sc-3">
-            <div class="story-card-tag">03 — Section 112A harvest (Tax Savings)</div>
-            <h3>Use Your ₹1.25 Lakh Tax-Free LTCG Limit</h3>
-            <p>Each March, we flag long-term gains up to ₹1.25 Lakhs so you can book them tax-free and reset your cost
-              base—saving up to ₹15,625 in annual tax.</p>
-            <div class="story-metric-pill">Potential Annual Tax Saving: <b>Up to ₹15,625 / Year</b></div>
+            <div class="story-card-tag">03 — Annual Tax Savings</div>
+            <h3>Use Your ₹1.25L Tax-Free Limit</h3>
+            <p>Each March, we harvest up to ₹1.25L in long-term gains tax-free—saving up to ₹15,625 every year.</p>
+            <div class="story-metric-pill">Annual Tax Saving: <b>Up to ₹15,625 / Year</b></div>
           </div>
 
           <div class="story-card" id="sc-4">
-            <div class="story-card-tag">04 — Client-First Standard</div>
-            <h3>Fee-Only Advice. 1-Tap Client Approval.</h3>
-            <p>We take zero commissions and zero broker kickbacks. Nothing is ever bought or sold without your explicit
-              1-tap approval.</p>
-            <div class="story-metric-pill">Execution Control: <b>100% Client-Approved</b></div>
+            <div class="story-card-tag">04 — You Stay in Control</div>
+            <h3>Fee-Only. 1-Tap Approval.</h3>
+            <p>Zero commissions and zero kickbacks. Nothing is ever bought or sold without your 1-tap approval.</p>
+            <div class="story-metric-pill">Control: <b>100% Client-Approved</b></div>
           </div>
         </div>
       </div>
@@ -11148,8 +11206,7 @@
     <div class="wrap">
       <header class="perf-head">
         <h2 class="serif reveal reveal-delay-1">The record, not the pitch.</h2>
-        <p class="lead reveal reveal-delay-1">SHIELD against Liquid/G-Sec and a popular Direct-Growth fund average. CORE
-          against Nifty 50 TRI and the same fund average. Switch 1Y, 3Y, or 5Y — open 1Y for 3, 6, and 9 months.</p>
+        <p class="lead reveal reveal-delay-1">Three model portfolios benchmarked against Nifty 50 TRI, G-Sec, and Direct-Growth mutual funds across 1Y, 3Y, and 5Y.</p>
         <span class="link reveal reveal-delay-2" onclick="openPortfolioModal()">View performance methodology →</span>
       </header>
 
@@ -11175,16 +11232,15 @@
   <div id="tax-alpha" style="position:relative;top:-70px;"></div>
   <section class="section tax-alpha-section" id="tax-alpha-sec">
     <div class="wrap">
-      <div class="eyebrow reveal">The Mathematical Arbitrage</div>
+      <div class="eyebrow reveal">Why Direct Ownership Wins</div>
       <div class="tax-alpha-head">
         <div>
-          <h2 class="serif reveal reveal-delay-1">Why direct indexing outperforms mutual funds &amp; PMS.</h2>
-          <p class="lead reveal reveal-delay-1">Funds take 1.5–2.2% a year in TER and leave the ₹1,25,000 LTCG exemption
-            unused. Direct Demat resets the basis and drops the drag.</p>
+          <h2 class="serif reveal reveal-delay-1">Why owning stocks directly beats mutual funds &amp; PMS.</h2>
+          <p class="lead reveal reveal-delay-1">Mutual funds charge 1.5–2.2% every year in fees and leave your ₹1.25L tax-free gains unused. Direct Demat ownership keeps both in your pocket.</p>
         </div>
         <div class="reveal reveal-delay-2" style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
-          <span class="tax-highlight-pill">✓ Saves up to ₹15,625 / yr in LTCG Tax</span>
-          <span class="tax-highlight-pill gold">✓ 0% Fund Expense Ratio Drag</span>
+          <span class="tax-highlight-pill">✓ Saves up to ₹15,625 / yr in Tax</span>
+          <span class="tax-highlight-pill gold">✓ 0% Fund Management Drag</span>
         </div>
       </div>
 
@@ -11283,31 +11339,27 @@
           </div>
         </div>
 
-        <!-- 4 Proprietary Features -->
+        <!-- 4 Plain-English Advantages -->
         <div class="tax-features-grid reveal reveal-delay-2">
           <div class="tax-feat-card">
-            <div class="tax-feat-badge">ANNUAL LTCG ALPHA</div>
-            <h4 class="serif">Section 112A Basis Step-Up</h4>
-            <p>Automated FIFO lot harvesting resets gains up to ₹1,25,000 every March, capturing ₹15,625 in tax-free
-              alpha without changing your allocation.</p>
+            <div class="tax-feat-badge">ANNUAL TAX SAVINGS</div>
+            <h4 class="serif">₹1.25L Tax-Free Reset</h4>
+            <p>Each March, we harvest up to ₹1.25L in long-term gains tax-free—saving up to ₹15,625 every year without changing your portfolio.</p>
           </div>
           <div class="tax-feat-card">
-            <div class="tax-feat-badge">SOVEREIGN PAN CUSTODY</div>
-            <h4 class="serif">Direct Demat Ownership</h4>
-            <p>Shares reside directly in your personal Demat at Zerodha, Dhan, or Angel One. Zero pooled accounts, zero
-              custody risk, 1-tap rebalance consent.</p>
+            <div class="tax-feat-badge">DIRECT CUSTODY</div>
+            <h4 class="serif">Held in Your Demat</h4>
+            <p>Stocks stay in your personal Zerodha, Dhan, or Angel One account. No pooled funds, no lock-ins, 1-tap approval.</p>
           </div>
           <div class="tax-feat-card">
-            <div class="tax-feat-badge">KNAPSACK FACTOR SOLVER</div>
-            <h4 class="serif">ESOP &amp; Stock Lockout</h4>
-            <p>Hold concentrated company equity? Our optimizer locks out single stocks and redistributes factor weights
-              to eliminate concentration drag.</p>
+            <div class="tax-feat-badge">PERSONALIZED FIT</div>
+            <h4 class="serif">Built Around Your Stocks</h4>
+            <p>Already hold company ESOPs or legacy stocks? We balance around them instead of forcing you to sell or double up.</p>
           </div>
           <div class="tax-feat-card">
-            <div class="tax-feat-badge">SECTION 45(2A) LEDGER</div>
-            <h4 class="serif">FIFO Tax &amp; Audit Vault</h4>
-            <p>Lot-level FIFO accounting generates pre-formatted capital gains schedules and cryptographic audit
-              receipts for friction-free filing.</p>
+            <div class="tax-feat-badge">CLEAN TAX REPORTS</div>
+            <h4 class="serif">Ready-to-File Ledger</h4>
+            <p>Every buy and sell lot is tracked automatically so your annual capital gains report is ready for tax filing.</p>
           </div>
         </div>
       </div>
@@ -11321,11 +11373,10 @@
     <div class="wrap agrid">
       <div>
         <div class="eyebrow reveal">How it works</div>
-        <div class="mini reveal reveal-delay-1">The Sikka Wealth Engine</div>
-        <h2 class="serif reveal reveal-delay-1">Six mandates. One committee.</h2>
-        <p class="lead reveal reveal-delay-2">Each agent has one job. None of them execute orders. You confirm every
-          ticket in your own Demat.</p>
-        <div id="agent-detail-card" class="agent-detail reveal reveal-delay-2"></div>
+        <div class="mini reveal reveal-delay-1">The Sikka Wealth Process</div>
+        <h2 class="serif reveal reveal-delay-1">Six steps. One calm portfolio.</h2>
+        <p class="lead reveal reveal-delay-2">Every step works around your existing Demat holdings. Nothing is bought or sold without your 1-tap approval.</p>
+        <p id="agent-detail-card" class="reveal reveal-delay-2" style="margin-top:20px; font-size:15px; line-height:1.65; color:rgba(250,248,245,0.86); max-width:38ch;"></p>
       </div>
       <div class="diagram reveal reveal-delay-2">
         <svg viewBox="0 0 460 460" aria-hidden="true">
@@ -11348,26 +11399,26 @@
             <line class="spoke" data-spoke="monitoring" x1="230" y1="230" x2="70" y2="150" />
           </g>
         </svg>
-        <div class="center" data-agent="engine" onclick="showAgentInfo('engine')">Sapt<br>Engine</div>
+        <div class="center" data-agent="engine" onclick="showAgentInfo('engine')">Sikka<br>Wealth</div>
         <div class="node active" data-agent="research" style="left:50%;top:15%" onclick="showAgentInfo('research')">
-          <div class="dot">R</div><b>Research</b><span>Markets and companies</span>
+          <div class="dot">1</div><b>Holdings</b><span>Reads your Demat</span>
         </div>
         <div class="node" data-agent="risk" style="left:85%;top:33%" onclick="showAgentInfo('risk')">
-          <div class="dot">V</div><b>Risk</b><span>Exposure and drawdown</span>
+          <div class="dot">2</div><b>Risk</b><span>Caps concentration</span>
         </div>
         <div class="node" data-agent="allocation" style="left:85%;top:67%" onclick="showAgentInfo('allocation')">
-          <div class="dot">A</div><b>Allocation</b><span>Builds the weights</span>
+          <div class="dot">3</div><b>Weights</b><span>Customizes your mix</span>
         </div>
         <div class="node" data-agent="execution" style="left:50%;top:85%" onclick="showAgentInfo('execution')">
-          <div class="dot">E</div><b>Execution</b><span>Your Demat, your order</span>
+          <div class="dot">4</div><b>Consent</b><span>Your 1-tap approval</span>
         </div>
         <div class="node" data-agent="tax" style="left:15%;top:67%" onclick="showAgentInfo('tax')">
-          <div class="dot">T</div><b>Tax</b><span>Harvests and holds</span>
+          <div class="dot">5</div><b>Tax</b><span>Saves ₹1.25L LTCG</span>
         </div>
         <div class="node" data-agent="monitoring" style="left:15%;top:33%" onclick="showAgentInfo('monitoring')">
-          <div class="dot">M</div><b>Monitoring</b><span>Watches and adapts</span>
+          <div class="dot">6</div><b>Rebalance</b><span>Adapts with markets</span>
         </div>
-        <div class="tagline">Research<br>Limits<br>Consent</div>
+        <div class="tagline">Clarity<br>Custody<br>Consent</div>
       </div>
     </div>
   </section>
@@ -11378,10 +11429,9 @@
     <div class="wrap mandate-wrap">
       <!-- Section Header -->
       <header class="mandate-header">
-        <div class="eyebrow reveal">Fiduciary Covenant · Institutional Architecture</div>
-        <h2 class="serif reveal reveal-delay-1 mandate-title">Direct Demat Ownership vs. Pooled AMC Friction.</h2>
-        <p class="lead reveal reveal-delay-1 mandate-lead">Every share is registered directly under your personal PAN on
-          CDSL/NSDL. Zero omnibus vehicles. Zero distributor kickbacks.</p>
+        <div class="eyebrow reveal">Custody Comparison</div>
+        <h2 class="serif reveal reveal-delay-1 mandate-title">Direct Demat vs. Mutual Fund Friction.</h2>
+        <p class="lead reveal reveal-delay-1 mandate-lead">Every share sits directly in your personal Demat under your PAN. No pooled funds, no hidden commissions.</p>
       </header>
 
       <!-- Visual Architecture Comparison: The Custody Difference -->
@@ -11454,7 +11504,7 @@
           <div class="cv-flow-diagram" aria-hidden="true">
             <div class="cv-flow-node">
               <span class="cv-node-icon">⚡</span>
-              <span class="cv-node-lbl">Sapt Engine</span>
+              <span class="cv-node-lbl">Sikka Wealth</span>
             </div>
             <div class="cv-flow-arrow cv-arrow-emerald">
               <span class="cv-arrow-line"></span>
@@ -11603,17 +11653,15 @@
   <!-- 06 INTELLIGENCE & DIAGNOSTIC -->
   <section class="section suite-preview-section" id="solutions">
     <div class="wrap">
-      <div class="eyebrow reveal">Proprietary Capabilities</div>
+      <div class="eyebrow reveal">Portfolio Tools</div>
       <div class="suite-preview-head">
         <div>
-          <h2 class="serif reveal reveal-delay-1">Institutional intelligence. Complete privacy.</h2>
-          <p class="lead reveal reveal-delay-1">Run an instant X-ray on your holdings to diagnose distributor fee drag,
-            mutual fund overlap, and crisis drawdowns. Consult our SEBI RIA fiduciary intelligence desk with zero
-            session log retention.</p>
+          <h2 class="serif reveal reveal-delay-1">Clear diagnostics. Complete privacy.</h2>
+          <p class="lead reveal reveal-delay-1">Check your existing holdings for hidden fund fees, stock overlap, and tax-saving opportunities—with zero data stored.</p>
         </div>
         <div class="reveal reveal-delay-2" style="display:flex; gap:12px; align-items:center;">
           <button type="button" class="btn btn-ghost" onclick="openDiagnosticDrawer()">Run Diagnostic X-Ray →</button>
-          <button type="button" class="btn btn-dark" onclick="openCopilotDrawer()">Ask RIA Co-Pilot →</button>
+          <button type="button" class="btn btn-dark" onclick="openCopilotDrawer()">Ask Wealth Co-Pilot →</button>
         </div>
       </div>
 
@@ -11723,7 +11771,7 @@
         <p class="lead reveal reveal-delay-1">How recommendations become tickets, where your shares sit, and why we
           never hold client funds.</p>
         <p class="reveal reveal-delay-2" style="font-size:13px;color:var(--muted)">Still have a question?<br><a
-            href="mailto:contact@saptalpha.com" class="link">Contact our support team →</a></p>
+            href="mailto:contact@sikkawealth.com" class="link">Contact our support team →</a></p>
         <div class="pillar reveal reveal-delay-3"></div>
       </div>
       <div class="faq reveal reveal-delay-2" id="faqlist">

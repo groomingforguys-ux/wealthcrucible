@@ -4,10 +4,10 @@
    ============================================================================= */
 
 :root {
-  --phone-height: min(520px, calc(100vh - 170px), calc(100dvh - 170px));
-  --phone-width: calc(var(--phone-height) / 2.08);
-  --phone-radius: 38px;
-  --phone-screen-radius: 32px;
+  --phone-height: min(630px, calc(100vh - 125px), calc(100dvh - 125px));
+  --phone-width: calc(var(--phone-height) / 1.94);
+  --phone-radius: 40px;
+  --phone-screen-radius: 34px;
   --phone-bezel: 4px;
   --phone-titanium: #323337;
 }
@@ -425,12 +425,14 @@
   max-width: 25%;
   flex: 0 0 25%;
   height: 100%;
-  overflow: hidden;
-  padding: 4px 7.5px 6px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 8px 10px 10px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  justify-content: space-between;
+  gap: 7px;
   scrollbar-width: none;
   user-select: none;
 }
