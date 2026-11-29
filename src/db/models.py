@@ -593,7 +593,7 @@ class OpsStaff(Base):
     name = Column(String(200), nullable=False)
     email = Column(String(200), unique=True, nullable=False)
     role = Column(String(30), nullable=False)
-        # PRINCIPAL_OFFICER, PORTFOLIO_MANAGER, COMPLIANCE_AUDITOR, OPS_SUPPORT
+        # Canonical RIA RBAC roles: SALES, RIA, PRINCIPAL_OFFICER, OPS_SUPPORT, COMPLIANCE, TECH_ADMIN
     nism_xa_certified = Column(Boolean, default=False)
     nism_xb_certified = Column(Boolean, default=False)
     is_active = Column(Boolean, default=True)
@@ -615,6 +615,9 @@ class OpsAuditLog(Base):
     target_client_id = Column(String(64), nullable=True)
     target_batch_id = Column(String(64), nullable=True)
     payload = Column(PortableJSON, nullable=True)
+    prev_hash = Column(String(64), nullable=True)
+    request_id = Column(String(64), nullable=True, index=True)
+    reason = Column(Text, nullable=True)
     hash_signature = Column(String(64), nullable=False)
     timestamp = Column(DateTime, default=datetime.utcnow, nullable=False)
 
@@ -689,4 +692,301 @@ class UserActivityEvent(Base):
         Index("ix_user_act_event_time", "event_type", "timestamp"),
         Index("ix_user_act_session_time", "session_id", "timestamp"),
     )
+
+
+# =============================================================================
+# Operations Console — Work Management (Desk tasks, meetings, SRs, notes, reports)
+# =============================================================================
+
+class OpsTask(Base):
+    """
+    Internal work-management task surfaced on the Ops Desk.
+    Created from the desk, client 360, CRM follow-ups, or recon exceptions.
+    """
+    __tablename__ = "ops_tasks"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    task_id = Column(String(64), unique=True, nullable=False, index=True)
+    title = Column(String(300), nullable=False)
+    description = Column(Text, nullable=True)
+    client_id = Column(String(64), nullable=True, index=True)
+    lead_id = Column(String(64), nullable=True, index=True)
+    assigned_staff_id = Column(String(64), nullable=True, index=True)
+        # ops_staff.staff_id — indexed only, no real FK (codebase convention)
+    priority = Column(String(16), nullable=False, default="MEDIUM",
+                      doc="LOW, MEDIUM, HIGH")
+    status = Column(String(16), nullable=False, default="OPEN",
+                    doc="OPEN, IN_PROGRESS, DONE, CANCELLED")
+    source = Column(String(32), nullable=False, default="DESK",
+                    doc="DESK, CLIENT, CRM, RECON, SYSTEM")
+    due_date = Column(Date, nullable=True)
+    created_by = Column(String(64), nullable=True)  # staff_id
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+    completed_at = Column(DateTime, nullable=True)
+
+    __table_args__ = (
+        Index("ix_ops_task_status_staff", "status", "assigned_staff_id"),
+        Index("ix_ops_task_client_created", "client_id", "created_at"),
+    )
+
+
+class OpsMeeting(Base):
+    """
+    Scheduled client/prospect meeting shown on the Ops Desk calendar.
+    """
+    __tablename__ = "ops_meetings"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    meeting_id = Column(String(64), unique=True, nullable=False, index=True)
+    client_id = Column(String(64), nullable=True, index=True)
+    lead_id = Column(String(64), nullable=True, index=True)
+    title = Column(String(300), nullable=False)
+    starts_at = Column(DateTime, nullable=False)
+    mode = Column(String(16), nullable=False, default="VIRTUAL",
+                  doc="IN_PERSON, VIRTUAL")
+    location_or_link = Column(String(500), nullable=True)
+    agenda = Column(Text, nullable=True)
+    created_by = Column(String(64), nullable=True)  # staff_id
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+    __table_args__ = (
+        Index("ix_ops_meeting_starts", "starts_at"),
+        Index("ix_ops_meeting_client_starts", "client_id", "starts_at"),
+    )
+
+
+class OpsServiceRequest(Base):
+    """
+    Support queue item (KYC docs, nominee/address/mandate changes, recon breaks,
+    AA consents) with SLA tracking. Seeded from real system signals.
+    """
+    __tablename__ = "ops_service_requests"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    request_id = Column(String(64), unique=True, nullable=False, index=True)
+    client_id = Column(String(64), nullable=True, index=True)
+    lead_id = Column(String(64), nullable=True)
+    type = Column(String(32), nullable=False,
+                  doc="KYC_DOCS, NOMINEE_UPDATE, ADDRESS_CHANGE, BANK_MANDATE, "
+                      "FOLIO_CREATE, REDEMPTION, RECON_BREAK, AA_CONSENT, OTHER")
+    status = Column(String(16), nullable=False, default="OPEN",
+                    doc="OPEN, ASSIGNED, IN_PROGRESS, AWAITING_CLIENT, RESOLVED, CLOSED")
+    priority = Column(String(16), nullable=False, default="MEDIUM",
+                      doc="LOW, MEDIUM, HIGH")
+    sla_due = Column(DateTime, nullable=True)
+    assigned_staff_id = Column(String(64), nullable=True, index=True)
+        # ops_staff.staff_id — indexed only, no real FK (codebase convention)
+    linked_event_id = Column(String(64), nullable=True)
+        # e.g. reconciliation_events id, KYC manual-review flag ref, webhook event id
+    resolution_notes = Column(Text, nullable=True)
+    created_by = Column(String(64), nullable=True)  # staff_id
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+    resolved_at = Column(DateTime, nullable=True)
+
+    __table_args__ = (
+        Index("ix_ops_sr_status_staff", "status", "assigned_staff_id"),
+        Index("ix_ops_sr_client_created", "client_id", "created_at"),
+    )
+
+
+class OpsClientNote(Base):
+    """
+    Free-text staff note attached to a client record (Client 360).
+    Replaces the old toast-only "Add Note" action.
+    """
+    __tablename__ = "ops_client_notes"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    note_id = Column(String(64), unique=True, nullable=False, index=True)
+    client_id = Column(String(64), nullable=False, index=True)
+    staff_id = Column(String(64), nullable=False)  # ops_staff.staff_id
+    body = Column(Text, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+    __table_args__ = (
+        Index("ix_ops_note_client_time", "client_id", "created_at"),
+    )
+
+
+class OpsGeneratedReport(Base):
+    """
+    Generated client report (portfolio review, goal progress, annual review pack,
+    recommendation, tax planning) with content hash and sharing state.
+    """
+    __tablename__ = "ops_generated_reports"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    report_id = Column(String(64), unique=True, nullable=False, index=True)
+    client_id = Column(String(64), nullable=False, index=True)
+    kind = Column(String(32), nullable=False,
+                  doc="PORTFOLIO_REVIEW, GOAL_PROGRESS, ANNUAL_REVIEW_PACK, "
+                      "RECOMMENDATION, TAX_PLANNING")
+    status = Column(String(16), nullable=False, default="PENDING",
+                    doc="PENDING, RENDERING, READY, FAILED")
+    storage_path = Column(String(500), nullable=True)
+    hash_signature = Column(String(64), nullable=False)  # SHA-256 of rendered artifact
+    generated_by = Column(String(64), nullable=True)  # staff_id
+    shared_with_client = Column(Boolean, default=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    completed_at = Column(DateTime, nullable=True)
+
+    __table_args__ = (
+        Index("ix_ops_report_client_time", "client_id", "created_at"),
+        Index("ix_ops_report_status", "status"),
+    )
+
+
+class OpsComplaint(Base):
+    """
+    SEBI Reg 21 / SCORES client complaint register with SLA tracking,
+    legal hold, and monthly disclosure flag.
+    """
+    __tablename__ = "ops_complaints"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    complaint_id = Column(String(64), unique=True, nullable=False, index=True)
+    client_id = Column(String(64), nullable=True, index=True)
+    receipt_channel = Column(
+        String(16),
+        nullable=False,
+        default="DIRECT",
+        doc="DIRECT, SCORES, OTHER",
+    )
+    received_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    regulatory_due_at = Column(DateTime, nullable=True)
+    allegation_category = Column(String(64), nullable=False)
+    severity = Column(
+        String(16),
+        nullable=False,
+        default="MEDIUM",
+        doc="LOW, MEDIUM, HIGH, CRITICAL",
+    )
+    compliance_owner_id = Column(String(64), nullable=True, index=True)
+    status = Column(
+        String(24),
+        nullable=False,
+        default="OPEN",
+        doc="OPEN, INVESTIGATING, RESOLVED, CLOSED, ESCALATED",
+    )
+    scores_ref = Column(String(100), nullable=True)
+    investigation_notes = Column(Text, nullable=True)
+    resolution_evidence = Column(Text, nullable=True)
+    legal_hold = Column(Boolean, default=False, nullable=False)
+    monthly_disclosure_included = Column(Boolean, default=False, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+    resolved_at = Column(DateTime, nullable=True)
+
+    __table_args__ = (
+        Index("ix_ops_complaint_status_due", "status", "regulatory_due_at"),
+        Index("ix_ops_complaint_client_received", "client_id", "received_at"),
+    )
+
+
+class OpsApproval(Base):
+    """
+    Dual-control maker/checker approval queue for sensitive ops actions
+    (rebalance batches, recon overrides, complaint closures, etc.).
+    """
+    __tablename__ = "ops_approvals"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    approval_id = Column(String(64), unique=True, nullable=False, index=True)
+    subject_type = Column(String(40), nullable=False, index=True)
+    subject_id = Column(String(64), nullable=False, index=True)
+    subject_version = Column(Integer, nullable=False, default=1)
+    requested_action = Column(String(64), nullable=False)
+    maker_staff_id = Column(String(64), nullable=False, index=True)
+    checker_staff_id = Column(String(64), nullable=True, index=True)
+    status = Column(
+        String(16),
+        nullable=False,
+        default="PENDING",
+        doc="PENDING, APPROVED, REJECTED",
+    )
+    reason = Column(Text, nullable=True)
+    evidence = Column(PortableJSON, nullable=True)
+    payload_hash = Column(String(64), nullable=False)
+    idempotency_key = Column(String(128), unique=True, nullable=True, index=True)
+    decided_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+    __table_args__ = (
+        Index("ix_ops_approval_status_created", "status", "created_at"),
+        Index("ix_ops_approval_subject", "subject_type", "subject_id"),
+    )
+
+
+class OpsInteraction(Base):
+    """
+    Unified client/lead communication and interaction log for Client 360
+    and CRM continuity across calls, emails, WhatsApp, meetings, and notes.
+    """
+    __tablename__ = "ops_interactions"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    interaction_id = Column(String(64), unique=True, nullable=False, index=True)
+    client_id = Column(String(64), nullable=True, index=True)
+    lead_id = Column(String(64), nullable=True, index=True)
+    channel = Column(
+        String(16),
+        nullable=False,
+        doc="CALL, EMAIL, WHATSAPP, MEETING, NOTE",
+    )
+    direction = Column(
+        String(16),
+        nullable=False,
+        default="OUTBOUND",
+        doc="INBOUND, OUTBOUND, INTERNAL",
+    )
+    summary = Column(Text, nullable=False)
+    staff_id = Column(String(64), nullable=False, index=True)
+    delivery_status = Column(String(24), nullable=True, default="SENT")
+    evidence_url = Column(String(500), nullable=True)
+    occurred_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+    __table_args__ = (
+        Index("ix_ops_interaction_client_occurred", "client_id", "occurred_at"),
+        Index("ix_ops_interaction_lead_occurred", "lead_id", "occurred_at"),
+    )
+
+
+class OpsIncident(Base):
+    """
+    Operational / integration incident tracker (broker API outages, AA delays,
+    feed staleness, webhook DLQ spikes) with commander assignment and postmortem.
+    """
+    __tablename__ = "ops_incidents"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    incident_id = Column(String(64), unique=True, nullable=False, index=True)
+    severity = Column(
+        String(16),
+        nullable=False,
+        default="SEV2",
+        doc="SEV1, SEV2, SEV3, SEV4",
+    )
+    title = Column(String(300), nullable=False)
+    status = Column(
+        String(24),
+        nullable=False,
+        default="OPEN",
+        doc="OPEN, ACKNOWLEDGED, MITIGATED, RESOLVED, CLOSED",
+    )
+    commander_staff_id = Column(String(64), nullable=True, index=True)
+    affected_integrations = Column(PortableJSON, nullable=True)
+    impact_summary = Column(Text, nullable=True)
+    detected_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    acknowledged_at = Column(DateTime, nullable=True)
+    resolved_at = Column(DateTime, nullable=True)
+    postmortem_notes = Column(Text, nullable=True)
+
+    __table_args__ = (
+        Index("ix_ops_incident_status_sev", "status", "severity"),
+    )
+
 

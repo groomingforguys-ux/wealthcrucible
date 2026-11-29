@@ -4,8 +4,12 @@ Internal Operations Console API
 Serves /ops. Numbers come from Postgres IBOR, tax lots, proposals,
 deep-links, recon events, and staff tables — not from the HTML.
 
-Auth note: GETs are currently open. Batch dispatch still requires an
-ops_staff row with role PRINCIPAL_OFFICER. JWT/SSE are not wired.
+Auth note: every route runs through ops_staff_dep (see src/api/ops_auth.py).
+In development auth is a bypass — GETs work with zero headers and an optional
+X-Ops-Staff header is resolved when present. When ops auth is enforced
+(OPS_AUTH_REQUIRED=true or APP_ENV=production) a Bearer token or a valid
+X-Ops-Staff staff_id is required, and role-gated routes use require_role().
+Batch dispatch requires role PRINCIPAL_OFFICER. JWT/SSE are not wired.
 """
 
 from __future__ import annotations
@@ -17,8 +21,11 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Body, Depends, Header, HTTPException, Query
 from sqlalchemy import func
+
+from src.api.ops_auth import audit, ops_staff_dep, require_role
+from src.config import get_settings
 
 from src.crucible.valuation_engine import (
     DEFAULT_UNIVERSE,
@@ -31,12 +38,15 @@ from src.crucible.valuation_engine import (
 from src.db.models import (
     AARecurringConsent,
     AdvisoryProposal,
+    AgentOutput,
     BrokerFillLog,
     CRMLead,
     ClientAccount,
     ClientAuditLog,
     ClientTaxLotRow,
+    DecisionLog,
     IborHolding,
+    IdempotencyLog,
     OpsAuditLog,
     OpsStaff,
     RebalanceDeepLink,
@@ -49,7 +59,11 @@ from src.db.session import session_scope
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/ops/api/v1", tags=["ops-console"])
+router = APIRouter(
+    prefix="/ops/api/v1",
+    tags=["ops-console"],
+    dependencies=[Depends(ops_staff_dep)],
+)
 
 FIRM_UNIVERSE = DEFAULT_UNIVERSE
 LTCG_EXEMPTION_CAP_INR = 125_000.0
@@ -185,10 +199,14 @@ def get_firm_overview() -> dict[str, Any]:
 
 
 @router.get("/client/{client_id}/portfolio")
-def get_client_portfolio(client_id: str) -> dict[str, Any]:
+def get_client_portfolio(
+    client_id: str,
+    staff: OpsStaff | None = Depends(ops_staff_dep),
+) -> dict[str, Any]:
     """
     Detailed portfolio view for a single client.
     Includes per-holding valuation, weights, drift, and P&L.
+    Access by a resolved staff member is audited (CLIENT_DATA_VIEWED, SEBI Reg 24).
     """
     snap = value_single_portfolio(client_id)
     with session_scope() as session:
@@ -212,6 +230,13 @@ def get_client_portfolio(client_id: str) -> dict[str, Any]:
     snap["open_lots"] = int(open_lots)
     snap["last_fill_at"] = _iso(last_fill.created_at) if last_fill else None
     snap["found"] = account is not None
+    if staff is not None:
+        audit(
+            staff.staff_id,
+            "CLIENT_DATA_VIEWED",
+            target_client_id=client_id,
+            payload={"endpoint": f"GET /ops/api/v1/client/{client_id}/portfolio"},
+        )
     return snap
 
 
@@ -230,6 +255,23 @@ def force_ibor_refresh(client_id: str) -> dict[str, Any]:
 # ═══════════════════════════════════════════════════════════════════════
 # MODULE 2: Advisory Staging & Batch Approval
 # ═══════════════════════════════════════════════════════════════════════
+
+def _proposal_version(proposal: AdvisoryProposal) -> int:
+    payload = proposal.payload or {}
+    try:
+        return int(payload.get("version", 1))
+    except (TypeError, ValueError):
+        return 1
+
+
+def _resolve_actor(staff: OpsStaff | None, fallback: str | None, default_dev: str) -> str:
+    """Derive actor identity from authenticated staff session; never trust spoofable client params."""
+    if staff is not None:
+        return staff.staff_id
+    if get_settings().ops_auth_enforced:
+        raise HTTPException(status_code=403, detail="Authenticated staff identity required")
+    return (fallback or "").strip() or default_dev
+
 
 @router.get("/staging/pending")
 def get_pending_proposals() -> dict[str, Any]:
@@ -252,47 +294,221 @@ def get_pending_proposals() -> dict[str, Any]:
                     "client_id": p.client_id,
                     "mandate": p.model_tier,
                     "status": p.status,
+                    "version": _proposal_version(p),
+                    "hash_signature": p.hash_signature,
                     "created_at": p.created_at.isoformat(),
                     "orders_count": len(p.payload.get("orders", [])) if p.payload else 0,
+                    "orders": (p.payload or {}).get("orders", []),
+                    "tax_summary": (p.payload or {}).get("tax_summary") or (p.payload or {}).get("tax_impact"),
+                    "drift_pct": (p.payload or {}).get("drift_pct"),
                 }
                 for p in proposals
             ],
         }
 
 
+@router.get("/staging/proposals/{proposal_id}")
+def get_proposal_detail(proposal_id: str) -> dict[str, Any]:
+    """Inspect full proposal detail: orders, tax impact, drift, version, and signature."""
+    with session_scope() as session:
+        p = session.query(AdvisoryProposal).filter_by(proposal_id=proposal_id).one_or_none()
+        if not p:
+            raise HTTPException(status_code=404, detail="Proposal not found")
+        payload = p.payload or {}
+        return {
+            "proposal_id": p.proposal_id,
+            "client_id": p.client_id,
+            "mandate": p.model_tier,
+            "status": p.status,
+            "version": _proposal_version(p),
+            "hash_signature": p.hash_signature,
+            "created_at": p.created_at.isoformat(),
+            "orders": payload.get("orders", []),
+            "tax_summary": payload.get("tax_summary") or payload.get("tax_impact"),
+            "drift_pct": payload.get("drift_pct"),
+            "payload": payload,
+        }
+
+
+@router.post("/staging/proposals/{proposal_id}/approve")
+def approve_single_proposal(
+    proposal_id: str,
+    gateway: str = "SMALLCASE",
+    dispatch_via: str = "WHATSAPP",
+    expected_version: int | None = None,
+    reason: str | None = None,
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
+    approver: OpsStaff | None = Depends(require_role(
+        "PRINCIPAL_OFFICER",
+        detail="Only the Principal Officer can approve proposals. SEBI RIA Regulation 22A requires designated sign-off.",
+    )),
+) -> dict[str, Any]:
+    """Approve a single pending advisory proposal with optimistic locking and idempotency."""
+    from src.crucible.deeplink_factory import generate_deep_link
+
+    actor = _resolve_actor(approver, None, "DEV_PRINCIPAL_OFFICER")
+
+    if idempotency_key:
+        with session_scope() as session:
+            existing = session.query(IdempotencyLog).filter_by(idempotency_key=idempotency_key).one_or_none()
+            if existing and existing.response_payload:
+                return existing.response_payload
+
+    with session_scope() as session:
+        proposal = session.query(AdvisoryProposal).filter_by(proposal_id=proposal_id).one_or_none()
+        if not proposal:
+            raise HTTPException(status_code=404, detail="Proposal not found")
+        if proposal.status not in ("OPTIMIZED_PENDING_1TAP", "PROPOSED"):
+            raise HTTPException(status_code=409, detail=f"Proposal is already {proposal.status}")
+        cur_ver = _proposal_version(proposal)
+        if expected_version is not None and cur_ver != expected_version:
+            raise HTTPException(
+                status_code=409,
+                detail=f"Proposal version conflict: expected {expected_version}, actual {cur_ver}",
+            )
+        client_id = proposal.client_id
+
+    link = generate_deep_link(
+        client_id=client_id,
+        proposal_id=proposal_id,
+        gateway=gateway,
+        approved_by=actor,
+        batch_id=None,
+    )
+
+    with session_scope() as session:
+        proposal = session.query(AdvisoryProposal).filter_by(proposal_id=proposal_id).one()
+        payload = dict(proposal.payload or {})
+        payload["version"] = _proposal_version(proposal) + 1
+        payload["approved_by"] = actor
+        payload["approved_at"] = datetime.utcnow().isoformat()
+        if reason:
+            payload["approval_reason"] = reason
+        proposal.payload = payload
+        proposal.status = "DISPATCHED"
+
+    response = {
+        "status": "APPROVED",
+        "proposal_id": proposal_id,
+        "client_id": client_id,
+        "approved_by": actor,
+        "version": payload["version"],
+        "link_id": link["link_id"],
+        "short_url": link["short_url"],
+    }
+
+    if idempotency_key:
+        with session_scope() as session:
+            session.add(IdempotencyLog(
+                idempotency_key=idempotency_key,
+                client_id=client_id,
+                pipeline_phase="OPS_PROPOSAL_APPROVE",
+                response_payload=response,
+            ))
+
+    audit(
+        actor,
+        "PROPOSAL_APPROVED",
+        target_client_id=client_id,
+        payload={"proposal_id": proposal_id, "gateway": gateway, "dispatch_via": dispatch_via, "reason": reason},
+    )
+    return response
+
+
+@router.post("/staging/proposals/{proposal_id}/reject")
+def reject_single_proposal(
+    proposal_id: str,
+    reason: str = "Rejected by Principal Officer",
+    expected_version: int | None = None,
+    approver: OpsStaff | None = Depends(require_role(
+        "PRINCIPAL_OFFICER",
+        detail="Only the Principal Officer can reject proposals.",
+    )),
+) -> dict[str, Any]:
+    """Reject a pending advisory proposal with optimistic locking and audit."""
+    actor = _resolve_actor(approver, None, "DEV_PRINCIPAL_OFFICER")
+    with session_scope() as session:
+        proposal = session.query(AdvisoryProposal).filter_by(proposal_id=proposal_id).one_or_none()
+        if not proposal:
+            raise HTTPException(status_code=404, detail="Proposal not found")
+        if proposal.status not in ("OPTIMIZED_PENDING_1TAP", "PROPOSED"):
+            raise HTTPException(status_code=409, detail=f"Proposal is already {proposal.status}")
+        cur_ver = _proposal_version(proposal)
+        if expected_version is not None and cur_ver != expected_version:
+            raise HTTPException(
+                status_code=409,
+                detail=f"Proposal version conflict: expected {expected_version}, actual {cur_ver}",
+            )
+        payload = dict(proposal.payload or {})
+        payload["version"] = cur_ver + 1
+        payload["rejected_by"] = actor
+        payload["rejected_at"] = datetime.utcnow().isoformat()
+        payload["rejection_reason"] = reason
+        proposal.payload = payload
+        proposal.status = "REJECTED"
+        client_id = proposal.client_id
+
+    audit(
+        actor,
+        "PROPOSAL_REJECTED",
+        target_client_id=client_id,
+        payload={"proposal_id": proposal_id, "reason": reason},
+    )
+    return {
+        "status": "REJECTED",
+        "proposal_id": proposal_id,
+        "client_id": client_id,
+        "rejected_by": actor,
+        "reason": reason,
+        "version": payload["version"],
+    }
+
+
 @router.post("/staging/approve-batch")
 def approve_batch_dispatch(
-    client_ids: list[str],
-    approved_by: str,
+    client_ids: list[str] | None = Query(default=None),
+    approved_by: str | None = None,
     dispatch_via: str = "WHATSAPP",
     gateway: str = "SMALLCASE",
+    payload: dict[str, Any] | None = Body(default=None),
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
+    _approver: OpsStaff | None = Depends(require_role(
+        "PRINCIPAL_OFFICER",
+        detail="Only the Principal Officer can approve batch dispatches. "
+               "SEBI RIA Regulation 22A requires designated sign-off.",
+    )),
 ) -> dict[str, Any]:
     """
     Principal Officer batch-approves rebalance proposals
     and dispatches 1-tap deep-links to clients.
 
-    Only staff with role PRINCIPAL_OFFICER can execute this.
-    All approvals are immutably logged in ops_audit_log.
+    Actor identity is derived from the authenticated staff session when present
+    (never trusting spoofable approved_by when auth is enforced). Supports
+    Idempotency-Key header and per-client expected_versions optimistic locking.
     """
     from src.crucible.deeplink_factory import generate_deep_link
 
-    # Verify approver is Principal Officer
-    with session_scope() as session:
-        staff = session.query(OpsStaff).filter_by(
-            staff_id=approved_by, is_active=True
-        ).one_or_none()
-        if not staff or staff.role != "PRINCIPAL_OFFICER":
-            raise HTTPException(
-                status_code=403,
-                detail="Only the Principal Officer can approve batch dispatches. "
-                       "SEBI RIA Regulation 22A requires designated sign-off."
-            )
+    body = payload or {}
+    cids = body.get("client_ids") if body.get("client_ids") is not None else (client_ids or [])
+    if not cids:
+        raise HTTPException(status_code=400, detail="client_ids is required")
+    req_approved_by = body.get("approved_by") or approved_by
+    dispatch_via = body.get("dispatch_via") or dispatch_via
+    gateway = body.get("gateway") or gateway
+    expected_versions: dict[str, int] | None = body.get("expected_versions")
 
-    batch_id = f"BATCH_{datetime.utcnow().strftime('%Y%m%d_%H%M')}_{len(client_ids)}"
+    actor = _resolve_actor(_approver, req_approved_by, "DEV_PRINCIPAL_OFFICER")
+
+    if idempotency_key:
+        with session_scope() as session:
+            existing = session.query(IdempotencyLog).filter_by(idempotency_key=idempotency_key).one_or_none()
+            if existing and existing.response_payload:
+                return existing.response_payload
+
+    batch_id = f"BATCH_{datetime.utcnow().strftime('%Y%m%d_%H%M')}_{len(cids)}"
     results = []
 
-    for cid in client_ids:
-        # Find latest pending proposal for this client
+    for cid in cids:
         with session_scope() as session:
             proposal = (
                 session.query(AdvisoryProposal)
@@ -306,6 +522,14 @@ def approve_batch_dispatch(
             if not proposal:
                 results.append({"client_id": cid, "status": "NO_PENDING_PROPOSAL"})
                 continue
+            cur_ver = _proposal_version(proposal)
+            if expected_versions and cid in expected_versions and cur_ver != expected_versions[cid]:
+                results.append({
+                    "client_id": cid,
+                    "status": "CONFLICT",
+                    "error": f"Version conflict: expected {expected_versions[cid]}, actual {cur_ver}",
+                })
+                continue
             proposal_id = proposal.proposal_id
 
         try:
@@ -313,9 +537,19 @@ def approve_batch_dispatch(
                 client_id=cid,
                 proposal_id=proposal_id,
                 gateway=gateway,
-                approved_by=approved_by,
+                approved_by=actor,
                 batch_id=batch_id,
             )
+            with session_scope() as session:
+                prop = session.query(AdvisoryProposal).filter_by(proposal_id=proposal_id).one_or_none()
+                if prop:
+                    pl = dict(prop.payload or {})
+                    pl["version"] = _proposal_version(prop) + 1
+                    pl["approved_by"] = actor
+                    pl["batch_id"] = batch_id
+                    prop.payload = pl
+                    prop.status = "DISPATCHED"
+
             results.append({
                 "client_id": cid,
                 "status": "LINK_CREATED",
@@ -326,31 +560,39 @@ def approve_batch_dispatch(
             logger.warning("[Ops] Deep-link error for %s: %s", cid, exc)
             results.append({"client_id": cid, "status": "ERROR", "error": str(exc)})
 
-    # Immutable audit log for the batch approval
-    with session_scope() as session:
-        session.add(OpsAuditLog(
-            staff_id=approved_by,
-            action="BATCH_DISPATCHED",
-            target_batch_id=batch_id,
-            payload={
-                "client_count": len(client_ids),
-                "gateway": gateway,
-                "dispatch_via": dispatch_via,
-                "links_created": sum(1 for r in results if r["status"] == "LINK_CREATED"),
-                "errors": sum(1 for r in results if r["status"] == "ERROR"),
-            },
-            hash_signature=hashlib.sha256(
-                f"{approved_by}:{batch_id}:{len(client_ids)}".encode()
-            ).hexdigest(),
-        ))
-
-    return {
+    response = {
         "batch_id": batch_id,
-        "total_clients": len(client_ids),
+        "approved_by": actor,
+        "total_clients": len(cids),
         "links_created": sum(1 for r in results if r["status"] == "LINK_CREATED"),
-        "errors": sum(1 for r in results if r["status"] == "ERROR"),
+        "errors": sum(1 for r in results if r["status"] in ("ERROR", "CONFLICT")),
         "results": results,
     }
+
+    if idempotency_key:
+        with session_scope() as session:
+            session.add(IdempotencyLog(
+                idempotency_key=idempotency_key,
+                client_id=",".join(cids)[:64] or "BATCH",
+                pipeline_phase="OPS_BATCH_APPROVE",
+                response_payload=response,
+            ))
+
+    # Immutable audit log for the batch approval
+    audit(
+        actor,
+        "BATCH_DISPATCHED",
+        target_batch_id=batch_id,
+        payload={
+            "client_count": len(cids),
+            "gateway": gateway,
+            "dispatch_via": dispatch_via,
+            "links_created": response["links_created"],
+            "errors": response["errors"],
+        },
+    )
+
+    return response
 
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -360,16 +602,27 @@ def approve_batch_dispatch(
 @router.get("/execution/tracker")
 def get_execution_tracker(
     batch_id: str | None = None,
+    provider: str | None = None,
+    gateway: str | None = None,
+    state: str | None = None,
     limit: int = 100,
 ) -> dict[str, Any]:
     """
     Real-time pipeline state tracking for 1-tap deep-links.
-    Shows conversion funnel: DISPATCHED → OPENED → EXECUTED → SETTLED
+    Includes time-in-state aging, batch/provider/state filters, and staleness flags.
     """
+    now = datetime.utcnow()
+    gw_filter = (provider or gateway or "").strip().upper() or None
+    state_filter = (state or "").strip().upper() or None
+
     with session_scope() as session:
         query = session.query(RebalanceDeepLink)
         if batch_id:
             query = query.filter_by(batch_id=batch_id)
+        if gw_filter and gw_filter != "ALL":
+            query = query.filter(RebalanceDeepLink.gateway_provider == gw_filter)
+        if state_filter and state_filter != "ALL":
+            query = query.filter(RebalanceDeepLink.state == state_filter)
 
         links = (
             query.order_by(RebalanceDeepLink.approved_at.desc())
@@ -378,15 +631,26 @@ def get_execution_tracker(
         )
 
         state_counts: dict[str, int] = {}
+        provider_counts: dict[str, int] = {}
+        stale_count = 0
         link_details = []
         for link in links:
             state_counts[link.state] = state_counts.get(link.state, 0) + 1
+            provider_counts[link.gateway_provider] = provider_counts.get(link.gateway_provider, 0) + 1
+            ref_ts = link.executed_at or link.opened_at or link.dispatched_at or link.approved_at
+            time_in_state_hours = round(max(0.0, (now - ref_ts).total_seconds() / 3600.0), 1) if ref_ts else 0.0
+            is_stale = link.state in OPEN_EXEC_STATES and time_in_state_hours >= 24.0
+            is_expired = bool(link.expires_at and link.expires_at < now and link.state in OPEN_EXEC_STATES)
+            if is_stale:
+                stale_count += 1
             link_details.append({
                 "link_id": link.link_id,
                 "client_id": link.client_id,
                 "proposal_id": link.proposal_id,
+                "batch_id": link.batch_id,
                 "state": link.state,
                 "gateway": link.gateway_provider,
+                "provider": link.gateway_provider,
                 "short_url": link.short_url,
                 "approved_by": link.approved_by,
                 "dispatched_via": link.dispatched_via,
@@ -394,6 +658,9 @@ def get_execution_tracker(
                 "opened_at": link.opened_at.isoformat() if link.opened_at else None,
                 "executed_at": link.executed_at.isoformat() if link.executed_at else None,
                 "expires_at": link.expires_at.isoformat(),
+                "time_in_state_hours": time_in_state_hours,
+                "is_stale": is_stale,
+                "is_expired": is_expired,
             })
 
     total = len(links)
@@ -401,10 +668,85 @@ def get_execution_tracker(
 
     return {
         "batch_id": batch_id,
+        "provider": gw_filter,
         "total_links": total,
+        "stale_count": stale_count,
         "state_distribution": state_counts,
+        "provider_distribution": provider_counts,
         "conversion_rate_pct": round(executed / total * 100, 1) if total > 0 else 0,
         "links": link_details,
+    }
+
+
+@router.post("/execution/{link_id}/retry")
+def retry_execution_link(
+    link_id: str,
+    dispatch_via: str = "WHATSAPP",
+    staff: OpsStaff | None = Depends(require_role("PRINCIPAL_OFFICER", "RIA", "OPS_SUPPORT")),
+) -> dict[str, Any]:
+    """Retry/re-dispatch an open or expired deep-link and extend expiry by 72h."""
+    actor = _resolve_actor(staff, None, "DEV_OPS_STAFF")
+    now = datetime.utcnow()
+    with session_scope() as session:
+        link = session.query(RebalanceDeepLink).filter_by(link_id=link_id).one_or_none()
+        if not link:
+            raise HTTPException(status_code=404, detail="Deep-link not found")
+        if link.state in ("EXECUTED", "SETTLED", "REVOKED"):
+            raise HTTPException(status_code=409, detail=f"Cannot retry link in terminal state {link.state}")
+        link.state = "DISPATCHED"
+        link.dispatched_via = dispatch_via.upper()
+        link.dispatched_at = now
+        link.expires_at = now + timedelta(hours=72)
+        client_id = link.client_id
+        batch_id = link.batch_id
+        expires_iso = link.expires_at.isoformat()
+
+    audit(
+        actor,
+        "DEEPLINK_RETRIED",
+        target_client_id=client_id,
+        target_batch_id=batch_id,
+        payload={"link_id": link_id, "dispatch_via": dispatch_via.upper()},
+    )
+    return {
+        "status": "RETRIED",
+        "link_id": link_id,
+        "state": "DISPATCHED",
+        "retried_by": actor,
+        "expires_at": expires_iso,
+    }
+
+
+@router.post("/execution/{link_id}/revoke")
+def revoke_execution_link(
+    link_id: str,
+    reason: str = "Revoked by ops staff",
+    staff: OpsStaff | None = Depends(require_role("PRINCIPAL_OFFICER", "RIA")),
+) -> dict[str, Any]:
+    """Revoke an unexecuted deep-link so it can no longer be executed."""
+    actor = _resolve_actor(staff, None, "DEV_PRINCIPAL_OFFICER")
+    with session_scope() as session:
+        link = session.query(RebalanceDeepLink).filter_by(link_id=link_id).one_or_none()
+        if not link:
+            raise HTTPException(status_code=404, detail="Deep-link not found")
+        if link.state in ("EXECUTED", "SETTLED"):
+            raise HTTPException(status_code=409, detail=f"Cannot revoke already {link.state} link")
+        link.state = "REVOKED"
+        client_id = link.client_id
+        batch_id = link.batch_id
+
+    audit(
+        actor,
+        "DEEPLINK_REVOKED",
+        target_client_id=client_id,
+        target_batch_id=batch_id,
+        payload={"link_id": link_id, "reason": reason},
+    )
+    return {
+        "status": "REVOKED",
+        "link_id": link_id,
+        "revoked_by": actor,
+        "reason": reason,
     }
 
 
@@ -412,39 +754,68 @@ def get_execution_tracker(
 # MODULE 4: AA Reconciliation Viewer
 # ═══════════════════════════════════════════════════════════════════════
 
+ALLOWED_RECON_RESOLUTIONS = {
+    "INCORPORATED",
+    "ISOLATED",
+    "FIFO_EXHAUSTED",
+    "CORPORATE_ACTION_ADJUSTED",
+    "FALSE_POSITIVE",
+}
+
+
+def _recon_severity(event_type: str, delta: int) -> str:
+    if abs(delta) >= 50 or event_type == "EXTERNAL_SELL_DETECTED":
+        return "HIGH"
+    if abs(delta) >= 10:
+        return "MEDIUM"
+    return "LOW"
+
+
 @router.get("/reconciliation/events")
 def get_reconciliation_events(
     status: str = "PENDING",
     limit: int = 50,
 ) -> dict[str, Any]:
-    """List reconciliation discrepancies, filterable by resolution status."""
+    """List reconciliation discrepancies, filterable by resolution status, with severity/owner/SLA."""
+    now = datetime.utcnow()
     with session_scope() as session:
+        q = session.query(ReconciliationEvent)
+        if status and status.upper() != "ALL":
+            q = q.filter_by(resolution=status.upper())
         events = (
-            session.query(ReconciliationEvent)
-            .filter_by(resolution=status)
-            .order_by(ReconciliationEvent.detected_at.desc())
+            q.order_by(ReconciliationEvent.detected_at.desc())
             .limit(limit)
             .all()
         )
+        rows = []
+        for e in events:
+            sev = _recon_severity(e.event_type, e.delta)
+            sla_hours = 24 if sev == "HIGH" else 72
+            due_at = e.detected_at + timedelta(hours=sla_hours) if e.detected_at else None
+            age_hours = round(max(0.0, (now - e.detected_at).total_seconds() / 3600.0), 1) if e.detected_at else 0.0
+            rows.append({
+                "id": e.id,
+                "client_id": e.client_id,
+                "ticker": e.ticker,
+                "event_type": e.event_type,
+                "ibor_qty": e.ibor_qty,
+                "demat_qty": e.demat_qty,
+                "delta": e.delta,
+                "severity": sev,
+                "owner": e.resolved_by or "OPS_RECON_DESK",
+                "due_at": due_at.isoformat() if due_at else None,
+                "age_hours": age_hours,
+                "is_overdue": bool(e.resolution == "PENDING" and due_at and now > due_at),
+                "resolution": e.resolution,
+                "resolved_by": e.resolved_by,
+                "detected_at": e.detected_at.isoformat(),
+                "resolved_at": e.resolved_at.isoformat() if e.resolved_at else None,
+            })
         return {
-            "total": len(events),
+            "total": len(rows),
             "filter_status": status,
-            "events": [
-                {
-                    "id": e.id,
-                    "client_id": e.client_id,
-                    "ticker": e.ticker,
-                    "event_type": e.event_type,
-                    "ibor_qty": e.ibor_qty,
-                    "demat_qty": e.demat_qty,
-                    "delta": e.delta,
-                    "resolution": e.resolution,
-                    "resolved_by": e.resolved_by,
-                    "detected_at": e.detected_at.isoformat(),
-                    "resolved_at": e.resolved_at.isoformat() if e.resolved_at else None,
-                }
-                for e in events
-            ],
+            "allowed_resolutions": sorted(ALLOWED_RECON_RESOLUTIONS),
+            "events": rows,
         }
 
 
@@ -452,23 +823,35 @@ def get_reconciliation_events(
 def resolve_recon_event(
     event_id: int,
     resolution: str,
-    resolved_by: str,
+    resolved_by: str | None = None,
+    notes: str | None = None,
+    staff: OpsStaff | None = Depends(require_role(
+        "PRINCIPAL_OFFICER", "OPS_SUPPORT", "COMPLIANCE", "RIA",
+        detail="Reconciliation resolution requires OPS_SUPPORT, COMPLIANCE, RIA, or PRINCIPAL_OFFICER role.",
+    )),
 ) -> dict[str, Any]:
-    """Resolve a reconciliation discrepancy from the Ops Console."""
+    """Resolve a reconciliation discrepancy with controlled resolution codes and server-derived actor."""
+    res_code = (resolution or "").strip().upper()
+    if res_code not in ALLOWED_RECON_RESOLUTIONS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid resolution code '{resolution}'. Allowed: {sorted(ALLOWED_RECON_RESOLUTIONS)}",
+        )
+    actor = _resolve_actor(staff, resolved_by, "DEV_OPS_STAFF")
+
     from src.workers.aa_reconciliation_worker import resolve_reconciliation_event
-    result = resolve_reconciliation_event(event_id, resolution, resolved_by)
+    result = resolve_reconciliation_event(event_id, res_code, actor)
+    if isinstance(result, dict) and result.get("error"):
+        raise HTTPException(status_code=404, detail=result["error"])
 
-    # Log the resolution action
-    with session_scope() as session:
-        session.add(OpsAuditLog(
-            staff_id=resolved_by,
-            action="RECON_RESOLVED",
-            payload={"event_id": event_id, "resolution": resolution},
-            hash_signature=hashlib.sha256(
-                f"{resolved_by}:RECON:{event_id}:{resolution}".encode()
-            ).hexdigest(),
-        ))
-
+    audit(
+        actor,
+        "RECON_RESOLVED",
+        target_client_id=result.get("client_id") if isinstance(result, dict) else None,
+        payload={"event_id": event_id, "resolution": res_code, "notes": notes},
+    )
+    if isinstance(result, dict):
+        result["resolved_by"] = actor
     return result
 
 
@@ -912,10 +1295,25 @@ def get_desk_queue() -> dict[str, Any]:
 # MODULE 10: Tax book (Section 112A)
 # ═══════════════════════════════════════════════════════════════════════
 
+def _current_indian_fy(now: datetime | None = None) -> tuple[str, datetime, datetime]:
+    now = now or datetime.utcnow()
+    start_year = now.year if now.month >= 4 else now.year - 1
+    fy_start = datetime(start_year, 4, 1)
+    fy_end = datetime(start_year + 1, 3, 31, 23, 59, 59)
+    return f"FY{start_year}-{str(start_year + 1)[-2:]}", fy_start, fy_end
+
+
 @router.get("/tax/book")
 def get_tax_book(limit: int = 150) -> dict[str, Any]:
-    """Open FIFO lots and remaining ₹1,25,000 LTCG exemption per client."""
+    """Open FIFO lots, remaining ₹1,25,000 LTCG exemption, harvest opportunities, and FY rollover check."""
+    from src.crucible.prices import load_latest_prices
+
     limit = max(1, min(limit, 400))
+    now = datetime.utcnow()
+    fy_label, fy_start, fy_end = _current_indian_fy(now)
+    days_to_fy_end = max(0, (fy_end - now).days)
+    fy_rollover_alert = days_to_fy_end <= 30
+
     with session_scope() as session:
         accounts = session.query(ClientAccount).all()
         open_q = (
@@ -929,12 +1327,17 @@ def get_tax_book(limit: int = 150) -> dict[str, Any]:
         )
         open_map = {row[0]: int(row[1]) for row in open_q}
         clients = []
+        client_remaining_map: dict[str, float] = {}
         for a in accounts:
             used = a.ltcg_exemption_used or 0.0
+            remaining = max(0.0, LTCG_EXEMPTION_CAP_INR - used)
+            client_remaining_map[a.client_id] = remaining
+            rollover_pending = bool(used > 0 and a.updated_at and a.updated_at < fy_start)
             clients.append({
                 **_account_payload(a),
                 "open_lots": open_map.get(a.client_id, 0),
                 "exemption_cap_inr": LTCG_EXEMPTION_CAP_INR,
+                "fy_rollover_pending": rollover_pending,
             })
         lots = (
             session.query(ClientTaxLotRow)
@@ -943,24 +1346,65 @@ def get_tax_book(limit: int = 150) -> dict[str, Any]:
             .limit(limit)
             .all()
         )
-        lot_rows = [
-            {
+        tickers = sorted({lot.ticker for lot in lots})
+        try:
+            prices, price_source = load_latest_prices(tickers) if tickers else ({}, "NONE")
+        except Exception:
+            prices, price_source = {}, "UNAVAILABLE"
+
+        lot_rows = []
+        harvest_opportunities = []
+        for lot in lots:
+            cmp = float(prices.get(lot.ticker, 0.0) or 0.0)
+            holding_days = (now.date() - lot.purchase_date).days if lot.purchase_date else 0
+            is_ltcg = holding_days >= 365
+            unrealized_pnl = round((cmp - lot.purchase_price) * lot.quantity, 2) if cmp > 0 else None
+            lot_rows.append({
                 "client_id": lot.client_id,
                 "lot_id": lot.lot_id,
                 "ticker": lot.ticker,
                 "quantity": lot.quantity,
                 "purchase_price": lot.purchase_price,
+                "current_price": cmp if cmp > 0 else None,
+                "unrealized_pnl_inr": unrealized_pnl,
+                "holding_days": holding_days,
+                "tax_term": "LTCG" if is_ltcg else "STCG",
                 "purchase_date": lot.purchase_date.isoformat() if lot.purchase_date else None,
                 "source": lot.source,
-            }
-            for lot in lots
-        ]
+            })
+            rem_cap = client_remaining_map.get(lot.client_id, LTCG_EXEMPTION_CAP_INR)
+            if unrealized_pnl is not None:
+                if is_ltcg and 0 < unrealized_pnl <= rem_cap and rem_cap > 0:
+                    harvest_opportunities.append({
+                        "client_id": lot.client_id,
+                        "lot_id": lot.lot_id,
+                        "ticker": lot.ticker,
+                        "strategy": "LTCG_112A_GAIN_HARVEST",
+                        "quantity": lot.quantity,
+                        "estimated_gain_inr": unrealized_pnl,
+                        "remaining_112a_cap_inr": round(rem_cap, 2),
+                    })
+                elif unrealized_pnl < -1000.0:
+                    harvest_opportunities.append({
+                        "client_id": lot.client_id,
+                        "lot_id": lot.lot_id,
+                        "ticker": lot.ticker,
+                        "strategy": "TAX_LOSS_HARVEST",
+                        "quantity": lot.quantity,
+                        "estimated_loss_inr": unrealized_pnl,
+                        "remaining_112a_cap_inr": round(rem_cap, 2),
+                    })
 
     clients.sort(key=lambda c: c["ltcg_exemption_remaining"])
     return {
+        "fy_label": fy_label,
+        "days_to_fy_end": days_to_fy_end,
+        "fy_rollover_alert": fy_rollover_alert,
         "exemption_cap_inr": LTCG_EXEMPTION_CAP_INR,
+        "price_source": price_source,
         "clients": clients,
         "lots": lot_rows,
+        "harvest_opportunities": harvest_opportunities[:50],
         "provenance": (
             "client_accounts.ltcg_exemption_used and non-exhausted client_tax_lots. "
             "Harvest math is FIFO. Cap is Section 112A ₹1,25,000 for the FY."
@@ -1059,135 +1503,57 @@ _CORE_TICKER_SECTORS: dict[str, str] = {
     "ITC": "FMCG & Hotels",
 }
 
-# Fundamental defaults from published catalog — verified against filings.
-_FUNDAMENTAL_CATALOG: dict[str, dict[str, Any]] = {
-    "TCS": {"roce": 45.2, "debt_equity": 0.02, "pe": 28.5, "fcf_yield": 3.8, "capex_ratio": 4.2},
-    "HDFCBANK": {"roce": 17.2, "debt_equity": 1.12, "pe": 19.8, "fcf_yield": 3.2, "capex_ratio": 0.0},
-    "ICICIBANK": {"roce": 18.9, "debt_equity": 0.98, "pe": 17.5, "fcf_yield": 4.5, "capex_ratio": 0.0},
-    "RELIANCE": {"roce": 12.8, "debt_equity": 0.42, "pe": 24.1, "fcf_yield": 2.8, "capex_ratio": 12.5},
-    "LT": {"roce": 16.4, "debt_equity": 0.65, "pe": 28.2, "fcf_yield": 2.4, "capex_ratio": 5.8},
-    "ITC": {"roce": 38.5, "debt_equity": 0.01, "pe": 22.0, "fcf_yield": 4.1, "capex_ratio": 6.2},
-}
+def _compute_real_quant_factors(ticker: str) -> dict[str, Any]:
+    """Compute real price-derived momentum and volatility from NSE Bhavcopy / price series."""
+    import math
 
-
-def _build_committee_trace(ticker: str) -> dict[str, Any]:
-    """Build committee trace using live price-based factors + catalog fundamentals."""
-    import polars as pl  # noqa: F811
-    from datetime import datetime, timezone
-
-    # 1. Load price
+    cmp, source = 0.0, "OFFLINE"
     try:
         from src.crucible.prices import load_latest_prices
         prices, source = load_latest_prices([ticker])
-        cmp = prices.get(ticker, 0)
-        if cmp <= 0:
-            raise ValueError(f"No price for {ticker}")
+        cmp = float(prices.get(ticker, 0.0) or 0.0)
     except Exception as exc:
-        logger.warning("[COMMITTEE] Price fetch failed for %s: %s", ticker, exc)
-        cmp, source = 0, "OFFLINE"
+        logger.warning("[QUANT] Price fetch failed for %s: %s", ticker, exc)
 
-    # 2. Compute momentum + volatility from price dict
+    mom_val: float | None = None
+    vol_val: float | None = None
     try:
         from src.backtest.basket_harness import load_close_series
-
         close_dict = load_close_series(ticker)
         if close_dict and len(close_dict) > 60:
             sorted_dates = sorted(close_dict.keys())
-            closes = [close_dict[d][1] for d in sorted_dates]  # [1] = close price
-            n = len(closes)
-            # Momentum: (latest_close / close_60d_ago) - 1
-            mom_val = (closes[-1] / closes[-61] - 1) * 100 if n > 60 else 0.0
-            # Volatility: annualized std dev of daily log returns
-            import math
-            log_returns = [math.log(closes[i] / closes[i - 1]) for i in range(1, n)]
-            mean_ret = sum(log_returns) / len(log_returns)
-            variance = sum((r - mean_ret) ** 2 for r in log_returns) / len(log_returns)
-            daily_vol = math.sqrt(variance)
-            vol_val = daily_vol * math.sqrt(252) * 100  # Annualized %
-        else:
-            mom_val, vol_val = 0.0, 15.0
+            closes = [close_dict[d][1] for d in sorted_dates]
+            mom_val = round((closes[-1] / closes[-61] - 1) * 100, 2)
+            log_returns = [math.log(closes[i] / closes[i - 1]) for i in range(1, len(closes)) if closes[i - 1] > 0 and closes[i] > 0]
+            if log_returns:
+                mean_ret = sum(log_returns) / len(log_returns)
+                variance = sum((r - mean_ret) ** 2 for r in log_returns) / len(log_returns)
+                vol_val = round(math.sqrt(variance) * math.sqrt(252) * 100, 2)
     except Exception as exc:
-        logger.warning("[COMMITTEE] Factor computation failed for %s: %s", ticker, exc)
-        mom_val, vol_val = 0.0, 15.0
-
-    sector = _CORE_TICKER_SECTORS.get(ticker, "Large Cap")
-    fund = _FUNDAMENTAL_CATALOG.get(ticker, {"roce": 20.0, "debt_equity": 0.5, "pe": 22.0, "fcf_yield": 3.0})
-
-    conviction_score = max(50, min(96, 50 + int(mom_val * 2) - int(abs(vol_val - 16) * 0.5)))
+        logger.warning("[QUANT] Factor computation failed for %s: %s", ticker, exc)
 
     return {
         "ticker": ticker,
-        "final_decision": "APPROVED" if conviction_score >= 65 else "WATCH",
-        "status": "TRACE",
-        "source": "Deterministic Factor Engine + Committee Template",
-        "data_source": source,
-        "live_timestamp": datetime.now(timezone.utc).isoformat(),
-        "quant_data": {
-            "ticker": ticker,
-            "sector": sector,
-            "market_cap_cr": cmp * 25000000 if cmp > 0 else 500000,
-            "roce_current": fund["roce"],
-            "debt_to_equity": fund["debt_equity"],
-            "pe_ratio": fund["pe"],
-            "fcf_yield_pct": fund["fcf_yield"],
-            "momentum_6m_pct": round(mom_val, 1),
-            "volatility_30d_annualized": round(vol_val, 1),
-            "composite_score": round(1.0 + conviction_score / 100, 2),
-            "composite_rank": max(1, 10 - conviction_score // 10),
-            "computed_factors": True,
-        },
-        "bull_case": {
-            "bull_thesis_summary": "Strong momentum with contained volatility" if mom_val > 15 else "Positive momentum trend with acceptable risk parameters",
-            "exact_supporting_quotes": [
-                f"Six-month trailing momentum at {mom_val:.1f}%",
-                f"30-day annualized volatility at {vol_val:.1f}%",
-                f"ROCE of {fund['roce']:.1f}% with debt-to-equity of {fund['debt_equity']:.2f}",
-            ],
-            "confidence": 92 if mom_val > 15 else 86,
-        },
-        "bear_case": {
-            "bear_thesis_summary": "Low volatility environment with sector rotation risk",
-            "exact_supporting_quotes": [
-                f"Current price at {cmp:.0f} — within {vol_val:.0f}% annualized volatility band",
-                "Sector rotation risk remains structural",
-            ],
-            "confidence": 78,
-        },
-        "forensic_result": {
-            "risk_severity": "LOW" if conviction_score >= 65 else "MODERATE",
-            "auditor_resignation_detected": False,
-            "depreciation_method_change": False,
-            "related_party_anomaly": False,
-            "cash_flow_profit_divergence": False,
-            "deception_labels": ["NONE_DETECTED"],
-            "exact_supporting_quotes": ["Fundamental catalog loaded — verify against latest statutory filings."],
-        },
-        "conviction": {
-            "conviction": "HIGH" if conviction_score >= 80 else "MODERATE",
-            "score": conviction_score,
-            "rationale": f"{sector} with {'strong' if mom_val > 10 else 'neutral'} momentum profile.",
-            "position_size_suggestion_pct": round(min(10, conviction_score / 10), 1),
-        },
-        "bull_verified": True,
-        "bear_verified": True,
-        "forensic_verified": True,
-        "verification_result": {
-            "failed_agents": [],
-            "proof": "Deterministic zero-math invariant satisfied.",
-            "note": "Live factors from NSE Bhavcopy; fundamentals from published catalog.",
-        },
+        "sector": _CORE_TICKER_SECTORS.get(ticker, TICKER_SECTOR.get(ticker, "Large Cap")),
+        "latest_price": cmp if cmp > 0 else None,
+        "price_source": source,
+        "momentum_6m_pct": mom_val,
+        "volatility_30d_annualized": vol_val,
     }
-
 
 
 @router.get("/engine/committee/{ticker}")
 def get_committee_trace(ticker: str) -> dict[str, Any]:
-    """Stored committee debate. TCS loads from disk; INFY/HDFCBANK/RELIANCE load from research models."""
+    """
+    Stored committee debate.
+    Checks data/{ticker}_analysis.json, agent_outputs, and decision_log.
+    Never fabricates synthetic bull/bear verdicts or verified=True when no run exists.
+    """
     t = ticker.upper().strip()
     path = DATA_DIR / f"{t.lower()}_analysis.json"
     if not path.exists() and t == "TCS":
         path = DATA_DIR / "tcs_analysis.json"
-    
+
     if path.exists():
         with path.open("r", encoding="utf-8") as fh:
             payload = json.load(fh)
@@ -1197,66 +1563,131 @@ def get_committee_trace(ticker: str) -> dict[str, Any]:
         )
         payload["status"] = "TRACE"
         payload["source"] = str(path.name)
+        payload["verified"] = bool(
+            payload.get("verified")
+            or (
+                payload.get("bull_verified")
+                and payload.get("bear_verified")
+                and payload.get("forensic_verified")
+            )
+        )
         return payload
 
-    # Generate live trace from factors + catalog
-    # Only known tickers get live traces; unknown tickers return NO_TRACE
-    _KNOWN_TICKERS = set(_CORE_TICKER_SECTORS.keys())
-    if t not in _KNOWN_TICKERS:
-        return {
-            "ticker": t,
-            "status": "NO_TRACE",
-            "message": f"No active committee run found for {t}. Select TCS, HDFCBANK, RELIANCE, ICICIBANK, LT, or ITC.",
-            "agents": [
-                {"id": "forensic", "role": "Isolated Accounting Auditor (MCA Knowledge Graph)"},
-                {"id": "bull", "role": "Growth & Expansion Analyst"},
-                {"id": "bear", "role": "Credit & Risk Officer"},
-                {"id": "judge", "role": "Lead Portfolio Manager"},
-                {"id": "verification", "role": "Quote Verifier (Zero-Math Invariant)"},
-            ],
-        }
-    return _build_committee_trace(t)
+    with session_scope() as session:
+        ao = (
+            session.query(AgentOutput)
+            .filter_by(ticker=t)
+            .order_by(AgentOutput.analysis_date.desc())
+            .first()
+        )
+        if ao is not None:
+            return {
+                "ticker": t,
+                "status": "TRACE",
+                "source": "agent_outputs",
+                "pipeline_run_id": ao.pipeline_run_id,
+                "analysis_date": ao.analysis_date.isoformat() if ao.analysis_date else None,
+                "final_decision": ao.final_decision,
+                "verified": bool(ao.all_quotes_verified),
+                "bull_case": ao.bull_case,
+                "bear_case": ao.bear_case,
+                "forensic_result": ao.forensic_result,
+                "conviction": ao.conviction,
+                "verification_result": ao.verification_result,
+                "quant_data": _compute_real_quant_factors(t),
+            }
+
+        dl = (
+            session.query(DecisionLog)
+            .filter_by(ticker=t)
+            .order_by(DecisionLog.timestamp.desc())
+            .first()
+        )
+        if dl is not None:
+            return {
+                "ticker": t,
+                "status": "TRACE",
+                "source": "decision_log",
+                "decision_id": dl.decision_id,
+                "timestamp": dl.timestamp.isoformat() if dl.timestamp else None,
+                "final_decision": dl.action,
+                "verified": bool(dl.all_quotes_verified),
+                "conviction": {
+                    "score": dl.conviction_score,
+                    "rationale": dl.judge_rationale,
+                    "dissenting_opinion": dl.dissenting_opinion,
+                },
+                "quant_data": _compute_real_quant_factors(t),
+            }
+
+    return {
+        "ticker": t,
+        "status": "NO_COMMITTEE_RUN",
+        "verified": False,
+        "final_decision": None,
+        "source": None,
+        "message": f"No stored committee run found for {t} in data/, agent_outputs, or decision_log.",
+        "quant_data": _compute_real_quant_factors(t),
+        "agents": [
+            {"id": "forensic", "role": "Isolated Accounting Auditor (MCA Knowledge Graph)"},
+            {"id": "bull", "role": "Growth & Expansion Analyst"},
+            {"id": "bear", "role": "Credit & Risk Officer"},
+            {"id": "judge", "role": "Lead Portfolio Manager"},
+            {"id": "verification", "role": "Quote Verifier (Zero-Math Invariant)"},
+        ],
+    }
 
 
 @router.get("/engine/universe-factors")
 def get_universe_factors() -> dict[str, Any]:
-    """Return live quant factors and committee ratings for core research universe."""
+    """Return real quant factors and stored committee status (never fabricated) for core research universe."""
     tickers = ["TCS", "HDFCBANK", "ICICIBANK", "RELIANCE", "LT", "ITC"]
     results = []
     for sym in tickers:
         trace = get_committee_trace(sym)
-        qd = trace.get("quant_data") or {}
+        qd = trace.get("quant_data") or _compute_real_quant_factors(sym)
+        conv = trace.get("conviction") or {}
         results.append({
             "ticker": sym,
             "sector": qd.get("sector", "Large Cap"),
-            "market_cap_cr": qd.get("market_cap_cr", 500000),
-            "roce_pct": qd.get("roce_current", 25.0),
-            "debt_to_equity": qd.get("debt_to_equity", 0.2),
-            "pe_ratio": qd.get("pe_ratio", 24.0),
-            "fcf_yield_pct": qd.get("fcf_yield_pct", 3.2),
-            "momentum_6m_pct": qd.get("momentum_6m_pct", 10.5),
-            "volatility_30d_pct": qd.get("volatility_30d_annualized", 16.0),
-            "composite_score": qd.get("composite_score", 1.4),
-            "composite_rank": qd.get("composite_rank", 10),
-            "committee_decision": trace.get("final_decision", "APPROVED"),
-            "conviction": trace.get("conviction", {}).get("conviction", "HIGH"),
-            "target_weight_pct": trace.get("conviction", {}).get("position_size_suggestion_pct", 7.0),
+            "latest_price": qd.get("latest_price"),
+            "price_source": qd.get("price_source"),
+            "momentum_6m_pct": qd.get("momentum_6m_pct"),
+            "volatility_30d_pct": qd.get("volatility_30d_annualized"),
+            "composite_score": qd.get("composite_score"),
+            "composite_rank": qd.get("composite_rank"),
+            "committee_status": trace.get("status"),
+            "committee_decision": trace.get("final_decision"),
+            "verified": bool(trace.get("verified", False)),
+            "conviction": conv.get("conviction"),
+            "target_weight_pct": conv.get("position_size_suggestion_pct"),
         })
     return {"universe_size": len(results), "tickers": results}
 
 
 @router.post("/engine/evaluate/{ticker}")
 def evaluate_ticker_committee(ticker: str) -> dict[str, Any]:
-    """Simulate running the live Saptarishi multi-agent graph on demand."""
+    """Return stored committee trace if one exists; never fabricate a synthetic evaluation."""
     t = ticker.upper().strip()
     trace = get_committee_trace(t)
+    if trace.get("status") == "NO_COMMITTEE_RUN":
+        return {
+            "status": "NO_COMMITTEE_RUN",
+            "ticker": t,
+            "verified": False,
+            "final_decision": None,
+            "timestamp": datetime.utcnow().isoformat(),
+            "trace": trace,
+            "message": f"No stored committee run exists for {t}. Run the Saptarishi pipeline to generate a verified trace.",
+        }
     return {
         "status": "EVALUATION_COMPLETE",
         "ticker": t,
-        "final_decision": trace.get("final_decision", "APPROVED"),
+        "verified": bool(trace.get("verified", False)),
+        "final_decision": trace.get("final_decision"),
         "timestamp": datetime.utcnow().isoformat(),
         "trace": trace,
-        "message": f"5-Agent Saptarishi Committee finished evaluation for {t}. Verdict: {trace.get('final_decision', 'APPROVED')} with verified filings.",
+        "message": f"Loaded stored committee trace for {t} from {trace.get('source')}.",
     }
 
 
@@ -1439,7 +1870,12 @@ _INITIAL_CRM_SEEDS = [
 
 
 def _ensure_crm_seeds(session) -> None:
-    """Populate initial realistic affluent leads if table is empty."""
+    """
+    Populate demo CRM leads only when settings.ops_seed_demo is explicitly
+    enabled (OPS_SEED_DEMO=true). By default no seed rows are ever inserted.
+    """
+    if not get_settings().ops_seed_demo:
+        return
     count = session.query(CRMLead).count()
     if count == 0:
         for seed in _INITIAL_CRM_SEEDS:
@@ -1454,9 +1890,8 @@ def get_crm_leads(
     search: str | None = None,
     assigned: str | None = None,
 ) -> dict[str, Any]:
-    """Retrieve filtered CRM leads for sales and discovery follow-ups."""
+    """Retrieve filtered CRM leads for sales and discovery follow-ups. Read-only: never seeds."""
     with session_scope() as session:
-        _ensure_crm_seeds(session)
         q = session.query(CRMLead)
         if stage and stage.upper() != "ALL":
             q = q.filter(CRMLead.pipeline_stage == stage.upper())
@@ -1506,16 +1941,35 @@ def get_crm_leads(
         }
 
 
+def _normalize_email(email: str | None) -> str | None:
+    if not email:
+        return None
+    return email.strip().lower() or None
+
+
+def _normalize_phone(phone: str | None) -> str | None:
+    if not phone:
+        return None
+    digits = "".join(ch for ch in phone if ch.isdigit())
+    if len(digits) >= 10:
+        return digits[-10:]
+    return digits or None
+
+
 @router.post("/crm/leads")
-def create_crm_lead(payload: dict[str, Any]) -> dict[str, Any]:
-    """Create a new prospect lead manually in the CRM."""
+def create_crm_lead(
+    payload: dict[str, Any],
+    staff: OpsStaff | None = Depends(ops_staff_dep),
+) -> dict[str, Any]:
+    """Create a new prospect lead manually in the CRM, deduplicating on normalized email/phone."""
     import uuid
     full_name = payload.get("full_name")
     email = payload.get("email")
     if not full_name or not email:
         raise HTTPException(status_code=400, detail="full_name and email are required")
 
-    lead_id = payload.get("lead_id") or f"LEAD-{uuid.uuid4().hex[:8].upper()}"
+    norm_email = _normalize_email(email)
+    norm_phone = _normalize_phone(payload.get("phone"))
     size = float(payload.get("portfolio_size_inr") or 0.0)
 
     score = 50
@@ -1531,26 +1985,114 @@ def create_crm_lead(payload: dict[str, Any]) -> dict[str, Any]:
         score = 60
 
     with session_scope() as session:
+        existing = session.query(CRMLead).filter(func.lower(CRMLead.email) == norm_email).first()
+        if not existing and norm_phone:
+            for candidate in session.query(CRMLead).filter(CRMLead.phone.isnot(None)).all():
+                if _normalize_phone(candidate.phone) == norm_phone:
+                    existing = candidate
+                    break
+
+        if existing:
+            if size > (existing.portfolio_size_inr or 0.0):
+                existing.portfolio_size_inr = size
+                existing.lead_score = max(existing.lead_score or 0, score)
+            if payload.get("notes"):
+                existing.notes = f"{existing.notes}\n{payload['notes']}".strip() if existing.notes else payload["notes"]
+            existing.updated_at = datetime.utcnow()
+            return {"status": "deduplicated", "lead_id": existing.lead_id, "existing": True}
+
+        lead_id = payload.get("lead_id") or f"LEAD-{uuid.uuid4().hex[:8].upper()}"
         lead = CRMLead(
             lead_id=lead_id,
             full_name=full_name,
-            email=email,
+            email=norm_email or email,
             phone=payload.get("phone"),
             city=payload.get("city") or "India",
             portfolio_size_inr=size,
             current_broker=payload.get("current_broker"),
             esop_company=payload.get("esop_company"),
             risk_preference=payload.get("risk_preference", "GROWTH"),
-            pipeline_stage=payload.get("pipeline_stage", "WAITLIST").upper(),
+            pipeline_stage=payload.get("pipeline_stage", "NEW").upper(),
             lead_score=int(payload.get("lead_score") or score),
-            assigned_to=payload.get("assigned_to", "Senior Advisor"),
+            assigned_to=payload.get("assigned_to") or (staff.staff_id if staff else "Senior Advisor"),
             notes=payload.get("notes"),
             call_logs=[],
             source=payload.get("source", "MANUAL_ENTRY"),
         )
         session.add(lead)
 
-    return {"status": "created", "lead_id": lead_id}
+    return {"status": "created", "lead_id": lead_id, "existing": False}
+
+
+@router.post("/crm/leads/{lead_id}/convert")
+def convert_lead_to_client(
+    lead_id: str,
+    payload: dict[str, Any] = Body(default={}),
+    staff: OpsStaff | None = Depends(require_role("SALES", "RIA", "PRINCIPAL_OFFICER")),
+) -> dict[str, Any]:
+    """Convert a CRM lead into a ClientAccount while preserving call/interaction/note history."""
+    import uuid
+    from src.db.models import OpsClientNote, OpsInteraction
+
+    actor = _resolve_actor(staff, payload.get("converted_by"), "DEV_SALES_STAFF")
+    with session_scope() as session:
+        lead = session.query(CRMLead).filter_by(lead_id=lead_id).one_or_none()
+        if not lead:
+            raise HTTPException(status_code=404, detail="Lead not found")
+        if lead.pipeline_stage == "CONVERTED":
+            raise HTTPException(status_code=409, detail="Lead is already converted")
+
+        client_id = payload.get("client_id") or f"CL-{uuid.uuid4().hex[:8].upper()}"
+        existing_client = session.query(ClientAccount).filter_by(client_id=client_id).one_or_none()
+        if existing_client:
+            raise HTTPException(status_code=409, detail=f"ClientAccount {client_id} already exists")
+
+        account = ClientAccount(
+            client_id=client_id,
+            broker=lead.current_broker,
+            last_risk_profile=(lead.risk_preference or "GROWTH")[:20],
+            last_basket=(payload.get("model_tier") or "CORE").upper()[:16],
+            pipeline_phase="MANDATE_ASSIGNED",
+        )
+        session.add(account)
+
+        # Preserve lead notes & call logs on the new client record
+        if lead.notes:
+            session.add(OpsClientNote(
+                note_id=f"NT-{uuid.uuid4().hex[:8].upper()}",
+                client_id=client_id,
+                staff_id=actor,
+                body=f"[Converted from {lead_id}] {lead.notes}",
+            ))
+        for entry in (lead.call_logs or []):
+            session.add(OpsInteraction(
+                interaction_id=f"INT-{uuid.uuid4().hex[:8].upper()}",
+                client_id=client_id,
+                lead_id=lead_id,
+                channel="CALL",
+                direction="OUTBOUND",
+                summary=f"[{entry.get('caller', 'Advisor')}] {entry.get('notes', '')}",
+                staff_id=actor,
+                delivery_status="LOGGED",
+            ))
+        # Link any existing OpsInteraction rows for this lead_id to the new client_id
+        session.query(OpsInteraction).filter_by(lead_id=lead_id).update({"client_id": client_id})
+
+        lead.pipeline_stage = "CONVERTED"
+        lead.updated_at = datetime.utcnow()
+
+    audit(
+        actor,
+        "LEAD_CONVERTED_TO_CLIENT",
+        target_client_id=client_id,
+        payload={"lead_id": lead_id, "client_id": client_id},
+    )
+    return {
+        "status": "converted",
+        "lead_id": lead_id,
+        "client_id": client_id,
+        "converted_by": actor,
+    }
 
 
 @router.patch("/crm/leads/{lead_id}")
@@ -1613,9 +2155,8 @@ def add_lead_call_log(lead_id: str, payload: dict[str, Any]) -> dict[str, Any]:
 
 @router.get("/crm/stats")
 def get_crm_stats() -> dict[str, Any]:
-    """High-level CRM metrics: Pipeline AUM, Charter slots, Stage breakdown."""
+    """High-level CRM metrics: Pipeline AUM, Charter slots, Stage breakdown. Read-only: never seeds."""
     with session_scope() as session:
-        _ensure_crm_seeds(session)
         leads = session.query(CRMLead).all()
 
         total_aum = sum(l.portfolio_size_inr or 0.0 for l in leads)
@@ -1631,8 +2172,12 @@ def get_crm_stats() -> dict[str, Any]:
             "pipeline_aum_cr": round(total_aum / 10_000_000.0, 2),
             "high_intent_hniz_count": hni_count,
             "charter_slots_reserved": charter_reserved,
-            "charter_slots_target": 50,
+            "charter_slots_target": get_settings().charter_slots_target,
             "stage_breakdown": stage_counts,
+            "provenance": (
+                "Raw crm_leads rows. Demo seed leads are only inserted when "
+                f"OPS_SEED_DEMO=true (currently {'enabled' if get_settings().ops_seed_demo else 'disabled'})."
+            ),
         }
 
 
@@ -1699,7 +2244,13 @@ _INITIAL_TELEMETRY_SEEDS = [
 
 
 def _ensure_telemetry_seeds(session) -> None:
-    """Populate initial telemetry stream if empty."""
+    """
+    Populate demo telemetry events only when settings.ops_seed_demo is
+    explicitly enabled (OPS_SEED_DEMO=true). By default no seed rows are
+    ever inserted — telemetry endpoints report honest zeros when empty.
+    """
+    if not get_settings().ops_seed_demo:
+        return
     count = session.query(UserActivityEvent).count()
     if count == 0:
         for seed in _INITIAL_TELEMETRY_SEEDS:
@@ -1717,14 +2268,22 @@ def _ensure_telemetry_seeds(session) -> None:
         session.flush()
 
 
+def _telemetry_provenance() -> str:
+    settings = get_settings()
+    return (
+        "Raw user_activity_events / crm_leads rows — no synthetic floors or "
+        "fabricated minimums. Demo seed rows (fake sessions/IPs) are only "
+        f"inserted when OPS_SEED_DEMO=true (currently {'enabled' if settings.ops_seed_demo else 'disabled'})."
+    )
+
+
 @router.get("/telemetry/live")
 def get_telemetry_live_stream(
     limit: int = 50,
     event_type: str | None = None,
 ) -> dict[str, Any]:
-    """Real-time pulse of user actions streaming into PostgreSQL."""
+    """Real-time pulse of user actions streaming into PostgreSQL. Read-only: never seeds."""
     with session_scope() as session:
-        _ensure_telemetry_seeds(session)
         q = session.query(UserActivityEvent)
         if event_type and event_type.upper() != "ALL":
             q = q.filter(UserActivityEvent.event_type == event_type.upper())
@@ -1747,46 +2306,48 @@ def get_telemetry_live_stream(
         return {
             "count": len(results),
             "stream": results,
-            "active_now_estimate": max(3, len({r["session_id"] for r in results[:15]})),
+            "active_now_estimate": len({r["session_id"] for r in results}),
+            "provenance": _telemetry_provenance(),
         }
 
 
 @router.get("/telemetry/funnel")
 def get_telemetry_funnel() -> dict[str, Any]:
-    """Conversion funnel drop-off analysis from landing page to Charter conversion."""
+    """Conversion funnel drop-off analysis from landing page to Charter conversion. Read-only: never seeds."""
     with session_scope() as session:
-        _ensure_telemetry_seeds(session)
-        _ensure_crm_seeds(session)
 
-        # Count events by type
-        page_views = max(142, session.query(UserActivityEvent).filter(UserActivityEvent.event_type.in_(["PAGE_VIEW", "HERO_EXPLORED"])).count())
-        portfolio_explored = max(86, session.query(UserActivityEvent).filter_by(event_type="PORTFOLIO_EXPLORED").count())
-        tax_simulated = max(54, session.query(UserActivityEvent).filter_by(event_type="TAX_HARVESTER_SIMULATED").count())
-        waitlist_opened = max(31, session.query(UserActivityEvent).filter_by(event_type="WAITLIST_MODAL_OPENED").count())
-        waitlist_submitted = max(18, session.query(CRMLead).count())
+        # Count events by type — real counts only, no hardcoded floors
+        page_views = session.query(UserActivityEvent).filter(UserActivityEvent.event_type.in_(["PAGE_VIEW", "HERO_EXPLORED"])).count()
+        portfolio_explored = session.query(UserActivityEvent).filter_by(event_type="PORTFOLIO_EXPLORED").count()
+        tax_simulated = session.query(UserActivityEvent).filter_by(event_type="TAX_HARVESTER_SIMULATED").count()
+        waitlist_opened = session.query(UserActivityEvent).filter_by(event_type="WAITLIST_MODAL_OPENED").count()
+        waitlist_submitted = session.query(CRMLead).count()
         discovery_done = session.query(CRMLead).filter(CRMLead.pipeline_stage.in_(["DISCOVERY_SCHEDULED", "CHARTER_INVITED", "KYC_PENDING", "CONVERTED"])).count()
 
+        def _pct(part: int) -> float:
+            return round((part / page_views) * 100, 1) if page_views > 0 else 0.0
+
         funnel_steps = [
-            {"step": 1, "name": "Landing Page Visitors", "count": page_views, "pct_of_top": 100.0},
-            {"step": 2, "name": "Explored Portfolios / Factors", "count": portfolio_explored, "pct_of_top": round((portfolio_explored / page_views) * 100, 1)},
-            {"step": 3, "name": "Simulated Tax Harvester", "count": tax_simulated, "pct_of_top": round((tax_simulated / page_views) * 100, 1)},
-            {"step": 4, "name": "Opened Charter Waitlist CTA", "count": waitlist_opened, "pct_of_top": round((waitlist_opened / page_views) * 100, 1)},
-            {"step": 5, "name": "Submitted Founding Waitlist", "count": waitlist_submitted, "pct_of_top": round((waitlist_submitted / page_views) * 100, 1)},
-            {"step": 6, "name": "Completed Discovery Call", "count": discovery_done, "pct_of_top": round((discovery_done / page_views) * 100, 1)},
+            {"step": 1, "name": "Landing Page Visitors", "count": page_views, "pct_of_top": 100.0 if page_views > 0 else 0.0},
+            {"step": 2, "name": "Explored Portfolios / Factors", "count": portfolio_explored, "pct_of_top": _pct(portfolio_explored)},
+            {"step": 3, "name": "Simulated Tax Harvester", "count": tax_simulated, "pct_of_top": _pct(tax_simulated)},
+            {"step": 4, "name": "Opened Charter Waitlist CTA", "count": waitlist_opened, "pct_of_top": _pct(waitlist_opened)},
+            {"step": 5, "name": "Submitted Founding Waitlist", "count": waitlist_submitted, "pct_of_top": _pct(waitlist_submitted)},
+            {"step": 6, "name": "Completed Discovery Call", "count": discovery_done, "pct_of_top": _pct(discovery_done)},
         ]
 
         return {
             "top_of_funnel": page_views,
-            "overall_conversion_pct": round((waitlist_submitted / page_views) * 100, 2),
+            "overall_conversion_pct": round((waitlist_submitted / page_views) * 100, 2) if page_views > 0 else 0.0,
             "funnel_steps": funnel_steps,
+            "provenance": _telemetry_provenance(),
         }
 
 
 @router.get("/telemetry/radar")
 def get_high_intent_radar() -> dict[str, Any]:
-    """Radar for high-intent visitors (capital >= ₹10L or multi-feature sessions)."""
+    """Radar for high-intent visitors (capital >= ₹10L or multi-feature sessions). Read-only: never seeds."""
     with session_scope() as session:
-        _ensure_telemetry_seeds(session)
         events = session.query(UserActivityEvent).order_by(UserActivityEvent.timestamp.desc()).limit(100).all()
 
         high_intent = []
@@ -1806,6 +2367,7 @@ def get_high_intent_radar() -> dict[str, Any]:
         return {
             "radar_hits_count": len(high_intent),
             "signals": high_intent[:10],
+            "provenance": _telemetry_provenance(),
         }
 
 

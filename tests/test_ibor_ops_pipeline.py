@@ -44,7 +44,7 @@ from src.db.models import (
     RebalanceDeepLink,
     ReconciliationEvent,
 )
-from src.db.session import init_db, session_scope
+from src.db.session import session_scope
 from src.workers.aa_reconciliation_worker import (
     reconcile_single_client,
     resolve_reconciliation_event,
@@ -54,9 +54,28 @@ from src.workers.settlement_worker import process_settlement_t1
 client = TestClient(app)
 
 
-@pytest.fixture(autouse=True)
-def setup_db():
-    init_db()
+@pytest.fixture(scope="module", autouse=True)
+def setup_db(tmp_path_factory):
+    import src.db.session as db_session
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import sessionmaker
+    from src.db.models import Base
+
+    db_dir = tmp_path_factory.mktemp("ibor_ops_db")
+    db_url = f"sqlite:///{db_dir / 'ibor_ops_test.db'}"
+    engine = create_engine(db_url, connect_args={"check_same_thread": False})
+    Base.metadata.create_all(bind=engine)
+
+    prev_engine = db_session._engine
+    prev_session_local = db_session.SessionLocal
+    db_session._engine = engine
+    db_session.SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+    try:
+        yield
+    finally:
+        db_session._engine = prev_engine
+        db_session.SessionLocal = prev_session_local
+        engine.dispose()
 
 
 def test_refresh_ibor_materialization():
@@ -329,7 +348,7 @@ def test_ops_console_api_endpoints():
     assert res_tcs.status_code == 200
     tcs = res_tcs.json()
     assert tcs["ticker"] == "TCS"
-    assert tcs["status"] in ("TRACE", "NO_TRACE")
+    assert tcs["status"] in ("TRACE", "NO_COMMITTEE_RUN")
 
     res_stress = client.get("/ops/api/v1/engine/stress")
     assert res_stress.status_code == 200
@@ -338,7 +357,7 @@ def test_ops_console_api_endpoints():
 
     res_missing = client.get("/ops/api/v1/engine/committee/INFY")
     assert res_missing.status_code == 200
-    assert res_missing.json()["status"] == "NO_TRACE"
+    assert res_missing.json()["status"] == "NO_COMMITTEE_RUN"
 
 
 def test_fifo_exhaust_does_not_over_reduce_later_lots():
