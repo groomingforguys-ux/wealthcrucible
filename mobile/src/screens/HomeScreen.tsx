@@ -123,10 +123,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <View style={[styles.statusDot, mode !== 'setup' && styles.statusDotActive]} />
           <Text style={styles.statusText}>
             {mode === 'setup'
-              ? 'No Demat Linked · Simulation Mode'
+              ? 'No Demat Linked · Setup Mode'
               : mode === 'simulation'
-                ? 'Model Simulation Active (No Broker Linked)'
-                : `Personalised · ${personalised?.suitability.assigned_basket ?? 'CORE'} Mandate`}
+                ? 'SIMULATION · Model Portfolio (No Broker Linked)'
+                : `PERSONALISED · Sikka ${personalised?.suitability.assigned_basket ?? 'CORE'} Mandate`}
           </Text>
         </View>
         <PressScale onPress={onToggleSimulation} style={styles.simToggleBtn}>

@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Linking, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { GhostButton, PrimaryAction } from '../components/Buttons';
 import { IconCheck, IconCommittee, IconLock, IconTriangle } from '../components/Icons';
 import { PressScale } from '../components/PressScale';
 import { ScreenIntro } from '../components/ScreenIntro';
-import { MOCK_STRESS_SCENARIOS, MOCK_TAX_HARVEST_LOTS } from '../data/mockData';
+import { MOCK_NOMINEE, MOCK_STRESS_SCENARIOS, MOCK_TAX_HARVEST_LOTS } from '../data/mockData';
 import { fetchStressScenarios, fetchTaxHarvestData } from '../lib/api';
 import { formatINR } from '../lib/format';
 import { CARD, COLORS, FONTS, PILL_BTN, RADIUS, SPACING, TYPE } from '../theme';
@@ -27,6 +27,8 @@ export const TaxAlphaScreen: React.FC<TaxAlphaScreenProps> = ({
   const [loading, setLoading] = useState(true);
   const [isOffline, setIsOffline] = useState(false);
   const [biometric, setBiometric] = useState(true);
+  const [nomineeName, setNomineeName] = useState(MOCK_NOMINEE.name);
+  const [nomineeRelation, setNomineeRelation] = useState(MOCK_NOMINEE.relation);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -279,6 +281,17 @@ export const TaxAlphaScreen: React.FC<TaxAlphaScreenProps> = ({
       </View>
 
       {/* ====================================================================
+          NOMINEE & SUCCESSION
+          ==================================================================== */}
+      <View style={styles.sectionCard}>
+        <Text style={styles.sectionTitle}>Demat nominee</Text>
+        <Text style={styles.fieldLabel}>Nominee name</Text>
+        <TextInput style={styles.input} value={nomineeName} onChangeText={setNomineeName} />
+        <Text style={styles.fieldLabel}>Relation</Text>
+        <TextInput style={styles.input} value={nomineeRelation} onChangeText={setNomineeRelation} />
+      </View>
+
+      {/* ====================================================================
           SEBI & ITR AUDIT VAULT
           ==================================================================== */}
       <View style={styles.auditCard}>
@@ -480,6 +493,18 @@ const styles = StyleSheet.create({
     borderTopColor: COLORS.line,
   },
   toggleTitle: { fontFamily: FONTS.sansSemibold, fontSize: 13, color: COLORS.green, marginBottom: 2 },
+  fieldLabel: { ...TYPE.label, marginTop: 8, marginBottom: 6 },
+  input: {
+    minHeight: 44,
+    borderWidth: 1,
+    borderColor: COLORS.lineMedium,
+    borderRadius: RADIUS.sm,
+    paddingHorizontal: 12,
+    fontFamily: FONTS.sansMedium,
+    fontSize: 14,
+    color: COLORS.green,
+    backgroundColor: COLORS.surface,
+  },
   auditCard: { ...CARD, backgroundColor: COLORS.cream, borderColor: COLORS.lineMedium },
   auditTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
   auditBadge: { ...TYPE.eyebrow, color: COLORS.goldDark, marginBottom: 0 },
