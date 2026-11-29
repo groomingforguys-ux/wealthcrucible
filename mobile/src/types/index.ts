@@ -1,5 +1,58 @@
-export type TabType = 'home' | 'mandate' | 'tax' | 'account';
-export type StackView = 'none' | 'holdings' | 'committee';
+export type TabType = 'home' | 'portfolio' | 'personalise' | 'custody';
+export type StackView = 'none' | 'committee';
+export type PortfolioMode = 'setup' | 'simulation' | 'personalised';
+
+export interface PersonaliseBuyItem {
+  ticker: string;
+  name: string;
+  sector: string;
+  shares: number;
+  cmp_inr: number;
+  allocated_inr: number;
+  side: string;
+}
+
+export interface PersonaliseResult {
+  client_id: string;
+  mandate_title: string;
+  mandate_desc: string;
+  suitability: {
+    risk_profile: string;
+    assigned_basket: string;
+    capital_band: string;
+    capacity_score: number;
+    tolerance_score: number;
+    rationale: string;
+  };
+  allocation: {
+    equity_pct: number;
+    debt_pct: number;
+    gold_pct: number;
+    equity_inr: number;
+    debt_inr: number;
+    gold_inr: number;
+  };
+  equity_buys: PersonaliseBuyItem[];
+  proposal: {
+    total_buy_value: number;
+    total_friction_inr: number;
+    residual_cash_inr: number;
+    hash_signature: string;
+  };
+  published_metrics?: {
+    cagr_5y_pct?: number;
+    sharpe_ratio?: number;
+    max_drawdown_pct?: number;
+    alpha_vs_nifty_pct?: number;
+    [key: string]: unknown;
+  };
+  fee_disclosure?: {
+    tier: string;
+    annual_fee_inr: number;
+    aum_percent: number;
+  };
+  live: boolean;
+}
 
 export interface HoldingItem {
   ticker: string;

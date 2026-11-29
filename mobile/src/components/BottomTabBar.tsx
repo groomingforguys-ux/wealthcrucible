@@ -18,9 +18,9 @@ interface BottomTabBarProps {
 
 const TABS: { key: TabType; label: string; Icon: React.FC<{ size?: number; color?: string; strokeWidth?: number }> }[] = [
   { key: 'home', label: 'Home', Icon: IconVault },
-  { key: 'mandate', label: 'Mandate', Icon: IconDiamond },
-  { key: 'tax', label: 'Tax Alpha', Icon: IconTriangle },
-  { key: 'account', label: 'Account', Icon: IconPerson },
+  { key: 'portfolio', label: 'Portfolio', Icon: IconDiamond },
+  { key: 'personalise', label: 'Personalise', Icon: IconTriangle },
+  { key: 'custody', label: 'Tax & Custody', Icon: IconPerson },
 ];
 
 export const BottomTabBar: React.FC<BottomTabBarProps> = ({

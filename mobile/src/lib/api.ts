@@ -11,6 +11,7 @@ import {
   ChartPoint,
   HoldingItem,
   MandateBasket,
+  PersonaliseResult,
   RebalanceProposal,
   RebalanceTrade,
   StressScenario,
@@ -531,6 +532,115 @@ export async function assessSuitabilityLive(params: {
       type: 'Conservative (Volatility Reduction)',
       rationale:
         'Balanced institutional multi-factor compounder with 15-stock diversification and monthly cost-basis harvesting.',
+      live: false,
+    };
+  }
+}
+
+export async function personalizePortfolio(params: {
+  mandate: 'SHIELD' | 'CORE' | 'EDGE';
+  capital: number;
+  taxBracket: '0%' | '20%' | '30%';
+  excludedTickers: string[];
+}): Promise<PersonaliseResult> {
+  const reflexMap = {
+    SHIELD: 'DEFENSIVE',
+    CORE: 'BALANCED',
+    EDGE: 'AGGRESSIVE',
+  } as const;
+  const objectiveMap = {
+    SHIELD: 'PRESERVE',
+    CORE: 'GROWTH',
+    EDGE: 'MAX_GROWTH',
+  } as const;
+  const horizonMap = {
+    SHIELD: '1_3Y',
+    CORE: '3_7Y',
+    EDGE: '7Y_PLUS',
+  } as const;
+  const incomeMap = {
+    '0%': '< ₹25 Lakhs',
+    '20%': '₹25L – ₹50L',
+    '30%': '₹1 Crore+',
+  } as const;
+
+  try {
+    const res = await apiFetch<Omit<PersonaliseResult, 'live'>>('/api/v1/crucible/personalize', {
+      method: 'POST',
+      body: JSON.stringify({
+        age_band: '35_50',
+        income_tier: incomeMap[params.taxBracket],
+        emergency_buffer: 'YES_6M',
+        dependents: 'SOME',
+        knowledge: 'EXPERIENCED',
+        horizon: horizonMap[params.mandate],
+        drawdown_reflex: reflexMap[params.mandate],
+        objective: objectiveMap[params.mandate],
+        capital: params.capital,
+        excluded_tickers: params.excludedTickers,
+        client_consent: true,
+      }),
+    });
+    return { ...res, live: true };
+  } catch {
+    const eqPct = params.mandate === 'SHIELD' ? 45 : params.mandate === 'EDGE' ? 85 : 70;
+    const debtPct = params.mandate === 'SHIELD' ? 40 : params.mandate === 'EDGE' ? 10 : 20;
+    const goldPct = 100 - eqPct - debtPct;
+    const eqInr = Math.round((params.capital * eqPct) / 100);
+    const eligible = MOCK_HOLDINGS.filter((h) => !params.excludedTickers.includes(h.ticker));
+    const perStock = eqInr / Math.max(1, eligible.length);
+    const equity_buys = eligible.map((h) => {
+      const shares = Math.max(1, Math.floor(perStock / h.currentPrice));
+      return {
+        ticker: h.ticker,
+        name: h.name,
+        sector: 'Core Equity',
+        shares,
+        cmp_inr: h.currentPrice,
+        allocated_inr: Math.round(shares * h.currentPrice),
+        side: 'BUY',
+      };
+    });
+    const totalBuy = equity_buys.reduce((s, b) => s + b.allocated_inr, 0);
+
+    return {
+      client_id: 'SIKKA_SIM_LOCAL',
+      mandate_title: `Sikka ${params.mandate} · Quantitative Mandate`,
+      mandate_desc: `Fallback simulation for ${params.mandate} with ${params.excludedTickers.length} ESOP/ticker exclusions.`,
+      suitability: {
+        risk_profile: params.mandate === 'SHIELD' ? 'CONSERVATIVE' : params.mandate === 'EDGE' ? 'AGGRESSIVE' : 'BALANCED',
+        assigned_basket: params.mandate,
+        capital_band: params.capital >= 5000000 ? 'HNI' : 'AFFLUENT',
+        capacity_score: 7.2,
+        tolerance_score: params.mandate === 'EDGE' ? 8.5 : 6.0,
+        rationale: 'Cached simulation generated offline.',
+      },
+      allocation: {
+        equity_pct: eqPct,
+        debt_pct: debtPct,
+        gold_pct: goldPct,
+        equity_inr: eqInr,
+        debt_inr: Math.round((params.capital * debtPct) / 100),
+        gold_inr: Math.round((params.capital * goldPct) / 100),
+      },
+      equity_buys,
+      proposal: {
+        total_buy_value: totalBuy,
+        total_friction_inr: Math.round(totalBuy * 0.0014),
+        residual_cash_inr: Math.max(0, eqInr - totalBuy),
+        hash_signature: MOCK_REBALANCE_PROPOSAL.sha256Hash,
+      },
+      published_metrics: {
+        cagr_5y_pct: params.mandate === 'EDGE' ? 33.8 : params.mandate === 'SHIELD' ? 15.4 : 18.2,
+        sharpe_ratio: params.mandate === 'EDGE' ? 1.14 : params.mandate === 'SHIELD' ? 0.72 : 0.82,
+        max_drawdown_pct: params.mandate === 'EDGE' ? -21.8 : params.mandate === 'SHIELD' ? -14.2 : -16.4,
+        alpha_vs_nifty_pct: params.mandate === 'EDGE' ? 7.4 : params.mandate === 'SHIELD' ? 3.1 : 4.8,
+      },
+      fee_disclosure: {
+        tier: params.capital >= 5000000 ? 'RIA Family-Office Retainer' : 'RIA Advisory Retainer',
+        annual_fee_inr: params.capital >= 5000000 ? 49999 : 19999,
+        aum_percent: Number((((params.capital >= 5000000 ? 49999 : 19999) / params.capital) * 100).toFixed(2)),
+      },
       live: false,
     };
   }
