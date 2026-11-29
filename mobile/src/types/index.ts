@@ -75,8 +75,10 @@ export interface StressScenario {
   name: string;
   description: string;
   projectedNiftyImpact: number;
-  projectedCrucibleImpact: number;
+  projectedPortfolioImpact: number;
   alphaDefense: number;
+  period?: string;
+  vixPeak?: number;
 }
 
 export interface ChartPoint {

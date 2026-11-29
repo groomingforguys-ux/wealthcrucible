@@ -31,7 +31,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ hideByDefault, onH
       <ScreenIntro
         eyebrow="Custody & account"
         title="Your Demat, your control"
-        sub="Crucible never takes custody. Brokers, biometrics, statements, and SEBI records live here."
+        sub="Sikka Wealth never takes custody. Brokers, biometrics, statements, and SEBI records live here."
       />
 
       <View style={styles.card}>
@@ -197,7 +197,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ hideByDefault, onH
 
       <View style={styles.trustFooter}>
         <IconLock size={12} color={COLORS.gold} />
-        <Text style={styles.trustText}>Crucible Technologies Private Limited · SEBI Registered Research Analyst</Text>
+        <Text style={styles.trustText}>Sikka Wealth Advisors Private Limited · SEBI Registered Research Analyst</Text>
       </View>
     </ScrollView>
   );

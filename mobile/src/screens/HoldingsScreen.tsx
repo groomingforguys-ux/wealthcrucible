@@ -1,11 +1,13 @@
-import React, { useMemo, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { BackRow } from '../components/BackRow';
 import { IconSearch } from '../components/Icons';
 import { PressScale } from '../components/PressScale';
 import { MOCK_HOLDINGS } from '../data/mockData';
+import { fetchHoldingsFromModel } from '../lib/api';
 import { formatINR } from '../lib/format';
 import { CARD, COLORS, FONTS, RADIUS, SPACING, TYPE } from '../theme';
+import { HoldingItem } from '../types';
 
 type BasketFilter = 'ALL' | 'SHIELD' | 'CORE' | 'EDGE';
 
@@ -17,20 +19,44 @@ interface HoldingsScreenProps {
 export const HoldingsScreen: React.FC<HoldingsScreenProps> = ({ hideBalances, onBack }) => {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<BasketFilter>('ALL');
+  const [holdings, setHoldings] = useState<HoldingItem[]>(MOCK_HOLDINGS);
+  const [loading, setLoading] = useState(true);
+  const [isOffline, setIsOffline] = useState(false);
+
+  const loadHoldings = useCallback(async () => {
+    setLoading(true);
+    const res = await fetchHoldingsFromModel();
+    setHoldings(res.holdings);
+    setIsOffline(!res.live);
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    loadHoldings();
+  }, [loadHoldings]);
 
   const rows = useMemo(() => {
     const q = query.trim().toUpperCase();
-    return MOCK_HOLDINGS.filter((h) => {
+    return holdings.filter((h) => {
       const matchesBasket = filter === 'ALL' || h.basket === filter;
       const matchesQuery = !q || h.ticker.includes(q) || h.name.toUpperCase().includes(q);
       return matchesBasket && matchesQuery;
     });
-  }, [query, filter]);
+  }, [query, filter, holdings]);
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <BackRow label="Home" onPress={onBack} />
-      <Text style={TYPE.display}>Holdings</Text>
+      <View style={styles.headerRow}>
+        <Text style={TYPE.display}>Holdings</Text>
+        {loading ? (
+          <ActivityIndicator size="small" color={COLORS.gold} />
+        ) : isOffline ? (
+          <PressScale onPress={loadHoldings} style={styles.offlinePill}>
+            <Text style={styles.offlinePillText}>Cached · Retry</Text>
+          </PressScale>
+        ) : null}
+      </View>
       <Text style={[TYPE.body, { marginTop: 4 }]}>
         {rows.length} scrips in your Demat. Tap a row for lot detail.
       </Text>
@@ -93,6 +119,16 @@ export const HoldingsScreen: React.FC<HoldingsScreenProps> = ({ hideBalances, on
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.cream },
   content: { padding: SPACING.md, paddingBottom: 40 },
+  headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  offlinePill: {
+    backgroundColor: COLORS.goldTint,
+    borderWidth: 1,
+    borderColor: COLORS.goldBorder,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: RADIUS.pill,
+  },
+  offlinePillText: { fontFamily: FONTS.sansSemibold, fontSize: 9.5, color: COLORS.goldDark },
   searchWrap: {
     flexDirection: 'row',
     alignItems: 'center',

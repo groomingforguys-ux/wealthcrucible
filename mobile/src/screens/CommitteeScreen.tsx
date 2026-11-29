@@ -1,19 +1,42 @@
-import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { BackRow } from '../components/BackRow';
 import { IconCommittee } from '../components/Icons';
 import { PressScale } from '../components/PressScale';
 import { ScreenIntro } from '../components/ScreenIntro';
 import { MOCK_STRESS_SCENARIOS } from '../data/mockData';
+import { fetchStressScenarios } from '../lib/api';
 import { CARD, COLORS, FONTS, RADIUS, SPACING, TYPE } from '../theme';
+import { StressScenario } from '../types';
 
 interface CommitteeScreenProps {
   onBack?: () => void;
 }
 
 export const CommitteeScreen: React.FC<CommitteeScreenProps> = ({ onBack }) => {
+  const [scenarios, setScenarios] = useState<StressScenario[]>(MOCK_STRESS_SCENARIOS);
   const [activeScenarioId, setActiveScenarioId] = useState(MOCK_STRESS_SCENARIOS[0].id);
-  const activeScenario = MOCK_STRESS_SCENARIOS.find((s) => s.id === activeScenarioId) || MOCK_STRESS_SCENARIOS[0];
+  const [loading, setLoading] = useState(true);
+  const [isOffline, setIsOffline] = useState(false);
+
+  const loadStress = useCallback(async () => {
+    setLoading(true);
+    const res = await fetchStressScenarios();
+    setScenarios(res.scenarios);
+    if (res.scenarios.length > 0) {
+      setActiveScenarioId((prev) =>
+        res.scenarios.some((s) => s.id === prev) ? prev : res.scenarios[0].id
+      );
+    }
+    setIsOffline(!res.live);
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    loadStress();
+  }, [loadStress]);
+
+  const activeScenario = scenarios.find((s) => s.id === activeScenarioId) || scenarios[0];
 
   const agents = [
     { name: 'Research', role: 'Earnings quality & moat score', dispatch: 'Upgraded private banks after Q2 NIM resilience.' },
@@ -36,14 +59,22 @@ export const CommitteeScreen: React.FC<CommitteeScreenProps> = ({ onBack }) => {
       <View style={styles.stressCard}>
         <View style={styles.stressHeadRow}>
           <Text style={styles.stressBadge}>Aladdin-style stress engine</Text>
-          <IconCommittee size={16} color={COLORS.gold} />
+          {loading ? (
+            <ActivityIndicator size="small" color={COLORS.gold} />
+          ) : isOffline ? (
+            <PressScale onPress={loadStress}>
+              <Text style={styles.retryText}>Cached · Retry</Text>
+            </PressScale>
+          ) : (
+            <IconCommittee size={16} color={COLORS.gold} />
+          )}
         </View>
 
         <Text style={styles.stressTitle}>Simulate extreme market shocks</Text>
         <Text style={styles.stressSub}>See how multi-factor constraints defend your capital against external macro crises.</Text>
 
         <View style={styles.scenarioPillsRow}>
-          {MOCK_STRESS_SCENARIOS.map((s) => {
+          {scenarios.map((s) => {
             const isSelected = s.id === activeScenarioId;
             return (
               <PressScale
@@ -66,8 +97,8 @@ export const CommitteeScreen: React.FC<CommitteeScreenProps> = ({ onBack }) => {
               <Text style={styles.niftyLoss}>{activeScenario.projectedNiftyImpact}%</Text>
             </View>
             <View style={styles.impactCol}>
-              <Text style={styles.impactColLabel}>Sapt CORE</Text>
-              <Text style={styles.crucibleLoss}>{activeScenario.projectedCrucibleImpact}%</Text>
+              <Text style={styles.impactColLabel}>Sikka CORE</Text>
+              <Text style={styles.portfolioLoss}>{activeScenario.projectedPortfolioImpact}%</Text>
             </View>
             <View style={styles.impactCol}>
               <Text style={styles.impactColLabel}>Alpha shield</Text>
@@ -115,6 +146,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 8,
+  },
+  retryText: {
+    fontFamily: FONTS.sansSemibold,
+    fontSize: 10,
+    color: COLORS.goldDark,
   },
   stressBadge: {
     ...TYPE.eyebrow,
@@ -190,7 +226,7 @@ const styles = StyleSheet.create({
     color: COLORS.danger,
     fontVariant: ['tabular-nums'],
   },
-  crucibleLoss: {
+  portfolioLoss: {
     fontFamily: FONTS.serifRegular,
     fontSize: 18,
     color: COLORS.goldHover,

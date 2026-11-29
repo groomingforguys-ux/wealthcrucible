@@ -20,8 +20,8 @@ export const Header: React.FC<HeaderProps> = ({ onOpenNotifications, hasAlert })
           <View>
             <Wordmark />
             <View style={styles.subRow}>
-              <Text style={styles.byCrucible}>by Crucible</Text>
-              <Text style={styles.subDot}> · Process · Custody</Text>
+              <Text style={styles.brandSub}>Private Wealth</Text>
+              <Text style={styles.subDot}> · SEBI RA · Custody</Text>
             </View>
           </View>
         </View>
@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 1,
   },
-  byCrucible: {
+  brandSub: {
     fontFamily: FONTS.sansSemibold,
     fontSize: 7.5,
     letterSpacing: 1.4,

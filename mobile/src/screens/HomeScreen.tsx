@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { PrimaryAction } from '../components/Buttons';
 import { SegmentedPill } from '../components/Buttons';
 import { CompareChart } from '../components/CompareChart';
@@ -19,8 +19,15 @@ import {
   MOCK_PORTFOLIO,
   MOCK_REBALANCE_PROPOSAL,
 } from '../data/mockData';
+import {
+  fetchBacktestData,
+  fetchHoldingsFromModel,
+  fetchMarketStatus,
+  MarketStatusResponse,
+} from '../lib/api';
 import { formatINR } from '../lib/format';
 import { CARD, COLORS, FONTS, RADIUS, SPACING, TYPE } from '../theme';
+import { ChartPoint, HoldingItem } from '../types';
 
 interface HomeScreenProps {
   hideBalances: boolean;
@@ -40,7 +47,35 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   rebalanceReady,
 }) => {
   const [timeHorizon, setTimeHorizon] = useState(3); // default: 3Y
-  const preview = MOCK_HOLDINGS.slice(0, 5);
+  const [holdings, setHoldings] = useState<HoldingItem[]>(MOCK_HOLDINGS);
+  const [totalValue, setTotalValue] = useState<number>(MOCK_PORTFOLIO.totalValue);
+  const [chartsByHorizon, setChartsByHorizon] = useState<Record<string, ChartPoint[]>>({});
+  const [marketStatus, setMarketStatus] = useState<MarketStatusResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [isOffline, setIsOffline] = useState(false);
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    const [hRes, bRes, mRes] = await Promise.all([
+      fetchHoldingsFromModel(),
+      fetchBacktestData(),
+      fetchMarketStatus(),
+    ]);
+    setHoldings(hRes.holdings);
+    setTotalValue(hRes.totalValue);
+    setChartsByHorizon(bRes.chartsByHorizon);
+    setMarketStatus(mRes.data);
+    setIsOffline(!hRes.live || !bRes.live);
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  const preview = holdings.slice(0, 5);
+  const activeHorizonKey = TIME_HORIZONS[timeHorizon] ?? '3Y';
+  const activeSeries = chartsByHorizon[activeHorizonKey] ?? MOCK_PERFORMANCE;
 
   const dailyGainVal = hideBalances ? '••••' : `+${MOCK_PORTFOLIO.daysGainPct}%`;
   const dailyGainINR = hideBalances ? null : formatINR(MOCK_PORTFOLIO.daysGainINR);
@@ -57,10 +92,19 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <Text style={styles.cardLabel}>Demat net worth</Text>
             <View style={styles.sovereigntyRow}>
               <IconLockSovereign size={11} color={COLORS.emerald} />
-              <Text style={styles.sovereigntyText}>Sovereign custody · CDSL</Text>
+              <Text style={styles.sovereigntyText}>
+                Sovereign custody · CDSL{marketStatus ? ` · ${marketStatus.is_open ? 'NSE Live' : 'AMO Window'}` : ''}
+              </Text>
             </View>
           </View>
           <View style={styles.heroTopRight}>
+            {loading ? (
+              <ActivityIndicator size="small" color={COLORS.gold} style={{ marginRight: 6 }} />
+            ) : isOffline ? (
+              <PressScale onPress={loadData} style={styles.offlinePill}>
+                <Text style={styles.offlinePillText}>Cached · Retry</Text>
+              </PressScale>
+            ) : null}
             <IconSparkline size={20} color={COLORS.emerald} />
             <PressScale onPress={onToggleHide} style={styles.eyeBtn}>
               {hideBalances ? (
@@ -74,7 +118,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
         {/* Net worth with tabular figures */}
         <Text style={[styles.netWorth, { fontVariant: ['tabular-nums'] }]}>
-          {hideBalances ? '••••••••' : formatINR(MOCK_PORTFOLIO.totalValue)}
+          {hideBalances ? '••••••••' : formatINR(totalValue)}
         </Text>
 
         {/* Daily gain chip + XIRR */}
@@ -109,7 +153,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             style={styles.timeHorizon}
           />
           <View style={styles.chartWrap}>
-            <CompareChart series={MOCK_PERFORMANCE} hidden={hideBalances} />
+            <CompareChart series={activeSeries} hidden={hideBalances} />
           </View>
         </View>
 
@@ -134,7 +178,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       <View style={styles.sectionCard}>
         <View style={styles.sectionHeaderRow}>
           <Text style={styles.sectionTitle}>Allocation</Text>
-          <Text style={styles.sectionMeta}>Sapt CORE mandate</Text>
+          <Text style={styles.sectionMeta}>Sikka CORE mandate</Text>
         </View>
         <View style={styles.allocationTrack}>
           <View
@@ -308,7 +352,20 @@ const styles = StyleSheet.create({
   heroTopRight: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 6,
+  },
+  offlinePill: {
+    backgroundColor: COLORS.goldTint,
+    borderWidth: 1,
+    borderColor: COLORS.goldBorder,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: RADIUS.pill,
+  },
+  offlinePillText: {
+    fontFamily: FONTS.sansSemibold,
+    fontSize: 9.5,
+    color: COLORS.goldDark,
   },
   eyeBtn: {
     width: 36,
@@ -348,6 +405,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
     color: COLORS.emerald,
     opacity: 0.8,
+    fontVariant: ['tabular-nums'],
   },
   xirrRow: {
     flexDirection: 'row',
@@ -485,6 +543,7 @@ const styles = StyleSheet.create({
     fontSize: 10.5,
     color: COLORS.dim,
     marginTop: 1,
+    fontVariant: ['tabular-nums'],
   },
   driftBand: {
     flexDirection: 'row',

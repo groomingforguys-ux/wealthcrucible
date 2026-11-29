@@ -39,6 +39,7 @@ COPY pyproject.toml .
 COPY src/ ./src/
 COPY static/ ./static/
 COPY data/ ./data/
+COPY mobile/dist-web/ ./mobile/dist-web/
 
 # Expose port (Azure Container Apps defaults to port 8000)
 EXPOSE 8000

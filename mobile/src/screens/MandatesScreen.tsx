@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { IconArrow, IconCommittee, IconDiamond, IconLock, IconShield, IconSparkle, IconTriangle } from '../components/Icons';
 import { PressScale } from '../components/PressScale';
 import { ScreenIntro } from '../components/ScreenIntro';
 import { MOCK_BASKETS } from '../data/mockData';
+import { fetchBacktestData } from '../lib/api';
 import { CARD, COLORS, FONTS, PILL_BTN, RADIUS, SPACING, TYPE } from '../theme';
+import { MandateBasket } from '../types';
 
 interface MandatesScreenProps {
   onOpenDiscovery: () => void;
@@ -19,8 +21,23 @@ const BASKET_ICON = {
 
 export const MandatesScreen: React.FC<MandatesScreenProps> = ({ onOpenDiscovery, onOpenCommittee }) => {
   const [selectedBasket, setSelectedBasket] = useState<'SHIELD' | 'CORE' | 'EDGE'>('CORE');
+  const [baskets, setBaskets] = useState<MandateBasket[]>(MOCK_BASKETS);
+  const [loading, setLoading] = useState(true);
+  const [isOffline, setIsOffline] = useState(false);
   const [excludedStocks, setExcludedStocks] = useState<string[]>(['INFY', 'WIPRO']);
   const [newStockInput, setNewStockInput] = useState('');
+
+  const loadBaskets = useCallback(async () => {
+    setLoading(true);
+    const res = await fetchBacktestData();
+    setBaskets(res.baskets);
+    setIsOffline(!res.live);
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    loadBaskets();
+  }, [loadBaskets]);
 
   const addExclusion = () => {
     const clean = newStockInput.trim().toUpperCase();
@@ -42,8 +59,20 @@ export const MandatesScreen: React.FC<MandatesScreenProps> = ({ onOpenDiscovery,
         sub="Disciplined multi-factor weights executed directly in your personal Demat. No mutual fund lock-in."
       />
 
+      {loading && (
+        <View style={styles.statusBanner}>
+          <ActivityIndicator size="small" color={COLORS.gold} />
+          <Text style={styles.statusText}>Syncing 5-year PIT backtests…</Text>
+        </View>
+      )}
+      {!loading && isOffline && (
+        <PressScale style={styles.statusBanner} onPress={loadBaskets}>
+          <Text style={styles.statusText}>Showing cached backtests · Tap to retry</Text>
+        </PressScale>
+      )}
+
       <View style={styles.basketsList}>
-        {MOCK_BASKETS.map((basket) => {
+        {baskets.map((basket) => {
           const isSelected = selectedBasket === basket.id;
           const Icon = BASKET_ICON[basket.id];
 
@@ -116,7 +145,7 @@ export const MandatesScreen: React.FC<MandatesScreenProps> = ({ onOpenDiscovery,
           <Text style={styles.aiIntakeTitle}>Switch between volatility damping and momentum?</Text>
         </View>
         <Text style={styles.aiIntakeDesc}>
-          Crucible does not use manual toggles. Our AI assesses your cash-flow horizon and drawdown tolerance conversationally to
+          Sikka Wealth does not use manual toggles. Our AI assesses your cash-flow horizon and drawdown tolerance conversationally to
           ensure SEBI suitability.
         </Text>
         <PressScale style={styles.aiIntakeBtn} onPress={onOpenDiscovery}>
@@ -172,6 +201,22 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
     gap: SPACING.md,
     paddingBottom: 40,
+  },
+  statusBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: COLORS.goldTint,
+    borderWidth: 1,
+    borderColor: COLORS.goldBorder,
+    borderRadius: RADIUS.sm,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  statusText: {
+    fontFamily: FONTS.sansMedium,
+    fontSize: 11.5,
+    color: COLORS.goldDark,
   },
   basketsList: {
     gap: 12,

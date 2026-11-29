@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { IconClose, IconLock } from '../components/Icons';
 import { PressScale } from '../components/PressScale';
+import { assessSuitabilityLive } from '../lib/api';
 import { CARD, COLORS, FONTS, PILL_BTN, RADIUS, SPACING, TYPE } from '../theme';
 
 interface DiscoveryModalProps {
@@ -15,6 +16,7 @@ export const DiscoveryModal: React.FC<DiscoveryModalProps> = ({ visible, onClose
   const [horizon, setHorizon] = useState('3_5Y');
   const [drawdownReflex, setDrawdownReflex] = useState<'PRESERVE' | 'DISCIPLINED' | 'MOMENTUM'>('DISCIPLINED');
   const [philosophy, setPhilosophy] = useState<'SHIELD' | 'CORE' | 'EDGE'>('CORE');
+  const [isScoring, setIsScoring] = useState(false);
   const [assignedResult, setAssignedResult] = useState<{
     mandate: string;
     type: 'Conservative (Volatility Reduction)' | 'Momentum (Growth Focus)';
@@ -27,28 +29,19 @@ export const DiscoveryModal: React.FC<DiscoveryModalProps> = ({ visible, onClose
     setAssignedResult(null);
   };
 
-  const handleCalculateMandate = () => {
-    let mandate = 'Sapt CORE';
-    let type: 'Conservative (Volatility Reduction)' | 'Momentum (Growth Focus)' = 'Conservative (Volatility Reduction)';
-    let rationale = '';
-
-    if (drawdownReflex === 'PRESERVE' || philosophy === 'SHIELD') {
-      mandate = 'Sapt SHIELD';
-      type = 'Conservative (Volatility Reduction)';
-      rationale =
-        'Configured for strict 8% single-stock caps, 30-day cadence, and heavy quadratic risk penalty to suppress portfolio volatility.';
-    } else if (drawdownReflex === 'MOMENTUM' || philosophy === 'EDGE') {
-      mandate = 'Sapt EDGE';
-      type = 'Momentum (Growth Focus)';
-      rationale =
-        'Configured with 14-day cadence, cross-sectional momentum tilt (exp(0.25 × z_mom)), and 15% single-stock ceiling to compound market leaders.';
-    } else {
-      mandate = 'Sapt CORE';
-      type = 'Conservative (Volatility Reduction)';
-      rationale = 'Balanced institutional multi-factor compounder with 15-stock diversification and monthly cost-basis harvesting.';
-    }
-
-    setAssignedResult({ mandate, type, rationale });
+  const handleCalculateMandate = async () => {
+    setIsScoring(true);
+    const result = await assessSuitabilityLive({
+      horizon,
+      drawdownReflex,
+      philosophy,
+    });
+    setIsScoring(false);
+    setAssignedResult({
+      mandate: result.mandate,
+      type: result.type,
+      rationale: result.rationale,
+    });
     setStep(4);
   };
 
@@ -191,8 +184,16 @@ export const DiscoveryModal: React.FC<DiscoveryModalProps> = ({ visible, onClose
                   <PressScale style={styles.backBtn} onPress={() => setStep(2)}>
                     <Text style={styles.backBtnText}>Back</Text>
                   </PressScale>
-                  <PressScale style={styles.nextBtnFlex} onPress={handleCalculateMandate}>
-                    <Text style={styles.nextBtnText}>Analyze & assign</Text>
+                  <PressScale
+                    style={styles.nextBtnFlex}
+                    onPress={handleCalculateMandate}
+                    disabled={isScoring}
+                  >
+                    {isScoring ? (
+                      <ActivityIndicator size="small" color={COLORS.inverse} />
+                    ) : (
+                      <Text style={styles.nextBtnText}>Analyze & assign</Text>
+                    )}
                   </PressScale>
                 </View>
               </View>

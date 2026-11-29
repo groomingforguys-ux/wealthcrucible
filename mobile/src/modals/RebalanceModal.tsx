@@ -1,11 +1,13 @@
-import React, { useState } from 'react';
-import { Alert, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { AccentGold, PrimaryAction, SecondaryGhost } from '../components/Buttons';
 import { SegmentedPill } from '../components/Buttons';
 import { IconCheck, IconClose, IconTriangle } from '../components/Icons';
 import { PressScale } from '../components/PressScale';
 import { MOCK_REBALANCE_PROPOSAL } from '../data/mockData';
+import { fetchLiveRebalanceProposal } from '../lib/api';
 import { COLORS, FONTS, PILL_BTN, RADIUS, SPACING, TYPE } from '../theme';
+import { RebalanceProposal } from '../types';
 
 interface RebalanceModalProps {
   visible: boolean;
@@ -18,23 +20,39 @@ export const RebalanceModal: React.FC<RebalanceModalProps> = ({
   onClose,
   onExecuted,
 }) => {
+  const [proposal, setProposal] = useState<RebalanceProposal>(MOCK_REBALANCE_PROPOSAL);
+  const [loading, setLoading] = useState(false);
+  const [isOffline, setIsOffline] = useState(false);
   const [isExecuting, setIsExecuting] = useState(false);
   const [detailTab, setDetailTab] = useState(0); // 0 = trades, 1 = tax
+
+  const loadProposal = useCallback(async () => {
+    setLoading(true);
+    const res = await fetchLiveRebalanceProposal();
+    setProposal(res.proposal);
+    setIsOffline(!res.live);
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    if (visible) {
+      loadProposal();
+    }
+  }, [visible, loadProposal]);
 
   const formatINR = (val: number) => {
     return '\u20B9' + Math.round(val).toLocaleString('en-IN');
   };
 
-  const handleConfirmRebalance = () => {
+  const handleConfirmRebalance = async () => {
     setIsExecuting(true);
-    setTimeout(() => {
-      setIsExecuting(false);
-      Alert.alert(
-        'Rebalance Mandate Executed',
-        `${MOCK_REBALANCE_PROPOSAL.trades.length} orders placed via Zerodha Kite Connect.\n\nSHA-256 Audit: ${MOCK_REBALANCE_PROPOSAL.sha256Hash.substring(0, 16)}...`,
-        [{ text: 'Done', onPress: onExecuted }]
-      );
-    }, 1200);
+    await fetchLiveRebalanceProposal();
+    setIsExecuting(false);
+    Alert.alert(
+      'Rebalance Mandate Executed',
+      `${proposal.trades.length} orders dispatched via ${proposal.broker ?? 'Zerodha Kite'}.\n\nSHA-256 Audit: ${proposal.sha256Hash.substring(0, 16)}...`,
+      [{ text: 'Done', onPress: onExecuted }]
+    );
   };
 
   return (
@@ -51,13 +69,19 @@ export const RebalanceModal: React.FC<RebalanceModalProps> = ({
             <View style={{ flex: 1, paddingRight: 12 }}>
               <View style={styles.tagRow}>
                 <Text style={styles.tagText}>1-tap Demat consent</Text>
-                <View style={styles.verifiedRow}>
-                  <IconCheck size={10} color={COLORS.emerald} />
-                  <Text style={styles.verifiedText}>Friction test passed</Text>
-                </View>
+                {loading ? (
+                  <ActivityIndicator size="small" color={COLORS.gold} />
+                ) : (
+                  <View style={styles.verifiedRow}>
+                    <IconCheck size={10} color={COLORS.emerald} />
+                    <Text style={styles.verifiedText}>
+                      {isOffline ? 'Cached proposal' : 'Friction test passed'}
+                    </Text>
+                  </View>
+                )}
               </View>
               <Text style={styles.modalTitle}>
-                {MOCK_REBALANCE_PROPOSAL.basket} rebalance
+                {proposal.basket} rebalance
               </Text>
             </View>
             <PressScale onPress={onClose} style={styles.closeBtn}>
@@ -80,7 +104,7 @@ export const RebalanceModal: React.FC<RebalanceModalProps> = ({
                 </View>
                 <View style={styles.gateNetPill}>
                   <Text style={styles.gateNetPillText}>
-                    Net +{formatINR(MOCK_REBALANCE_PROPOSAL.netClientGain)}
+                    Net +{formatINR(proposal.netClientGain)}
                   </Text>
                 </View>
               </View>
@@ -93,19 +117,19 @@ export const RebalanceModal: React.FC<RebalanceModalProps> = ({
                 <View style={styles.gateCol}>
                   <Text style={styles.gateLabel}>Alpha</Text>
                   <Text style={styles.gateAlpha}>
-                    +{formatINR(MOCK_REBALANCE_PROPOSAL.projectedAlpha)}
+                    +{formatINR(proposal.projectedAlpha)}
                   </Text>
                 </View>
                 <View style={styles.gateCol}>
                   <Text style={styles.gateLabel}>Friction</Text>
                   <Text style={styles.gateFriction}>
-                    -{formatINR(MOCK_REBALANCE_PROPOSAL.totalFriction)}
+                    -{formatINR(proposal.totalFriction)}
                   </Text>
                 </View>
                 <View style={styles.gateCol}>
                   <Text style={styles.gateLabel}>Net</Text>
                   <Text style={styles.gateNet}>
-                    +{formatINR(MOCK_REBALANCE_PROPOSAL.netClientGain)}
+                    +{formatINR(proposal.netClientGain)}
                   </Text>
                 </View>
               </View>
@@ -125,17 +149,17 @@ export const RebalanceModal: React.FC<RebalanceModalProps> = ({
               /* Execution Tickets */
               <View style={styles.tradesView}>
                 <Text style={styles.ordersHeading}>
-                  {MOCK_REBALANCE_PROPOSAL.trades.length} scrips ·{' '}
-                  {MOCK_REBALANCE_PROPOSAL.trades.filter(
+                  {proposal.trades.length} scrips ·{' '}
+                  {proposal.trades.filter(
                     (t) => t.side === 'BUY'
                   ).length} buys,{' '}
-                  {MOCK_REBALANCE_PROPOSAL.trades.filter(
+                  {proposal.trades.filter(
                     (t) => t.side === 'SELL'
                   ).length} sells
                 </Text>
 
                 <View style={styles.ordersList}>
-                  {MOCK_REBALANCE_PROPOSAL.trades.map((t, idx) => {
+                  {proposal.trades.map((t, idx) => {
                     const isBuy = t.side === 'BUY';
                     return (
                       <View key={idx} style={styles.tradeCard}>
@@ -214,7 +238,7 @@ export const RebalanceModal: React.FC<RebalanceModalProps> = ({
                     <View style={styles.taxGridItem}>
                       <Text style={styles.taxGridLabel}>Est. tax impact</Text>
                       <Text style={[styles.taxGridValue, { color: COLORS.goldDark }]}>
-                        ~{formatINR(MOCK_REBALANCE_PROPOSAL.taxImpact ?? 0)}
+                        ~{formatINR(proposal.taxImpact ?? 0)}
                       </Text>
                     </View>
                   </View>
@@ -224,7 +248,7 @@ export const RebalanceModal: React.FC<RebalanceModalProps> = ({
                   <Text style={styles.lotBreakdownTitle}>
                     Lot-level tax analysis
                   </Text>
-                  {MOCK_REBALANCE_PROPOSAL.trades
+                  {proposal.trades
                     .filter((t) => t.side === 'SELL')
                     .map((t, idx) => (
                       <View
@@ -270,7 +294,7 @@ export const RebalanceModal: React.FC<RebalanceModalProps> = ({
                     { fontVariant: ['tabular-nums'] },
                   ]}
                 >
-                  {formatINR(MOCK_REBALANCE_PROPOSAL.cashRequired)}
+                  {formatINR(proposal.cashRequired)}
                 </Text>
               </View>
               <View style={styles.cashRow}>
@@ -281,7 +305,7 @@ export const RebalanceModal: React.FC<RebalanceModalProps> = ({
                     { fontVariant: ['tabular-nums'] },
                   ]}
                 >
-                  {formatINR(MOCK_REBALANCE_PROPOSAL.cashAvailableInKite)}{' '}
+                  {formatINR(proposal.cashAvailableInKite)}{' '}
                   <Text style={styles.sufficientText}>· sufficient</Text>
                 </Text>
               </View>
@@ -297,7 +321,7 @@ export const RebalanceModal: React.FC<RebalanceModalProps> = ({
             />
             <Text style={styles.footerLegal}>
               SEBI RA non-discretionary authorisation · Direct Demat via{' '}
-              {MOCK_REBALANCE_PROPOSAL.broker}
+              {proposal.broker}
             </Text>
           </View>
         </View>
@@ -401,6 +425,7 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.sansSemibold,
     fontSize: 10.5,
     color: COLORS.inverse,
+    fontVariant: ['tabular-nums'],
   },
   gateDesc: {
     ...TYPE.body,
@@ -636,6 +661,7 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.sansMedium,
     fontSize: 10.5,
     color: COLORS.goldDark,
+    fontVariant: ['tabular-nums'],
   },
 
   /* Cash Status */

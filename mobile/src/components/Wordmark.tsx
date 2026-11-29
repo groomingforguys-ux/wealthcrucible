@@ -8,14 +8,15 @@ interface WordmarkProps {
 }
 
 export const Wordmark: React.FC<WordmarkProps> = ({ size = 'md', inverse = false }) => {
-  const saptSize = size === 'sm' ? 18 : 22;
-  const alphaSize = size === 'sm' ? 17 : 21;
+  const sikkaSize = size === 'sm' ? 18 : 22;
+  const wealthSize = size === 'sm' ? 17 : 21;
   const color = inverse ? COLORS.inverse : COLORS.green;
+  const accentColor = inverse ? COLORS.goldLight : COLORS.goldDark;
 
   return (
     <View style={styles.row}>
-      <Text style={[styles.sapt, { fontSize: saptSize, color }]}>सप्त</Text>
-      <Text style={[styles.alpha, { fontSize: alphaSize, color }]}>Alpha</Text>
+      <Text style={[styles.sikka, { fontSize: sikkaSize, color }]}>Sikka</Text>
+      <Text style={[styles.wealth, { fontSize: wealthSize, color: accentColor }]}>Wealth</Text>
     </View>
   );
 };
@@ -25,17 +26,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'baseline',
   },
-  sapt: {
-    fontFamily: FONTS.deva,
-    letterSpacing: 0,
+  sikka: {
+    fontFamily: FONTS.serif,
+    letterSpacing: -0.3,
     lineHeight: 26,
-    marginRight: 1,
+    marginRight: 4,
   },
-  alpha: {
+  wealth: {
     fontFamily: FONTS.serifItalic,
     fontStyle: 'italic',
-    letterSpacing: 0.25,
+    letterSpacing: 0.2,
     lineHeight: 26,
-    marginLeft: 3,
   },
 });

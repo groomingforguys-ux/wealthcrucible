@@ -1,18 +1,38 @@
-import React from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { AccentGold, PrimaryAction, SecondaryGhost } from '../components/Buttons';
 import { GhostButton, PrimaryAction as PrimaryButton } from '../components/Buttons';
 import { IconCheck, IconClose, IconTriangle } from '../components/Icons';
 import { PressScale } from '../components/PressScale';
 import { ScreenIntro } from '../components/ScreenIntro';
 import { MOCK_TAX_HARVEST_LOTS } from '../data/mockData';
+import { fetchTaxHarvestData } from '../lib/api';
 import { COLORS, FONTS, PILL_BTN, RADIUS, SPACING, TYPE, CARD } from '../theme';
 import { formatINR } from '../lib/format';
+import { TaxHarvestLot } from '../types';
 
 export const TaxAlphaScreen: React.FC = () => {
-  const annualExemptionLimit = 125000;
-  const utilizedExemption = 82500;
-  const remainingExemption = annualExemptionLimit - utilizedExemption;
+  const [annualExemptionLimit, setAnnualExemptionLimit] = useState(125000);
+  const [utilizedExemption, setUtilizedExemption] = useState(82500);
+  const [lots, setLots] = useState<TaxHarvestLot[]>(MOCK_TAX_HARVEST_LOTS);
+  const [loading, setLoading] = useState(true);
+  const [isOffline, setIsOffline] = useState(false);
+
+  const loadTax = useCallback(async () => {
+    setLoading(true);
+    const res = await fetchTaxHarvestData();
+    setLots(res.lots);
+    setUtilizedExemption(res.utilizedExemption);
+    setAnnualExemptionLimit(res.annualLimit);
+    setIsOffline(!res.live);
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    loadTax();
+  }, [loadTax]);
+
+  const remainingExemption = Math.max(0, annualExemptionLimit - utilizedExemption);
   const cashSavedInHand = utilizedExemption * 0.125;
 
   const handleExportCA = () => {
@@ -99,17 +119,23 @@ export const TaxAlphaScreen: React.FC = () => {
             </Text>
           </View>
           <View style={styles.goldBadge}>
-            <Text style={styles.goldBadgeText}>
-              {MOCK_TAX_HARVEST_LOTS.length} lots
-            </Text>
+            {loading ? (
+              <ActivityIndicator size="small" color={COLORS.goldDark} />
+            ) : (
+              <PressScale onPress={isOffline ? loadTax : undefined}>
+                <Text style={styles.goldBadgeText}>
+                  {lots.length} lots{isOffline ? ' · cached' : ''}
+                </Text>
+              </PressScale>
+            )}
           </View>
         </View>
 
         <View style={styles.lotList}>
-          {MOCK_TAX_HARVEST_LOTS.map((lot, idx) => (
+          {lots.map((lot, idx) => (
             <View
               key={lot.ticker}
-              style={[styles.lotRow, idx !== MOCK_TAX_HARVEST_LOTS.length - 1 && styles.rowBorder]}
+              style={[styles.lotRow, idx !== lots.length - 1 && styles.rowBorder]}
             >
               <View style={styles.lotLeft}>
                 <View style={styles.lotTickerRow}>
@@ -157,7 +183,7 @@ export const TaxAlphaScreen: React.FC = () => {
           onPress={() =>
             Alert.alert(
               'Automated Basis Reset Scheduled',
-              'Crucible will automatically reset qualifying lots during the March pre-close window. You will receive a confirmation email.'
+              'Sikka Wealth will automatically reset qualifying lots during the March pre-close window. You will receive a confirmation email.'
             )
           }
         />

@@ -1,22 +1,22 @@
 {
   "expo": {
-    "name": "सप्तAlpha",
-    "slug": "saptalpha",
-    "scheme": "saptalpha",
+    "name": "Sikka Wealth",
+    "slug": "sikka-wealth",
+    "scheme": "sikkawealth",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "backgroundColor": "#FBF9F5",
     "ios": {
-      "bundleIdentifier": "com.crucible.saptalpha",
+      "bundleIdentifier": "com.sikkawealth.app",
       "supportsTablet": false,
       "infoPlist": {
         "NSFaceIDUsageDescription": "Confirm direct Demat rebalance orders with biometric authorization."
       }
     },
     "android": {
-      "package": "com.crucible.saptalpha",
+      "package": "com.sikkawealth.app",
       "adaptiveIcon": {
         "backgroundColor": "#FBF9F5",
         "foregroundImage": "./assets/android-icon-foreground.png",
