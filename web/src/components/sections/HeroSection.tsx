@@ -219,11 +219,11 @@ export function HeroSection() {
       return;
     }
 
-    // 1. Coin 135-deg impulse spin
+    // 1. Coin full 360-deg turn so it always lands cleanly back at its 3/4 front-facing ₹ angle
     gsap.to(beatSpinRef, {
-      current: beatSpinRef.current + Math.PI * 0.75,
-      duration: 0.9,
-      ease: "power3.out",
+      current: beatSpinRef.current + Math.PI * 2,
+      duration: 1.05,
+      ease: "expo.out",
       overwrite: "auto",
     });
 
