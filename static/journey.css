@@ -2811,3 +2811,355 @@
   .ria-msg { max-width: 92%; }
 }
 
+
+
+/* =============================================================================
+   4-STEP INTERACTIVE APP FLOW & STACKED PILL CHOREOGRAPHY
+   ============================================================================= */
+.journey-story-left {
+  gap: 10px;
+}
+
+.journey-story-left .story-card {
+  padding: 12px 16px;
+  opacity: 0.68;
+  transform: scale(0.98);
+}
+
+.journey-story-left .story-card:not(.is-active) p,
+.journey-story-left .story-card:not(.is-active) .story-metric-pill {
+  display: none;
+}
+
+.journey-story-left .story-card:not(.is-active) h3 {
+  font-size: 15px;
+  margin-bottom: 0;
+}
+
+.journey-story-left .story-card:not(.is-active) .story-card-tag {
+  margin-bottom: 3px;
+}
+
+.journey-story-left .story-card.is-active {
+  padding: 16px 18px;
+  opacity: 1;
+  transform: translateY(-2px) scale(1.01);
+}
+
+/* Right-hand contextual detail card */
+.journey-detail-card {
+  opacity: 1 !important;
+  transform: none !important;
+  cursor: default;
+  padding: 22px 22px 20px;
+}
+
+.jd-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 14px 0 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.jd-list-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--green);
+  font-weight: 500;
+}
+
+.jd-list-item span:first-child {
+  color: var(--accent-emerald);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.jd-cta {
+  width: 100%;
+  justify-content: center;
+  padding: 10px 16px;
+  font-size: 12.5px;
+}
+
+/* Inside-Phone 4-Step Flow Components */
+.pflow-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(28, 35, 30, 0.09);
+  border-radius: 12px;
+  padding: 9px 11px;
+  margin-bottom: 8px;
+  box-shadow: 0 2px 6px rgba(20, 28, 23, 0.03);
+}
+
+.pflow-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.pflow-input-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--green);
+}
+
+.pflow-prefix {
+  font-size: 10.5px;
+  color: var(--muted);
+  padding-right: 4px;
+  border-right: 1px solid rgba(28, 35, 30, 0.12);
+}
+
+.pflow-val {
+  flex: 1;
+}
+
+.pflow-verified {
+  font-size: 9px;
+  font-weight: 700;
+  color: #108A56;
+  background: rgba(16, 138, 86, 0.1);
+  padding: 2px 6px;
+  border-radius: 999px;
+}
+
+.pflow-brokers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  margin-top: 4px;
+}
+
+.pflow-broker {
+  border: 1px solid rgba(28, 35, 30, 0.1);
+  background: #FAF7F0;
+  border-radius: 8px;
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--green);
+  cursor: pointer;
+}
+
+.pflow-broker small {
+  font-size: 7.5px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.pflow-broker.active {
+  background: #172B23;
+  color: #FAF8F5;
+  border-color: #172B23;
+}
+
+.pflow-broker.active small {
+  color: #DFC894;
+}
+
+.pflow-next-btn {
+  width: 100%;
+  margin-top: 6px;
+  background: #172B23;
+  color: #FAF8F5;
+  border: 0;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+
+.pflow-next-btn:active {
+  transform: scale(0.98);
+}
+
+/* Pane 1: 3 Curated Baskets */
+.pflow-basket-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 6px;
+}
+
+.pflow-basket-opt {
+  background: #FFFFFF;
+  border: 1px solid rgba(28, 35, 30, 0.1);
+  border-radius: 11px;
+  padding: 9px 10px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+}
+
+.pflow-basket-opt.selected {
+  background: linear-gradient(135deg, rgba(184, 144, 71, 0.14) 0%, #FFFFFF 100%);
+  border-color: #B89047;
+  box-shadow: 0 4px 12px rgba(184, 144, 71, 0.14);
+}
+
+.pbo-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2px;
+}
+
+.pbo-name {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--green);
+}
+
+.pbo-cagr {
+  font-size: 10px;
+  font-weight: 700;
+  color: #108A56;
+}
+
+.pbo-sub {
+  font-size: 9px;
+  color: var(--muted);
+}
+
+/* Pane 2: Personalised Portfolio Maker */
+.pflow-risk-group {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  background: rgba(28, 35, 30, 0.05);
+  padding: 3px;
+  border-radius: 9px;
+  margin-bottom: 8px;
+}
+
+.pflow-risk-pill {
+  border: 0;
+  background: transparent;
+  border-radius: 7px;
+  padding: 5px 4px;
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.pflow-risk-pill.active {
+  background: #FFFFFF;
+  color: var(--green);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.pflow-maker-box {
+  background: #FFFFFF;
+  border: 1px solid rgba(28, 35, 30, 0.09);
+  border-radius: 11px;
+  padding: 9px 10px;
+  margin-bottom: 7px;
+}
+
+.pmb-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--green);
+  margin-bottom: 7px;
+}
+
+.pmb-blend {
+  color: #108A56;
+  background: rgba(16, 138, 86, 0.1);
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 8px;
+}
+
+.pmb-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pmb-row {
+  display: grid;
+  grid-template-columns: 76px 1fr 28px;
+  align-items: center;
+  gap: 6px;
+  font-size: 9px;
+  color: var(--green);
+}
+
+.pmb-track {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(28, 35, 30, 0.08);
+  overflow: hidden;
+}
+
+.pmb-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.pflow-tickers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.pflow-tickers span {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 600;
+  color: var(--green);
+  background: rgba(184, 144, 71, 0.1);
+  border: 1px solid rgba(184, 144, 71, 0.25);
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+/* Pane 3: Auto-Rebalance Note */
+.pflow-rebal-note {
+  margin-top: 8px;
+  background: rgba(16, 138, 86, 0.08);
+  border: 1px solid rgba(16, 138, 86, 0.22);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pflow-rebal-note b {
+  font-size: 10px;
+  color: #108A56;
+}
+
+.pflow-rebal-note small {
+  font-size: 8.8px;
+  line-height: 1.38;
+  color: var(--green);
+}

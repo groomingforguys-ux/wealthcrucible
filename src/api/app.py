@@ -56,8 +56,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-MOCKUPS_DIR = Path(__file__).resolve().parent.parent.parent / "mockups"
-MOBILE_DIST_DIR = Path(__file__).resolve().parent.parent.parent / "mobile" / "dist-web"
+MOCKUPS_DIR = Path(__file__).resolve().parents[2] / "mockups"
+MOBILE_DIST_DIR = Path(__file__).resolve().parents[2] / "mobile" / "dist-web"
+WEB_OUT_DIR = Path(__file__).resolve().parents[2] / "web" / "out"
 
 # Mount static folder for CSS, JS, and JSON assets
 if STATIC_DIR.exists():
@@ -65,6 +66,13 @@ if STATIC_DIR.exists():
 
 if MOCKUPS_DIR.exists():
     app.mount("/mockups", StaticFiles(directory=str(MOCKUPS_DIR)), name="mockups")
+
+if (WEB_OUT_DIR / "_next").exists():
+    app.mount("/_next", StaticFiles(directory=str(WEB_OUT_DIR / "_next")), name="next_assets")
+
+WEB_MODELS_DIR = WEB_OUT_DIR / "models"
+WEB_MODELS_DIR.mkdir(parents=True, exist_ok=True)
+app.mount("/models", StaticFiles(directory=str(WEB_MODELS_DIR)), name="next_models")
 
 if (MOBILE_DIST_DIR / "_expo").exists():
     app.mount("/_expo", StaticFiles(directory=str(MOBILE_DIST_DIR / "_expo")), name="expo")
@@ -92,7 +100,10 @@ app.include_router(ops_work_router)
 
 @app.get("/")
 def get_dashboard():
-    """Serve the interactive client meeting dashboard."""
+    """Serve the SikkaWealth Next.js static export, falling back to legacy static/index.html."""
+    web_index = WEB_OUT_DIR / "index.html"
+    if web_index.exists():
+        return FileResponse(web_index, headers={"Cache-Control": "no-store, max-age=0"})
     index_file = STATIC_DIR / "index.html"
     if index_file.exists():
         return FileResponse(index_file, headers={"Cache-Control": "no-store, max-age=0"})

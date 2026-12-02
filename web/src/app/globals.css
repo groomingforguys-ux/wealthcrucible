@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+:root {
+  --font-display: "Switzer", sans-serif;
+  --font-sans: "Switzer", sans-serif;
+  --bg-light: #FFFFFF;
+  --surface-light: #F7F7F2;
+  --bg-dark: #182418;
+  --surface-dark: #243A24;
+  --surface-dark-alt: #3B573A;
+  --accent-lemon: #DFF264;
+  --accent-olive-gold: #8C9A2E;
+  --accent-green: #16A34A;
+  --accent-emerald: #0D9468;
+  --accent-bronze: #C68B4B;
+  --text-primary: #182418;
+  --text-secondary: #6B756B;
+  --text-dimmed: #D4DAD2;
+}
+
+@theme inline {
+  --font-display: "Switzer", sans-serif;
+  --font-sans: "Switzer", sans-serif;
+
+  --color-bg-light: var(--bg-light);
+  --color-surface-light: var(--surface-light);
+  --color-bg-dark: var(--bg-dark);
+  --color-surface-dark: var(--surface-dark);
+  --color-accent-lemon: var(--accent-lemon);
+  --color-accent-olive-gold: var(--accent-olive-gold);
+  --color-accent-green: var(--accent-green);
+  --color-accent-emerald: var(--accent-emerald);
+  --color-accent-bronze: var(--accent-bronze);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-dimmed: var(--text-dimmed);
+}
+
+html,
+body {
+  overflow-x: clip;
+  background-color: var(--bg-light);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.font-display,
+.font-wealth {
+  font-family: "Switzer", sans-serif;
+}
+
+.font-sans {
+  font-family: "Switzer", sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.hero-line-mask {
+  padding-block: 0.12em;
+  margin-block: -0.12em;
+}
+
+@keyframes spadeMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}

@@ -68,3 +68,7 @@ mobile/.expo/
 mobile/dist/
 mobile/dist-web/
 mobile/web-build/
+
+# Web
+web/node_modules/
+web/.next/

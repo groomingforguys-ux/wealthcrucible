@@ -13,7 +13,8 @@ client = TestClient(app)
 def test_root_and_health():
     res_root = client.get("/")
     assert res_root.status_code == 200
-    assert "Sapt Alpha" in res_root.text or "सप्त" in res_root.text or "Crucible Wealth" in res_root.text
+    assert "SikkaWealth" in res_root.text
+    assert "/_next/" in res_root.text
 
     res_sample = client.get("/sample-portfolio")
     assert res_sample.status_code == 200
@@ -255,14 +256,12 @@ def test_calculators_and_advisor_surfaces():
     assert client.get("/static/advisor.js").status_code == 200
 
     home = client.get("/")
-    assert 'id="journey"' in home.text
-    assert "/static/journey.css" in home.text
-    assert client.get("/static/journey.js").status_code == 200
-    assert "The leak" in home.text
-    assert "Section 112A harvest" in home.text
-    assert 'id="luxury-phone"' in home.text
-    assert 'id="ria-chat"' in home.text
-    assert "SEBI RIA Fiduciary" in home.text
+    assert home.status_code == 200
+    assert "SikkaWealth" in home.text
+    assert 'id="baskets"' in home.text
+    assert 'id="studio"' in home.text
+    assert 'id="advantage"' in home.text
+    assert 'id="faq"' in home.text
 
 
 def test_advisor_chat_discovery_to_mandate():

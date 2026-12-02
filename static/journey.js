@@ -11,7 +11,7 @@
   const glare = document.getElementById('phone-glare');
   const shadow = document.getElementById('phone-shadow');
   const glow = document.getElementById('journey-glow');
-  const cards = document.querySelectorAll('.story-card');
+  const cards = document.querySelectorAll('.journey-story-left .story-card');
   const dock = document.getElementById('byld-dock');
   const chartPath = document.getElementById('phone-curve-path');
   const phoneTabsTrack = document.getElementById('phone-tabs-track');
@@ -25,30 +25,73 @@
   const btnPrev = document.getElementById('jm-btn-prev');
   const btnNext = document.getElementById('jm-btn-next');
 
+  // Right-hand contextual detail card elements
+  const jdTag = document.getElementById('jd-tag');
+  const jdTitle = document.getElementById('jd-title');
+  const jdDesc = document.getElementById('jd-desc');
+  const jdList = document.getElementById('jd-list');
+  const jdCta = document.getElementById('jd-cta');
+
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   if (!stage || !phone) return;
 
   const MILESTONES = [
     {
-      badge: "01 · Sovereign Custody (Zero Pool)",
-      title: "Your Demat. Your Shares. Zero Third-Party Pool.",
-      desc: "Every share is credited directly to your personal Zerodha, Dhan, or Angel One Demat under your PAN. Zero custody risk."
+      badge: "01 · Sign In & Verify",
+      title: "Phone, PAN & Demat Connect",
+      desc: "Sign in with your mobile number, verify your PAN, and link Zerodha, Dhan, or Angel One in seconds.",
+      detailTag: "Step 01 · Instant Onboarding",
+      detailTitle: "Verify once. Your Demat stays yours.",
+      detailDesc: "Log in with your +91 mobile number and PAN. Link Zerodha, Dhan, or Angel One via official broker OAuth—we never hold your funds or pool your shares.",
+      bullets: [
+        "Mobile OTP + PAN KYC in under 60 seconds",
+        "Direct CDSL custody under your own PAN",
+        "Works with Zerodha, Dhan & Angel One"
+      ],
+      ctaLabel: "Try Onboarding Live →"
     },
     {
-      badge: "02 · Algorithmic Precision",
-      title: "Daily Multi-Factor Drift & Rebalance Watch",
-      desc: "Our quantitative engine tracks portfolio weights against institutional SHIELD & CORE models with strict calendar discipline."
+      badge: "02 · Curated Baskets",
+      title: "Choose from 3 SEBI RA Baskets",
+      desc: "Start with Sikka SHIELD, CORE, or EDGE—each backed by transparent backtests and risk guardrails.",
+      detailTag: "Step 02 · 3 Model Baskets",
+      detailTitle: "Three disciplined strategies. Zero guesswork.",
+      detailDesc: "Compare Sikka SHIELD (Capital Preservation), Sikka CORE (Institutional Compounders), and Sikka EDGE (Asymmetric Alpha) right inside the app.",
+      bullets: [
+        "Sikka SHIELD · 11.2% CAGR · Low Volatility",
+        "Sikka CORE · 18.4% CAGR · Quality Compounders",
+        "Sikka EDGE · 24.6% CAGR · High-Growth Leaders"
+      ],
+      ctaLabel: "Explore All 3 Baskets →"
     },
     {
-      badge: "03 · Section 112A Tax Alpha",
-      title: "Annual ₹1.25 Lakh LTCG Exemption Harvest",
-      desc: "Every March, automated FIFO lot harvesting captures up to ₹15,625 in pure annual tax alpha back into your pocket."
+      badge: "03 · Personalised Maker",
+      title: "Built Around Your Risk Appetite",
+      desc: "Our portfolio maker blends your existing stocks with your risk profile to size every position for you.",
+      detailTag: "Step 03 · Personalised Portfolio Maker",
+      detailTitle: "Tailored to your holdings & risk appetite.",
+      detailDesc: "Don't sell everything to start over. Our engine inspects your existing Demat holdings, respects your risk appetite, and sizes every stock weight for you.",
+      bullets: [
+        "Conservative, Balanced, or Growth risk profiles",
+        "Blends seamlessly with stocks you already own",
+        "Tax-aware sizing & sector concentration caps"
+      ],
+      ctaLabel: "Build My Portfolio →"
     },
     {
-      badge: "04 · Fiduciary RIA Standard",
-      title: "SEBI Registered Investment Adviser Standard",
-      desc: "Fee-only fiduciary standard. Zero distributor kickbacks, zero discretionary trades. Every ticket requires your 1-tap consent."
+      badge: "04 · Execute & Rebalance",
+      title: "1-Click Demat & Auto-Rebalance",
+      desc: "Authorize your order basket in 1 click. As markets or your goals shift, we rebalance with your consent.",
+      detailTag: "Step 04 · 1-Click Execute & Rebalance",
+      detailTitle: "One-click execution. Continuous rebalancing.",
+      detailDesc: "Review your exact buy/trim order ticket and authorize in one click inside your Demat. Daily drift monitoring keeps your portfolio aligned as markets move.",
+      bullets: [
+        "1-tap client authorization — zero discretionary trades",
+        "Automatic drift checks & risk-aligned rebalancing",
+        "Sec 112A LTCG tax-harvesting built in"
+      ],
+      ctaLabel: "Launch Portfolio Architect →"
     }
   ];
 
@@ -77,6 +120,19 @@
     cards.forEach((card, idx) => {
       card.classList.toggle('is-active', idx === stepIndex);
     });
+
+    // Update Right Contextual Detail Card
+    if (ms) {
+      if (jdTag) jdTag.textContent = ms.detailTag;
+      if (jdTitle) jdTitle.textContent = ms.detailTitle;
+      if (jdDesc) jdDesc.textContent = ms.detailDesc;
+      if (jdCta) jdCta.textContent = ms.ctaLabel;
+      if (jdList && Array.isArray(ms.bullets)) {
+        jdList.innerHTML = ms.bullets
+          .map(b => `<div class="jd-list-item"><span>✓</span><span>${b}</span></div>`)
+          .join('');
+      }
+    }
 
     // Update Mobile Narrative Pill
     if (jmBadge && ms) jmBadge.textContent = ms.badge;
@@ -294,6 +350,71 @@
   cards.forEach((card, idx) => {
     card.addEventListener('mouseenter', () => setStep(idx));
     card.addEventListener('click', () => goToStep(idx));
+  });
+
+  // Bind inside-phone step progression buttons
+  document.querySelectorAll('.pflow-next-btn[data-next-step]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const nextStep = parseInt(btn.getAttribute('data-next-step'), 10);
+      if (!Number.isNaN(nextStep)) goToStep(nextStep, true);
+    });
+  });
+
+  // Interactive broker pills in Pane 0
+  document.querySelectorAll('.pflow-brokers .pflow-broker').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.querySelectorAll('.pflow-brokers .pflow-broker').forEach(b => {
+        b.classList.remove('active');
+        const sm = b.querySelector('small');
+        if (sm) sm.textContent = 'Link';
+      });
+      btn.classList.add('active');
+      const sm = btn.querySelector('small');
+      if (sm) sm.textContent = 'Connected';
+    });
+  });
+
+  // Interactive basket selector in Pane 1
+  const basketNames = { shield: 'Sikka SHIELD', core: 'Sikka CORE', edge: 'Sikka EDGE' };
+  document.querySelectorAll('#pflow-basket-list .pflow-basket-opt').forEach(opt => {
+    opt.addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.querySelectorAll('#pflow-basket-list .pflow-basket-opt').forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+      const key = opt.getAttribute('data-basket-opt');
+      const nextBtnSpan = document.querySelector('#phone-pane-baskets .pflow-next-btn span:first-child');
+      if (nextBtnSpan && basketNames[key]) {
+        nextBtnSpan.textContent = `Personalise ${basketNames[key]}`;
+      }
+    });
+  });
+
+  // Interactive risk appetite selector in Pane 2
+  const riskMixes = {
+    conservative: [44, 16, 40],
+    balanced: [62, 24, 14],
+    growth: [52, 40, 8]
+  };
+  document.querySelectorAll('#pflow-risk-group .pflow-risk-pill').forEach(pill => {
+    pill.addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.querySelectorAll('#pflow-risk-group .pflow-risk-pill').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      const risk = pill.getAttribute('data-risk');
+      const mix = riskMixes[risk];
+      const rows = document.querySelectorAll('#pflow-maker-bars .pmb-row');
+      if (mix && rows.length === 3) {
+        rows.forEach((row, i) => {
+          const fill = row.querySelector('.pmb-fill');
+          const val = row.querySelector('b');
+          if (fill) fill.style.width = `${mix[i]}%`;
+          if (val) val.textContent = `${mix[i]}%`;
+        });
+      }
+    });
   });
 
   jmPips.forEach((pip, idx) => {
