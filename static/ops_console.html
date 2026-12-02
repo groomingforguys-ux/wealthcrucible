@@ -284,14 +284,6 @@
     .pill-stage.LOST, .pill-stage.DISQUALIFIED { background: rgba(155,44,44,.10); color: var(--rose); border-color: rgba(155,44,44,.25); }
     .pill-stage.NURTURE { background: var(--cream3); color: var(--muted); }
 
-    .score-badge {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 28px; height: 28px; border-radius: 50%; font-size: 11px; font-weight: 700;
-      font-family: var(--font-mono); background: var(--cream2); border: 1px solid var(--line-md);
-    }
-    .score-badge.high { background: rgba(184,144,71,.16); color: var(--gold-dark); border-color: var(--gold); }
-    .score-badge.hni { background: rgba(16,138,86,.14); color: var(--emerald); border-color: var(--emerald); }
-
     /* Modals & Toast */
     .modal-backdrop {
       display: none; position: fixed; inset: 0; background: rgba(18,29,43,.45);
@@ -409,8 +401,9 @@ const TITLES = {
 };
 
 const CRM_STAGES = [
-  'NEW', 'CONTACTED', 'DISCOVERY_SCHEDULED', 'QUALIFIED',
-  'ONBOARDING', 'CONVERTED', 'NURTURE', 'LOST', 'DISQUALIFIED'
+  'WAITLIST', 'NEW', 'CONTACTED', 'DISCOVERY_SCHEDULED', 'DISCOVERY_DONE',
+  'QUALIFIED', 'CHARTER_INVITED', 'KYC_PENDING', 'ONBOARDING',
+  'CONVERTED', 'NURTURE', 'LOST', 'DISQUALIFIED'
 ];
 
 const state = {
@@ -423,6 +416,7 @@ const state = {
   client360Tab: 'overview',
   crmTab: 'pipeline',
   crmStage: 'ALL',
+  crmBucket: 'OPEN',
   crmSearch: '',
   leadId: '',
   stagingInspectId: '',
@@ -846,11 +840,20 @@ async function submitNewMeeting(e) {
 let _crmLeadsCache = [];
 
 async function renderCRM(node) {
+  if (state.crmTab === 'requests') {
+    return renderCRMRequests(node);
+  }
+  if (state.crmTab === 'invitations') {
+    return renderCRMInvitations(node);
+  }
   if (state.crmTab === 'telemetry') {
     return renderCRMTelemetry(node);
   }
 
-  const stageQuery = state.crmStage && state.crmStage !== 'ALL' ? '?stage=' + encodeURIComponent(state.crmStage) : '';
+  const filters = new URLSearchParams();
+  if (state.crmStage && state.crmStage !== 'ALL') filters.set('stage', state.crmStage);
+  if (state.crmBucket && state.crmBucket !== 'ALL') filters.set('bucket', state.crmBucket);
+  const stageQuery = filters.toString() ? '?' + filters.toString() : '';
   const [statsRes, leadsRes] = await Promise.all([
     apiSafe('/crm/stats'),
     apiSafe('/crm/leads' + stageQuery),
@@ -865,6 +868,8 @@ async function renderCRM(node) {
       (l.full_name || '').toLowerCase().includes(q) ||
       (l.city || '').toLowerCase().includes(q) ||
       (l.current_broker || '').toLowerCase().includes(q) ||
+      (l.phone || '').toLowerCase().includes(q) ||
+      (l.esop_company || '').toLowerCase().includes(q) ||
       (l.email || '').toLowerCase().includes(q) ||
       (l.lead_id || '').toLowerCase().includes(q)
     );
@@ -887,6 +892,8 @@ async function renderCRM(node) {
 
     <div class="sub-tabs">
       <button class="sub-tab active" onclick="state.crmTab='pipeline';renderCRM(document.getElementById('view-crm'))">Leads Pipeline</button>
+      <button class="sub-tab" onclick="state.crmTab='requests';renderCRM(document.getElementById('view-crm'))">Interested Requests</button>
+      <button class="sub-tab" onclick="state.crmTab='invitations';renderCRM(document.getElementById('view-crm'))">Invitations</button>
       <button class="sub-tab" onclick="state.crmTab='telemetry';renderCRM(document.getElementById('view-crm'))">Honest Funnel &amp; Radar</button>
     </div>
 
@@ -900,9 +907,14 @@ async function renderCRM(node) {
     <div class="split">
       <div class="card">
         <div class="toolbar">
+          <div style="display:flex;gap:4px;margin-right:8px">
+            ${['OPEN', 'CLOSED', 'ALL'].map(bucket => `
+              <button class="btn sm ${state.crmBucket === bucket ? 'primary' : 'ghost'}" onclick="state.crmBucket='${bucket}';state.crmStage='ALL';renderCRM(document.getElementById('view-crm'))">${bucket}</button>
+            `).join('')}
+          </div>
           <div style="display:flex;gap:4px;flex-wrap:wrap">
             ${['ALL', ...CRM_STAGES].map(st => `
-              <button class="btn sm ${(state.crmStage || 'ALL') === st ? 'primary' : 'ghost'}" onclick="state.crmStage='${st}';renderCRM(document.getElementById('view-crm'))">${st.replace(/_/g, ' ')}</button>
+              <button class="btn sm ${(state.crmStage || 'ALL') === st ? 'primary' : 'ghost'}" onclick="state.crmStage='${st}';state.crmBucket='ALL';renderCRM(document.getElementById('view-crm'))">${st.replace(/_/g, ' ')}</button>
             `).join('')}
           </div>
         </div>
@@ -912,7 +924,7 @@ async function renderCRM(node) {
         <div style="max-height:540px;overflow:auto">
           ${leads.length ? `
           <table>
-            <thead><tr><th>Lead / Contact</th><th>Demat</th><th>Owner</th><th>Score</th><th>Stage</th></tr></thead>
+            <thead><tr><th>Lead / Contact</th><th>Demat</th><th>Owner</th><th>Stage</th></tr></thead>
             <tbody>
               ${leads.map(l => `
                 <tr class="clickable ${l.lead_id === state.leadId ? 'sel' : ''}" onclick="selectLead('${esc(l.lead_id)}')">
@@ -922,10 +934,9 @@ async function renderCRM(node) {
                   </td>
                   <td class="num">${inr(l.portfolio_size_inr)}</td>
                   <td style="font-size:11.5px">${esc(l.assigned_to || 'Unassigned')}</td>
-                  <td><span class="score-badge ${(l.lead_score || 0) >= 85 ? 'hni' : 'high'}">${l.lead_score ?? '—'}</span></td>
                   <td>
                     <select class="filter" style="padding:3px 6px;font-size:11px" onclick="event.stopPropagation()" onchange="updateLeadStage('${esc(l.lead_id)}', this.value)">
-                      ${CRM_STAGES.map(s => `<option value="${s}" ${l.pipeline_stage === s ? 'selected' : ''}>${s.replace(/_/g, ' ')}</option>`).join('')}
+                      ${CRM_STAGES.filter(s => s === l.pipeline_stage || (l.allowed_stage_transitions || []).includes(s)).map(s => `<option value="${s}" ${l.pipeline_stage === s ? 'selected' : ''}>${s.replace(/_/g, ' ')}</option>`).join('')}
                       ${!CRM_STAGES.includes(l.pipeline_stage) ? `<option value="${esc(l.pipeline_stage)}" selected>${esc(l.pipeline_stage)}</option>` : ''}
                     </select>
                   </td>
@@ -940,6 +951,121 @@ async function renderCRM(node) {
       </div>
     </div>
   `;
+}
+
+async function renderCRMRequests(node) {
+  const [requestsRes, statsRes] = await Promise.all([
+    apiSafe('/crm/requests?status=' + encodeURIComponent(state.crmBucket || 'OPEN')),
+    apiSafe('/crm/stats'),
+  ]);
+  const requests = requestsRes.ok ? (requestsRes.data.requests || []) : [];
+  _crmLeadsCache = requests;
+  const visible = state.crmSearch
+    ? requests.filter(l => [l.full_name, l.email, l.phone, l.city, l.lead_id].some(v => (v || '').toLowerCase().includes(state.crmSearch.toLowerCase())))
+    : requests;
+  const stats = statsRes.ok ? statsRes.data : {};
+  node.innerHTML = `
+    <div class="page-head">
+      <div>
+        <div class="page-kicker">Inbound Interest</div>
+        <h1 class="page-title">Interested Requests</h1>
+        <p class="page-help">Website waitlist requests only. Status changes and follow-ups update the linked CRM lead.</p>
+      </div>
+      <button class="btn primary" onclick="openAddLeadModal()">+ Add Lead</button>
+    </div>
+    <div class="sub-tabs">
+      <button class="sub-tab" onclick="state.crmTab='pipeline';renderCRM(document.getElementById('view-crm'))">Leads Pipeline</button>
+      <button class="sub-tab active">Interested Requests</button>
+      <button class="sub-tab" onclick="state.crmTab='invitations';renderCRM(document.getElementById('view-crm'))">Invitations</button>
+      <button class="sub-tab" onclick="state.crmTab='telemetry';renderCRM(document.getElementById('view-crm'))">Honest Funnel &amp; Radar</button>
+    </div>
+    <div class="kpis">
+      ${kpiCard('Total CRM Leads', stats.total_leads ?? '—', 'GET /crm/stats', { status: statsRes.ok ? 'Live' : 'Unavailable' })}
+      ${kpiCard('Inbound Requests', requestsRes.ok ? requestsRes.data.count : '—', 'Source: WAITLIST_WEB', { status: requestsRes.ok ? 'Live' : 'Unavailable' })}
+    </div>
+    <div class="toolbar">
+      <div style="display:flex;gap:5px">
+        ${['OPEN', 'CLOSED', 'ALL'].map(bucket => `<button class="btn sm ${state.crmBucket === bucket ? 'primary' : 'ghost'}" onclick="state.crmBucket='${bucket}';renderCRM(document.getElementById('view-crm'))">${bucket}</button>`).join('')}
+      </div>
+      <input type="search" class="search" placeholder="Search request contact…" value="${esc(state.crmSearch || '')}" oninput="state.crmSearch=this.value;renderCRM(document.getElementById('view-crm'))">
+    </div>
+    <div class="card">
+      ${visible.length ? `<table><thead><tr><th>Interested person</th><th>Portfolio</th><th>Received</th><th>Owner</th><th>Pipeline status</th><th>Action</th></tr></thead>
+      <tbody>${visible.map(l => `<tr>
+        <td><b>${esc(l.full_name)}</b><div style="font-size:11px;color:var(--dim)">${esc(l.email)} · ${esc(l.phone || 'No phone')} · ${esc(l.city || '—')}</div><div style="font-size:10px;color:var(--muted)">${esc(l.lead_id)} · ${l.contact_consent ? 'Contact consent recorded' : 'Consent not recorded'}</div></td>
+        <td class="num">${inr(l.portfolio_size_inr)}</td>
+        <td>${l.created_at ? fmtDate(l.created_at) : '—'}</td>
+        <td>${esc(l.assigned_to || 'Unassigned')}</td>
+        <td><select class="filter" onchange="updateLeadStage('${esc(l.lead_id)}', this.value)">${CRM_STAGES.filter(s => s === l.pipeline_stage || (l.allowed_stage_transitions || []).includes(s)).map(s => `<option value="${s}" ${l.pipeline_stage === s ? 'selected' : ''}>${s.replace(/_/g, ' ')}</option>`).join('')}</select></td>
+        <td><button class="btn sm" onclick="openLeadFromRequest('${esc(l.lead_id)}')">Open lead</button></td>
+      </tr>`).join('')}</tbody></table>` : empty('No inbound requests', requestsRes.ok ? 'No waitlist requests match this view.' : 'Unable to load requests. Check the Ops API connection.')}
+    </div>
+  `;
+}
+
+async function renderCRMInvitations(node) {
+  const res = await apiSafe('/crm/invitations?limit=250');
+  const invitations = res.ok ? (res.data.invitations || []) : [];
+  const rows = state.crmSearch
+    ? invitations.filter(i => [i.lead_id, i.recipient, i.status].some(v => (v || '').toLowerCase().includes(state.crmSearch.toLowerCase())))
+    : invitations;
+  node.innerHTML = `
+    <div class="page-head">
+      <div>
+        <div class="page-kicker">Prospect Follow-up</div>
+        <h1 class="page-title">Invitation History</h1>
+        <p class="page-help">Invitation status is staff-recorded. Drafting or updating a status does not send an email or message.</p>
+      </div>
+    </div>
+    <div class="sub-tabs">
+      <button class="sub-tab" onclick="state.crmTab='pipeline';renderCRM(document.getElementById('view-crm'))">Leads Pipeline</button>
+      <button class="sub-tab" onclick="state.crmTab='requests';renderCRM(document.getElementById('view-crm'))">Interested Requests</button>
+      <button class="sub-tab active">Invitations</button>
+      <button class="sub-tab" onclick="state.crmTab='telemetry';renderCRM(document.getElementById('view-crm'))">Honest Funnel &amp; Radar</button>
+    </div>
+    <div class="toolbar"><input type="search" class="search" placeholder="Search lead or recipient…" value="${esc(state.crmSearch || '')}" oninput="state.crmSearch=this.value;renderCRM(document.getElementById('view-crm'))"></div>
+    <div class="card">
+      ${rows.length ? `<table><thead><tr><th>Invitation</th><th>Recipient / channel</th><th>Lead</th><th>Created</th><th>Sent</th><th>Status</th></tr></thead>
+      <tbody>${rows.map(i => `<tr>
+        <td class="num">${esc(i.invitation_id)}</td>
+        <td>${esc(i.recipient)}<div style="font-size:11px;color:var(--dim)">${esc(i.channel)}</div></td>
+        <td>${esc(i.lead_id)}</td>
+        <td>${i.created_at ? fmtDate(i.created_at) : '—'}</td>
+        <td>${i.sent_at ? fmtDate(i.sent_at) : 'Not recorded'}</td>
+        <td><select class="filter" onchange="updateInvitationStatus('${esc(i.invitation_id)}', this.value)">${['DRAFT','SENT','DELIVERED','ACCEPTED','DECLINED','EXPIRED','FAILED','CANCELLED'].map(s => `<option value="${s}" ${i.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select></td>
+      </tr>${i.response_notes ? `<tr><td colspan="6" style="color:var(--dim);font-size:11px">Response: ${esc(i.response_notes)}</td></tr>` : ''}`).join('')}</tbody></table>` : empty('No invitations recorded', res.ok ? 'Open a lead and draft an invitation to start the history.' : 'Unable to load invitations. Check the Ops API connection.')}
+    </div>
+  `;
+}
+
+function openLeadFromRequest(leadId) {
+  state.leadId = leadId;
+  state.crmTab = 'pipeline';
+  state.crmStage = 'ALL';
+  state.crmBucket = 'ALL';
+  renderCRM(document.getElementById('view-crm'));
+}
+
+async function updateInvitationStatus(invitationId, status) {
+  const responseNotes = ['ACCEPTED', 'DECLINED'].includes(status)
+    ? window.prompt('Record the prospect response (required):')
+    : null;
+  if (['ACCEPTED', 'DECLINED'].includes(status) && !responseNotes) {
+    renderCRM(document.getElementById('view-crm'));
+    return;
+  }
+  try {
+    const result = await api('/crm/invitations/' + encodeURIComponent(invitationId), {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status, response_notes: responseNotes }),
+    });
+    toast(result.delivery_note || 'Invitation status updated');
+    renderCRM(document.getElementById('view-crm'));
+  } catch (err) {
+    toast('Invitation update failed: ' + err.message);
+    renderCRM(document.getElementById('view-crm'));
+  }
 }
 
 function renderLeadDetail(l) {
@@ -957,9 +1083,13 @@ function renderLeadDetail(l) {
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--cream2);padding:10px 12px;border-radius:8px;margin-bottom:12px;font-size:12px">
       <div><span style="color:var(--muted)">Portfolio:</span> <b class="num">${inr(l.portfolio_size_inr)}</b></div>
       <div><span style="color:var(--muted)">Broker:</span> <b>${esc(l.current_broker || '—')}</b></div>
-      <div><span style="color:var(--muted)">Score:</span> <b class="num">${l.lead_score ?? '—'} / 100</b></div>
+      <div><span style="color:var(--muted)">Source:</span> <b>${esc(l.source || '—')}</b></div>
+      <div><span style="color:var(--muted)">Lead since:</span> <b>${l.created_at ? fmtDate(l.created_at) : '—'}</b></div>
       <div><span style="color:var(--muted)">Next Due:</span> <b>${l.next_action_due ? fmtDate(l.next_action_due) : '—'}</b></div>
+      <div><span style="color:var(--muted)">Contact consent:</span> <b>${l.contact_consent ? 'Recorded' : 'Not recorded'}</b></div>
+      <div><span style="color:var(--muted)">Consent date:</span> <b>${l.contact_consent_at ? fmtDate(l.contact_consent_at) : '—'}</b></div>
       ${l.esop_company ? `<div style="grid-column:1/-1"><span style="color:var(--muted)">ESOP Lockout:</span> <b style="color:var(--rose)">${esc(l.esop_company)}</b></div>` : ''}
+      ${l.close_reason ? `<div style="grid-column:1/-1"><span style="color:var(--muted)">Closure reason:</span> <b>${esc(l.close_reason)}</b></div>` : ''}
     </div>
 
     <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap">
@@ -974,6 +1104,22 @@ function renderLeadDetail(l) {
     <div style="margin-bottom:12px">
       <div style="font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;margin-bottom:4px">Notes</div>
       <div style="font-size:12px;background:var(--cream);padding:8px 10px;border-radius:6px;border:1px solid var(--line)">${esc(l.notes || 'No background notes.')}</div>
+    </div>
+
+    <div style="border-top:1px solid var(--line);padding-top:12px;margin-bottom:12px">
+      <div style="font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;margin-bottom:6px">Draft Invitation</div>
+      <form onsubmit="createLeadInvitation('${esc(l.lead_id)}', event)">
+        <div style="display:flex;gap:6px;margin-bottom:6px">
+          <select id="inviteChannel" class="filter"><option>EMAIL</option><option>WHATSAPP</option><option>PHONE</option><option>OTHER</option></select>
+          <input id="inviteRecipient" type="text" style="flex:1;min-width:120px;border:1px solid var(--line-md);border-radius:6px;padding:5px 8px;font-size:12px;background:var(--cream)" value="${esc(l.email || l.phone || '')}" required placeholder="Recipient">
+        </div>
+        <textarea id="inviteMessage" rows="2" style="width:100%;border:1px solid var(--line-md);border-radius:6px;padding:7px;font-size:12px;margin-bottom:6px;background:var(--cream)" required placeholder="Invitation text"></textarea>
+        <label style="display:flex;gap:6px;align-items:flex-start;font-size:11px;color:var(--dim);margin-bottom:6px">
+          <input id="inviteConsentConfirmed" type="checkbox" ${l.contact_consent ? 'checked disabled' : 'required'}>
+          ${l.contact_consent ? 'Consent recorded' : 'I confirm the prospect explicitly consented to be contacted'}
+        </label>
+        <button type="submit" class="btn sm">Save Draft (not sent)</button>
+      </form>
     </div>
 
     <div style="border-top:1px solid var(--line);padding-top:12px;margin-bottom:12px">
@@ -1027,6 +1173,8 @@ async function renderCRMTelemetry(node) {
     </div>
     <div class="sub-tabs">
       <button class="sub-tab" onclick="state.crmTab='pipeline';renderCRM(document.getElementById('view-crm'))">Leads Pipeline</button>
+      <button class="sub-tab" onclick="state.crmTab='requests';renderCRM(document.getElementById('view-crm'))">Interested Requests</button>
+      <button class="sub-tab" onclick="state.crmTab='invitations';renderCRM(document.getElementById('view-crm'))">Invitations</button>
       <button class="sub-tab active" onclick="state.crmTab='telemetry';renderCRM(document.getElementById('view-crm'))">Honest Funnel &amp; Radar</button>
     </div>
 
@@ -1081,11 +1229,18 @@ function selectLead(leadId) {
 }
 
 async function updateLeadStage(leadId, stage) {
+  const closeReason = ['LOST', 'DISQUALIFIED'].includes(stage)
+    ? window.prompt('Why is this lead being closed?')
+    : null;
+  if (['LOST', 'DISQUALIFIED'].includes(stage) && !closeReason?.trim()) {
+    renderCRM(document.getElementById('view-crm'));
+    return;
+  }
   try {
     await api('/crm/leads/' + encodeURIComponent(leadId), {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ pipeline_stage: stage }),
+      body: JSON.stringify({ pipeline_stage: stage, close_reason: closeReason }),
     });
     toast('Stage updated to ' + stage);
     renderCRM(document.getElementById('view-crm'));
@@ -1135,14 +1290,32 @@ async function logLeadCall(leadId, evt) {
   } catch (err) { toast('Error: ' + err.message); }
 }
 
+async function createLeadInvitation(leadId, evt) {
+  evt.preventDefault();
+  const channel = document.getElementById('inviteChannel').value;
+  const recipient = document.getElementById('inviteRecipient').value.trim();
+  const message = document.getElementById('inviteMessage').value.trim();
+  const consentConfirmed = document.getElementById('inviteConsentConfirmed').checked;
+  try {
+    const result = await api('/crm/leads/' + encodeURIComponent(leadId) + '/invitations', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ channel, recipient, message, contact_consent_confirmed: consentConfirmed }),
+    });
+    toast(result.delivery_note || 'Invitation draft saved');
+    state.crmTab = 'invitations';
+    renderCRM(document.getElementById('view-crm'));
+  } catch (err) { toast('Invitation draft failed: ' + err.message); }
+}
+
 function openAddLeadModal() {
   openModal(`
     <div class="card-hd" style="margin-bottom:14px"><h2 style="font-size:15px;font-family:var(--font-serif);text-transform:none;letter-spacing:0;color:var(--ink)">Add Lead</h2><button class="btn ghost sm" onclick="closeModal()">✕</button></div>
     <form onsubmit="submitAddLead(event)">
       <div class="form-group"><label>Full Name *</label><input id="nlName" required></div>
       <div class="grid-2">
-        <div class="form-group"><label>Email *</label><input type="email" id="nlEmail" required></div>
-        <div class="form-group"><label>Phone</label><input id="nlPhone"></div>
+        <div class="form-group"><label>Email *</label><input type="email" id="nlEmail" required maxlength="254" placeholder="name@gmail.com"></div>
+        <div class="form-group"><label>Phone</label><input type="tel" id="nlPhone" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" title="Enter a 10-digit Indian mobile number" placeholder="10-digit mobile number"></div>
       </div>
       <div class="grid-2">
         <div class="form-group"><label>City</label><input id="nlCity"></div>
@@ -1152,6 +1325,7 @@ function openAddLeadModal() {
         <div class="form-group"><label>Broker</label><input id="nlBroker" placeholder="Zerodha / Dhan / Direct"></div>
         <div class="form-group"><label>Stage</label><select id="nlStage">${CRM_STAGES.map(s => `<option value="${s}">${s}</option>`).join('')}</select></div>
       </div>
+      <div class="form-group"><label>Closure reason (required for Lost / Disqualified)</label><input id="nlCloseReason" maxlength="1000"></div>
       <div class="form-group"><label>Notes</label><textarea id="nlNotes" rows="2"></textarea></div>
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
         <button type="button" class="btn ghost" onclick="closeModal()">Cancel</button>
@@ -1175,6 +1349,7 @@ async function submitAddLead(e) {
         portfolio_size_inr: parseFloat(document.getElementById('nlCap').value) || 0,
         current_broker: document.getElementById('nlBroker').value.trim() || null,
         pipeline_stage: document.getElementById('nlStage').value,
+        close_reason: document.getElementById('nlCloseReason').value.trim() || null,
         notes: document.getElementById('nlNotes').value.trim() || null,
         assigned_to: staffId() || null,
       }),

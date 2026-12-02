@@ -649,13 +649,19 @@ class CRMLead(Base):
     risk_preference = Column(String(30), nullable=True)
     pipeline_stage = Column(
         String(40), nullable=False, default="WAITLIST", index=True,
-        doc="WAITLIST, CONTACTED, DISCOVERY_SCHEDULED, DISCOVERY_DONE, CHARTER_INVITED, KYC_PENDING, CONVERTED, LOST"
+        doc=(
+            "WAITLIST, NEW, CONTACTED, DISCOVERY_SCHEDULED, DISCOVERY_DONE, QUALIFIED, "
+            "CHARTER_INVITED, KYC_PENDING, ONBOARDING, CONVERTED, NURTURE, LOST, DISQUALIFIED"
+        )
     )
     lead_score = Column(Integer, default=50, nullable=False)
     assigned_to = Column(String(64), default="Senior Advisor", nullable=True)
     notes = Column(Text, nullable=True)
+    close_reason = Column(Text, nullable=True)
     call_logs = Column(PortableJSON, default=list, nullable=True)
     source = Column(String(40), default="WAITLIST_WEB", nullable=False)
+    contact_consent = Column(Boolean, nullable=False, default=False)
+    contact_consent_at = Column(DateTime, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
     last_contacted_at = Column(DateTime, nullable=True)
@@ -663,6 +669,33 @@ class CRMLead(Base):
     __table_args__ = (
         Index("ix_crm_stage_score", "pipeline_stage", "lead_score"),
         Index("ix_crm_assigned_stage", "assigned_to", "pipeline_stage"),
+    )
+
+
+class CRMInvitation(Base):
+    """Auditable invitation history for a CRM prospect."""
+
+    __tablename__ = "crm_invitations"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    invitation_id = Column(String(64), unique=True, nullable=False, index=True)
+    lead_id = Column(String(64), nullable=False, index=True)
+    channel = Column(String(24), nullable=False, default="EMAIL",
+                     doc="EMAIL, WHATSAPP, PHONE, OTHER")
+    recipient = Column(String(200), nullable=False)
+    message = Column(Text, nullable=True)
+    status = Column(String(24), nullable=False, default="DRAFT",
+                    doc="DRAFT, SENT, DELIVERED, ACCEPTED, DECLINED, EXPIRED, FAILED, CANCELLED")
+    created_by = Column(String(64), nullable=True)
+    sent_at = Column(DateTime, nullable=True)
+    responded_at = Column(DateTime, nullable=True)
+    response_notes = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+    __table_args__ = (
+        Index("ix_crm_invitation_lead_status", "lead_id", "status"),
+        Index("ix_crm_invitation_status_created", "status", "created_at"),
     )
 
 
@@ -988,5 +1021,3 @@ class OpsIncident(Base):
     __table_args__ = (
         Index("ix_ops_incident_status_sev", "status", "severity"),
     )
-
-

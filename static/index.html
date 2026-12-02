@@ -17008,8 +17008,12 @@ if (wi    ndow.location.hash) {
           style="width:100%;padding:10px 12px;border:1px solid rgba(24,34,29,0.18);border-radius:8px;font-size:14px;">
         <input id="inv-email" type="email" required placeholder="Email Address"
           style="width:100%;padding:10px 12px;border:1px solid rgba(24,34,29,0.18);border-radius:8px;font-size:14px;">
+        <label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.45;color:#49544E;">
+          <input id="inv-contact-consent" type="checkbox" required style="margin-top:2px;">
+          I agree to be contacted by WealthCrucible about my early-access request.
+        </label>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-          <input id="inv-phone" type="tel" required placeholder="WhatsApp / Phone"
+          <input id="inv-phone" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" title="Enter a 10-digit Indian mobile number" required placeholder="10-digit mobile number"
             style="width:100%;padding:10px 12px;border:1px solid rgba(24,34,29,0.18);border-radius:8px;font-size:14px;">
           <input id="inv-city" type="text" placeholder="City (optional)"
             style="width:100%;padding:10px 12px;border:1px solid rgba(24,34,29,0.18);border-radius:8px;font-size:14px;">
@@ -17060,6 +17064,7 @@ if (wi    ndow.location.hash) {
           body: JSON.stringify({
             full_name: document.getElementById('inv-name').value.trim(),
             email: document.getElementById('inv-email').value.trim(),
+            contact_consent: document.getElementById('inv-contact-consent').checked,
             phone: document.getElementById('inv-phone').value.trim(),
             city: document.getElementById('inv-city').value.trim() || null,
             portfolio_size_inr: Number(document.getElementById('inv-size').value) || null,

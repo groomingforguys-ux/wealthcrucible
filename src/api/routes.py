@@ -13,7 +13,9 @@ from typing import Any
 
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
+from sqlalchemy import func
 
+from src.api.crm_validation import normalize_crm_email, normalize_indian_mobile
 from src.backtest.engine import BacktestEngine, BacktestResult
 from src.config import get_settings
 from src.graph.governance_graph import GovernanceKnowledgeGraph, GovernanceRiskReport
@@ -1015,12 +1017,12 @@ class TelemetryEventPayload(BaseModel):
 class WaitlistJoinPayload(BaseModel):
     full_name: str
     email: str
+    contact_consent: bool = False
     phone: str | None = None
     city: str | None = None
     portfolio_size_inr: float | None = None
     current_broker: str | None = None
     esop_company: str | None = None
-    risk_preference: str | None = "GROWTH"
     notes: str | None = None
     session_id: str | None = None
 
@@ -1054,36 +1056,46 @@ def record_telemetry_event(payload: TelemetryEventPayload) -> dict[str, Any]:
 def join_charter_waitlist(payload: WaitlistJoinPayload) -> dict[str, Any]:
     """Capture a Founding Charter Member waitlist signup into CRM pipeline."""
     import uuid
+
     from src.db.models import CRMLead, UserActivityEvent
     from src.db.session import session_scope
 
+    try:
+        email = normalize_crm_email(payload.email)
+        phone = normalize_indian_mobile(payload.phone)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    if email is None:
+        raise HTTPException(status_code=422, detail="A valid email address is required.")
+    if not payload.contact_consent:
+        raise HTTPException(status_code=422, detail="Consent to be contacted is required.")
     lead_id = f"LEAD-{uuid.uuid4().hex[:8].upper()}"
     size = payload.portfolio_size_inr or 0.0
-
-    # Dynamic Lead Scoring
-    score = 50
-    if size >= 10_000_000:    # 1 Cr+
-        score = 98
-    elif size >= 5_000_000:   # 50 Lakh+
-        score = 90
-    elif size >= 2_500_000:   # 25 Lakh+
-        score = 80
-    elif size >= 1_000_000:   # 10 Lakh+
-        score = 70
-    elif size >= 500_000:     # 5 Lakh+
-        score = 60
-
-    if payload.esop_company:
-        score = min(100, score + 10)  # High-value concentration lead
+    if size < 0:
+        raise HTTPException(status_code=422, detail="Portfolio size cannot be negative.")
 
     with session_scope() as session:
         # Check if email already registered
-        existing = session.query(CRMLead).filter_by(email=payload.email).first()
+        existing = session.query(CRMLead).filter(func.lower(CRMLead.email) == email).first()
+        normalized_phone = phone
+        if existing is None and normalized_phone:
+            for candidate in session.query(CRMLead).filter(CRMLead.phone.isnot(None)).all():
+                try:
+                    candidate_phone = normalize_indian_mobile(candidate.phone)
+                except ValueError:
+                    candidate_phone = None
+                if candidate_phone == normalized_phone:
+                    existing = candidate
+                    break
         if existing:
             existing.portfolio_size_inr = payload.portfolio_size_inr or existing.portfolio_size_inr
-            existing.phone = payload.phone or existing.phone
+            existing.phone = normalized_phone or existing.phone
             existing.city = payload.city or existing.city
-            existing.lead_score = max(existing.lead_score, score)
+            existing.contact_consent = True
+            existing.contact_consent_at = datetime.utcnow()
+            if "WAITLIST_WEB" not in (existing.source or "").split(","):
+                existing.source = f"{existing.source or 'MANUAL_ENTRY'},WAITLIST_WEB"[:40]
+            existing.updated_at = datetime.utcnow()
             lead_res = {
                 "lead_id": existing.lead_id,
                 "status": "updated",
@@ -1093,19 +1105,19 @@ def join_charter_waitlist(payload: WaitlistJoinPayload) -> dict[str, Any]:
             lead = CRMLead(
                 lead_id=lead_id,
                 full_name=payload.full_name,
-                email=payload.email,
-                phone=payload.phone,
+                email=email,
+                phone=phone,
                 city=payload.city or "India",
                 portfolio_size_inr=payload.portfolio_size_inr,
                 current_broker=payload.current_broker,
                 esop_company=payload.esop_company,
-                risk_preference=payload.risk_preference,
                 pipeline_stage="WAITLIST",
-                lead_score=score,
                 assigned_to="Senior Advisor",
                 notes=payload.notes or "Joined via web charter waitlist.",
                 call_logs=[],
                 source="WAITLIST_WEB",
+                contact_consent=True,
+                contact_consent_at=datetime.utcnow(),
             )
             session.add(lead)
             lead_res = {
@@ -1124,12 +1136,8 @@ def join_charter_waitlist(payload: WaitlistJoinPayload) -> dict[str, Any]:
                 metadata_payload={
                     "portfolio_size_inr": payload.portfolio_size_inr,
                     "broker": payload.current_broker,
-                    "lead_score": score,
                 },
             )
             session.add(evt)
 
     return lead_res
-
-
-

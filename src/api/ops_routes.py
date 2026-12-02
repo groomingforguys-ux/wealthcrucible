@@ -24,6 +24,7 @@ from typing import Any
 from fastapi import APIRouter, Body, Depends, Header, HTTPException, Query
 from sqlalchemy import func
 
+from src.api.crm_validation import normalize_crm_email, normalize_indian_mobile
 from src.api.ops_auth import audit, ops_staff_dep, require_role
 from src.config import get_settings
 
@@ -40,6 +41,7 @@ from src.db.models import (
     AdvisoryProposal,
     AgentOutput,
     BrokerFillLog,
+    CRMInvitation,
     CRMLead,
     ClientAccount,
     ClientAuditLog,
@@ -49,6 +51,7 @@ from src.db.models import (
     IdempotencyLog,
     OpsAuditLog,
     OpsStaff,
+    OpsTask,
     RebalanceDeepLink,
     ReconciliationEvent,
     UserActivityEvent,
@@ -77,6 +80,58 @@ OPEN_EXEC_STATES = (
     "BASKET_REVIEWED",
 )
 DATA_DIR = Path(__file__).resolve().parent.parent.parent / "data"
+
+CRM_LEAD_STAGES = (
+    "WAITLIST",
+    "NEW",
+    "CONTACTED",
+    "DISCOVERY_SCHEDULED",
+    "DISCOVERY_DONE",
+    "QUALIFIED",
+    "CHARTER_INVITED",
+    "KYC_PENDING",
+    "ONBOARDING",
+    "CONVERTED",
+    "NURTURE",
+    "LOST",
+    "DISQUALIFIED",
+)
+CRM_CLOSED_STAGES = frozenset({"CONVERTED", "LOST", "DISQUALIFIED"})
+CRM_STAGE_TRANSITIONS = {
+    "WAITLIST": {
+        "NEW", "CONTACTED", "DISCOVERY_SCHEDULED", "NURTURE", "LOST", "DISQUALIFIED"
+    },
+    "NEW": {
+        "CONTACTED", "DISCOVERY_SCHEDULED", "QUALIFIED", "NURTURE", "LOST", "DISQUALIFIED"
+    },
+    "CONTACTED": {
+        "DISCOVERY_SCHEDULED", "DISCOVERY_DONE", "QUALIFIED", "NURTURE", "LOST", "DISQUALIFIED"
+    },
+    "DISCOVERY_SCHEDULED": {
+        "CONTACTED", "DISCOVERY_DONE", "QUALIFIED", "NURTURE", "LOST", "DISQUALIFIED"
+    },
+    "DISCOVERY_DONE": {
+        "QUALIFIED", "CHARTER_INVITED", "KYC_PENDING", "ONBOARDING", "NURTURE", "LOST"
+    },
+    "QUALIFIED": {
+        "CHARTER_INVITED", "KYC_PENDING", "ONBOARDING", "NURTURE", "LOST", "DISQUALIFIED"
+    },
+    "CHARTER_INVITED": {"KYC_PENDING", "ONBOARDING", "NURTURE", "LOST"},
+    "KYC_PENDING": {"ONBOARDING", "NURTURE", "LOST"},
+    "ONBOARDING": {"NURTURE", "LOST"},
+    "NURTURE": {"CONTACTED", "DISCOVERY_SCHEDULED", "QUALIFIED", "LOST", "DISQUALIFIED"},
+    "LOST": {"CONTACTED", "NURTURE", "DISQUALIFIED"},
+    "DISQUALIFIED": set(),
+    "CONVERTED": set(),
+}
+CRM_INVITATION_STATUSES = frozenset({
+    "DRAFT", "SENT", "DELIVERED", "ACCEPTED", "DECLINED", "EXPIRED", "FAILED", "CANCELLED",
+})
+CRM_INVITATION_TRANSITIONS = {
+    "DRAFT": {"SENT", "CANCELLED"},
+    "SENT": {"DELIVERED", "ACCEPTED", "DECLINED", "EXPIRED", "FAILED", "CANCELLED"},
+    "DELIVERED": {"ACCEPTED", "DECLINED", "EXPIRED", "FAILED", "CANCELLED"},
+}
 
 TICKER_SECTOR = {
     "TCS": "IT",
@@ -1762,9 +1817,7 @@ _INITIAL_CRM_SEEDS = [
         "portfolio_size_inr": 4_500_000.0,
         "current_broker": "Zerodha",
         "esop_company": "INFY",
-        "risk_preference": "AGGRESSIVE_GROWTH",
         "pipeline_stage": "DISCOVERY_SCHEDULED",
-        "lead_score": 88,
         "assigned_to": "Senior Advisor",
         "notes": "VP Engineering at SaaS startup. Holds heavy Infosys ESOP exposure. Wants quadratic knapsack lockout and §112A LTCG tax harvesting.",
         "call_logs": [
@@ -1786,9 +1839,7 @@ _INITIAL_CRM_SEEDS = [
         "portfolio_size_inr": 7_500_000.0,
         "current_broker": "Groww",
         "esop_company": None,
-        "risk_preference": "BALANCED_CORE",
         "pipeline_stage": "CHARTER_INVITED",
-        "lead_score": 94,
         "assigned_to": "Senior Advisor",
         "notes": "Senior Partner at law firm. High tax bracket (30% + surcharge). Impressed by tax loss harvesting paper. Reserved Charter Member Slot #12.",
         "call_logs": [
@@ -1810,9 +1861,7 @@ _INITIAL_CRM_SEEDS = [
         "portfolio_size_inr": 15_000_000.0,
         "current_broker": "ICICI Direct",
         "esop_company": None,
-        "risk_preference": "CAPITAL_PRESERVATION",
         "pipeline_stage": "KYC_PENDING",
-        "lead_score": 98,
         "assigned_to": "Senior Advisor",
         "notes": "Multi-generational family office branch. Transitioning ₹1.5 Cr from legacy PMS (charging 2.2% management fee) to direct indexing.",
         "call_logs": [
@@ -1834,9 +1883,7 @@ _INITIAL_CRM_SEEDS = [
         "portfolio_size_inr": 2_200_000.0,
         "current_broker": "Dhan",
         "esop_company": None,
-        "risk_preference": "EDGE_ALPHA",
         "pipeline_stage": "WAITLIST",
-        "lead_score": 74,
         "assigned_to": "Senior Advisor",
         "notes": "Signed up via website waitlist. Explored Sapt Alpha momentum signals and backtest charts.",
         "call_logs": [],
@@ -1851,9 +1898,7 @@ _INITIAL_CRM_SEEDS = [
         "portfolio_size_inr": 3_500_000.0,
         "current_broker": "Zerodha",
         "esop_company": "TCS",
-        "risk_preference": "BALANCED_CORE",
         "pipeline_stage": "CONTACTED",
-        "lead_score": 82,
         "assigned_to": "Senior Advisor",
         "notes": "R&D Director. Wants direct equity portfolio with automated rebalancing notifications.",
         "call_logs": [
@@ -1889,71 +1934,151 @@ def get_crm_leads(
     stage: str | None = None,
     search: str | None = None,
     assigned: str | None = None,
+    bucket: str | None = None,
+    limit: int = Query(default=250, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
 ) -> dict[str, Any]:
-    """Retrieve filtered CRM leads for sales and discovery follow-ups. Read-only: never seeds."""
+    """Retrieve the CRM pipeline with stage, open/closed, owner, and search filters."""
     with session_scope() as session:
         q = session.query(CRMLead)
         if stage and stage.upper() != "ALL":
-            q = q.filter(CRMLead.pipeline_stage == stage.upper())
+            normalized_stage = stage.upper()
+            if normalized_stage not in CRM_LEAD_STAGES:
+                raise HTTPException(status_code=400, detail=f"Unsupported CRM stage: {stage}")
+            q = q.filter(CRMLead.pipeline_stage == normalized_stage)
+        if bucket and bucket.upper() not in {"ALL", "OPEN", "CLOSED"}:
+            raise HTTPException(status_code=400, detail="bucket must be OPEN, CLOSED, or ALL")
+        if bucket and bucket.upper() == "OPEN":
+            q = q.filter(~CRMLead.pipeline_stage.in_(CRM_CLOSED_STAGES))
+        elif bucket and bucket.upper() == "CLOSED":
+            q = q.filter(CRMLead.pipeline_stage.in_(CRM_CLOSED_STAGES))
         if assigned:
-            q = q.filter(CRMLead.assigned_to == assigned)
+            q = q.filter(CRMLead.assigned_to == assigned) if assigned != "UNASSIGNED" else q.filter(
+                CRMLead.assigned_to.is_(None)
+            )
         if search:
             s = f"%{search.strip().lower()}%"
             q = q.filter(
                 (func.lower(CRMLead.full_name).like(s))
                 | (func.lower(CRMLead.email).like(s))
+                | (func.lower(CRMLead.phone).like(s))
                 | (func.lower(CRMLead.city).like(s))
                 | (func.lower(CRMLead.current_broker).like(s))
+                | (func.lower(CRMLead.esop_company).like(s))
                 | (func.lower(CRMLead.lead_id).like(s))
             )
 
-        leads = q.order_by(CRMLead.lead_score.desc(), CRMLead.created_at.desc()).all()
-
-        results = []
-        for l in leads:
-            results.append({
-                "lead_id": l.lead_id,
-                "full_name": l.full_name,
-                "email": l.email,
-                "phone": l.phone,
-                "city": l.city,
-                "portfolio_size_inr": l.portfolio_size_inr,
-                "current_broker": l.current_broker,
-                "esop_company": l.esop_company,
-                "risk_preference": l.risk_preference,
-                "pipeline_stage": l.pipeline_stage,
-                "lead_score": l.lead_score,
-                "assigned_to": l.assigned_to,
-                "notes": l.notes,
-                "call_logs": l.call_logs or [],
-                "source": l.source,
-                "created_at": l.created_at.isoformat() if l.created_at else None,
-                "last_contacted_at": l.last_contacted_at.isoformat() if l.last_contacted_at else None,
-            })
+        total = q.count()
+        leads = (
+            q.order_by(CRMLead.created_at.desc())
+            .offset(offset)
+            .limit(limit)
+            .all()
+        )
+        lead_ids = [lead.lead_id for lead in leads]
+        tasks = (
+            session.query(OpsTask)
+            .filter(OpsTask.lead_id.in_(lead_ids), OpsTask.status.in_(("OPEN", "IN_PROGRESS")))
+            .filter(OpsTask.due_date.isnot(None))
+            .order_by(OpsTask.due_date.asc())
+            .all()
+        ) if lead_ids else []
+        next_due: dict[str, str] = {}
+        for task in tasks:
+            next_due.setdefault(task.lead_id, task.due_date.isoformat())
+        results = [_crm_lead_payload(lead, next_due.get(lead.lead_id)) for lead in leads]
 
         return {
-            "count": len(results),
+            "count": total,
+            "limit": limit,
+            "offset": offset,
             "leads": results,
-            "pipeline_stages": [
-                "ALL", "WAITLIST", "CONTACTED", "DISCOVERY_SCHEDULED",
-                "CHARTER_INVITED", "KYC_PENDING", "CONVERTED", "LOST"
-            ],
+            "pipeline_stages": ["ALL", *CRM_LEAD_STAGES],
+            "closed_stages": sorted(CRM_CLOSED_STAGES),
         }
 
 
-def _normalize_email(email: str | None) -> str | None:
-    if not email:
-        return None
-    return email.strip().lower() or None
+def _crm_lead_payload(lead: CRMLead, next_action_due: str | None = None) -> dict[str, Any]:
+    return {
+        "lead_id": lead.lead_id,
+        "full_name": lead.full_name,
+        "email": lead.email,
+        "phone": lead.phone,
+        "city": lead.city,
+        "portfolio_size_inr": lead.portfolio_size_inr,
+        "current_broker": lead.current_broker,
+        "esop_company": lead.esop_company,
+        "pipeline_stage": lead.pipeline_stage,
+        "lead_bucket": "CLOSED" if lead.pipeline_stage in CRM_CLOSED_STAGES else "OPEN",
+        "allowed_stage_transitions": sorted(CRM_STAGE_TRANSITIONS.get(lead.pipeline_stage, set())),
+        "assigned_to": lead.assigned_to,
+        "notes": lead.notes,
+        "close_reason": lead.close_reason,
+        "call_logs": lead.call_logs or [],
+        "source": lead.source,
+        "created_at": lead.created_at.isoformat() if lead.created_at else None,
+        "updated_at": lead.updated_at.isoformat() if lead.updated_at else None,
+        "last_contacted_at": lead.last_contacted_at.isoformat() if lead.last_contacted_at else None,
+        "next_action_due": next_action_due,
+        "contact_consent": bool(lead.contact_consent),
+        "contact_consent_at": (
+            lead.contact_consent_at.isoformat() if lead.contact_consent_at else None
+        ),
+    }
 
 
-def _normalize_phone(phone: str | None) -> str | None:
-    if not phone:
-        return None
-    digits = "".join(ch for ch in phone if ch.isdigit())
-    if len(digits) >= 10:
-        return digits[-10:]
-    return digits or None
+def _validate_crm_stage_change(current: str, target: str) -> None:
+    if target not in CRM_LEAD_STAGES:
+        raise HTTPException(status_code=400, detail=f"Unsupported CRM stage: {target}")
+    if target == "CONVERTED" and current != "CONVERTED":
+        raise HTTPException(
+            status_code=409,
+            detail="Use the lead conversion action to create the client account.",
+        )
+    if current != target and target not in CRM_STAGE_TRANSITIONS.get(current, set()):
+        raise HTTPException(
+            status_code=409,
+            detail=f"CRM lead cannot transition from {current} to {target}",
+        )
+
+
+@router.get("/crm/requests")
+def get_crm_interest_requests(
+    status: str | None = None,
+    search: str | None = None,
+    assigned: str | None = None,
+    limit: int = Query(default=250, ge=1, le=500),
+) -> dict[str, Any]:
+    """List actual web waitlist/inbound interest records without mixing in manually added leads."""
+    status_filter = (status or "OPEN").upper()
+    if status_filter not in {"ALL", "OPEN", "CLOSED"}:
+        raise HTTPException(status_code=400, detail="status must be OPEN, CLOSED, or ALL")
+
+    with session_scope() as session:
+        q = session.query(CRMLead).filter(CRMLead.source.like("%WAITLIST_WEB%"))
+        if status_filter == "OPEN":
+            q = q.filter(~CRMLead.pipeline_stage.in_(CRM_CLOSED_STAGES))
+        elif status_filter == "CLOSED":
+            q = q.filter(CRMLead.pipeline_stage.in_(CRM_CLOSED_STAGES))
+        if assigned:
+            q = q.filter(CRMLead.assigned_to == assigned) if assigned != "UNASSIGNED" else q.filter(
+                CRMLead.assigned_to.is_(None)
+            )
+        if search:
+            needle = f"%{search.strip().lower()}%"
+            q = q.filter(
+                func.lower(CRMLead.full_name).like(needle)
+                | func.lower(CRMLead.email).like(needle)
+                | func.lower(CRMLead.phone).like(needle)
+                | func.lower(CRMLead.city).like(needle)
+                | func.lower(CRMLead.lead_id).like(needle)
+            )
+        rows = q.order_by(CRMLead.created_at.desc()).limit(limit).all()
+        return {
+            "count": len(rows),
+            "status_filter": status_filter,
+            "requests": [_crm_lead_payload(row) for row in rows],
+        }
 
 
 @router.post("/crm/leads")
@@ -1963,64 +2088,102 @@ def create_crm_lead(
 ) -> dict[str, Any]:
     """Create a new prospect lead manually in the CRM, deduplicating on normalized email/phone."""
     import uuid
-    full_name = payload.get("full_name")
-    email = payload.get("email")
+    full_name = str(payload.get("full_name") or "").strip()
+    email = str(payload.get("email") or "").strip()
     if not full_name or not email:
         raise HTTPException(status_code=400, detail="full_name and email are required")
-
-    norm_email = _normalize_email(email)
-    norm_phone = _normalize_phone(payload.get("phone"))
-    size = float(payload.get("portfolio_size_inr") or 0.0)
-
-    score = 50
-    if size >= 10_000_000:
-        score = 98
-    elif size >= 5_000_000:
-        score = 90
-    elif size >= 2_500_000:
-        score = 80
-    elif size >= 1_000_000:
-        score = 70
-    elif size >= 500_000:
-        score = 60
+    try:
+        norm_email = normalize_crm_email(email)
+        norm_phone = normalize_indian_mobile(payload.get("phone"))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    try:
+        size = float(payload.get("portfolio_size_inr") or 0.0)
+    except (TypeError, ValueError) as exc:
+        raise HTTPException(
+            status_code=400,
+            detail="portfolio_size_inr must be a non-negative number",
+        ) from exc
+    if size < 0:
+        raise HTTPException(
+            status_code=400,
+            detail="portfolio_size_inr must be a non-negative number",
+        )
+    stage = str(payload.get("pipeline_stage") or "NEW").strip().upper()
+    if stage not in CRM_LEAD_STAGES:
+        raise HTTPException(status_code=400, detail=f"Unsupported CRM stage: {stage}")
+    close_reason = str(payload.get("close_reason") or "").strip()
+    if stage in {"LOST", "DISQUALIFIED"} and not close_reason:
+        raise HTTPException(
+            status_code=400,
+            detail="close_reason is required for lost or disqualified leads",
+        )
+    actor = _resolve_actor(staff, None, "DEV_SALES_STAFF")
 
     with session_scope() as session:
         existing = session.query(CRMLead).filter(func.lower(CRMLead.email) == norm_email).first()
         if not existing and norm_phone:
             for candidate in session.query(CRMLead).filter(CRMLead.phone.isnot(None)).all():
-                if _normalize_phone(candidate.phone) == norm_phone:
+                try:
+                    candidate_phone = normalize_indian_mobile(candidate.phone)
+                except ValueError:
+                    candidate_phone = None
+                if candidate_phone == norm_phone:
                     existing = candidate
                     break
 
         if existing:
             if size > (existing.portfolio_size_inr or 0.0):
                 existing.portfolio_size_inr = size
-                existing.lead_score = max(existing.lead_score or 0, score)
+            for key, attr in (
+                ("full_name", "full_name"),
+                ("phone", "phone"),
+                ("city", "city"),
+                ("current_broker", "current_broker"),
+                ("esop_company", "esop_company"),
+            ):
+                value = payload.get(key)
+                if value:
+                    setattr(existing, attr, str(value).strip())
             if payload.get("notes"):
-                existing.notes = f"{existing.notes}\n{payload['notes']}".strip() if existing.notes else payload["notes"]
+                existing.notes = (
+                    f"{existing.notes}\n{payload['notes']}".strip()
+                    if existing.notes
+                    else payload["notes"]
+                )
+            if "WAITLIST_WEB" not in (existing.source or "").split(","):
+                existing.source = f"{existing.source or 'MANUAL_ENTRY'},WAITLIST_WEB"[:40]
             existing.updated_at = datetime.utcnow()
             return {"status": "deduplicated", "lead_id": existing.lead_id, "existing": True}
 
         lead_id = payload.get("lead_id") or f"LEAD-{uuid.uuid4().hex[:8].upper()}"
         lead = CRMLead(
             lead_id=lead_id,
-            full_name=full_name,
+            full_name=full_name[:200],
             email=norm_email or email,
-            phone=payload.get("phone"),
-            city=payload.get("city") or "India",
+            phone=norm_phone,
+            city=(str(payload.get("city") or "India").strip()[:100]),
             portfolio_size_inr=size,
-            current_broker=payload.get("current_broker"),
-            esop_company=payload.get("esop_company"),
-            risk_preference=payload.get("risk_preference", "GROWTH"),
-            pipeline_stage=payload.get("pipeline_stage", "NEW").upper(),
-            lead_score=int(payload.get("lead_score") or score),
-            assigned_to=payload.get("assigned_to") or (staff.staff_id if staff else "Senior Advisor"),
-            notes=payload.get("notes"),
+            current_broker=(
+                str(payload["current_broker"]).strip()[:50]
+                if payload.get("current_broker")
+                else None
+            ),
+            esop_company=(
+                str(payload["esop_company"]).strip()[:100]
+                if payload.get("esop_company")
+                else None
+            ),
+            pipeline_stage=stage,
+            assigned_to=actor,
+            notes=(str(payload["notes"]).strip() if payload.get("notes") else None),
+            close_reason=close_reason if stage in {"LOST", "DISQUALIFIED"} else None,
             call_logs=[],
-            source=payload.get("source", "MANUAL_ENTRY"),
+            source="MANUAL_ENTRY",
         )
         session.add(lead)
 
+    audit(actor, "CRM_LEAD_CREATED", payload={"lead_id": lead_id, "source": "MANUAL_ENTRY"})
     return {"status": "created", "lead_id": lead_id, "existing": False}
 
 
@@ -2032,6 +2195,7 @@ def convert_lead_to_client(
 ) -> dict[str, Any]:
     """Convert a CRM lead into a ClientAccount while preserving call/interaction/note history."""
     import uuid
+
     from src.db.models import OpsClientNote, OpsInteraction
 
     actor = _resolve_actor(staff, payload.get("converted_by"), "DEV_SALES_STAFF")
@@ -2050,7 +2214,6 @@ def convert_lead_to_client(
         account = ClientAccount(
             client_id=client_id,
             broker=lead.current_broker,
-            last_risk_profile=(lead.risk_preference or "GROWTH")[:20],
             last_basket=(payload.get("model_tier") or "CORE").upper()[:16],
             pipeline_phase="MANDATE_ASSIGNED",
         )
@@ -2096,40 +2259,103 @@ def convert_lead_to_client(
 
 
 @router.patch("/crm/leads/{lead_id}")
-def update_crm_lead(lead_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+def update_crm_lead(
+    lead_id: str,
+    payload: dict[str, Any],
+    staff: OpsStaff | None = Depends(ops_staff_dep),
+) -> dict[str, Any]:
     """Update lead stage, notes, or assignment."""
+    actor = _resolve_actor(staff, None, "DEV_SALES_STAFF")
     with session_scope() as session:
         lead = session.query(CRMLead).filter_by(lead_id=lead_id).first()
         if not lead:
             raise HTTPException(status_code=404, detail="Lead not found")
 
         if "pipeline_stage" in payload:
-            lead.pipeline_stage = payload["pipeline_stage"].upper()
+            next_stage = str(payload["pipeline_stage"]).upper()
+            _validate_crm_stage_change(lead.pipeline_stage, next_stage)
+            close_reason = str(payload.get("close_reason") or "").strip()
+            if next_stage in {"LOST", "DISQUALIFIED"} and not close_reason:
+                raise HTTPException(
+                    status_code=400,
+                    detail="close_reason is required for lost or disqualified leads",
+                )
+            lead.pipeline_stage = next_stage
+            lead.close_reason = close_reason if next_stage in {"LOST", "DISQUALIFIED"} else None
             lead.last_contacted_at = datetime.utcnow()
         if "notes" in payload:
             lead.notes = payload["notes"]
         if "assigned_to" in payload:
-            lead.assigned_to = payload["assigned_to"]
-        if "lead_score" in payload:
-            lead.lead_score = int(payload["lead_score"])
+            assigned_to = str(payload["assigned_to"]).strip() if payload["assigned_to"] else None
+            if assigned_to and assigned_to != lead.assigned_to:
+                active_staff = (
+                    session.query(OpsStaff)
+                    .filter_by(staff_id=assigned_to, is_active=True)
+                    .one_or_none()
+                )
+                if active_staff is None:
+                    raise HTTPException(
+                        status_code=400,
+                        detail="assigned_to must identify active Ops staff",
+                    )
+            lead.assigned_to = assigned_to
         if "portfolio_size_inr" in payload:
-            lead.portfolio_size_inr = float(payload["portfolio_size_inr"])
+            try:
+                value = float(payload["portfolio_size_inr"])
+            except (TypeError, ValueError) as exc:
+                raise HTTPException(
+                    status_code=400,
+                    detail="portfolio_size_inr must be a non-negative number",
+                ) from exc
+            if value < 0:
+                raise HTTPException(
+                    status_code=400,
+                    detail="portfolio_size_inr must be a non-negative number",
+                )
+            lead.portfolio_size_inr = value
         if "current_broker" in payload:
             lead.current_broker = payload["current_broker"]
 
         lead.updated_at = datetime.utcnow()
-        return {"status": "updated", "lead_id": lead_id, "stage": lead.pipeline_stage}
+        stage = lead.pipeline_stage
+        assigned_to = lead.assigned_to
+    audit(
+        actor,
+        "CRM_LEAD_UPDATED",
+        payload={"lead_id": lead_id, "stage": stage, "assigned_to": assigned_to},
+    )
+    return {"status": "updated", "lead_id": lead_id, "stage": stage, "assigned_to": assigned_to}
 
 
 @router.post("/crm/leads/{lead_id}/call-log")
-def add_lead_call_log(lead_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+def add_lead_call_log(
+    lead_id: str,
+    payload: dict[str, Any],
+    staff: OpsStaff | None = Depends(ops_staff_dep),
+) -> dict[str, Any]:
     """Log notes from a discovery call with the lead."""
     notes = payload.get("notes")
-    if not notes:
+    if not isinstance(notes, str) or not notes.strip():
         raise HTTPException(status_code=400, detail="Notes are required for call log")
 
-    caller = payload.get("caller", "Advisory Desk")
-    next_action = payload.get("next_action")
+    actor = _resolve_actor(staff, None, "DEV_SALES_STAFF")
+    caller = staff.name if staff else "Advisory Desk"
+    next_action = str(payload["next_action"]).strip() if payload.get("next_action") else None
+    due_date = None
+    if payload.get("next_action_due"):
+        try:
+            from datetime import date
+            due_date = date.fromisoformat(str(payload["next_action_due"]))
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=400,
+                detail="next_action_due must be an ISO date",
+            ) from exc
+    if bool(next_action) != bool(due_date):
+        raise HTTPException(
+            status_code=400,
+            detail="Provide both next_action and next_action_due to create a scheduled follow-up.",
+        )
 
     with session_scope() as session:
         lead = session.query(CRMLead).filter_by(lead_id=lead_id).first()
@@ -2139,18 +2365,216 @@ def add_lead_call_log(lead_id: str, payload: dict[str, Any]) -> dict[str, Any]:
         entry = {
             "timestamp": datetime.utcnow().isoformat(),
             "caller": caller,
-            "notes": notes,
+            "notes": notes.strip(),
             "next_action": next_action,
+            "next_action_due": due_date.isoformat() if due_date else None,
         }
         current_logs = list(lead.call_logs or [])
         current_logs.insert(0, entry)
         lead.call_logs = current_logs
         lead.last_contacted_at = datetime.utcnow()
+        lead.updated_at = datetime.utcnow()
 
         if payload.get("stage_update"):
-            lead.pipeline_stage = payload["stage_update"].upper()
+            next_stage = str(payload["stage_update"]).upper()
+            _validate_crm_stage_change(lead.pipeline_stage, next_stage)
+            close_reason = str(payload.get("close_reason") or "").strip()
+            if next_stage in {"LOST", "DISQUALIFIED"} and not close_reason:
+                raise HTTPException(
+                    status_code=400,
+                    detail="close_reason is required for lost or disqualified leads",
+                )
+            lead.pipeline_stage = next_stage
+            lead.close_reason = close_reason if next_stage in {"LOST", "DISQUALIFIED"} else None
 
-        return {"status": "logged", "call_logs_count": len(current_logs)}
+        task_id = None
+        if next_action and due_date:
+            import uuid
+            task_id = f"TSK-{uuid.uuid4().hex[:8].upper()}"
+            session.add(
+                OpsTask(
+                    task_id=task_id,
+                    title=str(next_action).strip()[:300],
+                    description=f"Follow-up for CRM lead {lead_id}: {notes.strip()}",
+                    lead_id=lead_id,
+                    assigned_staff_id=staff.staff_id if staff else None,
+                    priority="MEDIUM",
+                    status="OPEN",
+                    source="CRM",
+                    due_date=due_date,
+                    created_by=actor,
+                )
+            )
+        stage = lead.pipeline_stage
+        logs_count = len(current_logs)
+
+    audit(
+        actor,
+        "CRM_CALL_LOGGED",
+        payload={"lead_id": lead_id, "task_id": task_id, "stage": stage},
+    )
+    return {"status": "logged", "call_logs_count": logs_count, "follow_up_task_id": task_id}
+
+
+@router.get("/crm/invitations")
+def list_crm_invitations(
+    lead_id: str | None = None,
+    status: str | None = None,
+    limit: int = Query(default=100, ge=1, le=500),
+) -> dict[str, Any]:
+    with session_scope() as session:
+        q = session.query(CRMInvitation)
+        if lead_id:
+            q = q.filter(CRMInvitation.lead_id == lead_id)
+        if status and status.upper() != "ALL":
+            normalized = status.upper()
+            if normalized not in CRM_INVITATION_STATUSES:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Unsupported invitation status: {status}",
+                )
+            q = q.filter(CRMInvitation.status == normalized)
+        rows = q.order_by(CRMInvitation.created_at.desc()).limit(limit).all()
+        return {"count": len(rows), "invitations": [_crm_invitation_payload(row) for row in rows]}
+
+
+def _crm_invitation_payload(invitation: CRMInvitation) -> dict[str, Any]:
+    return {
+        "invitation_id": invitation.invitation_id,
+        "lead_id": invitation.lead_id,
+        "channel": invitation.channel,
+        "recipient": invitation.recipient,
+        "message": invitation.message,
+        "status": invitation.status,
+        "created_by": invitation.created_by,
+        "sent_at": invitation.sent_at.isoformat() if invitation.sent_at else None,
+        "responded_at": invitation.responded_at.isoformat() if invitation.responded_at else None,
+        "response_notes": invitation.response_notes,
+        "created_at": invitation.created_at.isoformat() if invitation.created_at else None,
+        "updated_at": invitation.updated_at.isoformat() if invitation.updated_at else None,
+    }
+
+
+@router.post("/crm/leads/{lead_id}/invitations")
+def create_crm_invitation(
+    lead_id: str,
+    payload: dict[str, Any],
+    staff: OpsStaff | None = Depends(ops_staff_dep),
+) -> dict[str, Any]:
+    """Create an invitation draft; SENT is recorded only after staff actually sends it."""
+    import uuid
+
+    channel = str(payload.get("channel") or "EMAIL").upper()
+    if channel not in {"EMAIL", "WHATSAPP", "PHONE", "OTHER"}:
+        raise HTTPException(
+            status_code=400,
+            detail="channel must be EMAIL, WHATSAPP, PHONE, or OTHER",
+        )
+    recipient = str(payload.get("recipient") or "").strip()
+    message = str(payload.get("message") or "").strip()
+    if not recipient:
+        raise HTTPException(status_code=400, detail="recipient is required")
+    if not message:
+        raise HTTPException(status_code=400, detail="message is required")
+
+    actor = _resolve_actor(staff, None, "DEV_SALES_STAFF")
+    invitation_id = f"INV-{uuid.uuid4().hex[:10].upper()}"
+    with session_scope() as session:
+        lead = session.query(CRMLead).filter_by(lead_id=lead_id).one_or_none()
+        if lead is None:
+            raise HTTPException(status_code=404, detail="Lead not found")
+        consent_recorded = False
+        if not lead.contact_consent:
+            if payload.get("contact_consent_confirmed") is not True:
+                raise HTTPException(
+                    status_code=403,
+                    detail=(
+                        "Record the prospect's consent to be contacted before "
+                        "creating an invitation."
+                    ),
+                )
+            lead.contact_consent = True
+            lead.contact_consent_at = datetime.utcnow()
+            consent_recorded = True
+        invitation = CRMInvitation(
+            invitation_id=invitation_id,
+            lead_id=lead_id,
+            channel=channel,
+            recipient=recipient[:200],
+            message=message,
+            status="DRAFT",
+            created_by=actor,
+        )
+        session.add(invitation)
+        session.flush()
+        output = _crm_invitation_payload(invitation)
+    audit(
+        actor,
+        "CRM_INVITATION_DRAFTED",
+        payload={
+            "lead_id": lead_id,
+            "invitation_id": invitation_id,
+            "contact_consent_recorded": consent_recorded,
+        },
+    )
+    return {
+        "status": "created",
+        "invitation": output,
+        "delivery_note": "Draft only; no message was sent.",
+    }
+
+
+@router.patch("/crm/invitations/{invitation_id}")
+def update_crm_invitation(
+    invitation_id: str,
+    payload: dict[str, Any],
+    staff: OpsStaff | None = Depends(ops_staff_dep),
+) -> dict[str, Any]:
+    next_status = str(payload.get("status") or "").upper()
+    if next_status not in CRM_INVITATION_STATUSES:
+        raise HTTPException(status_code=400, detail="A valid invitation status is required")
+    actor = _resolve_actor(staff, None, "DEV_SALES_STAFF")
+    now = datetime.utcnow()
+    with session_scope() as session:
+        invitation = (
+            session.query(CRMInvitation)
+            .filter_by(invitation_id=invitation_id)
+            .one_or_none()
+        )
+        if invitation is None:
+            raise HTTPException(status_code=404, detail="Invitation not found")
+        allowed = CRM_INVITATION_TRANSITIONS.get(invitation.status, set())
+        if next_status != invitation.status and next_status not in allowed:
+            raise HTTPException(
+                status_code=409,
+                detail=f"Invitation cannot transition from {invitation.status} to {next_status}",
+            )
+        if next_status in {"ACCEPTED", "DECLINED"} and not payload.get("response_notes"):
+            raise HTTPException(
+                status_code=400,
+                detail="response_notes are required for a recorded response",
+            )
+        invitation.status = next_status
+        if next_status == "SENT" and invitation.sent_at is None:
+            invitation.sent_at = now
+        if next_status in {"ACCEPTED", "DECLINED"}:
+            invitation.responded_at = now
+            invitation.response_notes = str(payload["response_notes"]).strip()
+        elif "response_notes" in payload:
+            invitation.response_notes = str(payload["response_notes"]).strip() or None
+        invitation.updated_at = now
+        session.flush()
+        output = _crm_invitation_payload(invitation)
+    audit(
+        actor,
+        "CRM_INVITATION_STATUS_UPDATED",
+        payload={"invitation_id": invitation_id, "status": next_status},
+    )
+    return {
+        "status": "updated",
+        "invitation": output,
+        "delivery_note": "Status is staff-recorded; this endpoint does not send messages.",
+    }
 
 
 @router.get("/crm/stats")
@@ -2199,7 +2623,7 @@ _INITIAL_TELEMETRY_SEEDS = [
         "session_id": "SES-7123-BLR",
         "event_type": "WAITLIST_SUBMITTED",
         "page_path": "/waitlist",
-        "metadata_payload": {"portfolio_inr": 4_500_000, "broker": "Zerodha", "lead_score": 88},
+        "metadata_payload": {"portfolio_inr": 4_500_000, "broker": "Zerodha"},
         "ip_address": "106.51.78.20",
         "geo_city": "Bengaluru",
         "mins_ago": 7,
@@ -2400,4 +2824,3 @@ def ops_run_custom_backtest(payload: dict[str, Any]) -> dict[str, Any]:
 
     req = BacktestPortfolioRequest(**payload)
     return backtest_any_portfolio(req)
-

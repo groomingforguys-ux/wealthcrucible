@@ -114,6 +114,7 @@ def list_tasks(
     status: str | None = None,
     assigned_staff_id: str | None = None,
     client_id: str | None = None,
+    lead_id: str | None = None,
     limit: int = 100,
 ) -> dict[str, Any]:
     with session_scope() as session:
@@ -124,6 +125,8 @@ def list_tasks(
             q = q.filter(OpsTask.assigned_staff_id == assigned_staff_id)
         if client_id:
             q = q.filter(OpsTask.client_id == client_id)
+        if lead_id:
+            q = q.filter(OpsTask.lead_id == lead_id)
         rows = q.order_by(OpsTask.created_at.desc()).limit(limit).all()
         return {"count": len(rows), "tasks": [_task_dict(r) for r in rows]}
 

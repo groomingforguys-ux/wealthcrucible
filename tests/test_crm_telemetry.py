@@ -21,7 +21,14 @@ from fastapi.testclient import TestClient
 
 from src.api.app import app
 from src.config import get_settings
-from src.db.models import CRMLead, OpsAuditLog, OpsStaff, UserActivityEvent
+from src.db.models import (
+    CRMInvitation,
+    CRMLead,
+    OpsAuditLog,
+    OpsStaff,
+    OpsTask,
+    UserActivityEvent,
+)
 from src.db.session import session_scope
 
 client = TestClient(app)
@@ -29,9 +36,10 @@ client = TestClient(app)
 
 @pytest.fixture(scope="module", autouse=True)
 def setup_db(tmp_path_factory):
-    import src.db.session as db_session
     from sqlalchemy import create_engine
     from sqlalchemy.orm import sessionmaker
+
+    import src.db.session as db_session
     from src.db.models import Base
 
     db_dir = tmp_path_factory.mktemp("crm_telemetry_db")
@@ -55,10 +63,14 @@ def setup_db(tmp_path_factory):
 def clean_crm_telemetry_db():
     """Start from an honest empty CRM/telemetry state, restore after."""
     with session_scope() as session:
+        session.query(CRMInvitation).delete()
+        session.query(OpsTask).delete()
         session.query(UserActivityEvent).delete()
         session.query(CRMLead).delete()
     yield
     with session_scope() as session:
+        session.query(CRMInvitation).delete()
+        session.query(OpsTask).delete()
         session.query(UserActivityEvent).delete()
         session.query(CRMLead).delete()
 
@@ -104,6 +116,7 @@ def test_public_waitlist_signup_flow():
         json={
             "full_name": "Kavita Rao",
             "email": "kavita.rao@testinvestor.in",
+            "contact_consent": True,
             "phone": "+91 98200 99881",
             "city": "Bengaluru",
             "portfolio_size_inr": 3_500_000.0,
@@ -116,6 +129,8 @@ def test_public_waitlist_signup_flow():
     data = res.json()
     assert data["status"] in ("created", "updated")
     assert "lead_id" in data
+    lead = client.get("/ops/api/v1/crm/leads").json()["leads"][0]
+    assert lead["phone"] == "9820099881"
 
 
 def test_crm_leads_empty_when_seeds_disabled(clean_crm_telemetry_db):
@@ -154,6 +169,8 @@ def test_crm_lead_create_filter_patch_and_call_log(clean_crm_telemetry_db):
     leads = client.get("/ops/api/v1/crm/leads").json()["leads"]
     assert len(leads) == 1
     assert leads[0]["lead_id"] == lead_id
+    assert "lead_score" not in leads[0]
+    assert "risk_preference" not in leads[0]
 
     # Filter by stage
     assert client.get("/ops/api/v1/crm/leads?stage=CONTACTED").json()["count"] == 1
@@ -169,6 +186,12 @@ def test_crm_lead_create_filter_patch_and_call_log(clean_crm_telemetry_db):
     assert res_patch.status_code == 200
     assert res_patch.json()["stage"] == "DISCOVERY_SCHEDULED"
 
+    invalid_stage = client.patch(
+        f"/ops/api/v1/crm/leads/{lead_id}",
+        json={"pipeline_stage": "CONVERTED"},
+    )
+    assert invalid_stage.status_code == 409
+
     # Add call log
     res_call = client.post(
         f"/ops/api/v1/crm/leads/{lead_id}/call-log",
@@ -176,11 +199,175 @@ def test_crm_lead_create_filter_patch_and_call_log(clean_crm_telemetry_db):
             "notes": "Discussed direct demat indexing advantages over mutual fund expense ratios.",
             "caller": "Aryan",
             "next_action": "Send proposal on Monday",
+            "next_action_due": "2026-12-10",
             "stage_update": "DISCOVERY_SCHEDULED",
         },
     )
     assert res_call.status_code == 200
     assert res_call.json()["status"] == "logged"
+
+    missing_reason = client.patch(
+        f"/ops/api/v1/crm/leads/{lead_id}",
+        json={"pipeline_stage": "LOST"},
+    )
+    assert missing_reason.status_code == 400
+    closed = client.patch(
+        f"/ops/api/v1/crm/leads/{lead_id}",
+        json={"pipeline_stage": "LOST", "close_reason": "Prospect declined after discovery."},
+    )
+    assert closed.status_code == 200
+    assert client.get("/ops/api/v1/crm/leads?bucket=CLOSED").json()["count"] == 1
+    assert client.get("/ops/api/v1/crm/leads?bucket=OPEN").json()["count"] == 0
+
+
+def test_manual_crm_lead_validates_email_and_indian_mobile(clean_crm_telemetry_db):
+    base = {"full_name": "Validation Prospect"}
+    for email, phone in (
+        ("not-an-email", "9876543210"),
+        ("valid@example.in", "1234567890"),
+        ("valid@example.in", "987654321"),
+    ):
+        response = client.post(
+            "/ops/api/v1/crm/leads",
+            json={**base, "email": email, "phone": phone},
+        )
+        assert response.status_code == 400
+
+    accepted = client.post(
+        "/ops/api/v1/crm/leads",
+        json={**base, "email": "valid@example.in", "phone": "+91 98765 43210"},
+    )
+    assert accepted.status_code == 200
+    lead = client.get("/ops/api/v1/crm/leads").json()["leads"][0]
+    assert lead["phone"] == "9876543210"
+
+
+def test_crm_follow_up_is_saved_as_task_and_returned_on_lead(clean_crm_telemetry_db):
+    created = client.post(
+        "/ops/api/v1/crm/leads",
+        json={"full_name": "Follow Up Prospect", "email": "followup@test.in"},
+    )
+    lead_id = created.json()["lead_id"]
+
+    logged = client.post(
+        f"/ops/api/v1/crm/leads/{lead_id}/call-log",
+        json={
+            "notes": "Requested a callback.",
+            "next_action": "Call back about onboarding",
+            "next_action_due": "2026-12-10",
+        },
+    )
+    assert logged.status_code == 200
+    task_id = logged.json()["follow_up_task_id"]
+    assert task_id
+
+    tasks = client.get(f"/ops/api/v1/tasks?lead_id={lead_id}").json()["tasks"]
+    assert len(tasks) == 1
+    assert tasks[0]["task_id"] == task_id
+    assert tasks[0]["source"] == "CRM"
+    assert tasks[0]["due_date"] == "2026-12-10"
+
+    lead = client.get("/ops/api/v1/crm/leads").json()["leads"][0]
+    assert lead["next_action_due"] == "2026-12-10"
+
+
+def test_crm_inbound_requests_and_invitation_audit_flow(clean_crm_telemetry_db):
+    waitlist = client.post(
+        "/api/v1/waitlist/join",
+        json={
+            "full_name": "Interested Prospect",
+            "email": "  PERSON@EXAMPLE.IN  ",
+            "contact_consent": True,
+        },
+    )
+    assert waitlist.status_code == 200
+    lead_id = waitlist.json()["lead_id"]
+
+    requests = client.get("/ops/api/v1/crm/requests").json()
+    assert requests["count"] == 1
+    assert requests["requests"][0]["lead_id"] == lead_id
+    assert requests["requests"][0]["source"] == "WAITLIST_WEB"
+    assert "lead_score" not in requests["requests"][0]
+    assert "risk_preference" not in requests["requests"][0]
+
+    created = client.post(
+        f"/ops/api/v1/crm/leads/{lead_id}/invitations",
+        json={
+            "channel": "EMAIL",
+            "recipient": "person@example.in",
+            "message": "Invitation details",
+        },
+    )
+    assert created.status_code == 200
+    invitation_id = created.json()["invitation"]["invitation_id"]
+    assert created.json()["invitation"]["status"] == "DRAFT"
+    assert "no message was sent" in created.json()["delivery_note"].lower()
+
+    sent = client.patch(
+        f"/ops/api/v1/crm/invitations/{invitation_id}",
+        json={"status": "SENT"},
+    )
+    assert sent.status_code == 200
+    assert sent.json()["invitation"]["sent_at"]
+
+    no_response = client.patch(
+        f"/ops/api/v1/crm/invitations/{invitation_id}",
+        json={"status": "ACCEPTED"},
+    )
+    assert no_response.status_code == 400
+
+    accepted = client.patch(
+        f"/ops/api/v1/crm/invitations/{invitation_id}",
+        json={"status": "ACCEPTED", "response_notes": "Accepted by email."},
+    )
+    assert accepted.status_code == 200
+    assert accepted.json()["invitation"]["responded_at"]
+    assert client.get(f"/ops/api/v1/crm/invitations?lead_id={lead_id}").json()["count"] == 1
+
+    invalid_transition = client.patch(
+        f"/ops/api/v1/crm/invitations/{invitation_id}",
+        json={"status": "SENT"},
+    )
+    assert invalid_transition.status_code == 409
+
+
+def test_public_waitlist_validates_contact_details(clean_crm_telemetry_db):
+    for email, phone in (
+        ("not-an-email", "9876543210"),
+        ("valid@example.in", "1234567890"),
+        ("valid@example.in", "987654321"),
+    ):
+        response = client.post(
+            "/api/v1/waitlist/join",
+            json={
+                "full_name": "Validation Prospect",
+                "email": email,
+                "phone": phone,
+                "contact_consent": True,
+            },
+        )
+        assert response.status_code == 422
+
+
+def test_invitation_requires_recorded_contact_consent(clean_crm_telemetry_db):
+    created = client.post(
+        "/ops/api/v1/crm/leads",
+        json={"full_name": "Manual Prospect", "email": "manual@test.in"},
+    )
+    lead_id = created.json()["lead_id"]
+    body = {"channel": "EMAIL", "recipient": "manual@test.in", "message": "Early access details"}
+
+    blocked = client.post(f"/ops/api/v1/crm/leads/{lead_id}/invitations", json=body)
+    assert blocked.status_code == 403
+
+    allowed = client.post(
+        f"/ops/api/v1/crm/leads/{lead_id}/invitations",
+        json={**body, "contact_consent_confirmed": True},
+    )
+    assert allowed.status_code == 200
+    lead = client.get("/ops/api/v1/crm/leads").json()["leads"][0]
+    assert lead["contact_consent"] is True
+    assert lead["contact_consent_at"]
 
 
 def test_crm_stats_honest_zeros_and_config_target(clean_crm_telemetry_db):
