@@ -251,7 +251,7 @@ export function WealthSimulatorAndTrust() {
                         role="tab"
                         aria-selected={isActive}
                         onClick={() => selectStrategyWithFlip(option.id)}
-                        className={`relative px-3.5 py-2 rounded-full text-xs font-medium transition-colors duration-200 active:scale-[0.98] cursor-pointer tabular-nums ${
+                        className={`relative px-3.5 min-h-[44px] py-2.5 rounded-full text-xs font-medium transition-colors duration-200 active:scale-[0.98] cursor-pointer tabular-nums inline-flex items-center justify-center ${
                           isActive
                             ? "text-white"
                             : "bg-white/75 text-[#526052] hover:text-[#182418] border border-[#182418]/[0.08]"
@@ -287,19 +287,21 @@ export function WealthSimulatorAndTrust() {
                     </span>
                   </div>
 
-                  <input
-                    id="goldsand-capital-slider"
-                    type="range"
-                    min={200_000}
-                    max={10_000_000}
-                    step={100_000}
-                    value={capital}
-                    onChange={(e) => setCapital(Number(e.target.value))}
-                    style={{
-                      background: `linear-gradient(to right, #16A34A 0%, #16A34A ${sliderPct}%, #D4DAD2 ${sliderPct}%, #D4DAD2 100%)`,
-                    }}
-                    className="w-full h-1.5 rounded-full appearance-none cursor-pointer accent-[#16A34A]"
-                  />
+                  <div className="py-4">
+                    <input
+                      id="goldsand-capital-slider"
+                      type="range"
+                      min={200_000}
+                      max={10_000_000}
+                      step={100_000}
+                      value={capital}
+                      onChange={(e) => setCapital(Number(e.target.value))}
+                      style={{
+                        background: `linear-gradient(to right, #16A34A 0%, #16A34A ${sliderPct}%, #D4DAD2 ${sliderPct}%, #D4DAD2 100%)`,
+                      }}
+                      className="w-full h-2 rounded-full appearance-none cursor-pointer accent-[#16A34A] touch-pan-y"
+                    />
+                  </div>
 
                   <p className="mt-2.5 text-[11px] font-medium text-[#526052] tabular-nums">
                     Est. Sec 112A + TER savings:{" "}

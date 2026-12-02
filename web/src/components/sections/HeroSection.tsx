@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useGSAP } from "@gsap/react";
+import { Menu, X } from "lucide-react";
 import { ManifestoScroll } from "@/components/ManifestoScroll";
 import type { CoinEntranceState } from "@/components/SpadeRupeeCoin3D";
 import { gsap, registerGsap } from "@/lib/gsap";
@@ -159,6 +160,7 @@ export function HeroSection() {
   });
 
   const [pillarIdx, setPillarIdx] = useState<number>(0);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [heroInView, setHeroInView] = useState<boolean>(true);
   const [cardsHovered, setCardsHovered] = useState<boolean>(false);
   const [liveAmount, setLiveAmount] = useState<number>(8200);
@@ -496,42 +498,66 @@ export function HeroSection() {
             '[data-stage-side="right"]'
           );
 
-        leftBlocks.forEach((card) => {
-          gsap.fromTo(
-            card,
-            { x: -90, opacity: 0, rotate: -1.5 },
-            {
-              x: 0,
-              opacity: 1,
-              rotate: 0,
-              ease: "power2.out",
-              scrollTrigger: {
-                trigger: card,
-                start: "top 88%",
-                end: "top 45%",
-                scrub: 0.6,
-              },
-            }
-          );
+        const mm = gsap.matchMedia();
+        mm.add("(min-width: 1024px)", () => {
+          leftBlocks.forEach((card) => {
+            gsap.fromTo(
+              card,
+              { x: -90, opacity: 0, rotate: -1.5 },
+              {
+                x: 0,
+                opacity: 1,
+                rotate: 0,
+                ease: "power2.out",
+                scrollTrigger: {
+                  trigger: card,
+                  start: "top 88%",
+                  end: "top 45%",
+                  scrub: 0.6,
+                },
+              }
+            );
+          });
+
+          rightBlocks.forEach((card) => {
+            gsap.fromTo(
+              card,
+              { x: 90, opacity: 0, rotate: 1.5 },
+              {
+                x: 0,
+                opacity: 1,
+                rotate: 0,
+                ease: "power2.out",
+                scrollTrigger: {
+                  trigger: card,
+                  start: "top 88%",
+                  end: "top 45%",
+                  scrub: 0.6,
+                },
+              }
+            );
+          });
         });
 
-        rightBlocks.forEach((card) => {
-          gsap.fromTo(
-            card,
-            { x: 90, opacity: 0, rotate: 1.5 },
-            {
-              x: 0,
-              opacity: 1,
-              rotate: 0,
-              ease: "power2.out",
-              scrollTrigger: {
-                trigger: card,
-                start: "top 88%",
-                end: "top 45%",
-                scrub: 0.6,
-              },
-            }
-          );
+        mm.add("(max-width: 1023px)", () => {
+          [...leftBlocks, ...rightBlocks].forEach((card) => {
+            gsap.fromTo(
+              card,
+              { y: 20, opacity: 0 },
+              {
+                y: 0,
+                opacity: 1,
+                duration: 0.55,
+                ease: "power3.out",
+                clearProps: "transform,opacity",
+                scrollTrigger: {
+                  trigger: card,
+                  start: "top 88%",
+                  once: true,
+                },
+              }
+            );
+          });
         });
       }
 
@@ -557,11 +583,11 @@ export function HeroSection() {
         <span>INTRODUCING SIKKA PERSONALIZED REBALANCER &gt;</span>
       </a>
 
-      {/* 2. Spade-Style White Navbar */}
-      <header className="bg-[#FFFFFF] h-[68px] px-5 sm:px-8 flex items-center justify-between">
+      {/* 2. Spade-Style White Navbar + Mobile Drawer */}
+      <header className="relative bg-[#FFFFFF] h-[68px] px-4 sm:px-8 flex items-center justify-between gap-2">
         <a
           href="#"
-          className="font-display font-semibold tracking-[-0.03em] text-[19px] text-[#16230F] inline-flex items-start gap-0.5"
+          className="font-display font-semibold tracking-[-0.03em] text-[18px] sm:text-[19px] text-[#16230F] inline-flex items-center min-h-[44px] gap-0.5"
         >
           <span>SIKKAWEALTH</span>
           <span className="text-[#8C9A2E] text-[13px] leading-none font-bold">*</span>
@@ -572,19 +598,48 @@ export function HeroSection() {
             <a
               key={item.label}
               href={item.href}
-              className="text-[13px] font-medium text-[#2A3823] hover:text-[#16230F] transition-colors"
+              className="text-[13px] font-medium text-[#2A3823] hover:text-[#16230F] transition-colors py-2"
             >
               {item.label}
             </a>
           ))}
         </nav>
 
-        <a
-          href="#studio"
-          className="bg-[#F4F6F0] hover:bg-[#EAEFE2] border border-[#16230F]/12 text-[#16230F] text-[13px] font-medium px-4 py-2 rounded-[6px] transition-colors whitespace-nowrap"
-        >
-          Get early access
-        </a>
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <a
+            href="#studio"
+            className="bg-[#F4F6F0] hover:bg-[#EAEFE2] border border-[#16230F]/12 text-[#16230F] text-[11px] sm:text-[13px] font-medium px-2.5 sm:px-4 min-h-[40px] inline-flex items-center justify-center rounded-[6px] transition-colors whitespace-nowrap"
+          >
+            Get early access
+          </a>
+          <button
+            type="button"
+            aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={mobileMenuOpen}
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-[6px] border border-[#16230F]/12 text-[#16230F] hover:bg-[#F4F6F0] transition-colors cursor-pointer"
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
+
+        {mobileMenuOpen && (
+          <nav
+            aria-label="Mobile Navigation"
+            className="md:hidden absolute top-[68px] inset-x-0 z-50 bg-[#FFFFFF] border-y border-[#16230F]/10 shadow-lg px-5 py-3 flex flex-col"
+          >
+            {NAV_ITEMS.map((item) => (
+              <a
+                key={item.label}
+                href={item.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className="min-h-[44px] flex items-center text-[15px] font-medium text-[#16230F] border-b border-[#16230F]/[0.06] last:border-b-0"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+        )}
       </header>
 
       {/* 3. Architectural Ruler Gutters + Pale Pistachio Hero Stage */}
@@ -624,7 +679,7 @@ export function HeroSection() {
         {/* Inner Rounded Pistachio Hero Canvas */}
         <section
           ref={heroStageRef}
-          className="bg-[#F5FCEB] rounded-[12px] px-6 pt-10 sm:pt-12 pb-8 relative overflow-hidden flex flex-col items-center justify-between"
+          className="bg-[#F5FCEB] rounded-[12px] px-4 sm:px-6 pt-8 sm:pt-12 pb-8 relative overflow-hidden flex flex-col items-center justify-between"
         >
           {/* Giant Centered 2-Line Headline — Print-Register Semantic Word Reveal */}
           <h1
@@ -691,7 +746,7 @@ export function HeroSection() {
           </h1>
 
           {/* Centerpiece: 3D Architectural Rupee Coin + Staggered Flanking Data Cards */}
-          <div className="relative w-full max-w-[960px] h-[290px] sm:h-[325px] mt-2 flex flex-col md:flex-row items-center justify-center">
+          <div className="relative w-full max-w-[960px] min-h-[280px] h-auto md:h-[325px] mt-3 md:mt-2 flex flex-col md:flex-row items-center justify-center gap-4 md:gap-0">
             {/* Left Flanking Technical Cards */}
             <div
               onMouseEnter={() => setCardsHovered(true)}
@@ -756,7 +811,7 @@ export function HeroSection() {
             {/* Center Architectural 3D Line-Art Rupee Coin */}
             <div
               data-testid="hero-coin-3d"
-              className="w-[270px] h-[270px] sm:w-[320px] sm:h-[320px] relative z-10"
+              className="w-[230px] h-[230px] sm:w-[280px] sm:h-[280px] md:w-[320px] md:h-[320px] relative z-10"
             >
               <SpadeRupeeCoin3D
                 scrollSpinRef={scrollSpinRef}
@@ -770,9 +825,9 @@ export function HeroSection() {
               ref={rightCardRef}
               onMouseEnter={() => setCardsHovered(true)}
               onMouseLeave={() => setCardsHovered(false)}
-              className="min-w-[305px] sm:min-w-[335px] md:absolute md:right-2 lg:right-6 md:top-1/2 md:-translate-y-1/2 z-20 bg-[#FFFFFF] rounded-[10px] border border-[#16230F]/[0.08] shadow-[0_14px_38px_rgba(22,35,15,0.08)] px-4 py-3.5 flex items-center justify-between gap-4"
+              className="w-full max-w-[335px] md:w-auto md:min-w-[335px] md:absolute md:right-2 lg:right-6 md:top-1/2 md:-translate-y-1/2 z-20 bg-[#FFFFFF] rounded-[10px] border border-[#16230F]/[0.08] shadow-[0_14px_38px_rgba(22,35,15,0.08)] px-4 py-3.5 flex items-center justify-between gap-3 sm:gap-4"
             >
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                 <div className="w-[34px] h-[34px] rounded-[7px] bg-[#192811] text-[#B8E970] flex items-center justify-center shrink-0">
                   <svg
                     width="16"
@@ -791,8 +846,8 @@ export function HeroSection() {
                     <circle cx="8" cy="8" r="2" fill="currentColor" />
                   </svg>
                 </div>
-                <div>
-                  <div className="text-[13px] font-medium text-[#16230F] whitespace-nowrap">
+                <div className="min-w-0">
+                  <div className="text-[12px] sm:text-[13px] font-medium text-[#16230F] truncate">
                     {activePillar.rightTitle}
                   </div>
                   <div className="text-[11px] text-[#5B6B54] tabular-nums whitespace-nowrap">
@@ -803,9 +858,41 @@ export function HeroSection() {
 
               <div
                 ref={liveAmountRef}
-                className="text-[18px] font-semibold tracking-[-0.02em] text-[#16230F] tabular-nums whitespace-nowrap"
+                className="text-[16px] sm:text-[18px] font-semibold tracking-[-0.02em] text-[#16230F] tabular-nums whitespace-nowrap shrink-0"
               >
                 +₹{liveAmount.toLocaleString("en-IN")}
+              </div>
+            </div>
+
+            {/* Mobile-only Compact Pillar Card & Switcher */}
+            <div className="flex md:hidden flex-col gap-2.5 w-full max-w-[335px]">
+              <div className="bg-[#F5FCEB]/92 border border-[#16230F]/55 rounded-[4px] p-3 text-[11px] leading-[1.45] text-[#16230F] tabular-nums">
+                <div className="flex items-center justify-between font-semibold tracking-[0.04em]">
+                  <span>• TARGET ALLOCATION</span>
+                  <span className="text-[#4E5C48]">{activePillar.id}</span>
+                </div>
+                <div className="mt-1 text-[#2D3B26]">
+                  {activePillar.labels[0]} {displayWeights[0]}% · {activePillar.labels[1]} {displayWeights[1]}% · {activePillar.labels[2]} {displayWeights[2]}%
+                </div>
+              </div>
+              <div className="grid grid-cols-4 gap-1.5">
+                {HERO_PILLARS.map((p, idx) => {
+                  const active = idx === pillarIdx;
+                  return (
+                    <button
+                      key={`mob-${p.key}`}
+                      type="button"
+                      onClick={() => setPillarIdx(idx)}
+                      className={`min-h-[40px] px-2 rounded-[4px] text-[11px] font-medium transition-colors cursor-pointer ${
+                        active
+                          ? "bg-[#192811] text-[#B8E970]"
+                          : "bg-[#16230F]/[0.07] text-[#3B4C32]"
+                      }`}
+                    >
+                      {p.short}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -814,7 +901,7 @@ export function HeroSection() {
           <div className="flex flex-col items-center relative z-10">
             <p
               ref={subtitleRef}
-              className="max-w-md mx-auto text-center text-[15px] text-[#2D3B26] leading-[1.55] mt-3"
+              className="max-w-md mx-auto text-center text-[15px] text-[#2D3B26] leading-[1.55] mt-4 md:mt-3"
             >
               SikkaWealth turns disciplined asset allocation into 3
               auto-rebalanced baskets—and 1-of-1 personalized portfolios
@@ -823,7 +910,7 @@ export function HeroSection() {
             <a
               ref={ctaRef}
               href="#studio"
-              className="mt-4 bg-[#1A2912] hover:bg-[#253B1A] text-[#F5FCEB] text-[13px] font-medium px-6 py-3 rounded-[6px] transition-colors"
+              className="mt-4 bg-[#1A2912] hover:bg-[#253B1A] text-[#F5FCEB] text-[13px] font-medium px-6 min-h-[44px] inline-flex items-center justify-center rounded-[6px] transition-colors"
             >
               Build my portfolio
             </a>
@@ -837,7 +924,7 @@ export function HeroSection() {
           Direct Demat execution &amp; custody across India&apos;s leading
           brokers and depositories
         </p>
-        <div className="max-w-4xl mx-auto flex flex-wrap items-center justify-center gap-x-12 gap-y-5 text-[18px] font-semibold tracking-[-0.02em] text-[#16230F]/85">
+        <div className="max-w-4xl mx-auto flex flex-wrap items-center justify-center gap-x-6 sm:gap-x-12 gap-y-4 text-[15px] sm:text-[18px] font-semibold tracking-[-0.02em] text-[#16230F]/85">
           {BROKERS_AND_DEPOSITORIES.map((name) => (
             <span key={name}>{name}</span>
           ))}
@@ -855,7 +942,7 @@ export function HeroSection() {
       >
         <div className="relative lg:min-h-[260vh] pb-16 lg:pb-0">
           {/* Sticky Center Headline */}
-          <div className="py-20 lg:py-0 lg:h-screen lg:sticky lg:top-0 flex flex-col items-center justify-center px-6 z-10 pointer-events-none">
+          <div className="py-14 sm:py-20 lg:py-0 lg:h-screen lg:sticky lg:top-0 flex flex-col items-center justify-center px-6 z-10 pointer-events-none">
             <span className="border border-[#B8E970]/25 bg-[#223519] text-[#B8E970] text-[11px] uppercase tracking-[0.12em] px-3 py-1 rounded-[4px] mb-6">
               THE SIKKA ARCHITECTURE
             </span>

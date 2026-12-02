@@ -389,7 +389,7 @@ export function PillarGridAndComparison() {
                           setBasketPaused(true);
                           selectBasketWithFlip(tab.id);
                         }}
-                        className={`relative rounded-lg py-2 px-2 text-[11px] font-medium tabular-nums transition-colors cursor-pointer ${
+                        className={`relative rounded-lg min-h-[40px] py-2 px-2 text-[11px] font-medium tabular-nums transition-colors cursor-pointer ${
                           selected
                             ? "text-[#DFF264]"
                             : "text-[#526052] hover:text-[#182418]"
@@ -547,7 +547,7 @@ export function PillarGridAndComparison() {
               className="!rounded-[28px] !border-none !bg-[#F7F7F2]"
             >
               <div className="h-[340px] relative overflow-hidden flex items-end justify-center px-6 pt-6">
-              <div className="w-[292px] rounded-t-[36px] border-t-[6px] border-x-[6px] border-[#182418] bg-white pt-5 px-5 pb-10 shadow-[0_20px_50px_rgba(24,36,24,0.1)] font-sans">
+              <div className="w-full max-w-[292px] rounded-t-[36px] border-t-[6px] border-x-[6px] border-[#182418] bg-white pt-5 px-4 sm:px-5 pb-10 shadow-[0_20px_50px_rgba(24,36,24,0.1)] font-sans">
                 <p className="text-[11px] font-medium text-[#6B756B]">
                   Direct Demat Value
                 </p>
@@ -848,9 +848,9 @@ export function PillarGridAndComparison() {
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-[#DFF264]/20 to-transparent skew-x-[-18deg]"
                   />
-                  <div className="relative z-10 flex items-center gap-2 min-w-0">
+                  <div className="relative z-10 flex items-center gap-1.5 sm:gap-2 min-w-0">
                     <span className="w-2 h-2 rounded-full bg-[#DFF264] shrink-0" />
-                    <span className="text-base sm:text-lg font-normal tracking-[-0.03em] text-white tabular-nums whitespace-nowrap">
+                    <span className="text-xs sm:text-lg font-normal tracking-[-0.03em] text-white tabular-nums whitespace-nowrap">
                       18.4%–24.6%
                     </span>
                   </div>

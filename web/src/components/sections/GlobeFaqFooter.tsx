@@ -427,7 +427,7 @@ export function GlobeFaqFooter() {
                 href="#studio"
                 maxPullPx={5}
                 showArrow
-                className="rounded-full bg-[#182418] text-[#DFF264] hover:bg-[#243A24] px-6 py-3 text-sm font-medium transition-colors duration-200"
+                className="rounded-full bg-[#182418] text-[#DFF264] hover:bg-[#243A24] px-6 min-h-[44px] py-3 text-sm font-medium transition-colors duration-200"
               >
                 Join early access
               </MagneticButton>
@@ -543,7 +543,7 @@ export function GlobeFaqFooter() {
         <div className="overflow-hidden w-full">
           <div
             ref={wordmarkRef}
-            className="font-display text-[clamp(4.5rem,14vw,13rem)] font-medium tracking-[-0.03em] leading-[0.82] text-[#182418]/[0.12] text-center w-full select-none pointer-events-none"
+            className="font-display text-[clamp(3.2rem,14vw,13rem)] font-medium tracking-[-0.03em] leading-[0.82] text-[#182418]/[0.12] text-center w-full select-none pointer-events-none"
             aria-hidden="true"
           >
             SikkaWealth
