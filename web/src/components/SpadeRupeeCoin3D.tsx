@@ -323,9 +323,18 @@ export default function SpadeRupeeCoin3D({
   return (
     <div
       ref={containerRef}
+      role="button"
+      tabIndex={0}
+      aria-label="Spin 3D Rupee coin"
       onClick={handleClick}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          handleClick();
+        }
+      }}
       title="Click to spin"
-      className="w-full h-full cursor-pointer"
+      className="w-full h-full cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest-deep"
     >
       <Canvas
         frameloop={isInView ? "always" : "never"}

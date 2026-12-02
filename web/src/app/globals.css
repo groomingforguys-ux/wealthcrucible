@@ -16,6 +16,13 @@
   --text-primary: #182418;
   --text-secondary: #6B756B;
   --text-dimmed: #D4DAD2;
+  --surface-white: #FFFFFF;
+  --surface-pistachio: #F5FCEB;
+  --surface-tint: #F4F6F0;
+  --forest-deep: #192811;
+  --olive-accent: #5F7A1E;
+  --ink: #16230F;
+  --ink-muted: #4E5C48;
 }
 
 @theme inline {
@@ -34,6 +41,13 @@
   --color-text-primary: var(--text-primary);
   --color-text-secondary: var(--text-secondary);
   --color-text-dimmed: var(--text-dimmed);
+  --color-surface-white: var(--surface-white);
+  --color-surface-pistachio: var(--surface-pistachio);
+  --color-surface-tint: var(--surface-tint);
+  --color-forest-deep: var(--forest-deep);
+  --color-olive-accent: var(--olive-accent);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
 }
 
 html,
@@ -72,4 +86,69 @@ body {
   100% {
     transform: translate3d(-50%, 0, 0);
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-\[spadeMarquee_26s_linear_infinite\] {
+    animation: none !important;
+  }
+}
+
+/* Hairline architectural isometric stage */
+.hairline-stage {
+  --hl-bg: #FFFFFF;
+  --hl-ink: #4E5C48;
+  --hl-hi: #16230F;
+  --hl-lo: rgba(22, 35, 15, 0.22);
+  --hl-dash: rgba(22, 35, 15, 0.16);
+}
+.hairline-stage svg path,
+.hairline-stage svg polygon,
+.hairline-stage svg ellipse,
+.hairline-stage svg line {
+  fill: var(--hl-bg);
+  stroke: var(--hl-ink);
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.hairline-stage svg .sil {
+  stroke: var(--hl-ink);
+  stroke-width: 1.3;
+}
+.hairline-stage svg .hi {
+  stroke: var(--hl-hi);
+  stroke-width: 1.85;
+}
+.hairline-stage svg .lo {
+  stroke: var(--hl-lo);
+  stroke-width: 1;
+}
+.hairline-stage svg .nf {
+  fill: none;
+}
+.hairline-stage svg .fo {
+  stroke: none;
+}
+.hairline-stage svg .dash {
+  fill: none;
+  stroke: var(--hl-dash);
+  stroke-width: 1;
+  stroke-dasharray: 2.5 3.5;
+}
+.hairline-stage svg .dot {
+  fill: var(--hl-hi);
+  stroke: none;
+}
+.hairline-stage svg .dot.m {
+  fill: var(--hl-ink);
+}
+.hairline-stage svg .dot.off {
+  fill: var(--hl-lo);
+}
+.hairline-stage svg .refl {
+  fill: var(--hl-lo);
+  stroke: none;
+  opacity: 0.28;
 }

@@ -213,7 +213,7 @@ export function WealthSimulatorAndTrust() {
       <div className="bg-[#FFFFFF] text-[#182418] overflow-x-clip">
         {/* Section 5: Interactive Stacked Bar Wealth Simulator */}
         <section
-          id="studio"
+          id="simulator"
           className="max-w-5xl mx-auto px-6 py-20 overflow-x-clip"
         >
           <SpotlightCard

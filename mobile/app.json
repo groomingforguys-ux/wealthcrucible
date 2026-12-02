@@ -7,7 +7,7 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#FBF9F5",
+    "backgroundColor": "#F7F8F5",
     "ios": {
       "bundleIdentifier": "com.sikkawealth.app",
       "supportsTablet": false,
@@ -18,7 +18,7 @@
     "android": {
       "package": "com.sikkawealth.app",
       "adaptiveIcon": {
-        "backgroundColor": "#FBF9F5",
+        "backgroundColor": "#F7F8F5",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"

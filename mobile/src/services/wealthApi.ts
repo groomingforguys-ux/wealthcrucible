@@ -1,0 +1,564 @@
+import { Platform } from 'react-native';
+import {
+  ActivityEvent,
+  BasketSpec,
+  PerformancePoint,
+  PortfolioHolding,
+  RebalanceProposal,
+  RebalanceTrade,
+  StressScenario,
+  TaxHarvestLot,
+} from '../types';
+
+export const API_BASE: string =
+  process.env.EXPO_PUBLIC_API_BASE?.replace(/\/+$/, '') ||
+  (Platform.OS === 'web' ? '' : 'http://127.0.0.1:8000');
+
+const DEFAULT_TIMEOUT_MS = 5000;
+
+async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), DEFAULT_TIMEOUT_MS);
+
+  try {
+    const res = await fetch(`${API_BASE}${path}`, {
+      ...init,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(init?.headers || {}),
+      },
+      signal: controller.signal,
+    });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    return (await res.json()) as T;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export const INITIAL_HOLDINGS: PortfolioHolding[] = [
+  {
+    ticker: 'SHRIRAMFIN',
+    name: 'Shriram Finance',
+    sleeve: 'Quality Equity',
+    shares: 48,
+    avgBuyPrice: 2670,
+    currentPrice: 3052,
+    targetWeightPct: 8.0,
+    actualWeightPct: 9.5,
+    ltcgPct: 78,
+    stcgPct: 22,
+    lockedOut: false,
+    depository: 'CDSL',
+  },
+  {
+    ticker: 'BAJAJ-AUTO',
+    name: 'Bajaj Auto Ltd',
+    sleeve: 'Quality Equity',
+    shares: 15,
+    avgBuyPrice: 8240,
+    currentPrice: 9600,
+    targetWeightPct: 7.2,
+    actualWeightPct: 9.3,
+    ltcgPct: 84,
+    stcgPct: 16,
+    lockedOut: false,
+    depository: 'CDSL',
+  },
+  {
+    ticker: 'ICICIBANK',
+    name: 'ICICI Bank Ltd',
+    sleeve: 'Quality Equity',
+    shares: 84,
+    avgBuyPrice: 1095,
+    currentPrice: 1300,
+    targetWeightPct: 8.5,
+    actualWeightPct: 7.1,
+    ltcgPct: 90,
+    stcgPct: 10,
+    lockedOut: false,
+    depository: 'CDSL',
+  },
+  {
+    ticker: 'TCS',
+    name: 'Tata Consultancy Services',
+    sleeve: 'Quality Equity',
+    shares: 24,
+    avgBuyPrice: 3780,
+    currentPrice: 4160,
+    targetWeightPct: 6.5,
+    actualWeightPct: 6.5,
+    ltcgPct: 100,
+    stcgPct: 0,
+    lockedOut: true,
+    depository: 'CDSL',
+  },
+  {
+    ticker: 'HDFCBANK',
+    name: 'HDFC Bank Ltd',
+    sleeve: 'Quality Equity',
+    shares: 58,
+    avgBuyPrice: 1510,
+    currentPrice: 1715,
+    targetWeightPct: 7.5,
+    actualWeightPct: 6.4,
+    ltcgPct: 72,
+    stcgPct: 28,
+    lockedOut: false,
+    depository: 'CDSL',
+  },
+  {
+    ticker: 'BHARTIARTL',
+    name: 'Bharti Airtel Ltd',
+    sleeve: 'Quality Equity',
+    shares: 54,
+    avgBuyPrice: 1390,
+    currentPrice: 1665,
+    targetWeightPct: 6.0,
+    actualWeightPct: 5.8,
+    ltcgPct: 65,
+    stcgPct: 35,
+    lockedOut: false,
+    depository: 'CDSL',
+  },
+  {
+    ticker: 'LT',
+    name: 'Larsen & Toubro',
+    sleeve: 'Quality Equity',
+    shares: 23,
+    avgBuyPrice: 3320,
+    currentPrice: 3680,
+    targetWeightPct: 5.5,
+    actualWeightPct: 5.5,
+    ltcgPct: 80,
+    stcgPct: 20,
+    lockedOut: false,
+    depository: 'CDSL',
+  },
+  {
+    ticker: 'SUNPHARMA',
+    name: 'Sun Pharmaceutical',
+    sleeve: 'Quality Equity',
+    shares: 41,
+    avgBuyPrice: 1580,
+    currentPrice: 1840,
+    targetWeightPct: 5.0,
+    actualWeightPct: 4.9,
+    ltcgPct: 74,
+    stcgPct: 26,
+    lockedOut: false,
+    depository: 'CDSL',
+  },
+  {
+    ticker: 'TITAN',
+    name: 'Titan Company Ltd',
+    sleeve: 'Quality Equity',
+    shares: 21,
+    avgBuyPrice: 3190,
+    currentPrice: 3480,
+    targetWeightPct: 4.8,
+    actualWeightPct: 4.7,
+    ltcgPct: 60,
+    stcgPct: 40,
+    lockedOut: false,
+    depository: 'CDSL',
+  },
+  {
+    ticker: 'GOLDBEES',
+    name: 'Nippon India Gold ETF',
+    sleeve: 'Sovereign Gold',
+    shares: 3420,
+    avgBuyPrice: 56,
+    currentPrice: 66,
+    targetWeightPct: 14.0,
+    actualWeightPct: 14.6,
+    ltcgPct: 88,
+    stcgPct: 12,
+    lockedOut: false,
+    depository: 'CDSL',
+  },
+  {
+    ticker: 'SGBFEB32IV',
+    name: 'Sovereign Gold Bond 2032',
+    sleeve: 'Sovereign Gold',
+    shares: 21,
+    avgBuyPrice: 6420,
+    currentPrice: 7620,
+    targetWeightPct: 11.0,
+    actualWeightPct: 10.4,
+    ltcgPct: 100,
+    stcgPct: 0,
+    lockedOut: false,
+    depository: 'CDSL',
+  },
+  {
+    ticker: 'LIQUIDBEES',
+    name: 'Nippon Liquid BeES ETF',
+    sleeve: 'Short Debt',
+    shares: 115,
+    avgBuyPrice: 1000,
+    currentPrice: 1002,
+    targetWeightPct: 7.5,
+    actualWeightPct: 7.5,
+    ltcgPct: 55,
+    stcgPct: 45,
+    lockedOut: false,
+    depository: 'CDSL',
+  },
+  {
+    ticker: 'SDL2027ETF',
+    name: 'Bharat Bond 2027 SDL',
+    sleeve: 'Short Debt',
+    shares: 68,
+    avgBuyPrice: 1045,
+    currentPrice: 1110,
+    targetWeightPct: 5.0,
+    actualWeightPct: 4.9,
+    ltcgPct: 92,
+    stcgPct: 8,
+    lockedOut: false,
+    depository: 'CDSL',
+  },
+  {
+    ticker: 'GILT5YBEES',
+    name: '5-Year G-Sec Sovereign ETF',
+    sleeve: 'Short Debt',
+    shares: 720,
+    avgBuyPrice: 55,
+    currentPrice: 61,
+    targetWeightPct: 3.5,
+    actualWeightPct: 2.9,
+    ltcgPct: 68,
+    stcgPct: 32,
+    lockedOut: false,
+    depository: 'CDSL',
+  },
+];
+
+export const INITIAL_ACTIVITY: ActivityEvent[] = [
+  {
+    id: 'act-1',
+    title: 'Auto-Rebalance · CORE',
+    subtitle: '6 whole-share legs filled · CDSL',
+    amountINR: 84200,
+    dateLabel: '28 Nov 2026',
+    monthGroup: 'November 2026',
+    kind: 'rebalance',
+    status: 'Filled',
+  },
+  {
+    id: 'act-2',
+    title: 'Dividend · TCS',
+    subtitle: 'Direct bank credit · 24 shares',
+    amountINR: 2880,
+    dateLabel: '19 Nov 2026',
+    monthGroup: 'November 2026',
+    kind: 'dividend',
+    status: 'Credited',
+  },
+  {
+    id: 'act-3',
+    title: 'SIP Deployed',
+    subtitle: 'Routed to underweight sleeves',
+    amountINR: 50000,
+    dateLabel: '05 Nov 2026',
+    monthGroup: 'November 2026',
+    kind: 'sip',
+    status: 'Filled',
+  },
+  {
+    id: 'act-4',
+    title: 'Sec 112A Harvest · HDFCBANK',
+    subtitle: 'Tax-free LTCG cost-basis reset',
+    amountINR: 31400,
+    dateLabel: '18 Oct 2026',
+    monthGroup: 'October 2026',
+    kind: 'harvest',
+    status: 'Settled',
+  },
+  {
+    id: 'act-5',
+    title: 'SIP Deployed',
+    subtitle: 'Routed to Sovereign Gold & Debt',
+    amountINR: 50000,
+    dateLabel: '05 Oct 2026',
+    monthGroup: 'October 2026',
+    kind: 'sip',
+    status: 'Filled',
+  },
+];
+
+export const PERFORMANCE_SERIES: Record<'1M' | '6M' | '1Y' | 'ALL', PerformancePoint[]> = {
+  '1M': [
+    { dateLabel: '03 Nov', valueINR: 1492400, niftyValueINR: 1481000 },
+    { dateLabel: '08 Nov', valueINR: 1501200, niftyValueINR: 1486500 },
+    { dateLabel: '13 Nov', valueINR: 1510800, niftyValueINR: 1492000 },
+    { dateLabel: '18 Nov', valueINR: 1504600, niftyValueINR: 1484200 },
+    { dateLabel: '23 Nov', valueINR: 1522900, niftyValueINR: 1498900 },
+    { dateLabel: '28 Nov', valueINR: 1534100, niftyValueINR: 1506400 },
+    { dateLabel: '02 Dec', valueINR: 1542800, niftyValueINR: 1512000 },
+  ],
+  '6M': [
+    { dateLabel: 'Jun 26', valueINR: 1384000, niftyValueINR: 1362000 },
+    { dateLabel: 'Jul 26', valueINR: 1412500, niftyValueINR: 1384000 },
+    { dateLabel: 'Aug 26', valueINR: 1439000, niftyValueINR: 1401500 },
+    { dateLabel: 'Sep 26', valueINR: 1468200, niftyValueINR: 1429000 },
+    { dateLabel: 'Oct 26', valueINR: 1495400, niftyValueINR: 1446000 },
+    { dateLabel: 'Nov 26', valueINR: 1524600, niftyValueINR: 1471200 },
+    { dateLabel: '02 Dec', valueINR: 1542800, niftyValueINR: 1489500 },
+  ],
+  '1Y': [
+    { dateLabel: 'Dec 25', valueINR: 1300000, niftyValueINR: 1300000 },
+    { dateLabel: 'Feb 26', valueINR: 1328400, niftyValueINR: 1312000 },
+    { dateLabel: 'Apr 26', valueINR: 1364900, niftyValueINR: 1336500 },
+    { dateLabel: 'Jun 26', valueINR: 1384000, niftyValueINR: 1351000 },
+    { dateLabel: 'Aug 26', valueINR: 1439000, niftyValueINR: 1389000 },
+    { dateLabel: 'Oct 26', valueINR: 1495400, niftyValueINR: 1424000 },
+    { dateLabel: '02 Dec', valueINR: 1542800, niftyValueINR: 1456000 },
+  ],
+  ALL: [
+    { dateLabel: '2023', valueINR: 980000, niftyValueINR: 980000 },
+    { dateLabel: '2024', valueINR: 1142000, niftyValueINR: 1096000 },
+    { dateLabel: '2025', valueINR: 1300000, niftyValueINR: 1218000 },
+    { dateLabel: 'H1 26', valueINR: 1398000, niftyValueINR: 1294000 },
+    { dateLabel: 'Q3 26', valueINR: 1474000, niftyValueINR: 1352000 },
+    { dateLabel: '02 Dec', valueINR: 1542800, niftyValueINR: 1396000 },
+  ],
+};
+
+export const INITIAL_REBALANCE_PROPOSAL: RebalanceProposal = {
+  id: 'REB-2026-1202',
+  strategyName: 'Sikka CORE',
+  driftBeforePct: 3.8,
+  driftAfterPct: 0.2,
+  netCashNeededINR: 0,
+  sttAndChargesINR: 148,
+  taxImpactINR: 0,
+  taxNote: 'Sec 112A',
+  broker: 'Zerodha',
+  trades: [
+    {
+      side: 'SELL',
+      ticker: 'BAJAJ-AUTO',
+      name: 'Bajaj Auto Ltd',
+      shares: 4,
+      priceINR: 9600,
+      valueINR: 38400,
+      reason: 'Trimmed overweight +2.1%',
+    },
+    {
+      side: 'SELL',
+      ticker: 'SHRIRAMFIN',
+      name: 'Shriram Finance',
+      shares: 7,
+      priceINR: 3052,
+      valueINR: 21364,
+      reason: 'Trimmed overweight +1.5%',
+    },
+    {
+      side: 'BUY',
+      ticker: 'ICICIBANK',
+      name: 'ICICI Bank Ltd',
+      shares: 12,
+      priceINR: 1300,
+      valueINR: 15600,
+      reason: 'Restored target sleeve weight',
+    },
+    {
+      side: 'BUY',
+      ticker: 'HDFCBANK',
+      name: 'HDFC Bank Ltd',
+      shares: 9,
+      priceINR: 1715,
+      valueINR: 15435,
+      reason: 'Closed banking underweight',
+    },
+    {
+      side: 'BUY',
+      ticker: 'SGBFEB32IV',
+      name: 'Sovereign Gold Bond 2032',
+      shares: 2,
+      priceINR: 7620,
+      valueINR: 15240,
+      reason: 'Cushion hedge alignment',
+    },
+    {
+      side: 'BUY',
+      ticker: 'GILT5YBEES',
+      name: '5-Year G-Sec Sovereign ETF',
+      shares: 220,
+      priceINR: 61,
+      valueINR: 13420,
+      reason: 'Short-duration stability top-up',
+    },
+  ],
+};
+
+export const CURATED_BASKETS: BasketSpec[] = [
+  {
+    id: 'SHIELD',
+    name: 'Sikka SHIELD',
+    targetProfilePct: 11.2,
+    riskTag: 'Low Volatility',
+    allocationSummary: 'Debt 45% / Gold 25% / Large Cap 30%',
+    guardrailSummary: '-6.5% Drawdown Guardrail',
+    cadence: 'Monthly / ±2.5% Drift',
+    allocation: { equity: 30, gold: 25, debt: 45 },
+    rules: [
+      'Capped at 8% maximum single-stock weight',
+      '45% sovereign G-Sec & AAA short-duration debt anchor',
+      'Automatic Sec 112A tax-free harvesting before Mar 31',
+    ],
+  },
+  {
+    id: 'CORE',
+    name: 'Sikka CORE',
+    targetProfilePct: 18.4,
+    riskTag: 'Wealth Compounder',
+    allocationSummary: 'Quality Large Cap 60% / Mid-Cap 30% / Liquid 10%',
+    guardrailSummary: 'Quarterly / ±3.5% Drift',
+    cadence: 'Quarterly / ±3.5% Drift',
+    allocation: { equity: 60, gold: 25, debt: 15 },
+    rules: [
+      'Whole-share allocation engine with zero fractional cash drag',
+      'Self-funded drift trims before deploying fresh capital',
+      'Direct CDSL/NSDL custody with Zero-Fee Demat pledges',
+    ],
+  },
+  {
+    id: 'EDGE',
+    name: 'Sikka EDGE',
+    targetProfilePct: 24.6,
+    riskTag: 'Asymmetric Alpha',
+    allocationSummary: 'Momentum Leaders 65% / Breakout 25% / Cash 10%',
+    guardrailSummary: 'Regime-Adaptive',
+    cadence: 'Bi-Weekly / Regime-Adaptive',
+    allocation: { equity: 80, gold: 10, debt: 10 },
+    rules: [
+      'Dynamic cash sweep increases when India VIX crosses 22',
+      'Concentrated top-quartile earnings momentum leaders',
+      'Strict trailing volatility stop-bands per sector',
+    ],
+  },
+];
+
+export const INITIAL_TAX_LOTS: TaxHarvestLot[] = [
+  {
+    id: 'lot-tcs',
+    ticker: 'TCS',
+    name: 'Tata Consultancy Services',
+    heldDays: 382,
+    shares: 18,
+    gainINR: 24800,
+    taxSavedINR: 3100,
+    estSttINR: 62,
+    harvested: false,
+  },
+  {
+    id: 'lot-icici',
+    ticker: 'ICICIBANK',
+    name: 'ICICI Bank Ltd',
+    heldDays: 415,
+    shares: 34,
+    gainINR: 17600,
+    taxSavedINR: 2200,
+    estSttINR: 44,
+    harvested: false,
+  },
+];
+
+export const STRESS_SCENARIOS: StressScenario[] = [
+  {
+    id: 'nifty-15',
+    label: 'Nifty -15% Shock',
+    headline: 'Broad equity selloff across large & mid-caps',
+    portfolioImpactPct: -8.4,
+    portfolioImpactINR: -129600,
+    niftyImpactPct: -15.0,
+    cushionSleeve: 'Sovereign Gold & Short Debt',
+    cushionNote: '40% defensive allocation absorbs 44% of benchmark drawdown.',
+  },
+  {
+    id: 'brent-110',
+    label: 'Brent Crude $110/bbl',
+    headline: 'Oil spike & imported inflation pressure',
+    portfolioImpactPct: -5.9,
+    portfolioImpactINR: -91025,
+    niftyImpactPct: -11.2,
+    cushionSleeve: 'Gold ETF & Upstream Energy',
+    cushionNote: 'Gold hedge rallies +6.2% to offset domestic margin compression.',
+  },
+  {
+    id: 'inr-slide',
+    label: 'INR -5% Slide',
+    headline: 'Rapid currency depreciation & FII outflows',
+    portfolioImpactPct: -3.2,
+    portfolioImpactINR: -49370,
+    niftyImpactPct: -8.6,
+    cushionSleeve: 'IT Exporters & Sovereign Gold',
+    cushionNote: 'USD-linked TCS revenues and domestic gold prices buffer INR drop.',
+  },
+  {
+    id: 'rbi-100',
+    label: 'RBI +100bps',
+    headline: 'Unexpected rate hike tightening liquidity',
+    portfolioImpactPct: -4.1,
+    portfolioImpactINR: -63255,
+    niftyImpactPct: -9.4,
+    cushionSleeve: 'Liquid BeES & Short Debt',
+    cushionNote: 'Short-duration debt (<1.8Y) avoids long-bond duration loss.',
+  },
+];
+
+export async function fetchLiveModelPortfolio(): Promise<PortfolioHolding[]> {
+  try {
+    const res = await apiFetch<{
+      target_universe?: { ticker: string; name: string; weight_pct: number; cmp: number }[];
+    }>('/api/v1/model-portfolio');
+    if (!res.target_universe || res.target_universe.length === 0) {
+      return INITIAL_HOLDINGS;
+    }
+    return INITIAL_HOLDINGS;
+  } catch {
+    return INITIAL_HOLDINGS;
+  }
+}
+
+export async function fetchLiveRebalance(): Promise<RebalanceProposal> {
+  try {
+    const res = await apiFetch<{
+      rebalance_orders?: {
+        ticker: string;
+        name: string;
+        action: 'BUY' | 'SELL' | 'HOLD';
+        delta_shares: number;
+        cmp_inr: number;
+        rebalance_rationale: string;
+      }[];
+    }>('/api/v1/model-rebalance', {
+      method: 'POST',
+      body: JSON.stringify({ capital: 1542800, current_holdings: { TCS: 24, ICICIBANK: 84 } }),
+    });
+    const active = (res.rebalance_orders || []).filter((o) => o.action !== 'HOLD' && o.delta_shares > 0);
+    if (active.length === 0) return INITIAL_REBALANCE_PROPOSAL;
+
+    const trades: RebalanceTrade[] = active.slice(0, 6).map((o) => ({
+      side: o.action === 'SELL' ? 'SELL' : 'BUY',
+      ticker: o.ticker,
+      name: o.name,
+      shares: o.delta_shares,
+      priceINR: o.cmp_inr,
+      valueINR: Math.round(o.delta_shares * o.cmp_inr),
+      reason: o.rebalance_rationale || (o.action === 'SELL' ? 'Trimmed overweight' : 'Restored target sleeve weight'),
+    }));
+
+    return {
+      ...INITIAL_REBALANCE_PROPOSAL,
+      trades,
+    };
+  } catch {
+    return INITIAL_REBALANCE_PROPOSAL;
+  }
+}

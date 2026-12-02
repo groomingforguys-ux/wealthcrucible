@@ -1,1 +1,1 @@
-export const formatINR = (val: number) => '₹' + Math.round(val).toLocaleString('en-IN');
+export { formatINR, formatPct, formatShares } from '../utils/format';

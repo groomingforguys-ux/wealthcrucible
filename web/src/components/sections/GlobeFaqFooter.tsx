@@ -366,7 +366,7 @@ export function GlobeFaqFooter() {
                       onClick={() => toggleFaq(item.id)}
                       aria-expanded={isOpen}
                       aria-controls={`goldsand-faq-${item.id}`}
-                      className="flex w-full items-center justify-between gap-4 text-left focus:outline-none group"
+                      className="flex w-full items-center justify-between gap-4 text-left rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-deep group"
                     >
                       <span className="font-sans text-base md:text-lg font-medium text-[#182418] group-hover:text-[#3B573A] transition-colors">
                         {item.question}

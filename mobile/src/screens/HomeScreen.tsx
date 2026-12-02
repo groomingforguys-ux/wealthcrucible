@@ -1,532 +1,922 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { PrimaryAction, SecondaryGhost } from '../components/Buttons';
-import { SegmentedPill } from '../components/Buttons';
-import { CompareChart } from '../components/CompareChart';
+import React, { useMemo, useRef, useState } from 'react';
 import {
-  IconArrow,
-  IconDrift,
+  LayoutChangeEvent,
+  PanResponder,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop } from 'react-native-svg';
+import {
+  IconArrowRight,
   IconEye,
   IconEyeOff,
-  IconLockSovereign,
-  IconSparkline,
-  IconTriangle,
-} from '../components/Icons';
-import { PressScale } from '../components/PressScale';
-import {
-  MOCK_HOLDINGS,
-  MOCK_PERFORMANCE,
-  MOCK_REBALANCE_PROPOSAL,
-} from '../data/mockData';
-import {
-  fetchBacktestData,
-  fetchHoldingsFromModel,
-  fetchMarketStatus,
-  MarketStatusResponse,
-} from '../lib/api';
-import { formatINR } from '../lib/format';
-import { CARD, COLORS, FONTS, RADIUS, SPACING, TYPE } from '../theme';
-import { ChartPoint, HoldingItem, PersonaliseResult, PortfolioMode } from '../types';
+  MoneyText,
+  SegmentedControl,
+  SurfaceCard,
+} from '../components/ui';
+import { useWealth } from '../context/WealthContext';
+import { PERFORMANCE_SERIES } from '../services/wealthApi';
+import { CARD_SHADOW, TABULAR_NUMS, TOKENS, TYPOGRAPHY } from '../theme/tokens';
+import { PerformancePoint } from '../types';
+import { formatINR } from '../utils/format';
+import { triggerImpactHaptic, triggerSelectionHaptic } from '../utils/haptics';
 
-interface HomeScreenProps {
-  hideBalances: boolean;
-  onToggleHide: () => void;
-  mode: PortfolioMode;
-  onToggleSimulation: () => void;
-  onOpenPersonalise: () => void;
-  onOpenCustody: () => void;
-  onOpenRebalance: () => void;
-  onOpenPortfolio: () => void;
-  personalised: PersonaliseResult | null;
-  rebalanceReady: boolean;
+type HorizonKey = '1M' | '6M' | '1Y' | 'ALL';
+
+const HORIZON_OPTIONS: { label: string; value: HorizonKey }[] = [
+  { label: '1M', value: '1M' },
+  { label: '6M', value: '6M' },
+  { label: '1Y', value: '1Y' },
+  { label: 'ALL', value: 'ALL' },
+];
+
+const CHART_HEIGHT = 152;
+const CHART_PAD_TOP = 16;
+const CHART_PAD_BOTTOM = 14;
+
+function buildSmoothPaths(
+  points: PerformancePoint[],
+  width: number,
+  height: number
+): {
+  linePath: string;
+  areaPath: string;
+  coords: { x: number; y: number }[];
+} {
+  if (points.length === 0 || width <= 0) {
+    return { linePath: '', areaPath: '', coords: [] };
+  }
+
+  const values = points.map((p) => p.valueINR);
+  const minVal = Math.min(...values);
+  const maxVal = Math.max(...values);
+  const span = Math.max(1, maxVal - minVal);
+  const usableHeight = height - CHART_PAD_TOP - CHART_PAD_BOTTOM;
+
+  const coords = points.map((p, idx) => {
+    const x = points.length === 1 ? width / 2 : (idx / (points.length - 1)) * width;
+    const ratio = (p.valueINR - minVal) / span;
+    const y = CHART_PAD_TOP + (1 - ratio) * usableHeight;
+    return { x, y };
+  });
+
+  if (coords.length === 1) {
+    const { x, y } = coords[0];
+    return {
+      linePath: `M ${x} ${y}`,
+      areaPath: `M ${x} ${height} L ${x} ${y} L ${x} ${height} Z`,
+      coords,
+    };
+  }
+
+  let linePath = `M ${coords[0].x.toFixed(2)} ${coords[0].y.toFixed(2)}`;
+  for (let i = 0; i < coords.length - 1; i++) {
+    const curr = coords[i];
+    const next = coords[i + 1];
+    const midX = (curr.x + next.x) / 2;
+    linePath += ` C ${midX.toFixed(2)} ${curr.y.toFixed(2)}, ${midX.toFixed(2)} ${next.y.toFixed(
+      2
+    )}, ${next.x.toFixed(2)} ${next.y.toFixed(2)}`;
+  }
+
+  const last = coords[coords.length - 1];
+  const first = coords[0];
+  const areaPath = `${linePath} L ${last.x.toFixed(2)} ${height} L ${first.x.toFixed(2)} ${height} Z`;
+
+  return { linePath, areaPath, coords };
 }
 
-const TIME_HORIZONS = ['1M', '3M', '1Y', '3Y', '5Y', 'MAX'];
+export const HomeScreen: React.FC = () => {
+  const {
+    netWorthINR,
+    totalGainINR,
+    xirrPct,
+    driftPct,
+    isDriftActionable,
+    activeStrategy,
+    isPrivacyMode,
+    togglePrivacyMode,
+    activity,
+    holdings,
+    ltcgUsedINR,
+    ltcgAnnualLimitINR,
+    openAccountSheet,
+    openInvestSheet,
+    openRebalanceSheet,
+    setActiveTab,
+    setPortfolioSubTab,
+    isRefreshing,
+    refreshPortfolio,
+  } = useWealth();
 
-export const HomeScreen: React.FC<HomeScreenProps> = ({
-  hideBalances,
-  onToggleHide,
-  mode,
-  onToggleSimulation,
-  onOpenPersonalise,
-  onOpenCustody,
-  onOpenRebalance,
-  onOpenPortfolio,
-  personalised,
-  rebalanceReady,
-}) => {
-  const [timeHorizon, setTimeHorizon] = useState(3); // default: 3Y
-  const [holdings, setHoldings] = useState<HoldingItem[]>(MOCK_HOLDINGS);
-  const [simTotalValue, setSimTotalValue] = useState<number>(2500000);
-  const [chartsByHorizon, setChartsByHorizon] = useState<Record<string, ChartPoint[]>>({});
-  const [marketStatus, setMarketStatus] = useState<MarketStatusResponse | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [isOffline, setIsOffline] = useState(false);
+  const [horizon, setHorizon] = useState<HorizonKey>('1Y');
+  const [chartWidth, setChartWidth] = useState(0);
+  const [scrubIndex, setScrubIndex] = useState<number | null>(null);
+  const [dismissedDriftCard, setDismissedDriftCard] = useState(false);
+  const [dismissedTaxCard, setDismissedTaxCard] = useState(false);
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    const [hRes, bRes, mRes] = await Promise.all([
-      fetchHoldingsFromModel(2500000),
-      fetchBacktestData(),
-      fetchMarketStatus(),
-    ]);
-    setHoldings(hRes.holdings);
-    setSimTotalValue(hRes.totalValue);
-    setChartsByHorizon(bRes.chartsByHorizon);
-    setMarketStatus(mRes.data);
-    setIsOffline(!hRes.live || !bRes.live);
-    setLoading(false);
-  }, []);
+  const series = PERFORMANCE_SERIES[horizon];
+  const scrubIndexRef = useRef<number | null>(null);
+  const chartWidthRef = useRef(0);
 
-  useEffect(() => {
-    loadData();
-  }, [loadData]);
+  const { linePath, areaPath, coords } = useMemo(
+    () => buildSmoothPaths(series, chartWidth, CHART_HEIGHT),
+    [series, chartWidth]
+  );
 
-  const activeHorizonKey = TIME_HORIZONS[timeHorizon] ?? '3Y';
-  const activeSeries = chartsByHorizon[activeHorizonKey] ?? MOCK_PERFORMANCE;
+  const updateScrubFromX = (locationX: number) => {
+    const w = chartWidthRef.current;
+    if (w <= 0 || series.length === 0) return;
+    const clampedX = Math.max(0, Math.min(w, locationX));
+    const idx = Math.round((clampedX / w) * (series.length - 1));
+    if (idx !== scrubIndexRef.current) {
+      scrubIndexRef.current = idx;
+      setScrubIndex(idx);
+      triggerSelectionHaptic();
+    }
+  };
 
-  const isSetup = mode === 'setup';
-  const displayCorpus =
-    mode === 'personalised' && personalised
-      ? personalised.proposal.total_buy_value
-      : mode === 'simulation'
-        ? simTotalValue
-        : 0;
+  const panResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onStartShouldSetPanResponder: () => true,
+        onMoveShouldSetPanResponder: () => true,
+        onPanResponderTerminationRequest: () => false,
+        onPanResponderGrant: (evt) => {
+          updateScrubFromX(evt.nativeEvent.locationX);
+        },
+        onPanResponderMove: (evt) => {
+          updateScrubFromX(evt.nativeEvent.locationX);
+        },
+        onPanResponderRelease: () => {
+          scrubIndexRef.current = null;
+          setScrubIndex(null);
+        },
+        onPanResponderTerminate: () => {
+          scrubIndexRef.current = null;
+          setScrubIndex(null);
+        },
+      }),
+    [series.length]
+  );
 
-  const previewHoldings: HoldingItem[] =
-    mode === 'personalised' && personalised
-      ? personalised.equity_buys.slice(0, 5).map((b) => ({
-          ticker: b.ticker,
-          name: b.name,
-          shares: b.shares,
-          avgBuyPrice: b.cmp_inr,
-          currentPrice: b.cmp_inr,
-          unrealizedGainPct: 0,
-          unrealizedGainINR: 0,
-          basket: (personalised.suitability.assigned_basket as 'SHIELD' | 'CORE' | 'EDGE') || 'CORE',
-          depository: 'CDSL',
-          driftBand: '±2.5%',
-        }))
-      : holdings.slice(0, 5);
+  const handleChartLayout = (e: LayoutChangeEvent) => {
+    const w = e.nativeEvent.layout.width;
+    chartWidthRef.current = w;
+    setChartWidth(w);
+  };
 
-  const eqPct = personalised ? personalised.allocation.equity_pct : 70;
-  const debtPct = personalised ? personalised.allocation.debt_pct : 20;
-  const goldPct = personalised ? personalised.allocation.gold_pct : 10;
+  const activePoint = scrubIndex !== null ? series[scrubIndex] : null;
+  const displayedNetWorth = activePoint ? activePoint.valueINR : netWorthINR;
+  const activeCoord = scrubIndex !== null ? coords[scrubIndex] : null;
+
+  const ltcgRemaining = Math.max(0, ltcgAnnualLimitINR - ltcgUsedINR);
+  const showDriftCard = isDriftActionable && !dismissedDriftCard;
+  const showTaxCard = ltcgRemaining > 0 && !dismissedTaxCard;
+  const recentActivity = activity.slice(0, 3);
+
+  const sleeveSummaries = useMemo(() => {
+    const order = ['Quality Equity', 'Sovereign Gold', 'Short Debt'] as const;
+    const colors: Record<(typeof order)[number], string> = {
+      'Quality Equity': TOKENS.colors.darkCard,
+      'Sovereign Gold': TOKENS.colors.amber,
+      'Short Debt': TOKENS.colors.emerald,
+    };
+    const subtitles: Record<(typeof order)[number], string> = {
+      'Quality Equity': 'Direct NSE · Long-term core',
+      'Sovereign Gold': 'Gold ETF & SGB · Inflation hedge',
+      'Short Debt': 'Liquid & G-Sec · Stability buffer',
+    };
+    const totals: Record<(typeof order)[number], number> = {
+      'Quality Equity': 0,
+      'Sovereign Gold': 0,
+      'Short Debt': 0,
+    };
+    holdings.forEach((h) => {
+      totals[h.sleeve] += h.shares * h.currentPrice;
+    });
+    const grandTotal = Math.max(
+      1,
+      order.reduce((acc, s) => acc + totals[s], 0)
+    );
+    return order.map((sleeve) => ({
+      sleeve,
+      valueINR: totals[sleeve],
+      pct: Math.round((totals[sleeve] / grandTotal) * 100),
+      color: colors[sleeve],
+      subtitle: subtitles[sleeve],
+    }));
+  }, [holdings]);
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-      {/* ======================================================================
-          STATUS BANNER — Honest Setup / Simulation / Personalised State
-          ====================================================================== */}
-      <View style={styles.statusBanner}>
-        <View style={styles.statusLeft}>
-          <View style={[styles.statusDot, mode !== 'setup' && styles.statusDotActive]} />
-          <Text style={styles.statusText}>
-            {mode === 'setup'
-              ? 'No Demat Linked · Setup Mode'
-              : mode === 'simulation'
-                ? 'SIMULATION · Model Portfolio (No Broker Linked)'
-                : `PERSONALISED · Sikka ${personalised?.suitability.assigned_basket ?? 'CORE'} Mandate`}
-          </Text>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      refreshControl={
+        <RefreshControl
+          refreshing={isRefreshing}
+          onRefresh={() => {
+            triggerImpactHaptic('light');
+            refreshPortfolio();
+          }}
+          tintColor={TOKENS.colors.darkCard}
+        />
+      }
+    >
+      {/* Minimal iOS Header */}
+      <View style={styles.header}>
+        <Text style={styles.wordmark}>SikkaWealth</Text>
+        <View style={styles.headerRight}>
+          <Pressable
+            onPress={() => {
+              triggerSelectionHaptic();
+              togglePrivacyMode();
+            }}
+            style={({ pressed }) => [
+              styles.iconButton,
+              pressed && styles.pressedScale,
+            ]}
+            accessibilityLabel={isPrivacyMode ? 'Show balances' : 'Hide balances'}
+            hitSlop={8}
+          >
+            {isPrivacyMode ? (
+              <IconEyeOff size={18} color={TOKENS.colors.textPrimary} />
+            ) : (
+              <IconEye size={18} color={TOKENS.colors.textPrimary} />
+            )}
+          </Pressable>
+
+          <Pressable
+            onPress={() => {
+              triggerSelectionHaptic();
+              openAccountSheet();
+            }}
+            style={({ pressed }) => [
+              styles.avatarPill,
+              pressed && styles.pressedScale,
+            ]}
+            accessibilityLabel="Open account settings"
+            hitSlop={8}
+          >
+            <Text style={styles.avatarText}>PR</Text>
+          </Pressable>
         </View>
-        <PressScale onPress={onToggleSimulation} style={styles.simToggleBtn}>
-          <Text style={styles.simToggleText}>
-            {mode === 'simulation' ? 'Exit Sim' : 'Load Model Sim'}
-          </Text>
-        </PressScale>
       </View>
 
-      {/* ======================================================================
-          HERO COMMAND CARD
-          ====================================================================== */}
-      <View style={styles.hero}>
-        <View style={styles.heroTop}>
-          <View style={styles.heroTopLeft}>
-            <Text style={styles.cardLabel}>
-              {isSetup ? 'Demat Custody' : mode === 'simulation' ? 'Simulated Model Book' : 'Target Mandate Corpus'}
-            </Text>
-            <View style={styles.sovereigntyRow}>
-              <IconLockSovereign size={11} color={COLORS.emerald} />
-              <Text style={styles.sovereigntyText}>
-                Direct Demat · {marketStatus ? (marketStatus.is_open ? 'NSE Live' : 'AMO Window') : 'NSE/BSE'}
-              </Text>
-            </View>
-          </View>
-          <View style={styles.heroTopRight}>
-            {loading ? (
-              <ActivityIndicator size="small" color={COLORS.gold} style={{ marginRight: 4 }} />
-            ) : isOffline ? (
-              <PressScale onPress={loadData} style={styles.offlinePill}>
-                <Text style={styles.offlinePillText}>Cached · Retry</Text>
-              </PressScale>
-            ) : null}
-            <IconSparkline size={20} color={COLORS.emerald} />
-            <PressScale onPress={onToggleHide} style={styles.eyeBtn}>
-              {hideBalances ? (
-                <IconEyeOff size={16} color={COLORS.muted} />
-              ) : (
-                <IconEye size={16} color={COLORS.muted} />
-              )}
-            </PressScale>
-          </View>
+      {/* Net Worth Hero Block */}
+      <View style={styles.heroBlock}>
+        <View style={styles.heroLabelRow}>
+          <Text style={styles.heroLabel}>
+            {activePoint
+              ? `Direct Demat Value · ${activePoint.dateLabel}`
+              : 'Direct Demat Value · CDSL'}
+          </Text>
         </View>
 
-        {isSetup ? (
-          <View style={styles.setupBox}>
-            <Text style={styles.setupTitle}>Link your Demat or build a mandate</Text>
-            <Text style={styles.setupSub}>
-              Sikka Wealth never fabricates portfolio balances. Connect Zerodha, Dhan, or Angel One for live holdings, or synthesise a personalised mandate below.
+        <View style={styles.heroBalanceRow}>
+          <MoneyText amount={displayedNetWorth} style={TYPOGRAPHY.heroBalance} />
+        </View>
+
+        <View style={styles.returnStrip}>
+          <View style={styles.returnLeft}>
+            <MoneyText
+              amount={totalGainINR}
+              signed
+              style={styles.returnAmountText}
+            />
+            <Text style={styles.returnXirrText}>
+              {isPrivacyMode ? ' (••• XIRR)' : ` (+${xirrPct.toFixed(1)}% XIRR)`}
             </Text>
-            <View style={styles.setupActions}>
-              <PrimaryAction label="Personalise Portfolio" onPress={onOpenPersonalise} />
-              <SecondaryGhost
-                label="Connect Broker (Zerodha / Dhan / Angel One)"
-                onPress={onOpenCustody}
-                showArrow
-              />
-            </View>
           </View>
-        ) : (
-          <>
-            <Text style={[styles.netWorth, { fontVariant: ['tabular-nums'] }]}>
-              {hideBalances ? '••••••••' : formatINR(displayCorpus)}
+          <View style={styles.strategyChip}>
+            <Text style={styles.strategyChipText} numberOfLines={1}>
+              {activeStrategy}
             </Text>
-            <View style={styles.returnsRow}>
-              <View style={styles.gainChip}>
-                <Text style={styles.gainChipValue}>
-                  {mode === 'simulation' ? 'Model Benchmark' : 'Whole-Share Ready'}
+          </View>
+        </View>
+      </View>
+
+      {/* Interactive Scrubbable Performance Chart */}
+      <View style={styles.chartSection}>
+        <View
+          style={styles.chartWrap}
+          onLayout={handleChartLayout}
+          {...panResponder.panHandlers}
+        >
+          {chartWidth > 0 && (
+            <Svg width={chartWidth} height={CHART_HEIGHT}>
+              <Defs>
+                <LinearGradient id="sikkaEmeraldFill" x1="0" y1="0" x2="0" y2="1">
+                  <Stop offset="0%" stopColor={TOKENS.colors.emerald} stopOpacity={0.18} />
+                  <Stop offset="100%" stopColor={TOKENS.colors.emerald} stopOpacity={0} />
+                </LinearGradient>
+              </Defs>
+
+              {areaPath !== '' && <Path d={areaPath} fill="url(#sikkaEmeraldFill)" />}
+              {linePath !== '' && (
+                <Path
+                  d={linePath}
+                  stroke={TOKENS.colors.emerald}
+                  strokeWidth={2.5}
+                  fill="none"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              )}
+
+              {activeCoord && (
+                <>
+                  <Line
+                    x1={activeCoord.x}
+                    y1={CHART_PAD_TOP - 6}
+                    x2={activeCoord.x}
+                    y2={CHART_HEIGHT - 4}
+                    stroke={TOKENS.colors.divider}
+                    strokeWidth={1.5}
+                    strokeDasharray="3,3"
+                  />
+                  <Circle
+                    cx={activeCoord.x}
+                    cy={activeCoord.y}
+                    r={9}
+                    fill={TOKENS.colors.emerald}
+                    fillOpacity={0.16}
+                  />
+                  <Circle
+                    cx={activeCoord.x}
+                    cy={activeCoord.y}
+                    r={4.5}
+                    fill={TOKENS.colors.emerald}
+                    stroke={TOKENS.colors.card}
+                    strokeWidth={2}
+                  />
+                </>
+              )}
+            </Svg>
+          )}
+        </View>
+
+        <View style={styles.horizonWrap}>
+          <SegmentedControl
+            options={HORIZON_OPTIONS}
+            value={horizon}
+            onChange={(val) => {
+              scrubIndexRef.current = null;
+              setScrubIndex(null);
+              setHorizon(val);
+            }}
+            compact
+          />
+        </View>
+      </View>
+
+      {/* Dual Action Row */}
+      <View style={styles.actionRow}>
+        <Pressable
+          onPress={() => {
+            triggerImpactHaptic('light');
+            openInvestSheet();
+          }}
+          style={({ pressed }) => [
+            styles.primaryActionBtn,
+            pressed && styles.pressedScale,
+          ]}
+        >
+          <Text style={styles.primaryActionText}>Invest</Text>
+        </Pressable>
+
+        <Pressable
+          onPress={() => {
+            triggerImpactHaptic('light');
+            openRebalanceSheet();
+          }}
+          style={({ pressed }) => [
+            styles.secondaryActionBtn,
+            pressed && styles.pressedScale,
+          ]}
+        >
+          <View style={styles.rebalanceBtnInner}>
+            {isDriftActionable && <View style={styles.amberDot} />}
+            <Text style={styles.secondaryActionText}>Rebalance</Text>
+          </View>
+        </Pressable>
+      </View>
+
+      {/* Wealthfront-style Account / Sleeve Stack */}
+      <View style={styles.sleevesSection}>
+        <View style={styles.sectionHeader}>
+          <Text style={TYPOGRAPHY.sectionTitle}>Direct Demat Sleeves</Text>
+          <Pressable
+            onPress={() => {
+              triggerSelectionHaptic();
+              setPortfolioSubTab('holdings');
+              setActiveTab('portfolio');
+            }}
+            hitSlop={8}
+          >
+            <Text style={styles.seeAllText}>All holdings</Text>
+          </Pressable>
+        </View>
+        <SurfaceCard padding={0} style={styles.activityCard}>
+          {sleeveSummaries.map((item, idx) => (
+            <Pressable
+              key={item.sleeve}
+              onPress={() => {
+                triggerSelectionHaptic();
+                setPortfolioSubTab('holdings');
+                setActiveTab('portfolio');
+              }}
+              style={({ pressed }) => [
+                styles.sleeveRow,
+                idx < sleeveSummaries.length - 1 && styles.activityRowBorder,
+                pressed && { backgroundColor: TOKENS.colors.groupedFill },
+              ]}
+            >
+              <View style={[styles.sleeveAccentBar, { backgroundColor: item.color }]} />
+              <View style={styles.activityLeft}>
+                <Text style={styles.activityTitle}>{item.sleeve}</Text>
+                <Text style={styles.activitySubtitle} numberOfLines={1}>
+                  {item.subtitle}
                 </Text>
               </View>
-              {personalised?.published_metrics?.cagr_5y_pct ? (
-                <View style={styles.xirrRow}>
-                  <Text style={styles.xirrLabel}>5Y Backtest</Text>
-                  <Text style={styles.xirrValue}>
-                    {hideBalances ? '••••' : `+${personalised.published_metrics.cagr_5y_pct}%`}
+              <View style={styles.activityRight}>
+                <MoneyText amount={item.valueINR} style={styles.activityAmount} />
+                <Text style={styles.sleevePct}>{item.pct}% weight</Text>
+              </View>
+            </Pressable>
+          ))}
+        </SurfaceCard>
+      </View>
+
+      {/* Smart Action Queue (Conditional — Max 2 Cards) */}
+      {(showDriftCard || showTaxCard) && (
+        <View style={styles.queueSection}>
+          {showDriftCard && (
+            <SurfaceCard padding={16} style={styles.queueCard}>
+              <Pressable
+                onPress={() => {
+                  triggerSelectionHaptic();
+                  openRebalanceSheet();
+                }}
+                style={({ pressed }) => [
+                  styles.queueCardBody,
+                  pressed && { opacity: 0.78 },
+                ]}
+              >
+                <View style={styles.queueTextWrap}>
+                  <View style={styles.queueTitleRow}>
+                    <View style={styles.queueDotAmber} />
+                    <Text style={styles.queueTitle}>
+                      Portfolio drift at {driftPct.toFixed(1)}%
+                    </Text>
+                  </View>
+                  <Text style={styles.queueSubtitle}>
+                    We prepared 6 whole-share trades to keep your Demat aligned
                   </Text>
                 </View>
-              ) : null}
-            </View>
-          </>
-        )}
 
-        <View style={styles.goldHairline} />
-
-        {/* Benchmark comparison chart */}
-        <View style={styles.chartSection}>
-          <SegmentedPill
-            options={TIME_HORIZONS}
-            selectedIndex={timeHorizon}
-            onSelect={setTimeHorizon}
-            style={styles.timeHorizon}
-          />
-          <View style={styles.chartWrap}>
-            <CompareChart series={activeSeries} hidden={hideBalances} />
-          </View>
-        </View>
-
-        {/* 1-Tap Rebalance CTA */}
-        {rebalanceReady ? (
-          <PrimaryAction label="1-Tap Rebalance Preview" onPress={onOpenRebalance} />
-        ) : (
-          <View style={styles.idleCard}>
-            <View style={styles.idleIconRow}>
-              <IconLockSovereign size={14} color={COLORS.emerald} />
-              <Text style={styles.idleText}>
-                Drift is inside the Worth-It gate. No unnecessary churn.
-              </Text>
-            </View>
-          </View>
-        )}
-      </View>
-
-      {/* ======================================================================
-          ACTIONABLE HEALTH & TAX-LEAK ALERTS
-          ====================================================================== */}
-      <View style={styles.alertsRow}>
-        <PressScale style={styles.alertCard} onPress={onOpenCustody}>
-          <View style={styles.alertHead}>
-            <IconTriangle size={12} color={COLORS.goldDark} />
-            <Text style={styles.alertEyebrow}>Tax-Leak Guard</Text>
-          </View>
-          <Text style={styles.alertTitle}>₹1,25,000 LTCG Quota</Text>
-          <Text style={styles.alertSub}>Harvest tax-free Section 112A gains before 31 Mar.</Text>
-        </PressScale>
-
-        <PressScale style={styles.alertCard} onPress={onOpenPersonalise}>
-          <View style={styles.alertHead}>
-            <IconDrift size={12} color={COLORS.emerald} />
-            <Text style={styles.alertEyebrow}>Portfolio Health</Text>
-          </View>
-          <Text style={styles.alertTitle}>ESOP Lockout Active</Text>
-          <Text style={styles.alertSub}>Prevent over-concentration in employer stock.</Text>
-        </PressScale>
-      </View>
-
-      {/* ======================================================================
-          ALLOCATION TRACK
-          ====================================================================== */}
-      <View style={styles.sectionCard}>
-        <View style={styles.sectionHeaderRow}>
-          <Text style={styles.sectionTitle}>Target Allocation</Text>
-          <Text style={styles.sectionMeta}>
-            {personalised ? `Sikka ${personalised.suitability.assigned_basket}` : 'Sikka CORE model'}
-          </Text>
-        </View>
-        <View style={styles.allocationTrack}>
-          <View style={[styles.allocFill, { width: `${eqPct}%`, backgroundColor: COLORS.emerald }]} />
-          <View style={[styles.allocFill, { width: `${debtPct}%`, backgroundColor: COLORS.gold }]} />
-          <View style={[styles.allocFill, { width: `${goldPct}%`, backgroundColor: COLORS.sage }]} />
-        </View>
-        <View style={styles.allocLegendRow}>
-          <Text style={styles.legendLabel}>Equity {eqPct}%</Text>
-          <Text style={styles.legendLabel}>Debt / G-Sec {debtPct}%</Text>
-          <Text style={styles.legendLabel}>Gold / Cash {goldPct}%</Text>
-        </View>
-      </View>
-
-      {/* ======================================================================
-          MODEL / PERSONALISED HOLDINGS PREVIEW
-          ====================================================================== */}
-      {!isSetup && (
-        <View style={styles.sectionCard}>
-          <View style={styles.sectionHeaderRow}>
-            <Text style={styles.sectionTitle}>
-              {mode === 'personalised' ? 'Personalised Scrips' : 'Simulated Model Scrips'}
-            </Text>
-            <PressScale onPress={onOpenPortfolio} style={styles.seeAll}>
-              <Text style={styles.seeAllText}>Inspect all</Text>
-              <IconArrow size={12} color={COLORS.goldDark} />
-            </PressScale>
-          </View>
-
-          {previewHoldings.map((h, idx) => (
-            <View
-              key={h.ticker}
-              style={[styles.holdingRow, idx !== previewHoldings.length - 1 && styles.rowBorder]}
-            >
-              <View style={styles.holdingLeft}>
-                <View style={styles.holdingTickerRow}>
-                  <Text style={styles.holdingTicker}>{h.ticker}</Text>
-                  <View style={styles.driftBand}>
-                    <IconDrift size={8} color={COLORS.sage} />
-                    <Text style={styles.driftText}>{h.driftBand ?? '±2.5%'}</Text>
-                  </View>
+                <View style={styles.queueRight}>
+                  <Pressable
+                    onPress={(e) => {
+                      e.stopPropagation();
+                      triggerSelectionHaptic();
+                      setDismissedDriftCard(true);
+                    }}
+                    hitSlop={10}
+                    style={styles.dismissBtn}
+                    accessibilityLabel="Dismiss drift alert"
+                  >
+                    <Text style={styles.dismissGlyph}>×</Text>
+                  </Pressable>
+                  <IconArrowRight size={15} color={TOKENS.colors.textSecondary} />
                 </View>
-                <Text style={styles.holdingName}>{h.name}</Text>
-                <Text style={styles.holdingQty}>
-                  {h.shares} shares · CMP {hideBalances ? '••••' : formatINR(h.currentPrice)}
-                </Text>
-              </View>
-              <View style={styles.holdingRight}>
-                <Text style={styles.holdingValue}>
-                  {hideBalances ? '••••' : formatINR(h.shares * h.currentPrice)}
-                </Text>
-                <Text style={styles.gainText}>{h.basket}</Text>
-              </View>
-            </View>
-          ))}
+              </Pressable>
+            </SurfaceCard>
+          )}
+
+          {showTaxCard && (
+            <SurfaceCard padding={16} style={styles.queueCard}>
+              <Pressable
+                onPress={() => {
+                  triggerSelectionHaptic();
+                  setActiveTab('tax');
+                }}
+                style={({ pressed }) => [
+                  styles.queueCardBody,
+                  pressed && { opacity: 0.78 },
+                ]}
+              >
+                <View style={styles.queueTextWrap}>
+                  <View style={styles.queueTitleRow}>
+                    <View style={styles.queueDotEmerald} />
+                    <Text style={styles.queueTitle}>
+                      {formatINR(ltcgRemaining)} Sec 112A quota left
+                    </Text>
+                  </View>
+                  <Text style={styles.queueSubtitle}>
+                    Tax-free LTCG harvest available before Mar 31
+                  </Text>
+                </View>
+
+                <View style={styles.queueRight}>
+                  <Pressable
+                    onPress={(e) => {
+                      e.stopPropagation();
+                      triggerSelectionHaptic();
+                      setDismissedTaxCard(true);
+                    }}
+                    hitSlop={10}
+                    style={styles.dismissBtn}
+                    accessibilityLabel="Dismiss tax quota alert"
+                  >
+                    <Text style={styles.dismissGlyph}>×</Text>
+                  </Pressable>
+                  <IconArrowRight size={15} color={TOKENS.colors.textSecondary} />
+                </View>
+              </Pressable>
+            </SurfaceCard>
+          )}
         </View>
       )}
 
-      {rebalanceReady && (
-        <View style={styles.footNoteCard}>
-          <View style={styles.footNoteRow}>
-            <IconDrift size={12} color={COLORS.goldDark} />
-            <Text style={styles.footNote}>
-              Model drift {MOCK_REBALANCE_PROPOSAL.driftPct}% · est. net{' '}
-              <Text style={styles.footNoteGain}>
-                +{formatINR(MOCK_REBALANCE_PROPOSAL.netClientGain)}
-              </Text>{' '}
-              after STT
-            </Text>
-          </View>
+      {/* Recent Activity Preview */}
+      <View style={styles.activitySection}>
+        <View style={styles.sectionHeader}>
+          <Text style={TYPOGRAPHY.sectionTitle}>Recent Activity</Text>
+          <Pressable
+            onPress={() => {
+              triggerSelectionHaptic();
+              setPortfolioSubTab('activity');
+              setActiveTab('portfolio');
+            }}
+            hitSlop={8}
+            style={({ pressed }) => pressed && { opacity: 0.65 }}
+          >
+            <Text style={styles.seeAllText}>See all</Text>
+          </Pressable>
         </View>
-      )}
+
+        <SurfaceCard padding={0} style={styles.activityCard}>
+          {recentActivity.map((item, idx) => {
+            const isLast = idx === recentActivity.length - 1;
+            return (
+              <View
+                key={item.id}
+                style={[styles.activityRow, !isLast && styles.activityRowBorder]}
+              >
+                <View style={styles.activityLeft}>
+                  <Text style={styles.activityTitle} numberOfLines={1}>
+                    {item.title}
+                  </Text>
+                  <Text style={styles.activitySubtitle} numberOfLines={1}>
+                    {item.subtitle} · {item.dateLabel}
+                  </Text>
+                </View>
+                <View style={styles.activityRight}>
+                  {typeof item.amountINR === 'number' && (
+                    <MoneyText
+                      amount={item.amountINR}
+                      style={styles.activityAmount}
+                    />
+                  )}
+                  <Text style={styles.activityStatus}>{item.status}</Text>
+                </View>
+              </View>
+            );
+          })}
+        </SurfaceCard>
+      </View>
     </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.cream },
-  content: { padding: SPACING.md, gap: SPACING.md, paddingBottom: 40 },
-  statusBanner: {
+  screen: {
+    flex: 1,
+    backgroundColor: TOKENS.colors.canvas,
+  },
+  content: {
+    paddingHorizontal: TOKENS.spacing.screen,
+    paddingTop: 12,
+    paddingBottom: 136,
+  },
+  header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: COLORS.surfaceSoft,
+    marginBottom: 20,
+  },
+  wordmark: {
+    fontFamily: TOKENS.fontFamily.semibold,
+    fontSize: 20,
+    fontWeight: '600',
+    letterSpacing: -0.5,
+    color: TOKENS.colors.textPrimary,
+  },
+  headerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  iconButton: {
+    width: 36,
+    height: 36,
+    borderRadius: TOKENS.radius.pill,
+    backgroundColor: TOKENS.colors.card,
     borderWidth: 1,
-    borderColor: COLORS.goldBorder,
-    borderRadius: RADIUS.md,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    borderColor: TOKENS.colors.cardBorder,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...CARD_SHADOW,
+  },
+  avatarPill: {
+    width: 36,
+    height: 36,
+    borderRadius: TOKENS.radius.pill,
+    backgroundColor: TOKENS.colors.darkCard,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarText: {
+    fontFamily: TOKENS.fontFamily.semibold,
+    fontSize: 12,
+    fontWeight: '600',
+    color: TOKENS.colors.textInverse,
+    letterSpacing: 0.3,
+  },
+  pressedScale: {
+    transform: [{ scale: 0.98 }],
+    opacity: 0.88,
+  },
+  heroBlock: {
+    marginBottom: 8,
+  },
+  heroLabelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  heroLabel: {
+    fontFamily: TOKENS.fontFamily.medium,
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: '500',
+    color: TOKENS.colors.textSecondary,
+    ...TABULAR_NUMS,
+  },
+  heroBalanceRow: {
+    minHeight: 46,
+    justifyContent: 'center',
+  },
+  returnStrip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 8,
     gap: 8,
   },
-  statusLeft: { flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 },
-  statusDot: { width: 7, height: 7, borderRadius: 3.5, backgroundColor: COLORS.gold },
-  statusDotActive: { backgroundColor: COLORS.emerald },
-  statusText: { fontFamily: FONTS.sansSemibold, fontSize: 11, color: COLORS.green, flexShrink: 1 },
-  simToggleBtn: {
-    backgroundColor: COLORS.surface,
-    borderWidth: 1,
-    borderColor: COLORS.lineMedium,
-    borderRadius: RADIUS.pill,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+  returnLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexShrink: 1,
   },
-  simToggleText: { fontFamily: FONTS.sansSemibold, fontSize: 10.5, color: COLORS.goldDark },
-
-  hero: {
-    ...CARD,
-    padding: SPACING.lg,
-    gap: 12,
-    borderTopWidth: 1.5,
-    borderTopColor: COLORS.goldBorder,
+  returnAmountText: {
+    fontFamily: TOKENS.fontFamily.semibold,
+    fontSize: 13,
+    fontWeight: '600',
+    color: TOKENS.colors.emerald,
+    ...TABULAR_NUMS,
   },
-  heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  heroTopLeft: { flex: 1 },
-  cardLabel: { ...TYPE.label, color: COLORS.goldDark, marginBottom: 2 },
-  sovereigntyRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  sovereigntyText: { fontFamily: FONTS.sansMedium, fontSize: 10.5, color: COLORS.emerald },
-  heroTopRight: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  offlinePill: {
-    backgroundColor: COLORS.goldTint,
-    borderWidth: 1,
-    borderColor: COLORS.goldBorder,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: RADIUS.pill,
+  returnXirrText: {
+    fontFamily: TOKENS.fontFamily.semibold,
+    fontSize: 13,
+    fontWeight: '600',
+    color: TOKENS.colors.emerald,
+    ...TABULAR_NUMS,
   },
-  offlinePillText: { fontFamily: FONTS.sansSemibold, fontSize: 9.5, color: COLORS.goldDark },
-  eyeBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', marginRight: -4 },
-  setupBox: { gap: 10, paddingVertical: 4 },
-  setupTitle: { ...TYPE.title, fontSize: 20 },
-  setupSub: { ...TYPE.body, fontSize: 12.5 },
-  setupActions: { gap: 8, marginTop: 4 },
-  netWorth: { ...TYPE.metric, fontSize: 34, color: COLORS.green, letterSpacing: -0.5 },
-  returnsRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  gainChip: {
-    backgroundColor: COLORS.emeraldSoft,
-    borderWidth: 1,
-    borderColor: COLORS.emeraldBorder,
+  strategyChip: {
+    backgroundColor: TOKENS.colors.pillFill,
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: RADIUS.pill,
+    borderRadius: TOKENS.radius.pill,
   },
-  gainChipValue: { fontFamily: FONTS.sansSemibold, fontSize: 11, color: COLORS.emerald },
-  xirrRow: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },
-  xirrLabel: { fontFamily: FONTS.sansMedium, fontSize: 11, color: COLORS.muted },
-  xirrValue: {
-    fontFamily: FONTS.sansSemibold,
-    fontSize: 13.5,
-    color: COLORS.emerald,
-    fontVariant: ['tabular-nums'],
-  },
-  goldHairline: { height: 1, backgroundColor: COLORS.goldBorder, opacity: 0.35 },
-  chartSection: { gap: 8 },
-  timeHorizon: { alignSelf: 'flex-start' },
-  chartWrap: { marginTop: 4, marginBottom: 4 },
-  idleCard: {
-    backgroundColor: COLORS.surfaceSoft,
-    borderWidth: 1,
-    borderColor: COLORS.line,
-    borderRadius: RADIUS.md,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-  },
-  idleIconRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  idleText: { ...TYPE.caption, color: COLORS.body },
-
-  alertsRow: { flexDirection: 'row', gap: 10 },
-  alertCard: {
-    ...CARD,
-    flex: 1,
-    padding: 12,
-    gap: 4,
-  },
-  alertHead: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  alertEyebrow: {
-    fontFamily: FONTS.sansSemibold,
-    fontSize: 9.5,
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
-    color: COLORS.goldDark,
-  },
-  alertTitle: {
-    fontFamily: FONTS.serif,
-    fontSize: 14.5,
-    color: COLORS.green,
-    fontVariant: ['tabular-nums'],
-  },
-  alertSub: { ...TYPE.caption, fontSize: 11, lineHeight: 15 },
-
-  sectionCard: { ...CARD },
-  sectionTitle: { ...TYPE.section, marginBottom: 4 },
-  sectionHeaderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 6,
-  },
-  sectionMeta: { fontFamily: FONTS.sansMedium, fontSize: 11, color: COLORS.muted },
-  seeAll: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 36, paddingLeft: 8 },
-  seeAllText: { fontFamily: FONTS.sansSemibold, fontSize: 12, color: COLORS.goldDark },
-  allocationTrack: {
-    flexDirection: 'row',
-    height: 8,
-    borderRadius: 4,
-    overflow: 'hidden',
-    marginBottom: 10,
-  },
-  allocFill: { height: '100%' },
-  allocLegendRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  legendLabel: {
-    fontFamily: FONTS.sansMedium,
+  strategyChipText: {
+    fontFamily: TOKENS.fontFamily.semibold,
     fontSize: 11,
-    color: COLORS.body,
-    fontVariant: ['tabular-nums'],
+    fontWeight: '600',
+    color: TOKENS.colors.darkCard,
   },
-  holdingRow: {
+  chartSection: {
+    marginTop: 8,
+    marginBottom: 18,
+  },
+  chartWrap: {
+    height: CHART_HEIGHT,
+    width: '100%',
+  },
+  horizonWrap: {
+    marginTop: 10,
+  },
+  actionRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    gap: 12,
+    marginBottom: 20,
+  },
+  primaryActionBtn: {
+    flex: 1,
+    height: 48,
+    borderRadius: TOKENS.radius.pill,
+    backgroundColor: TOKENS.colors.darkCard,
     alignItems: 'center',
-    paddingVertical: 11,
+    justifyContent: 'center',
   },
-  rowBorder: { borderBottomWidth: 1, borderBottomColor: COLORS.line },
-  holdingLeft: { flex: 1, paddingRight: 8 },
-  holdingTickerRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 2 },
-  holdingTicker: {
-    fontFamily: FONTS.sansSemibold,
-    fontSize: 14,
-    color: COLORS.green,
-    fontVariant: ['tabular-nums'],
-  },
-  holdingName: { fontFamily: FONTS.sans, fontSize: 11.5, color: COLORS.body },
-  holdingQty: {
-    fontFamily: FONTS.sans,
-    fontSize: 10.5,
-    color: COLORS.dim,
-    marginTop: 1,
-    fontVariant: ['tabular-nums'],
-  },
-  driftBand: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  driftText: { fontFamily: FONTS.sansMedium, fontSize: 9, color: COLORS.sage },
-  holdingRight: { alignItems: 'flex-end' },
-  holdingValue: {
-    fontFamily: FONTS.serifRegular,
+  primaryActionText: {
+    fontFamily: TOKENS.fontFamily.semibold,
     fontSize: 15,
-    color: COLORS.green,
-    fontVariant: ['tabular-nums'],
+    fontWeight: '600',
+    color: TOKENS.colors.textInverse,
   },
-  gainText: { fontFamily: FONTS.sansSemibold, fontSize: 10.5, color: COLORS.emerald },
-  footNoteCard: {
-    backgroundColor: COLORS.goldTint,
-    borderWidth: 1,
-    borderColor: COLORS.goldBorder,
-    borderRadius: RADIUS.md,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
+  secondaryActionBtn: {
+    flex: 1,
+    height: 48,
+    borderRadius: TOKENS.radius.pill,
+    backgroundColor: TOKENS.colors.pillFill,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  footNoteRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  footNote: { fontFamily: FONTS.sans, fontSize: 11, color: COLORS.body, fontVariant: ['tabular-nums'] },
-  footNoteGain: { fontFamily: FONTS.sansSemibold, color: COLORS.emerald },
+  rebalanceBtnInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+  },
+  amberDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+    backgroundColor: TOKENS.colors.amber,
+  },
+  secondaryActionText: {
+    fontFamily: TOKENS.fontFamily.semibold,
+    fontSize: 15,
+    fontWeight: '600',
+    color: TOKENS.colors.darkCard,
+  },
+  queueSection: {
+    gap: 10,
+    marginBottom: 22,
+  },
+  queueCard: {
+    borderRadius: TOKENS.radius.card,
+  },
+  queueCardBody: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  queueTextWrap: {
+    flex: 1,
+  },
+  queueTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  queueDotAmber: {
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+    backgroundColor: TOKENS.colors.amber,
+  },
+  queueDotEmerald: {
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+    backgroundColor: TOKENS.colors.emerald,
+  },
+  queueTitle: {
+    fontFamily: TOKENS.fontFamily.semibold,
+    fontSize: 14,
+    fontWeight: '600',
+    color: TOKENS.colors.textPrimary,
+    ...TABULAR_NUMS,
+  },
+  queueSubtitle: {
+    marginTop: 3,
+    fontFamily: TOKENS.fontFamily.regular,
+    fontSize: 12,
+    lineHeight: 17,
+    color: TOKENS.colors.textSecondary,
+    paddingLeft: 15,
+  },
+  queueRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  dismissBtn: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: TOKENS.colors.groupedFill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dismissGlyph: {
+    fontSize: 16,
+    lineHeight: 18,
+    fontWeight: '500',
+    color: TOKENS.colors.textSecondary,
+  },
+  activitySection: {
+    marginTop: 2,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+  },
+  seeAllText: {
+    fontFamily: TOKENS.fontFamily.semibold,
+    fontSize: 13,
+    fontWeight: '600',
+    color: TOKENS.colors.emerald,
+  },
+  activityCard: {
+    overflow: 'hidden',
+  },
+  activityRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    gap: 12,
+  },
+  activityRowBorder: {
+    borderBottomWidth: 1,
+    borderBottomColor: TOKENS.colors.divider,
+  },
+  activityLeft: {
+    flex: 1,
+  },
+  activityTitle: {
+    fontFamily: TOKENS.fontFamily.semibold,
+    fontSize: 14,
+    fontWeight: '600',
+    color: TOKENS.colors.textPrimary,
+  },
+  activitySubtitle: {
+    marginTop: 2,
+    fontFamily: TOKENS.fontFamily.regular,
+    fontSize: 12,
+    color: TOKENS.colors.textSecondary,
+    ...TABULAR_NUMS,
+  },
+  activityRight: {
+    alignItems: 'flex-end',
+  },
+  activityAmount: {
+    fontFamily: TOKENS.fontFamily.semibold,
+    fontSize: 14,
+    fontWeight: '600',
+    color: TOKENS.colors.textPrimary,
+    ...TABULAR_NUMS,
+  },
+  activityStatus: {
+    marginTop: 2,
+    fontFamily: TOKENS.fontFamily.medium,
+    fontSize: 11,
+    fontWeight: '500',
+    color: TOKENS.colors.emerald,
+  },
+  sleevesSection: {
+    marginBottom: 20,
+  },
+  sleeveRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    gap: 12,
+  },
+  sleeveAccentBar: {
+    width: 4,
+    height: 30,
+    borderRadius: 2,
+  },
+  sleevePct: {
+    marginTop: 2,
+    fontFamily: TOKENS.fontFamily.medium,
+    fontSize: 11,
+    fontWeight: '500',
+    color: TOKENS.colors.textTertiary,
+    ...TABULAR_NUMS,
+  },
 });

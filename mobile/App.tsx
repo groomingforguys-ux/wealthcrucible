@@ -1,161 +1,120 @@
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
-import React, { useEffect, useState } from 'react';
-import { Alert, Platform, StyleSheet, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, Platform, SafeAreaView, StyleSheet, View } from 'react-native';
 
-import { BottomTabBar } from './src/components/BottomTabBar';
-import { Header } from './src/components/Header';
-import { DiscoveryModal } from './src/modals/DiscoveryModal';
-import { RebalanceModal } from './src/modals/RebalanceModal';
-import { CommitteeScreen } from './src/screens/CommitteeScreen';
-import { HoldingsScreen } from './src/screens/HoldingsScreen';
+import { FloatingTabBar } from './src/components/FloatingTabBar';
+import { useWealth, WealthProvider } from './src/context/WealthContext';
+import { BuildScreen } from './src/screens/BuildScreen';
 import { HomeScreen } from './src/screens/HomeScreen';
-import { PersonaliseScreen } from './src/screens/PersonaliseScreen';
-import { TaxAlphaScreen } from './src/screens/TaxAlphaScreen';
-import { COLORS } from './src/theme';
-import { useAppFonts } from './src/theme/fonts';
-import { PersonaliseResult, PortfolioMode, StackView, TabType } from './src/types';
+import { OnboardingFlow } from './src/screens/OnboardingFlow';
+import { PortfolioScreen } from './src/screens/PortfolioScreen';
+import { TaxScreen } from './src/screens/TaxScreen';
+import { AccountCustodySheet } from './src/sheets/AccountCustodySheet';
+import { InvestSheet } from './src/sheets/InvestSheet';
+import { RebalanceSheet } from './src/sheets/RebalanceSheet';
+import { StockDetailSheet } from './src/sheets/StockDetailSheet';
+import { StressTestSheet } from './src/sheets/StressTestSheet';
+import { TOKENS } from './src/theme/tokens';
 
 if (Platform.OS !== 'web') {
   SplashScreen.preventAutoHideAsync().catch(() => {});
 }
 
-export default function App() {
-  const [fontsLoaded] = useAppFonts();
-  const [activeTab, setActiveTab] = useState<TabType>('home');
-  const [stack, setStack] = useState<StackView>('none');
-  const [rebalanceModalVisible, setRebalanceModalVisible] = useState(false);
-  const [discoveryModalVisible, setDiscoveryModalVisible] = useState(false);
-  const [activeRebalanceCount, setActiveRebalanceCount] = useState(1);
-  const [hideByDefault, setHideByDefault] = useState(false);
-  const [hideBalances, setHideBalances] = useState(false);
+const AppShell: React.FC = () => {
+  const {
+    activeTab,
+    rebalanceSheetOpen,
+    investSheetOpen,
+    selectedHoldingTicker,
+    stressTestSheetOpen,
+    accountSheetOpen,
+  } = useWealth();
 
-  // Honest Setup / Simulation / Personalised state (no fake default Demat balance)
-  const [mode, setMode] = useState<PortfolioMode>('setup');
-  const [excludedTickers, setExcludedTickers] = useState<string[]>(['TCS', 'INFY']);
-  const [personalised, setPersonalised] = useState<PersonaliseResult | null>(null);
+  const anySheetOpen =
+    rebalanceSheetOpen ||
+    investSheetOpen ||
+    !!selectedHoldingTicker ||
+    stressTestSheetOpen ||
+    accountSheetOpen;
+
+  const depthScale = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
-    if (fontsLoaded && Platform.OS !== 'web') {
+    if (Platform.OS !== 'web') {
       SplashScreen.hideAsync().catch(() => {});
     }
-  }, [fontsLoaded]);
+  }, []);
 
   useEffect(() => {
-    setHideBalances(hideByDefault);
-  }, [hideByDefault]);
-
-  const handleTabChange = (tab: TabType) => {
-    setStack('none');
-    setActiveTab(tab);
-  };
-
-  const handleToggleSimulation = () => {
-    setMode((prev) => (prev === 'simulation' ? (personalised ? 'personalised' : 'setup') : 'simulation'));
-  };
-
-  const handleApplyPersonalised = (result: PersonaliseResult) => {
-    setPersonalised(result);
-    setMode('personalised');
-    setStack('none');
-    setActiveTab('home');
-  };
-
-  const handleRebalanceExecuted = () => {
-    setRebalanceModalVisible(false);
-    setActiveRebalanceCount(0);
-  };
-
-  const handleMandateAssigned = (mandateName: string) => {
-    Alert.alert(
-      'Mandate Updated',
-      `Your active mandate has been updated to ${mandateName}. Rebalancing constraints and cadence have been adjusted in the quant engine.`
-    );
-  };
-
-  if (!fontsLoaded && Platform.OS !== 'web') {
-    return null;
-  }
-
-  const showTabs = stack === 'none';
+    Animated.spring(depthScale, {
+      toValue: anySheetOpen ? 0.96 : 1,
+      stiffness: 320,
+      damping: 30,
+      mass: 0.85,
+      useNativeDriver: true,
+    }).start();
+  }, [anySheetOpen, depthScale]);
 
   return (
-    <View style={styles.safeArea}>
+    <SafeAreaView style={[styles.safeArea, anySheetOpen && styles.safeAreaDimmed]}>
       <StatusBar style="dark" />
+      <View style={styles.container}>
+        <Animated.View
+          style={[
+            styles.screenArea,
+            {
+              transform: [{ scale: depthScale }],
+              borderRadius: anySheetOpen ? 24 : 0,
+              overflow: 'hidden',
+            },
+          ]}
+        >
+          {activeTab === 'home' && <HomeScreen />}
+          {activeTab === 'portfolio' && <PortfolioScreen />}
+          {activeTab === 'build' && <BuildScreen />}
+          {activeTab === 'tax' && <TaxScreen />}
+        </Animated.View>
 
-      <Header
-        hasAlert={activeRebalanceCount > 0}
-        onOpenNotifications={() => setRebalanceModalVisible(true)}
-      />
+        <FloatingTabBar />
 
-      <View style={styles.contentArea}>
-        {stack === 'committee' && <CommitteeScreen onBack={() => setStack('none')} />}
-        {stack === 'none' && activeTab === 'home' && (
-          <HomeScreen
-            hideBalances={hideBalances}
-            onToggleHide={() => setHideBalances((v) => !v)}
-            mode={mode}
-            onToggleSimulation={handleToggleSimulation}
-            onOpenPersonalise={() => setActiveTab('personalise')}
-            onOpenCustody={() => setActiveTab('custody')}
-            onOpenRebalance={() => setRebalanceModalVisible(true)}
-            onOpenPortfolio={() => setActiveTab('portfolio')}
-            personalised={personalised}
-            rebalanceReady={activeRebalanceCount > 0}
-          />
-        )}
-        {stack === 'none' && activeTab === 'portfolio' && (
-          <HoldingsScreen
-            hideBalances={hideBalances}
-            excludedTickers={excludedTickers}
-            personalised={personalised}
-          />
-        )}
-        {stack === 'none' && activeTab === 'personalise' && (
-          <PersonaliseScreen
-            excludedTickers={excludedTickers}
-            onExcludedTickersChange={setExcludedTickers}
-            onApplyPersonalised={handleApplyPersonalised}
-            onOpenCommittee={() => setStack('committee')}
-          />
-        )}
-        {stack === 'none' && activeTab === 'custody' && (
-          <TaxAlphaScreen
-            hideByDefault={hideByDefault}
-            onHideByDefaultChange={setHideByDefault}
-          />
-        )}
+        <RebalanceSheet />
+        <InvestSheet />
+        <StockDetailSheet />
+        <StressTestSheet />
+        <AccountCustodySheet />
+        <OnboardingFlow />
       </View>
+    </SafeAreaView>
+  );
+};
 
-      {showTabs && (
-        <BottomTabBar
-          activeTab={activeTab}
-          onTabChange={handleTabChange}
-          rebalanceCount={activeRebalanceCount}
-        />
-      )}
-
-      <RebalanceModal
-        visible={rebalanceModalVisible}
-        onClose={() => setRebalanceModalVisible(false)}
-        onExecuted={handleRebalanceExecuted}
-      />
-
-      <DiscoveryModal
-        visible={discoveryModalVisible}
-        onClose={() => setDiscoveryModalVisible(false)}
-        onMandateAssigned={handleMandateAssigned}
-      />
-    </View>
+export default function App() {
+  return (
+    <WealthProvider>
+      <AppShell />
+    </WealthProvider>
   );
 }
 
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: COLORS.cream,
+    backgroundColor: TOKENS.colors.canvas,
+    alignItems: 'center',
   },
-  contentArea: {
+  safeAreaDimmed: {
+    backgroundColor: '#121C0D',
+  },
+  container: {
     flex: 1,
+    width: '100%',
+    maxWidth: 430,
+    backgroundColor: 'transparent',
+    position: 'relative',
+  },
+  screenArea: {
+    flex: 1,
+    backgroundColor: TOKENS.colors.canvas,
   },
 });

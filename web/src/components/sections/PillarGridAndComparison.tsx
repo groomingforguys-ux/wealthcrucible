@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, Sparkles } from "lucide-react";
+import { Check, SlidersHorizontal } from "lucide-react";
 import { BorderBeam, SpotlightCard } from "@/components/ui/Primitives";
 import { BASKETS, type BasketId } from "@/data/baskets";
 import { Flip, gsap, registerGsap } from "@/lib/gsap";
@@ -426,8 +426,10 @@ export function PillarGridAndComparison() {
               spotlightColor="rgba(223, 242, 100, 0.16)"
               className="!rounded-[28px] !border-none !bg-[#F7F7F2]"
             >
-              <div
-                className="h-[340px] relative overflow-hidden flex items-center justify-center p-6 cursor-pointer"
+              <button
+                type="button"
+                aria-label="Cycle personalized portfolio preview state"
+                className="w-full h-[340px] relative overflow-hidden flex items-center justify-center p-6 cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-deep"
                 onMouseEnter={() => setUspPaused(true)}
                 onMouseLeave={() => setUspPaused(false)}
                 onClick={() => {
@@ -449,7 +451,7 @@ export function PillarGridAndComparison() {
                       >
                         <span className="relative inline-flex items-center gap-2 rounded-full bg-[#182418] text-white px-6 py-3 text-sm font-medium shadow-[0_14px_32px_rgba(24,36,24,0.18)] whitespace-nowrap">
                           <BorderBeam durationSeconds={6} />
-                          <Sparkles className="w-4 h-4 text-[#DFF264] shrink-0" />
+                          <SlidersHorizontal className="w-4 h-4 text-[#DFF264] shrink-0" aria-hidden="true" />
                           <span>Answer 5 Questions</span>
                         </span>
                         <span className="text-xs text-[#6B756B]">
@@ -519,7 +521,7 @@ export function PillarGridAndComparison() {
                   {USP_STATES.map((st, idx) => (
                     <span
                       key={st}
-                      className={`h-1.5 rounded-full transition-all duration-300 ${
+                      className={`h-1.5 rounded-full transition-[width,background-color] duration-300 ${
                         idx === uspStateIdx
                           ? "w-5 bg-[#182418]"
                           : "w-1.5 bg-[#182418]/20"
@@ -528,7 +530,7 @@ export function PillarGridAndComparison() {
                   ))}
                 </div>
               </div>
-            </div>
+            </button>
             </SpotlightCard>
 
             <h3 className="font-sans text-xl font-normal tracking-[-0.025em] text-[#182418] mt-5">

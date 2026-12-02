@@ -5,6 +5,7 @@ import GlobeFaqFooter from "@/components/sections/GlobeFaqFooter";
 import HeroSection from "@/components/sections/HeroSection";
 import PillarGridAndComparison from "@/components/sections/PillarGridAndComparison";
 import WealthSimulatorAndTrust from "@/components/sections/WealthSimulatorAndTrust";
+import PersonalizedStudio from "@/components/sections/PersonalizedStudio";
 import { registerGsap, ScrollTrigger } from "@/lib/gsap";
 
 export default function HomePage() {
@@ -33,6 +34,7 @@ export default function HomePage() {
       <HeroSection />
       <PillarGridAndComparison />
       <WealthSimulatorAndTrust />
+      <PersonalizedStudio />
       <GlobeFaqFooter />
     </main>
   );

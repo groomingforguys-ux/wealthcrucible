@@ -1,153 +1,117 @@
-export type TabType = 'home' | 'portfolio' | 'personalise' | 'custody';
-export type StackView = 'none' | 'committee';
-export type PortfolioMode = 'setup' | 'simulation' | 'personalised';
+export type TabType = 'home' | 'portfolio' | 'build' | 'tax';
+export type PortfolioSubTab = 'holdings' | 'activity';
+export type BuildMode = 'curated' | 'personalized' | 'path';
+export type SleeveType = 'Quality Equity' | 'Sovereign Gold' | 'Short Debt';
+export type BrokerId = 'Zerodha' | 'Dhan' | 'Angel One' | 'Upstox';
+export type HorizonOption = '3–5 Yrs' | '5–10 Yrs' | '10+ Yrs';
+export type DrawdownOption = 'Conservative' | 'Balanced' | 'Growth';
+export type DriftBandOption = 2.5 | 3.5 | 5.0;
+export type TaxSlabOption = '20%' | '30%' | '30% + Surcharge';
 
-export interface PersonaliseBuyItem {
-  ticker: string;
-  name: string;
-  sector: string;
-  shares: number;
-  cmp_inr: number;
-  allocated_inr: number;
-  side: string;
+export interface PerformancePoint {
+  dateLabel: string;
+  valueINR: number;
+  niftyValueINR: number;
 }
 
-export interface PersonaliseResult {
-  client_id: string;
-  mandate_title: string;
-  mandate_desc: string;
-  suitability: {
-    risk_profile: string;
-    assigned_basket: string;
-    capital_band: string;
-    capacity_score: number;
-    tolerance_score: number;
-    rationale: string;
-  };
-  allocation: {
-    equity_pct: number;
-    debt_pct: number;
-    gold_pct: number;
-    equity_inr: number;
-    debt_inr: number;
-    gold_inr: number;
-  };
-  equity_buys: PersonaliseBuyItem[];
-  proposal: {
-    total_buy_value: number;
-    total_friction_inr: number;
-    residual_cash_inr: number;
-    hash_signature: string;
-  };
-  published_metrics?: {
-    cagr_5y_pct?: number;
-    sharpe_ratio?: number;
-    max_drawdown_pct?: number;
-    alpha_vs_nifty_pct?: number;
-    [key: string]: unknown;
-  };
-  fee_disclosure?: {
-    tier: string;
-    annual_fee_inr: number;
-    aum_percent: number;
-  };
-  live: boolean;
-}
-
-export interface HoldingItem {
+export interface PortfolioHolding {
   ticker: string;
   name: string;
+  sleeve: SleeveType;
   shares: number;
   avgBuyPrice: number;
   currentPrice: number;
-  unrealizedGainPct: number;
-  unrealizedGainINR: number;
-  basket: 'SHIELD' | 'CORE' | 'EDGE';
+  targetWeightPct: number;
+  actualWeightPct: number;
+  ltcgPct: number;
+  stcgPct: number;
+  lockedOut: boolean;
   depository: 'CDSL' | 'NSDL';
-  driftBand?: string;
+}
+
+export interface ActivityEvent {
+  id: string;
+  title: string;
+  subtitle: string;
+  amountINR?: number;
+  dateLabel: string;
+  monthGroup: string;
+  kind: 'rebalance' | 'dividend' | 'sip' | 'harvest';
+  status: 'Filled' | 'Credited' | 'Settled';
 }
 
 export interface RebalanceTrade {
-  side: 'BUY' | 'SELL';
+  side: 'SELL' | 'BUY';
   ticker: string;
+  name: string;
   shares: number;
-  price: number;
-  value: number;
-  reason: 'Cost Basis Reset' | 'Weight Trim' | 'Asymmetric Momentum' | 'Factor Replacement';
-  holdingPeriodDays?: number;
-  taxGainINR?: number;
-  taxImpact?: number;
+  priceINR: number;
+  valueINR: number;
+  reason: string;
 }
 
 export interface RebalanceProposal {
   id: string;
-  basket: string;
-  date: string;
-  driftPct: number;
-  projectedAlpha: number;
-  totalFriction: number;
-  netClientGain: number;
+  strategyName: string;
+  driftBeforePct: number;
+  driftAfterPct: number;
+  netCashNeededINR: number;
+  sttAndChargesINR: number;
+  taxImpactINR: number;
+  taxNote: string;
+  broker: BrokerId;
   trades: RebalanceTrade[];
-  cashRequired: number;
-  cashAvailableInKite: number;
-  sha256Hash: string;
-  taxImpact?: number;
-  broker?: string;
 }
 
-export interface MandateBasket {
+export interface BasketSpec {
   id: 'SHIELD' | 'CORE' | 'EDGE';
   name: string;
-  tagline: string;
-  fiveYearCAGR: number;
-  sharpe: number;
-  maxDrawdown: number;
-  alphaVsNifty: number;
-  rebalanceCadence: '14 Days' | '30 Days';
-  minCapital: number;
-  targetAllocation: {
-    largeCap: number;
-    midCap: number;
-    cashSweep: number;
+  targetProfilePct: number;
+  riskTag: string;
+  allocationSummary: string;
+  guardrailSummary: string;
+  cadence: string;
+  allocation: {
+    equity: number;
+    gold: number;
+    debt: number;
   };
+  rules: string[];
+}
+
+export interface PersonalizedMandate {
+  corpusINR: number;
+  horizon: HorizonOption;
+  drawdownComfort: DrawdownOption;
+  driftBandPct: DriftBandOption;
+  taxSlab: TaxSlabOption;
+  excludedTickers: string[];
+  equityPct: number;
+  goldPct: number;
+  debtPct: number;
+  stockCount: number;
+  estimatedDriftBandPct: number;
 }
 
 export interface TaxHarvestLot {
+  id: string;
   ticker: string;
-  holdingPeriodDays: number;
+  name: string;
+  heldDays: number;
   shares: number;
-  buyPrice: number;
-  currentPrice: number;
   gainINR: number;
-  isEligible112A: boolean;
-  action: 'SELL_AND_REBUY';
+  taxSavedINR: number;
+  estSttINR: number;
+  harvested: boolean;
 }
 
 export interface StressScenario {
   id: string;
-  name: string;
-  description: string;
-  projectedNiftyImpact: number;
-  projectedPortfolioImpact: number;
-  alphaDefense: number;
-  period?: string;
-  vixPeak?: number;
-}
-
-export interface ChartPoint {
-  month: string;
-  portfolio: number;
-  nifty: number;
-}
-
-export interface StatementItem {
-  id: string;
-  title: string;
-  period: string;
-  kind: 'Gains' | 'Notes' | 'Audit';
-}
-
-export interface NomineeInfo {
-  name: string;
-  relation: string;
+  label: string;
+  headline: string;
+  portfolioImpactPct: number;
+  portfolioImpactINR: number;
+  niftyImpactPct: number;
+  cushionSleeve: string;
+  cushionNote: string;
 }
