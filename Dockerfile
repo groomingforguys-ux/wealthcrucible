@@ -12,7 +12,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir --user -r requirements.txt
+RUN grep -vE '^-e \.' requirements.txt > /tmp/req.txt && pip install --no-cache-dir --user -r /tmp/req.txt
 
 
 # =============================================================================
@@ -40,6 +40,7 @@ COPY src/ ./src/
 COPY static/ ./static/
 COPY data/ ./data/
 COPY mobile/dist-web/ ./mobile/dist-web/
+COPY web/out/ ./web/out/
 
 # Expose port (Azure Container Apps defaults to port 8000)
 EXPOSE 8000
