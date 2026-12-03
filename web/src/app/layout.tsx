@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { Theme } from "@astryxdesign/core/theme";
 import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
+import { themes, defaultThemeSlug } from "../astryx-themes";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -23,7 +25,9 @@ export default function RootLayout({
         />
       </head>
       <body className="font-sans antialiased overflow-x-clip bg-[#FFFFFF] text-[#182418] tabular-nums">
-        <SmoothScrollProvider>{children}</SmoothScrollProvider>
+        <Theme theme={themes[defaultThemeSlug]}>
+          <SmoothScrollProvider>{children}</SmoothScrollProvider>
+        </Theme>
       </body>
     </html>
   );

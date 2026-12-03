@@ -2,6 +2,8 @@
 
 import { FormEvent, useMemo, useState } from "react";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { Badge } from "@astryxdesign/core/Badge";
+import { Button } from "@astryxdesign/core/Button";
 
 type RiskProfile = "conservative" | "balanced" | "growth";
 type HorizonYears = 3 | 5 | 10;
@@ -123,9 +125,7 @@ export default function PersonalizedStudio() {
                 <span className="text-sm font-medium text-ink">
                   Drift threshold: {driftPct}%
                 </span>
-                <span className="text-xs font-mono text-ink-muted tabular-nums">
-                  SIKKA-PERS-1OF1
-                </span>
+                <Badge label="SIKKA-PERS-1OF1" variant="green" />
               </div>
               <div className="py-3">
                 <input
@@ -357,14 +357,19 @@ export default function PersonalizedStudio() {
                     </p>
                   )}
 
-                  <button
+                  <Button
                     type="submit"
-                    disabled={submitting}
-                    className="w-full min-h-[48px] rounded-lg bg-forest-deep text-surface-pistachio text-sm font-medium px-5 inline-flex items-center justify-center gap-2 hover:bg-forest-deep/90 active:scale-[0.99] transition-transform cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-deep"
-                  >
-                    {submitting ? "Saving blueprint..." : "Request charter access with this blueprint"}
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                  </button>
+                    variant="primary"
+                    size="lg"
+                    width="100%"
+                    isLoading={submitting}
+                    label={
+                      submitting
+                        ? "Saving blueprint..."
+                        : "Request charter access with this blueprint"
+                    }
+                    endContent={<ArrowRight className="w-4 h-4" aria-hidden="true" />}
+                  />
                 </form>
               )}
             </div>

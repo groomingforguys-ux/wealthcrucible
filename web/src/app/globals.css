@@ -1,3 +1,5 @@
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
 @import "tailwindcss";
 
 :root {
@@ -23,6 +25,19 @@
   --olive-accent: #5F7A1E;
   --ink: #16230F;
   --ink-muted: #4E5C48;
+
+  /* Meta Astryx semantic token overrides for SikkaWealth */
+  --color-accent: #192811;
+  --color-on-accent: #F5FCEB;
+  --color-text-primary: #16230F;
+  --color-text-secondary: #4E5C48;
+  --color-text-accent: #0D9468;
+  --color-background-body: #FFFFFF;
+  --color-background-surface: #FFFFFF;
+  --color-background-card: #FFFFFF;
+  --color-background-muted: #F4F6F0;
+  --color-border: rgba(25, 40, 17, 0.10);
+  --color-border-emphasized: rgba(25, 40, 17, 0.22);
 }
 
 @theme inline {

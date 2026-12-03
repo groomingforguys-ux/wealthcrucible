@@ -54,6 +54,13 @@ export const TOKENS = {
     xxl: 32,
   },
 
+  // Astryx-aligned control height & border semantics
+  size: {
+    elementSm: 32,
+    elementMd: 40,
+    elementLg: 48,
+  },
+
   fontFamily: {
     regular: Platform.select({
       ios: 'System',
