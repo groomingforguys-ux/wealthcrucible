@@ -39,7 +39,6 @@ const styles = StyleSheet.create({
     backgroundColor: TOKENS.colors.card,
     borderWidth: 1,
     borderColor: TOKENS.colors.cardBorder,
-    ...CARD_SHADOW,
   },
   grouped: {
     backgroundColor: TOKENS.colors.groupedFill,

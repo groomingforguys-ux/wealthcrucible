@@ -810,7 +810,7 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: TOKENS.spacing.screen,
     paddingTop: TOKENS.spacing.lg,
-    paddingBottom: 136,
+    paddingBottom: 32,
   },
   header: {
     marginBottom: TOKENS.spacing.lg,

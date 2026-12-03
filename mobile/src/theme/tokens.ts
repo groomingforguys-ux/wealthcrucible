@@ -2,45 +2,45 @@ import { Platform, TextStyle, ViewStyle } from 'react-native';
 
 export const TOKENS = {
   colors: {
-    canvas: '#F7F8F5',
+    canvas: '#FFFFFF',
     card: '#FFFFFF',
-    cardBorder: 'rgba(25, 40, 17, 0.06)',
-    groupedFill: '#F0F3EC',
-    pillFill: '#EEF2E7',
-    darkCard: '#192811',
+    cardBorder: '#EAECEF',
+    groupedFill: '#F5F6F8',
+    pillFill: '#F0F2F5',
+    darkCard: '#142010',
     darkCardBorder: 'rgba(184, 233, 112, 0.16)',
 
-    textPrimary: '#16230F',
-    textSecondary: '#5B6955',
-    textTertiary: '#8A9685',
+    textPrimary: '#111815',
+    textSecondary: '#5A655D',
+    textTertiary: '#8A948D',
     textInverse: '#FFFFFF',
     textInverseMuted: 'rgba(255, 255, 255, 0.72)',
 
     // Dark-Surface Highlight ONLY — never place directly on white
     chartreuse: '#B8E970',
 
-    emerald: '#0D9468',
-    emeraldSoft: '#E7F6F0',
+    emerald: '#0B8A5E',
+    emeraldSoft: '#E8F6F0',
 
     amber: '#B45309',
     amberSoft: '#FEF3C7',
 
-    red: '#DC2626',
-    redSoft: '#FEE2E2',
+    red: '#D92D20',
+    redSoft: '#FEE4E2',
 
-    divider: 'rgba(25, 40, 17, 0.07)',
-    overlay: 'rgba(22, 35, 15, 0.42)',
-    glassBar: 'rgba(255, 255, 255, 0.80)',
-    glassBorder: 'rgba(25, 40, 17, 0.08)',
-    specularEdge: 'rgba(255, 255, 255, 0.82)',
+    divider: '#ECEEF2',
+    overlay: 'rgba(17, 24, 21, 0.44)',
+    glassBar: 'rgba(255, 255, 255, 0.94)',
+    glassBorder: '#E5E8EC',
+    specularEdge: 'rgba(255, 255, 255, 0.90)',
   },
 
   radius: {
-    sm: 10,
-    md: 14,
-    lg: 18,
-    card: 22,
-    sheet: 28,
+    sm: 8,
+    md: 12,
+    lg: 14,
+    card: 16,
+    sheet: 24,
     pill: 9999,
   },
 

@@ -496,7 +496,7 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: TOKENS.spacing.screen,
     paddingTop: 16,
-    paddingBottom: 136,
+    paddingBottom: 32,
   },
   header: {
     marginBottom: 18,
