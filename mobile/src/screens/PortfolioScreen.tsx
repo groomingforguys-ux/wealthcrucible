@@ -58,6 +58,9 @@ export const PortfolioScreen: React.FC = () => {
     activity,
     openStockDetailSheet,
     openStressTestSheet,
+    openHealthCheckSheet,
+    isDriftActionable,
+    batchOrders,
     isRefreshing,
     refreshPortfolio,
   } = useWealth();
@@ -132,6 +135,7 @@ export const PortfolioScreen: React.FC = () => {
             options={[
               { label: 'Holdings', value: 'holdings' },
               { label: 'Activity', value: 'activity' },
+              { label: 'Orders', value: 'orders' },
             ]}
             value={portfolioSubTab}
             onChange={setPortfolioSubTab}
@@ -275,6 +279,26 @@ export const PortfolioScreen: React.FC = () => {
     <View style={styles.footerWrap}>
       <PressScale
         onPress={() => {
+          triggerSelectionHaptic();
+          openHealthCheckSheet();
+        }}
+      >
+        <SurfaceCard padding={16} style={styles.healthCard}>
+          <View style={styles.healthTopRow}>
+            <Text style={styles.healthEyebrow}>
+              PORTFOLIO HEALTH · {isDriftActionable ? '92' : '98'} / 100
+            </Text>
+            <IconChevronRight size={16} color={TOKENS.colors.emerald} />
+          </View>
+          <Text style={styles.healthTitle}>+4.2% alpha vs Nifty 50 · 0 fund overlap</Text>
+          <Text style={styles.healthSub}>
+            Tap to inspect concentration, benchmark & fee-drag audit
+          </Text>
+        </SurfaceCard>
+      </PressScale>
+
+      <PressScale
+        onPress={() => {
           triggerImpactHaptic('light');
           openStressTestSheet();
         }}
@@ -372,6 +396,52 @@ export const PortfolioScreen: React.FC = () => {
         }
       >
         {renderHeader()}
+        {portfolioSubTab === 'orders' ? (
+          <View style={styles.body}>
+            {batchOrders.map((ord) => (
+              <SurfaceCard key={ord.id} padding={16} style={styles.orderCard}>
+                <View style={styles.orderTopRow}>
+                  <View style={styles.orderTitleWrap}>
+                    <Text style={styles.orderTitle}>{ord.title}</Text>
+                    <Text style={styles.orderMeta}>
+                      {ord.dateLabel} · {ord.broker} · {ord.filledCount}/{ord.legsCount} legs
+                    </Text>
+                  </View>
+                  <StatusPill
+                    label={ord.status}
+                    tone={ord.status === 'Filled' ? 'emerald' : 'amber'}
+                  />
+                </View>
+
+                <View style={styles.orderValueRow}>
+                  <Text style={styles.orderValLabel}>Gross Executed Value</Text>
+                  <MoneyText amount={ord.totalValueINR} style={styles.orderValAmt} />
+                </View>
+
+                <View style={styles.orderStepsRow}>
+                  {ord.steps.map((st, sIdx) => (
+                    <View key={st.label} style={styles.orderStepItem}>
+                      <View
+                        style={[
+                          styles.orderStepBar,
+                          st.done && styles.orderStepBarDone,
+                        ]}
+                      />
+                      <Text
+                        style={[
+                          styles.orderStepLabel,
+                          st.done && styles.orderStepLabelDone,
+                        ]}
+                      >
+                        {sIdx + 1}. {st.label}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+              </SurfaceCard>
+            ))}
+          </View>
+        ) : (
         <View style={styles.body}>
           {groupedActivity.map((group) => (
             <View key={group.month} style={styles.monthSection}>
@@ -412,6 +482,7 @@ export const PortfolioScreen: React.FC = () => {
             </View>
           ))}
         </View>
+        )}
       </Animated.ScrollView>
     </View>
   );
@@ -765,6 +836,103 @@ const styles = StyleSheet.create({
   footerWrap: {
     paddingHorizontal: TOKENS.spacing.screen,
     marginTop: 14,
+    gap: 12,
+  },
+  healthCard: {
+    backgroundColor: TOKENS.colors.emeraldSoft,
+    borderColor: 'rgba(11, 138, 94, 0.18)',
+  },
+  healthTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 4,
+  },
+  healthEyebrow: {
+    fontSize: 10.5,
+    fontWeight: '700',
+    letterSpacing: 0.7,
+    color: TOKENS.colors.emerald,
+    ...TABULAR_NUMS,
+  },
+  healthTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: TOKENS.colors.textPrimary,
+  },
+  healthSub: {
+    marginTop: 2,
+    fontSize: 12,
+    color: TOKENS.colors.textSecondary,
+  },
+  orderCard: {
+    marginBottom: 12,
+    gap: 12,
+  },
+  orderTopRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  orderTitleWrap: {
+    flex: 1,
+  },
+  orderTitle: {
+    fontSize: 14.5,
+    fontWeight: '600',
+    color: TOKENS.colors.textPrimary,
+  },
+  orderMeta: {
+    marginTop: 2,
+    fontSize: 12,
+    color: TOKENS.colors.textSecondary,
+    ...TABULAR_NUMS,
+  },
+  orderValueRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: TOKENS.colors.groupedFill,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+  },
+  orderValLabel: {
+    fontSize: 12,
+    color: TOKENS.colors.textSecondary,
+  },
+  orderValAmt: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: TOKENS.colors.textPrimary,
+    ...TABULAR_NUMS,
+  },
+  orderStepsRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  orderStepItem: {
+    flex: 1,
+    gap: 5,
+  },
+  orderStepBar: {
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: TOKENS.colors.groupedFill,
+  },
+  orderStepBarDone: {
+    backgroundColor: TOKENS.colors.emerald,
+  },
+  orderStepLabel: {
+    fontSize: 10.5,
+    fontWeight: '500',
+    color: TOKENS.colors.textTertiary,
+    ...TABULAR_NUMS,
+  },
+  orderStepLabelDone: {
+    color: TOKENS.colors.emerald,
+    fontWeight: '600',
   },
   holdingRowOuter: {
     marginHorizontal: TOKENS.spacing.screen,

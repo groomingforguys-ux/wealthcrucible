@@ -1,5 +1,5 @@
 export type TabType = 'home' | 'portfolio' | 'build' | 'tax';
-export type PortfolioSubTab = 'holdings' | 'activity';
+export type PortfolioSubTab = 'holdings' | 'activity' | 'orders';
 export type BuildMode = 'curated' | 'personalized' | 'path';
 export type SleeveType = 'Quality Equity' | 'Sovereign Gold' | 'Short Debt';
 export type BrokerId = 'Zerodha' | 'Dhan' | 'Angel One' | 'Upstox';
@@ -38,6 +38,18 @@ export interface ActivityEvent {
   monthGroup: string;
   kind: 'rebalance' | 'dividend' | 'sip' | 'harvest';
   status: 'Filled' | 'Credited' | 'Settled';
+}
+
+export interface BatchOrderRecord {
+  id: string;
+  title: string;
+  broker: BrokerId;
+  dateLabel: string;
+  legsCount: number;
+  filledCount: number;
+  totalValueINR: number;
+  status: 'Filled' | 'Processing';
+  steps: { label: string; done: boolean }[];
 }
 
 export interface RebalanceTrade {

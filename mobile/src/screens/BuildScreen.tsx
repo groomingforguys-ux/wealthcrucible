@@ -71,6 +71,7 @@ export const BuildScreen: React.FC = () => {
     updateMandate,
     openRebalanceSheet,
     openInvestSheet,
+    openBasketDetailSheet,
     netWorthINR,
   } = useWealth();
 
@@ -301,26 +302,42 @@ export const BuildScreen: React.FC = () => {
                         ))}
                       </View>
 
-                      <Pressable
-                        onPress={() => handleAllocateBasket(basket)}
-                        style={({ pressed }) => [
-                          styles.allocateBtn,
-                          isActive && styles.allocateBtnActive,
-                          pressed && styles.btnPressed,
-                        ]}
-                      >
-                        <Text
-                          style={[
-                            styles.allocateBtnText,
-                            isActive && styles.allocateBtnTextActive,
+                      <View style={styles.basketCtaRow}>
+                        <Pressable
+                          onPress={() => {
+                            triggerSelectionHaptic();
+                            openBasketDetailSheet(basket.id);
+                          }}
+                          style={({ pressed }) => [
+                            styles.constituentsBtn,
+                            pressed && styles.btnPressed,
                           ]}
                         >
-                          {isActive ? `Allocated · ${basket.name}` : 'Switch / Allocate to Basket'}
-                        </Text>
-                        {!isActive && (
-                          <IconArrowRight size={15} color={TOKENS.colors.textInverse} />
-                        )}
-                      </Pressable>
+                          <Text style={styles.constituentsBtnText}>Constituents</Text>
+                        </Pressable>
+
+                        <Pressable
+                          onPress={() => handleAllocateBasket(basket)}
+                          style={({ pressed }) => [
+                            styles.allocateBtn,
+                            { flex: 1 },
+                            isActive && styles.allocateBtnActive,
+                            pressed && styles.btnPressed,
+                          ]}
+                        >
+                          <Text
+                            style={[
+                              styles.allocateBtnText,
+                              isActive && styles.allocateBtnTextActive,
+                            ]}
+                          >
+                            {isActive ? `Allocated` : 'Allocate'}
+                          </Text>
+                          {!isActive && (
+                            <IconArrowRight size={15} color={TOKENS.colors.textInverse} />
+                          )}
+                        </Pressable>
+                      </View>
                     </View>
                   )}
                 </SurfaceCard>
@@ -352,9 +369,34 @@ export const BuildScreen: React.FC = () => {
                 />
               </View>
               <View style={styles.riskScaleLabels}>
-                <Text style={styles.caption}>0.5 Defensive</Text>
-                <Text style={styles.caption}>5.0 Balanced</Text>
-                <Text style={styles.caption}>10.0 Growth</Text>
+                {(
+                  [
+                    { label: '3.0 Defensive', mode: 'Conservative' },
+                    { label: '6.5 Balanced', mode: 'Balanced' },
+                    { label: '9.0 Growth', mode: 'Growth' },
+                  ] as const
+                ).map((item) => {
+                  const act = mandate.drawdownComfort === item.mode;
+                  return (
+                    <Pressable
+                      key={item.mode}
+                      onPress={() => {
+                        triggerSelectionHaptic();
+                        updateMandate({ drawdownComfort: item.mode });
+                      }}
+                      hitSlop={6}
+                    >
+                      <Text
+                        style={[
+                          styles.caption,
+                          act && { color: TOKENS.colors.textPrimary, fontWeight: '700' },
+                        ]}
+                      >
+                        {item.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
               </View>
             </SurfaceCard>
 
@@ -1378,5 +1420,23 @@ const styles = StyleSheet.create({
     lineHeight: 19,
     color: TOKENS.colors.textInverse,
     ...TABULAR_NUMS,
+  },
+  basketCtaRow: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 14,
+  },
+  constituentsBtn: {
+    paddingHorizontal: 16,
+    paddingVertical: 13,
+    borderRadius: TOKENS.radius.md,
+    backgroundColor: TOKENS.colors.groupedFill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  constituentsBtnText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: TOKENS.colors.textPrimary,
   },
 });

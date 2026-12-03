@@ -9,6 +9,7 @@ import {
 } from '../services/wealthApi';
 import {
   ActivityEvent,
+  BatchOrderRecord,
   BrokerId,
   BuildMode,
   PersonalizedMandate,
@@ -43,6 +44,13 @@ interface WealthContextValue {
   onboardingOpen: boolean;
   openOnboarding: () => void;
   closeOnboarding: () => void;
+  selectedBasketId: 'SHIELD' | 'CORE' | 'EDGE' | null;
+  openBasketDetailSheet: (id: 'SHIELD' | 'CORE' | 'EDGE') => void;
+  closeBasketDetailSheet: () => void;
+  healthCheckSheetOpen: boolean;
+  openHealthCheckSheet: () => void;
+  closeHealthCheckSheet: () => void;
+  batchOrders: BatchOrderRecord[];
 
   // Portfolio & Strategy State
   isPrivacyMode: boolean;
@@ -115,6 +123,40 @@ export const WealthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [stressTestSheetOpen, setStressTestSheetOpen] = useState(false);
   const [accountSheetOpen, setAccountSheetOpen] = useState(false);
   const [onboardingOpen, setOnboardingOpen] = useState(false);
+  const [selectedBasketId, setSelectedBasketId] = useState<'SHIELD' | 'CORE' | 'EDGE' | null>(null);
+  const [healthCheckSheetOpen, setHealthCheckSheetOpen] = useState(false);
+  const [batchOrders, setBatchOrders] = useState<BatchOrderRecord[]>([
+    {
+      id: 'ORD-2026-1128',
+      title: 'Auto-Rebalance · Sikka CORE',
+      broker: 'Zerodha',
+      dateLabel: '28 Nov 2026',
+      legsCount: 6,
+      filledCount: 6,
+      totalValueINR: 84200,
+      status: 'Filled',
+      steps: [
+        { label: 'Order Placed', done: true },
+        { label: 'Broker 2FA', done: true },
+        { label: 'CDSL Settled', done: true },
+      ],
+    },
+    {
+      id: 'ORD-2026-1105',
+      title: 'Monthly SIP · Underweight Route',
+      broker: 'Zerodha',
+      dateLabel: '05 Nov 2026',
+      legsCount: 4,
+      filledCount: 4,
+      totalValueINR: 50000,
+      status: 'Filled',
+      steps: [
+        { label: 'Order Placed', done: true },
+        { label: 'Broker 2FA', done: true },
+        { label: 'CDSL Settled', done: true },
+      ],
+    },
+  ]);
 
   const [isPrivacyMode, setIsPrivacyMode] = useState(false);
   const [requireFaceId, setRequireFaceId] = useState(true);
@@ -190,7 +232,25 @@ export const WealthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       },
       ...prev,
     ]);
-  }, [activeStrategy]);
+    setBatchOrders((prev) => [
+      {
+        id: `ORD-${Date.now().toString().slice(-6)}`,
+        title: `Auto-Rebalance · ${activeStrategy}`,
+        broker: activeBroker,
+        dateLabel: '02 Dec 2026',
+        legsCount: 6,
+        filledCount: 6,
+        totalValueINR: 59764,
+        status: 'Filled',
+        steps: [
+          { label: 'Order Placed', done: true },
+          { label: 'Broker 2FA', done: true },
+          { label: 'CDSL Settled', done: true },
+        ],
+      },
+      ...prev,
+    ]);
+  }, [activeStrategy, activeBroker]);
 
   const deployCash = useCallback((amountINR: number, mode: 'One-Time' | 'Monthly SIP') => {
     setNetWorthINR((prev) => prev + amountINR);
@@ -293,6 +353,13 @@ export const WealthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     onboardingOpen,
     openOnboarding: () => setOnboardingOpen(true),
     closeOnboarding: () => setOnboardingOpen(false),
+    selectedBasketId,
+    openBasketDetailSheet: (id) => setSelectedBasketId(id),
+    closeBasketDetailSheet: () => setSelectedBasketId(null),
+    healthCheckSheetOpen,
+    openHealthCheckSheet: () => setHealthCheckSheetOpen(true),
+    closeHealthCheckSheet: () => setHealthCheckSheetOpen(false),
+    batchOrders,
 
     isPrivacyMode,
     setIsPrivacyMode,

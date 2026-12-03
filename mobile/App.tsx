@@ -11,6 +11,8 @@ import { OnboardingFlow } from './src/screens/OnboardingFlow';
 import { PortfolioScreen } from './src/screens/PortfolioScreen';
 import { TaxScreen } from './src/screens/TaxScreen';
 import { AccountCustodySheet } from './src/sheets/AccountCustodySheet';
+import { BasketDetailSheet } from './src/sheets/BasketDetailSheet';
+import { HealthCheckSheet } from './src/sheets/HealthCheckSheet';
 import { InvestSheet } from './src/sheets/InvestSheet';
 import { RebalanceSheet } from './src/sheets/RebalanceSheet';
 import { StockDetailSheet } from './src/sheets/StockDetailSheet';
@@ -29,6 +31,8 @@ const AppShell: React.FC = () => {
     selectedHoldingTicker,
     stressTestSheetOpen,
     accountSheetOpen,
+    selectedBasketId,
+    healthCheckSheetOpen,
   } = useWealth();
 
   const anySheetOpen =
@@ -36,7 +40,9 @@ const AppShell: React.FC = () => {
     investSheetOpen ||
     !!selectedHoldingTicker ||
     stressTestSheetOpen ||
-    accountSheetOpen;
+    accountSheetOpen ||
+    !!selectedBasketId ||
+    healthCheckSheetOpen;
 
   const depthScale = useRef(new Animated.Value(1)).current;
 
@@ -83,6 +89,8 @@ const AppShell: React.FC = () => {
         <StockDetailSheet />
         <StressTestSheet />
         <AccountCustodySheet />
+        <BasketDetailSheet />
+        <HealthCheckSheet />
         <OnboardingFlow />
       </View>
     </SafeAreaView>

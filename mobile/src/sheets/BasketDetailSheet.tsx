@@ -1,0 +1,289 @@
+import React, { useMemo } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  IconArrowRight,
+  IconCheck,
+  MoneyText,
+  NativeSheet,
+  StatusPill,
+} from '../components/ui';
+import { useWealth } from '../context/WealthContext';
+import { CURATED_BASKETS } from '../services/wealthApi';
+import { TABULAR_NUMS, TOKENS, TYPOGRAPHY } from '../theme/tokens';
+import { formatINR } from '../utils/format';
+import { triggerSuccessHaptic } from '../utils/haptics';
+
+export const BasketDetailSheet: React.FC = () => {
+  const {
+    selectedBasketId,
+    closeBasketDetailSheet,
+    activeStrategy,
+    setActiveStrategy,
+    holdings,
+  } = useWealth();
+
+  const basket = useMemo(
+    () => CURATED_BASKETS.find((b) => b.id === selectedBasketId) ?? null,
+    [selectedBasketId]
+  );
+
+  const constituents = useMemo(() => {
+    if (!basket) return [];
+    if (basket.id === 'SHIELD') {
+      return holdings.filter((h) => h.sleeve !== 'Quality Equity').concat(holdings.slice(0, 3));
+    }
+    if (basket.id === 'EDGE') {
+      return holdings.filter((h) => h.sleeve === 'Quality Equity').slice(0, 7);
+    }
+    return holdings.slice(0, 8);
+  }, [basket, holdings]);
+
+  if (!basket) {
+    return (
+      <NativeSheet
+        visible={false}
+        onClose={closeBasketDetailSheet}
+        title=""
+      >
+        <View />
+      </NativeSheet>
+    );
+  }
+
+  const isActive = activeStrategy === basket.name;
+
+  const handleAllocate = () => {
+    triggerSuccessHaptic();
+    setActiveStrategy(basket.name);
+    closeBasketDetailSheet();
+  };
+
+  return (
+    <NativeSheet
+      visible={!!selectedBasketId}
+      onClose={closeBasketDetailSheet}
+      title={basket.name}
+      subtitle={`${basket.riskTag} · ${basket.cadence}`}
+      footer={
+        <Pressable
+          onPress={handleAllocate}
+          style={({ pressed }) => [
+            styles.ctaBtn,
+            isActive && styles.ctaBtnActive,
+            pressed && { opacity: 0.88 },
+          ]}
+        >
+          {isActive && <IconCheck size={16} color={TOKENS.colors.emerald} strokeWidth={2.2} />}
+          <Text style={[styles.ctaText, isActive && styles.ctaTextActive]}>
+            {isActive ? `Active Mandate · ${basket.name}` : `Switch / Allocate to ${basket.name}`}
+          </Text>
+          {!isActive && <IconArrowRight size={16} color="#FFFFFF" strokeWidth={2} />}
+        </Pressable>
+      }
+    >
+      {/* 3-Metric Summary */}
+      <View style={styles.metricsRow}>
+        <View style={styles.metricTile}>
+          <Text style={styles.metricLabel}>Target Profile</Text>
+          <Text style={[styles.metricVal, { color: TOKENS.colors.emerald }]}>
+            {basket.targetProfilePct.toFixed(1)}%
+          </Text>
+        </View>
+        <View style={styles.metricTile}>
+          <Text style={styles.metricLabel}>Guardrail</Text>
+          <Text style={styles.metricVal} numberOfLines={1}>
+            {basket.guardrailSummary}
+          </Text>
+        </View>
+      </View>
+
+      {/* Sleeve Breakdown Bar */}
+      <View style={styles.section}>
+        <Text style={styles.eyebrow}>ASSET MIX</Text>
+        <View style={styles.barRow}>
+          <View style={[styles.barSeg, { flex: basket.allocation.equity, backgroundColor: TOKENS.colors.darkCard }]} />
+          <View style={[styles.barSeg, { flex: basket.allocation.gold, backgroundColor: '#D97706' }]} />
+          <View style={[styles.barSeg, { flex: basket.allocation.debt, backgroundColor: TOKENS.colors.emerald }]} />
+        </View>
+        <Text style={styles.allocCaption}>{basket.allocationSummary}</Text>
+      </View>
+
+      {/* Rules */}
+      <View style={styles.section}>
+        <Text style={styles.eyebrow}>MANDATE RULES</Text>
+        {basket.rules.map((rule) => (
+          <View key={rule} style={styles.ruleRow}>
+            <IconCheck size={14} color={TOKENS.colors.emerald} />
+            <Text style={styles.ruleText}>{rule}</Text>
+          </View>
+        ))}
+      </View>
+
+      {/* Constituents (Smallcase-style transparent stock weights) */}
+      <View style={styles.section}>
+        <View style={styles.constHeader}>
+          <Text style={styles.eyebrow}>CONSTITUENTS ({constituents.length} SHOWN)</Text>
+          <StatusPill label="Direct CDSL" tone="neutral" />
+        </View>
+        {constituents.map((item, idx) => (
+          <View
+            key={item.ticker}
+            style={[
+              styles.constRow,
+              idx < constituents.length - 1 && styles.rowDivider,
+            ]}
+          >
+            <View style={styles.constLeft}>
+              <Text style={styles.constTicker}>{item.ticker}</Text>
+              <Text style={styles.constName} numberOfLines={1}>
+                {item.name} · {item.sleeve}
+              </Text>
+            </View>
+            <View style={styles.constRight}>
+              <Text style={styles.constWeight}>{item.targetWeightPct.toFixed(1)}%</Text>
+              <MoneyText amount={item.currentPrice} style={styles.constPrice} />
+            </View>
+          </View>
+        ))}
+        <Text style={styles.footnote}>
+          Whole-share quantities are compiled for {formatINR(1542800)} with zero fractional drag.
+        </Text>
+      </View>
+    </NativeSheet>
+  );
+};
+
+const styles = StyleSheet.create({
+  metricsRow: {
+    flexDirection: 'row',
+    gap: 10,
+    marginBottom: 18,
+  },
+  metricTile: {
+    flex: 1,
+    backgroundColor: TOKENS.colors.groupedFill,
+    borderRadius: 12,
+    padding: 12,
+    gap: 4,
+  },
+  metricLabel: {
+    fontSize: 11,
+    fontWeight: '500',
+    color: TOKENS.colors.textTertiary,
+  },
+  metricVal: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: TOKENS.colors.textPrimary,
+    ...TABULAR_NUMS,
+  },
+  section: {
+    marginBottom: 20,
+  },
+  eyebrow: {
+    fontSize: 11,
+    fontWeight: '600',
+    letterSpacing: 0.7,
+    color: TOKENS.colors.textTertiary,
+    marginBottom: 8,
+  },
+  barRow: {
+    flexDirection: 'row',
+    gap: 3,
+    marginBottom: 8,
+  },
+  barSeg: {
+    height: 7,
+    borderRadius: 4,
+  },
+  allocCaption: {
+    fontSize: 12,
+    fontWeight: '500',
+    color: TOKENS.colors.textSecondary,
+    ...TABULAR_NUMS,
+  },
+  ruleRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+    marginBottom: 8,
+  },
+  ruleText: {
+    flex: 1,
+    fontSize: 13,
+    lineHeight: 18,
+    color: TOKENS.colors.textPrimary,
+  },
+  constHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 6,
+  },
+  constRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 11,
+    gap: 12,
+  },
+  rowDivider: {
+    borderBottomWidth: 1,
+    borderBottomColor: TOKENS.colors.divider,
+  },
+  constLeft: {
+    flex: 1,
+    minWidth: 0,
+  },
+  constTicker: {
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: TOKENS.colors.textPrimary,
+  },
+  constName: {
+    marginTop: 2,
+    fontSize: 11.5,
+    color: TOKENS.colors.textSecondary,
+  },
+  constRight: {
+    alignItems: 'flex-end',
+  },
+  constWeight: {
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: TOKENS.colors.emerald,
+    ...TABULAR_NUMS,
+  },
+  constPrice: {
+    marginTop: 2,
+    fontSize: 11.5,
+    color: TOKENS.colors.textTertiary,
+    ...TABULAR_NUMS,
+  },
+  footnote: {
+    marginTop: 10,
+    fontSize: 11.5,
+    color: TOKENS.colors.textTertiary,
+    ...TABULAR_NUMS,
+  },
+  ctaBtn: {
+    height: 48,
+    borderRadius: TOKENS.radius.pill,
+    backgroundColor: TOKENS.colors.darkCard,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  ctaBtnActive: {
+    backgroundColor: TOKENS.colors.emeraldSoft,
+  },
+  ctaText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#FFFFFF',
+  },
+  ctaTextActive: {
+    color: TOKENS.colors.emerald,
+  },
+});
