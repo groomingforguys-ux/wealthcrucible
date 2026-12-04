@@ -66,7 +66,6 @@ skills-lock.json
 mobile/node_modules/
 mobile/.expo/
 mobile/dist/
-mobile/dist-web/
 mobile/web-build/
 
 # Web
