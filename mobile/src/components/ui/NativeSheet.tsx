@@ -122,7 +122,7 @@ export const NativeSheet: React.FC<NativeSheetProps> = ({
       presentationStyle="overFullScreen"
       onRequestClose={onClose}
     >
-      <View style={styles.backdropRoot}>
+      <View style={styles.backdropRoot} accessibilityViewIsModal>
         <Animated.View style={[styles.backdropScrim, { opacity: backdropOpacity }]}>
           <Pressable style={styles.dismissArea} onPress={onClose} />
         </Animated.View>
@@ -157,8 +157,10 @@ export const NativeSheet: React.FC<NativeSheetProps> = ({
                 </View>
                 <Pressable
                   onPress={onClose}
+                  accessibilityRole="button"
+                  accessibilityLabel="Close sheet"
                   style={({ pressed }) => [styles.closeBtn, pressed && { opacity: 0.65 }]}
-                  hitSlop={10}
+                  hitSlop={6}
                 >
                   <IconClose size={16} color={TOKENS.colors.textPrimary} />
                 </Pressable>
@@ -249,9 +251,9 @@ const styles = StyleSheet.create({
     color: TOKENS.colors.textSecondary,
   },
   closeBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: TOKENS.colors.groupedFill,
     alignItems: 'center',
     justifyContent: 'center',

@@ -94,6 +94,9 @@ export const HomeScreen: React.FC = () => {
     openRebalanceSheet,
     setActiveTab,
     setPortfolioSubTab,
+    dayGainINR,
+    dayGainPct,
+    dataSource,
     isRefreshing,
     refreshPortfolio,
   } = useWealth();
@@ -158,18 +161,21 @@ export const HomeScreen: React.FC = () => {
 
   const ltcgRemaining = Math.max(0, ltcgAnnualLimitINR - ltcgUsedINR);
   const recentActivity = activity.slice(0, 3);
+  const seriesValues = useMemo(() => series.map((p) => p.valueINR), [series]);
+  const seriesMin = seriesValues.length > 0 ? Math.min(...seriesValues) : netWorthINR;
+  const seriesMax = seriesValues.length > 0 ? Math.max(...seriesValues) : netWorthINR;
 
   const sleeveSummaries = useMemo(() => {
     const order = ['Quality Equity', 'Sovereign Gold', 'Short Debt'] as const;
     const colors: Record<(typeof order)[number], string> = {
       'Quality Equity': TOKENS.colors.darkCard,
-      'Sovereign Gold': '#D97706',
+      'Sovereign Gold': TOKENS.colors.gold,
       'Short Debt': TOKENS.colors.emerald,
     };
     const subtitles: Record<(typeof order)[number], string> = {
-      'Quality Equity': 'Direct NSE · 9 holdings',
-      'Sovereign Gold': 'Gold ETF & SGB · 2 holdings',
-      'Short Debt': 'Liquid & G-Sec · 3 holdings',
+      'Quality Equity': '9 NSE equity holdings',
+      'Sovereign Gold': '2 gold ETF and SGB holdings',
+      'Short Debt': '3 liquid and G-Sec holdings',
     };
     const totals: Record<(typeof order)[number], number> = {
       'Quality Equity': 0,
@@ -212,7 +218,12 @@ export const HomeScreen: React.FC = () => {
       <View style={styles.header}>
         <View>
           <Text style={styles.wordmark}>SikkaWealth</Text>
-          <Text style={styles.custodyCaption}>Direct Demat · CDSL</Text>
+          <View style={styles.custodyRow}>
+            <Text style={styles.custodyCaption}>Direct CDSL custody</Text>
+            {dataSource === 'cached' && (
+              <Text style={styles.offlineTag}>Offline snapshot</Text>
+            )}
+          </View>
         </View>
         <View style={styles.headerRight}>
           <Pressable
@@ -221,8 +232,9 @@ export const HomeScreen: React.FC = () => {
               togglePrivacyMode();
             }}
             style={({ pressed }) => [styles.iconBtn, pressed && { opacity: 0.6 }]}
+            accessibilityRole="button"
             accessibilityLabel={isPrivacyMode ? 'Show balances' : 'Hide balances'}
-            hitSlop={8}
+            hitSlop={6}
           >
             {isPrivacyMode ? (
               <IconEyeOff size={18} color={TOKENS.colors.textSecondary} />
@@ -237,8 +249,9 @@ export const HomeScreen: React.FC = () => {
               openAccountSheet();
             }}
             style={({ pressed }) => [styles.avatarBtn, pressed && { opacity: 0.8 }]}
+            accessibilityRole="button"
             accessibilityLabel="Open account settings"
-            hitSlop={8}
+            hitSlop={6}
           >
             <Text style={styles.avatarText}>PR</Text>
           </Pressable>
@@ -249,7 +262,7 @@ export const HomeScreen: React.FC = () => {
       <View style={styles.heroSection}>
         <View style={styles.heroTopRow}>
           <Text style={styles.heroDateLabel}>
-            {activePoint ? activePoint.dateLabel : 'Net Portfolio Value'}
+            {activePoint ? activePoint.dateLabel : 'Net portfolio value'}
           </Text>
           <Text style={styles.strategyBadge}>{activeStrategy}</Text>
         </View>
@@ -258,8 +271,9 @@ export const HomeScreen: React.FC = () => {
 
         <View style={styles.metricsStack}>
           <View style={styles.metricLine}>
+            <MoneyText amount={dayGainINR} signed style={styles.metricPositive} />
             <Text style={styles.metricPositive}>
-              {isPrivacyMode ? '••••' : '+₹11,420 (+0.74%)'}
+              {isPrivacyMode ? ' (•••)' : ` (+${dayGainPct.toFixed(2)}%)`}
             </Text>
             <Text style={styles.metricLabel}> Today</Text>
           </View>
@@ -283,6 +297,16 @@ export const HomeScreen: React.FC = () => {
         onLayout={handleChartLayout}
         {...panResponder.panHandlers}
       >
+        {!isPrivacyMode && (
+          <View style={styles.chartRangeRow} pointerEvents="none">
+            <Text style={styles.chartAnchorText}>
+              {formatINR(seriesMax, { compact: true })}
+            </Text>
+            <Text style={styles.chartAnchorText}>
+              {formatINR(seriesMin, { compact: true })}
+            </Text>
+          </View>
+        )}
         {chartWidth > 0 && (
           <Svg width={chartWidth} height={CHART_HEIGHT}>
             <Defs>
@@ -388,13 +412,15 @@ export const HomeScreen: React.FC = () => {
       {/* Subtle Automation Strip (Only if actionable — zero bulky card clutter) */}
       {(isDriftActionable || ltcgRemaining > 0) && (
         <View style={styles.sectionBlock}>
-          <Text style={styles.sectionEyebrow}>AUTOMATION & TAX</Text>
+          <Text style={styles.sectionTitle}>Automation and tax</Text>
           {isDriftActionable && (
             <Pressable
               onPress={() => {
                 triggerSelectionHaptic();
                 openRebalanceSheet();
               }}
+              accessibilityRole="button"
+              accessibilityLabel={`Rebalance ready at ${driftPct.toFixed(1)} percent drift`}
               style={({ pressed }) => [
                 styles.listRow,
                 ltcgRemaining > 0 && styles.rowDivider,
@@ -403,10 +429,10 @@ export const HomeScreen: React.FC = () => {
             >
               <View style={styles.rowLeft}>
                 <Text style={styles.rowTitle}>
-                  Rebalance ready · {driftPct.toFixed(1)}% drift
+                  Rebalance ready at {driftPct.toFixed(1)}% drift
                 </Text>
                 <Text style={styles.rowSubtitle}>
-                  6 whole-share orders prepared · ₹0 net cash needed
+                  6 whole-share orders prepared with ₹0 net cash needed
                 </Text>
               </View>
               <IconChevronRight size={16} color={TOKENS.colors.textTertiary} />
@@ -418,6 +444,8 @@ export const HomeScreen: React.FC = () => {
                 triggerSelectionHaptic();
                 setActiveTab('tax');
               }}
+              accessibilityRole="button"
+              accessibilityLabel={`${formatINR(ltcgRemaining)} Section 112A quota left`}
               style={({ pressed }) => [styles.listRow, pressed && styles.rowPressed]}
             >
               <View style={styles.rowLeft}>
@@ -437,13 +465,15 @@ export const HomeScreen: React.FC = () => {
       {/* Asset Allocation Section (Clean Grouped List) */}
       <View style={styles.sectionBlock}>
         <View style={styles.sectionHeaderRow}>
-          <Text style={styles.sectionEyebrow}>ASSET ALLOCATION</Text>
+          <Text style={styles.sectionTitle}>Asset allocation</Text>
           <Pressable
             onPress={() => {
               triggerSelectionHaptic();
               setPortfolioSubTab('holdings');
               setActiveTab('portfolio');
             }}
+            accessibilityRole="button"
+            accessibilityLabel="View all 14 holdings"
             hitSlop={8}
           >
             <Text style={styles.sectionLink}>View 14 holdings</Text>
@@ -496,13 +526,15 @@ export const HomeScreen: React.FC = () => {
       {/* Recent Activity */}
       <View style={styles.sectionBlock}>
         <View style={styles.sectionHeaderRow}>
-          <Text style={styles.sectionEyebrow}>RECENT ACTIVITY</Text>
+          <Text style={styles.sectionTitle}>Recent activity</Text>
           <Pressable
             onPress={() => {
               triggerSelectionHaptic();
               setPortfolioSubTab('activity');
               setActiveTab('portfolio');
             }}
+            accessibilityRole="button"
+            accessibilityLabel="See all recent activity"
             hitSlop={8}
           >
             <Text style={styles.sectionLink}>See all</Text>
@@ -560,11 +592,26 @@ const styles = StyleSheet.create({
     letterSpacing: -0.45,
     color: TOKENS.colors.textPrimary,
   },
+  custodyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 2,
+  },
   custodyCaption: {
-    marginTop: 1,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '500',
     color: TOKENS.colors.textTertiary,
+  },
+  offlineTag: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: TOKENS.colors.textSecondary,
+    backgroundColor: TOKENS.colors.groupedFill,
+    paddingHorizontal: 7,
+    paddingVertical: 1,
+    borderRadius: TOKENS.radius.pill,
+    overflow: 'hidden',
   },
   headerRight: {
     flexDirection: 'row',
@@ -572,17 +619,17 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   iconBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: TOKENS.colors.groupedFill,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: TOKENS.colors.darkCard,
     alignItems: 'center',
     justifyContent: 'center',
@@ -646,6 +693,21 @@ const styles = StyleSheet.create({
     marginTop: 12,
     height: CHART_HEIGHT,
     width: '100%',
+    position: 'relative',
+  },
+  chartRangeRow: {
+    position: 'absolute',
+    left: TOKENS.spacing.screen,
+    top: 4,
+    bottom: 4,
+    justifyContent: 'space-between',
+    zIndex: 2,
+  },
+  chartAnchorText: {
+    fontSize: 11,
+    fontWeight: '500',
+    color: TOKENS.colors.textTertiary,
+    ...TABULAR_NUMS,
   },
   timeframeRow: {
     flexDirection: 'row',
@@ -717,11 +779,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 8,
   },
-  sectionEyebrow: {
-    fontSize: 11,
+  sectionTitle: {
+    fontSize: 15,
     fontWeight: '600',
-    letterSpacing: 0.7,
-    color: TOKENS.colors.textTertiary,
+    letterSpacing: -0.2,
+    color: TOKENS.colors.textPrimary,
     marginBottom: 6,
   },
   sectionLink: {

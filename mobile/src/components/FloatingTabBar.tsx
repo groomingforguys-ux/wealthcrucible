@@ -51,6 +51,9 @@ export const FloatingTabBar: React.FC = () => {
             return (
               <Pressable
                 key={tab.key}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: active }}
+                accessibilityLabel={showAlertBadge ? `${tab.label}, action available` : tab.label}
                 onPress={() => {
                   if (!active) {
                     triggerSelectionHaptic();
@@ -120,7 +123,7 @@ const styles = StyleSheet.create({
     backgroundColor: TOKENS.colors.emerald,
   },
   tabLabel: {
-    fontSize: 10.5,
+    fontSize: 11.5,
     fontWeight: '500',
     color: TOKENS.colors.textTertiary,
   },

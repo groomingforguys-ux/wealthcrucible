@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import { Animated, Pressable, StyleProp, ViewStyle } from 'react-native';
+import { useReducedMotion } from '../../utils/motion';
 
 interface PressScaleProps {
   children: React.ReactNode;
@@ -8,6 +9,7 @@ interface PressScaleProps {
   scaleTo?: number;
   style?: StyleProp<ViewStyle>;
   hitSlop?: number;
+  accessibilityLabel?: string;
 }
 
 export const PressScale: React.FC<PressScaleProps> = ({
@@ -17,10 +19,16 @@ export const PressScale: React.FC<PressScaleProps> = ({
   scaleTo = 0.97,
   style,
   hitSlop,
+  accessibilityLabel,
 }) => {
   const scale = useRef(new Animated.Value(1)).current;
+  const reducedMotion = useReducedMotion();
 
   const animateTo = (toValue: number) => {
+    if (reducedMotion) {
+      scale.setValue(toValue);
+      return;
+    }
     Animated.spring(scale, {
       toValue,
       useNativeDriver: true,
@@ -35,6 +43,8 @@ export const PressScale: React.FC<PressScaleProps> = ({
       onPress={onPress}
       disabled={disabled}
       hitSlop={hitSlop}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       onPressIn={() => !disabled && animateTo(scaleTo)}
       onPressOut={() => animateTo(1)}
     >

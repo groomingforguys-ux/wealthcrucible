@@ -286,7 +286,7 @@ export const PortfolioScreen: React.FC = () => {
         <SurfaceCard padding={16} style={styles.healthCard}>
           <View style={styles.healthTopRow}>
             <Text style={styles.healthEyebrow}>
-              PORTFOLIO HEALTH · {isDriftActionable ? '92' : '98'} / 100
+              Portfolio health · {isDriftActionable ? '92' : '98'} / 100
             </Text>
             <IconChevronRight size={16} color={TOKENS.colors.emerald} />
           </View>

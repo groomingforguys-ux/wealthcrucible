@@ -99,7 +99,7 @@ export const BasketDetailSheet: React.FC = () => {
 
       {/* Sleeve Breakdown Bar */}
       <View style={styles.section}>
-        <Text style={styles.eyebrow}>ASSET MIX</Text>
+        <Text style={styles.eyebrow}>Asset mix</Text>
         <View style={styles.barRow}>
           <View style={[styles.barSeg, { flex: basket.allocation.equity, backgroundColor: TOKENS.colors.darkCard }]} />
           <View style={[styles.barSeg, { flex: basket.allocation.gold, backgroundColor: '#D97706' }]} />
@@ -110,7 +110,7 @@ export const BasketDetailSheet: React.FC = () => {
 
       {/* Rules */}
       <View style={styles.section}>
-        <Text style={styles.eyebrow}>MANDATE RULES</Text>
+        <Text style={styles.eyebrow}>Mandate rules</Text>
         {basket.rules.map((rule) => (
           <View key={rule} style={styles.ruleRow}>
             <IconCheck size={14} color={TOKENS.colors.emerald} />
@@ -122,7 +122,7 @@ export const BasketDetailSheet: React.FC = () => {
       {/* Constituents (Smallcase-style transparent stock weights) */}
       <View style={styles.section}>
         <View style={styles.constHeader}>
-          <Text style={styles.eyebrow}>CONSTITUENTS ({constituents.length} SHOWN)</Text>
+          <Text style={styles.eyebrow}>Constituents ({constituents.length} shown)</Text>
           <StatusPill label="Direct CDSL" tone="neutral" />
         </View>
         {constituents.map((item, idx) => (

@@ -12,7 +12,7 @@ export const TOKENS = {
 
     textPrimary: '#111815',
     textSecondary: '#5A655D',
-    textTertiary: '#8A948D',
+    textTertiary: '#636E66',
     textInverse: '#FFFFFF',
     textInverseMuted: 'rgba(255, 255, 255, 0.72)',
 
@@ -24,6 +24,7 @@ export const TOKENS = {
 
     amber: '#B45309',
     amberSoft: '#FEF3C7',
+    gold: '#B45309',
 
     red: '#D92D20',
     redSoft: '#FEE4E2',
@@ -172,8 +173,8 @@ export const TYPOGRAPHY: Record<string, TextStyle> = {
   },
   caption: {
     fontFamily: TOKENS.fontFamily.medium,
-    fontSize: 11,
-    lineHeight: 15,
+    fontSize: 12,
+    lineHeight: 16,
     fontWeight: '500',
     color: TOKENS.colors.textTertiary,
   },

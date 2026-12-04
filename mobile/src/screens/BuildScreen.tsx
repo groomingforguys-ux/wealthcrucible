@@ -818,7 +818,7 @@ export const BuildScreen: React.FC = () => {
 
             {/* Wealthfront Smart Advice Card */}
             <SurfaceCard variant="dark" padding={18}>
-              <Text style={styles.smartAdviceEyebrow}>SMART ADVICE · WHERE TO SAVE</Text>
+              <Text style={styles.smartAdviceEyebrow}>Where to save</Text>
               <Text style={styles.smartAdviceBody}>
                 Routing {formatINR(pathMonthlySip)}/mo into underweight sleeves keeps your
                 portfolio drift below ±{mandate.driftBandPct}% with zero capital gains tax.
@@ -1341,9 +1341,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   stepperBtnSmall: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: TOKENS.colors.groupedFill,
     alignItems: 'center',
     justifyContent: 'center',

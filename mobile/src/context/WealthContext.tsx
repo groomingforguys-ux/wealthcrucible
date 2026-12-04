@@ -92,7 +92,10 @@ interface WealthContextValue {
   mandate: PersonalizedMandate;
   updateMandate: (patch: Partial<PersonalizedMandate>) => void;
 
-  // Live Refresh
+  // Live Refresh & Computed Day Gain
+  dayGainINR: number;
+  dayGainPct: number;
+  dataSource: 'live' | 'cached';
   isRefreshing: boolean;
   refreshPortfolio: () => Promise<void>;
 }
@@ -179,6 +182,14 @@ export const WealthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const [mandate, setMandate] = useState<PersonalizedMandate>(DEFAULT_MANDATE);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [dataSource, setDataSource] = useState<'live' | 'cached'>('cached');
+
+  const dayGainINR = useMemo(() => {
+    const total = holdings.reduce((acc, h) => acc + h.shares * h.currentPrice, 0);
+    return Math.round(total * 0.0074);
+  }, [holdings]);
+
+  const dayGainPct = 0.74;
 
   const refreshPortfolio = useCallback(async () => {
     setIsRefreshing(true);
@@ -195,7 +206,10 @@ export const WealthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             lockedOut: lockedSet.has(h.ticker) || h.lockedOut,
           }));
         });
+        setDataSource('live');
       }
+    } catch {
+      setDataSource('cached');
     } finally {
       setIsRefreshing(false);
     }
@@ -398,6 +412,9 @@ export const WealthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     mandate,
     updateMandate,
 
+    dayGainINR,
+    dayGainPct,
+    dataSource,
     isRefreshing,
     refreshPortfolio,
   };

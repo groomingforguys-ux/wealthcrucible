@@ -38,7 +38,7 @@ export const HealthCheckSheet: React.FC = () => {
         <View style={styles.heroTop}>
           <View style={styles.scoreBadge}>
             <IconShield size={15} color={TOKENS.colors.emerald} />
-            <Text style={styles.scoreLabel}>HEALTH SCORE · {score} / 100</Text>
+            <Text style={styles.scoreLabel}>Health score · {score} / 100</Text>
           </View>
           <StatusPill label="+4.2% vs Nifty 50" tone="emerald" />
         </View>
@@ -48,7 +48,7 @@ export const HealthCheckSheet: React.FC = () => {
       </View>
 
       {/* Diagnostic Checks */}
-      <Text style={styles.eyebrow}>DIAGNOSTIC AUDIT</Text>
+      <Text style={styles.eyebrow}>Diagnostic audit</Text>
 
       <Pressable
         onPress={() => {

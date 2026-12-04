@@ -197,7 +197,7 @@ export const TaxScreen: React.FC = () => {
       {/* Wealthfront-style Net Tax Alpha Offset */}
       <SurfaceCard variant="dark" padding={16} style={styles.sectionCard}>
         <View style={styles.offsetTopRow}>
-          <Text style={styles.offsetEyebrow}>NET TAX ALPHA · FY 2025–26</Text>
+          <Text style={styles.offsetEyebrow}>Net tax alpha · FY 2025–26</Text>
           <StatusPill
             label={`${Math.round((ltcgUsedINR * 0.125) / 148)}× friction`}
             tone="dark"
