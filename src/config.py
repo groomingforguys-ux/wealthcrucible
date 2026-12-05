@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Literal
 
 from dotenv import load_dotenv
+from pydantic import Field
 from pydantic_settings import BaseSettings
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -95,19 +96,15 @@ class Settings(BaseSettings):
     # Demo seed rows (CRM leads / telemetry events) are only inserted when
     # explicitly enabled — never auto-seed a production-looking database.
     ops_seed_demo: bool = False
-    # When True, the ops API requires staff auth. Auth is always enforced
-    # in production via the ops_auth_enforced property below.
-    ops_auth_required: bool = False
-    # Static bearer token for the ops API (dev/static token). If auth is
-    # enforced and this is empty, ops auth endpoints return 503.
-    ops_api_token: str = ""
+    google_oidc_client_id: str = ""
+    ops_allowed_email_domain: str = "sikkawealth.com"
+    ops_session_ttl_hours: int = 8
+    ops_login_rate_limit_per_minute: int = 10
+    ops_cookie_secure: bool = True
+    ops_allowed_origins: list[str] = Field(default_factory=list)
+    cors_allowed_origins: list[str] = Field(default_factory=list)
     # Charter member slot target surfaced in CRM stats.
     charter_slots_target: int = 50
-
-    @property
-    def ops_auth_enforced(self) -> bool:
-        """Ops API auth is enforced when explicitly required or in production."""
-        return self.ops_auth_required or self.app_env == "production"
 
     model_config = {
         "env_file": str(PROJECT_ROOT / ".env"),

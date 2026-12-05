@@ -386,8 +386,9 @@ def test_ops_incident_round_trip_and_defaults(session):
 
 
 def test_audit_prev_hash_chaining_and_roles(tmp_path):
-    import src.db.session as db_session
     from fastapi import HTTPException
+
+    import src.db.session as db_session
     from src.api.ops_auth import (
         CANONICAL_OPS_ROLES,
         ROLE_COMPLIANCE,
@@ -430,26 +431,14 @@ def test_audit_prev_hash_chaining_and_roles(tmp_path):
             assert rows[1].reason == "Checked"
             assert rows[1].hash_signature != rows[0].hash_signature
 
-        # Verify require_role dependency behavior in enforced mode
+        # Verify role membership after session authentication.
         dep = require_role(ROLE_COMPLIANCE, ROLE_PRINCIPAL_OFFICER)
         staff_ok = OpsStaff(staff_id="STF-C", name="Comp", email="c@ops.local", role=ROLE_COMPLIANCE, is_active=True)
         staff_bad = OpsStaff(staff_id="STF-S", name="Sales", email="s@ops.local", role=ROLE_SALES, is_active=True)
-
-        # Temporarily simulate enforced auth via monkeypatch-free attribute check on get_settings
-        import src.api.ops_auth as ops_auth_mod
-        orig_get_settings = ops_auth_mod.get_settings
-
-        class _EnforcedSettings:
-            ops_auth_enforced = True
-
-        ops_auth_mod.get_settings = lambda: _EnforcedSettings()
-        try:
-            assert dep(staff=staff_ok) is staff_ok
-            with pytest.raises(HTTPException) as exc:
-                dep(staff=staff_bad)
-            assert exc.value.status_code == 403
-        finally:
-            ops_auth_mod.get_settings = orig_get_settings
+        assert dep(staff=staff_ok) is staff_ok
+        with pytest.raises(HTTPException) as exc:
+            dep(staff=staff_bad)
+        assert exc.value.status_code == 403
     finally:
         db_session._engine = prev_engine
         db_session.SessionLocal = prev_session_local

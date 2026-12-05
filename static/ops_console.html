@@ -361,7 +361,8 @@
         <span class="pill" id="redisPill"><span class="dot"></span>Redis</span>
         <span class="pill" id="pollPill"><span class="dot"></span><span id="pollTxt">Idle</span></span>
         <span class="num" id="clock" style="font-size:11.5px;color:var(--muted)"></span>
-        <select class="staff-select" id="staffSel" aria-label="Acting as staff"></select>
+        <span class="pill" id="staffIdentity" aria-live="polite">Checking session...</span>
+        <button class="btn" id="logoutBtn" type="button">Sign out</button>
       </div>
     </header>
 
@@ -408,7 +409,7 @@ const CRM_STAGES = [
 
 const state = {
   view: 'desk',
-  staffId: localStorage.getItem('wc_ops_staff') || localStorage.getItem('sikka_ops_staff') || '',
+  currentStaff: null,
   staffList: [],
   clientId: '',
   clientSearch: '',
@@ -506,12 +507,15 @@ function kpiCard(lbl, val, prov, opts) {
 async function api(path, opts) {
   opts = opts || {};
   const headers = Object.assign({}, opts.headers || {});
-  const sid = staffId();
-  if (sid) headers['X-Ops-Staff'] = sid;
   opts.headers = headers;
+  opts.credentials = 'same-origin';
   const res = await fetch(API + path, opts);
   let data = {};
   try { data = await res.json(); } catch (_) {}
+  if (res.status === 401) {
+    location.replace('/ops');
+    throw new Error('Sign-in required');
+  }
   if (!res.ok) {
     const d = data.detail;
     throw new Error(typeof d === 'string' ? d : (d && d.message) ? d.message : (res.status + ' ' + res.statusText));
@@ -528,11 +532,10 @@ async function apiSafe(path, opts) {
 }
 
 function staffId() {
-  return document.getElementById('staffSel')?.value || state.staffId;
+  return state.currentStaff?.staff_id || '';
 }
 function currentStaff() {
-  const sid = staffId();
-  return state.staffList.find(s => s.staff_id === sid) || null;
+  return state.currentStaff;
 }
 
 /* ── Navigation ── */
@@ -578,22 +581,6 @@ async function refreshHeader() {
     rp.className = 'pill ' + (redisOk ? 'on' : 'off');
     rp.lastChild.textContent = ' Redis ' + (h.redis?.mode || '');
   } catch (_) {}
-}
-
-async function loadStaff() {
-  const sel = document.getElementById('staffSel');
-  try {
-    const data = await api('/staff');
-    const rows = data.staff || [];
-    state.staffList = rows;
-    sel.innerHTML = '<option value="">Acting as…</option>' + rows.map(s =>
-      `<option value="${esc(s.staff_id)}">${esc(s.name)} · ${esc(s.role)}</option>`
-    ).join('');
-    if (state.staffId && rows.some(r => r.staff_id === state.staffId)) sel.value = state.staffId;
-    if (!rows.length) sel.innerHTML = '<option value="">No ops_staff rows</option>';
-  } catch (_) {
-    sel.innerHTML = '<option value="">Staff unavailable</option>';
-  }
 }
 
 function openClient360(clientId, tab) {
@@ -749,7 +736,7 @@ async function toggleTaskDone(taskId, checked) {
 }
 
 function openNewTaskModal(prefillClientId) {
-  const staffOpts = state.staffList.map(s => `<option value="${esc(s.staff_id)}">${esc(s.name)} (${esc(s.role)})</option>`).join('');
+  const staffOpts = (state.staffList || []).map(s => `<option value="${esc(s.staff_id)}">${esc(s.name)} (${esc(s.role)})</option>`).join('');
   openModal(`
     <div class="card-hd" style="margin-bottom:14px"><h2 style="font-size:15px;font-family:var(--font-serif);text-transform:none;letter-spacing:0;color:var(--ink)">New Ops Task</h2><button class="btn ghost sm" onclick="closeModal()">✕</button></div>
     <form onsubmit="submitNewTask(event)">
@@ -1069,7 +1056,7 @@ async function updateInvitationStatus(invitationId, status) {
 }
 
 function renderLeadDetail(l) {
-  const staffOpts = state.staffList.map(s => `<option value="${esc(s.staff_id)}" ${l.assigned_to === s.staff_id ? 'selected' : ''}>${esc(s.name)} (${esc(s.role)})</option>`).join('');
+  const staffOpts = (state.staffList || []).map(s => `<option value="${esc(s.staff_id)}" ${l.assigned_to === s.staff_id ? 'selected' : ''}>${esc(s.name)} (${esc(s.role)})</option>`).join('');
   return `
     <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;gap:8px">
       <div>
@@ -1726,7 +1713,7 @@ async function renderStaging(node) {
       <div class="card">
         <div class="card-hd">
           <h2>Pending Proposals (${proposals.length})</h2>
-          <span style="font-size:11px;color:var(--muted)">Acting as: <b>${esc(staffId() || 'Unselected')}</b></span>
+          <span style="font-size:11px;color:var(--muted)">Signed in as: <b>${esc(currentStaff()?.name || 'Staff')}</b></span>
         </div>
         ${proposals.length ? `
         <table>
@@ -1788,7 +1775,7 @@ async function renderStaging(node) {
   const go = node.querySelector('#batchGo');
   if (go) go.onclick = async () => {
     const checked = [...node.querySelectorAll('input[type=checkbox]:checked')];
-    if (!staffId()) return toast('Select a Principal Officer in the header.');
+    if (currentStaff()?.role !== 'PRINCIPAL_OFFICER') return toast('Principal Officer access required.');
     if (!checked.length) return toast('Select at least one proposal.');
     const params = new URLSearchParams();
     checked.forEach(i => params.append('client_ids', i.dataset.cid));
@@ -1804,7 +1791,7 @@ async function renderStaging(node) {
 }
 
 async function approveSingleProposal(clientId, proposalId, version) {
-  if (!staffId()) return toast('Select a Principal Officer in the header.');
+  if (currentStaff()?.role !== 'PRINCIPAL_OFFICER') return toast('Principal Officer access required.');
   try {
     await api('/staging/proposals/' + encodeURIComponent(proposalId) + '/approve', {
       method: 'POST',
@@ -1995,7 +1982,6 @@ async function renderRecon(node) {
 }
 
 async function resolveRecon(eventId, resolution) {
-  if (!staffId()) return toast('Select staff in the header before resolving.');
   try {
     const params = new URLSearchParams({ resolution });
     await api(`/reconciliation/resolve/${eventId}?` + params, { method: 'POST' });
@@ -2569,10 +2555,33 @@ document.getElementById('nav').addEventListener('click', e => {
   const b = e.target.closest('button[data-view]');
   if (b) setView(b.dataset.view);
 });
-document.getElementById('staffSel').addEventListener('change', e => {
-  state.staffId = e.target.value;
-  localStorage.setItem('wc_ops_staff', state.staffId);
-  if (state.view === 'desk') loadView('desk');
+async function signOutOps(button) {
+  const originalLabel = button.textContent;
+  button.disabled = true;
+  button.textContent = 'Signing out…';
+  try {
+    const response = await fetch('/ops/auth/logout', {
+      method: 'POST',
+      credentials: 'same-origin',
+      cache: 'no-store',
+    });
+    if (!response.ok && response.status !== 401) {
+      const payload = await response.json().catch(() => ({}));
+      throw new Error(payload.detail || `Sign-out failed (${response.status}).`);
+    }
+    location.replace('/ops');
+  } catch (error) {
+    button.disabled = false;
+    button.textContent = originalLabel;
+    toast(error.message || 'Sign-out failed. Please try again.');
+  }
+}
+
+document.addEventListener('click', event => {
+  const button = event.target.closest?.('#logoutBtn');
+  if (!button) return;
+  event.preventDefault();
+  signOutOps(button);
 });
 
 function tickClock() {
@@ -2599,10 +2608,22 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) poll
 tickClock();
 setInterval(tickClock, 1000);
 setInterval(poll, 15000);
-loadStaff();
-refreshHeader();
-const initial = location.hash.replace('#', '');
-setView(TITLES[initial] ? initial : 'desk');
+async function bootOpsConsole() {
+  try {
+    const response = await fetch('/ops/auth/me', { credentials: 'same-origin', cache: 'no-store' });
+    if (!response.ok) return location.replace('/ops');
+    state.currentStaff = await response.json();
+    document.getElementById('staffIdentity').textContent = `${state.currentStaff.name} · ${state.currentStaff.role}`;
+    const staffData = await api('/staff');
+    state.staffList = Array.isArray(staffData.staff) ? staffData.staff : [];
+    await refreshHeader();
+    const initial = location.hash.replace('#', '');
+    setView(TITLES[initial] ? initial : 'desk');
+  } catch (_) {
+    location.replace('/ops');
+  }
+}
+bootOpsConsole();
 </script>
 </body>
 </html>

@@ -4,12 +4,9 @@ Internal Operations Console API
 Serves /ops. Numbers come from Postgres IBOR, tax lots, proposals,
 deep-links, recon events, and staff tables — not from the HTML.
 
-Auth note: every route runs through ops_staff_dep (see src/api/ops_auth.py).
-In development auth is a bypass — GETs work with zero headers and an optional
-X-Ops-Staff header is resolved when present. When ops auth is enforced
-(OPS_AUTH_REQUIRED=true or APP_ENV=production) a Bearer token or a valid
-X-Ops-Staff staff_id is required, and role-gated routes use require_role().
-Batch dispatch requires role PRINCIPAL_OFFICER. JWT/SSE are not wired.
+Auth note: every route requires a Google Workspace-backed server session
+through ops_staff_dep. The verified email must match an active OpsStaff row;
+role-gated routes use require_role(). Batch dispatch requires PRINCIPAL_OFFICER.
 """
 
 from __future__ import annotations
@@ -25,9 +22,8 @@ from fastapi import APIRouter, Body, Depends, Header, HTTPException, Query
 from sqlalchemy import func
 
 from src.api.crm_validation import normalize_crm_email, normalize_indian_mobile
-from src.api.ops_auth import audit, ops_staff_dep, require_role
+from src.api.ops_auth import audit, ops_csrf_dep, ops_staff_dep, require_role
 from src.config import get_settings
-
 from src.crucible.valuation_engine import (
     DEFAULT_UNIVERSE,
     MANDATE_TARGET_WEIGHTS,
@@ -41,11 +37,11 @@ from src.db.models import (
     AdvisoryProposal,
     AgentOutput,
     BrokerFillLog,
-    CRMInvitation,
-    CRMLead,
     ClientAccount,
     ClientAuditLog,
     ClientTaxLotRow,
+    CRMInvitation,
+    CRMLead,
     DecisionLog,
     IborHolding,
     IdempotencyLog,
@@ -65,7 +61,7 @@ logger = logging.getLogger(__name__)
 router = APIRouter(
     prefix="/ops/api/v1",
     tags=["ops-console"],
-    dependencies=[Depends(ops_staff_dep)],
+    dependencies=[Depends(ops_staff_dep), Depends(ops_csrf_dep)],
 )
 
 FIRM_UNIVERSE = DEFAULT_UNIVERSE
@@ -323,9 +319,7 @@ def _resolve_actor(staff: OpsStaff | None, fallback: str | None, default_dev: st
     """Derive actor identity from authenticated staff session; never trust spoofable client params."""
     if staff is not None:
         return staff.staff_id
-    if get_settings().ops_auth_enforced:
-        raise HTTPException(status_code=403, detail="Authenticated staff identity required")
-    return (fallback or "").strip() or default_dev
+    raise HTTPException(status_code=401, detail="Authenticated staff identity required")
 
 
 @router.get("/staging/pending")

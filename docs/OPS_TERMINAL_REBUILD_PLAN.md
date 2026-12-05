@@ -88,7 +88,7 @@ Real & honest: `/health/system` (Postgres counts, Redis, price source, market se
 7. `_INITIAL_CRM_SEEDS` auto-seeding `crm_leads` (1324–1448); `_INITIAL_TELEMETRY_SEEDS` auto-seeding `user_activity_events` (1643–1698) with fake IPs/geo.
 8. Funnel hardcoded floors `max(142, …)`, `max(86, …)`, `max(54, …)`, `max(31, …)` and `active_now_estimate = max(3, …)` (1762–1766, 1750).
 9. `charter_slots_target: 50` hardcoded (1634); `TICKER_SECTOR` and `_CORE_TICKER_SECTORS` / `_FUNDAMENTAL_CATALOG` hardcoded maps (67–84, 1053–1070); hardcoded 6-ticker universe (1224); `_build_committee_trace` synthetic committee template (1073–1179).
-10. Auth: all GETs open, no JWT/RBAC (docstring line 7–8) — fine for dev, must gate before real use; only batch dispatch checks PRINCIPAL_OFFICER.
+10. Auth: Google Workspace OIDC and active `ops_staff` allowlist now protect the console and all ops API routes; role gates remain server-side. See [OPS_TERMINAL_AUTH_SETUP.md](OPS_TERMINAL_AUTH_SETUP.md) for deployment and provisioning.
 
 ---
 
@@ -130,7 +130,7 @@ Keep the shell (rail nav, cream/linen/midnight-navy branding per AGENTS.md, News
 - `GET /scheduler/jobs` — last run/result of drift scan, corp-action scan, link expiry, nightly recon
 - `GET /feeds/prices` — parquet last-timestamp per ticker → staleness flags
 - `POST /reports/generate` → writes `ops_generated_reports` + hash (real PDF later; for now honest status PENDING/RENDERED)
-- Auth: JWT/session dependency + role gate (`PRINCIPAL_OFFICER` for dispatch, `COMPLIANCE_AUDITOR` for audit export, etc.); log `CLIENT_DATA_VIEWED` on 360 access (SEBI Reg 24). Kill all unauthenticated GETs in prod via env flag.
+- Auth: Google Workspace OIDC with revocable server sessions, active-staff allowlist, same-origin checks, and existing role gates; log `CLIENT_DATA_VIEWED` on 360 access (SEBI Reg 24). All ops API routes require a session in every environment.
 
 ### 3.3 Frontend rules (enforced)
 - Every number comes from an API; show `—` and honest empty states, never fallback constants.
@@ -148,7 +148,7 @@ Keep the shell (rail nav, cream/linen/midnight-navy branding per AGENTS.md, News
 1. Remove/neuter seeds: `OPS_SEED_DEMO` flag, default off; delete floors `max(142,…)` & `max(3,…)` in funnel/telemetry.
 2. Delete all hardcoded Desk panels and the fake Client 360; replace with skeletons wired to real endpoints (`/desk`, `/clients`, `/client/{id}/portfolio`).
 3. Remove JS fallback constants, fake donut, `simulateReportGen`, Aladdin catch-fallback; delete `toast()`-only buttons.
-4. Add auth dependency (dev-bypass via env) + role checks on all mutating routes; audit `CLIENT_DATA_VIEWED`.
+4. Done: require Google Workspace OIDC sessions and role checks on ops routes; audit `CLIENT_DATA_VIEWED`.
 5. Fix dead CSS vars; unify "Sikka Wealth" → WealthCrucible naming or make it config.
 
 **P1 — Real Desk & work management (3–5 days)**

@@ -1,31 +1,17 @@
-"""
-Ops Console Authentication & Audit Helpers
-==========================================
-FastAPI dependencies for the internal ops terminal (/ops/api/v1):
-
-- ``ops_staff_dep`` resolves the "acting as" staff member. In development
-  (``ops_auth_enforced`` is False) it never blocks: it just reads the
-  ``X-Ops-Staff`` header if present and returns None otherwise. When auth
-  is enforced (``OPS_AUTH_REQUIRED=true`` or ``APP_ENV=production``) it
-  requires either a static ``Authorization: Bearer <ops_api_token>`` or an
-  ``X-Ops-Staff`` header matching an active ``ops_staff.staff_id``.
-- ``require_role(*roles)`` is a dependency factory for role-gated routes.
-  When auth is enforced the resolved staff must be active and hold one of
-  the given roles (else 403); in development it is a bypass that still
-  returns the resolved staff (if any).
-- ``audit(...)`` appends an immutable SHA-256-hashed row to ``ops_audit_log``.
-"""
+"""Ops session authentication, role checks, and audit helpers."""
 
 from __future__ import annotations
 
 import hashlib
 import json
+from datetime import datetime
 from typing import Any, Callable
+from urllib.parse import urlsplit
 
-from fastapi import Depends, Header, HTTPException
+from fastapi import Depends, HTTPException, Request
 
 from src.config import get_settings
-from src.db.models import OpsAuditLog, OpsStaff
+from src.db.models import OpsAuditLog, OpsAuthSession, OpsStaff
 from src.db.session import session_scope
 
 __all__ = [
@@ -59,79 +45,71 @@ CANONICAL_OPS_ROLES: frozenset[str] = frozenset({
 })
 
 
-def _resolve_active_staff(staff_id: str | None) -> OpsStaff | None:
-    """Load an active OpsStaff row by staff_id (detached, safe to use)."""
-    if not staff_id:
+def resolve_ops_staff(request: Request) -> OpsStaff | None:
+    """Resolve an active staff member from a valid, unrevoked server session."""
+    raw_token = request.cookies.get("ops_session")
+    if not raw_token:
         return None
+    token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+    now = datetime.utcnow()
     with session_scope() as session:
-        staff = (
-            session.query(OpsStaff)
-            .filter_by(staff_id=staff_id, is_active=True)
+        auth_session = (
+            session.query(OpsAuthSession)
+            .filter(
+                OpsAuthSession.token_hash == token_hash,
+                OpsAuthSession.revoked_at.is_(None),
+                OpsAuthSession.expires_at > now,
+            )
             .one_or_none()
         )
-        if staff is not None:
-            # Detach before the scope commits so attribute access stays safe.
-            session.expunge(staff)
+        if auth_session is None:
+            return None
+        staff = (
+            session.query(OpsStaff)
+            .filter_by(staff_id=auth_session.staff_id, is_active=True)
+            .one_or_none()
+        )
+        if staff is None:
+            auth_session.revoked_at = now
+            return None
+        session.expunge(staff)
         return staff
 
 
-def ops_staff_dep(
-    authorization: str | None = Header(default=None),
-    x_ops_staff: str | None = Header(default=None),
-) -> OpsStaff | None:
-    """
-    Resolve the acting ops staff member for the current request.
+def ops_origin_allowed(request: Request) -> bool:
+    origin = request.headers.get("origin")
+    if not origin:
+        return False
+    parsed = urlsplit(origin)
+    if not parsed.scheme or not parsed.netloc:
+        return False
+    allowed = set(get_settings().ops_allowed_origins)
+    allowed.add(f"{request.url.scheme}://{request.url.netloc}")
+    return f"{parsed.scheme}://{parsed.netloc}" in allowed
 
-    Returns the OpsStaff row or None. Never raises in development when no
-    credentials are supplied (dev bypass).
-    """
-    settings = get_settings()
-    header_staff_id = (x_ops_staff or "").strip() or None
 
-    if not settings.ops_auth_enforced:
-        # Dev bypass: attach staff if the header names a known active staff.
-        return _resolve_active_staff(header_staff_id)
+def ops_csrf_dep(request: Request) -> None:
+    if request.method not in {"GET", "HEAD", "OPTIONS"} and not ops_origin_allowed(request):
+        raise HTTPException(status_code=403, detail="Ops request origin is not allowed.")
 
-    bearer_ok = False
-    if authorization and authorization.lower().startswith("bearer "):
-        token = authorization.split(" ", 1)[1].strip()
-        if not settings.ops_api_token:
-            raise HTTPException(
-                status_code=503,
-                detail="Ops API auth is enforced but OPS_API_TOKEN is not configured.",
-            )
-        bearer_ok = bool(token) and token == settings.ops_api_token
 
-    if not bearer_ok and not header_staff_id:
-        raise HTTPException(
-            status_code=401,
-            detail=(
-                "Ops API authentication required: provide "
-                "'Authorization: Bearer <token>' or an 'X-Ops-Staff' header."
-            ),
-        )
-
-    staff = _resolve_active_staff(header_staff_id)
-    if not bearer_ok and staff is None:
-        raise HTTPException(
-            status_code=401,
-            detail="X-Ops-Staff does not match an active ops_staff.staff_id.",
-        )
+def ops_staff_dep(request: Request) -> OpsStaff:
+    """Require a valid Google-authenticated ops session on every ops API request."""
+    staff = resolve_ops_staff(request)
+    if staff is None:
+        raise HTTPException(status_code=401, detail="Ops sign-in required.")
     return staff
 
 
 def require_role(*roles: str, detail: str | None = None) -> Callable:
     """
-    Dependency factory: require the acting staff to hold one of ``roles``.
+    Dependency factory requiring the authenticated staff to hold one of ``roles``.
 
-    When auth is enforced: resolved staff must be active and have a matching
-    role, else 403 (with ``detail`` as the message when provided). When auth
-    is not enforced (development): allow, but still return the resolved staff.
+    Unauthenticated requests are rejected by ``ops_staff_dep`` first. This
+    dependency then enforces active status and role membership.
     """
 
     def _dep(staff: OpsStaff | None = Depends(ops_staff_dep)) -> OpsStaff | None:
-        if not get_settings().ops_auth_enforced:
-            return staff  # dev bypass
         if staff is None or not staff.is_active:
             raise HTTPException(
                 status_code=403,

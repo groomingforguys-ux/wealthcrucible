@@ -6,21 +6,25 @@ Initializes the FastAPI app with CORS middleware, static dashboard mounting, and
 
 from __future__ import annotations
 
+import json
 import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from src.api.crucible_routes import router as crucible_router
+from src.api.ops_auth import resolve_ops_staff
+from src.api.ops_oidc import router as ops_oidc_router
+from src.api.ops_routes import router as ops_router
+from src.api.ops_work_routes import router as ops_work_router
 from src.api.pipeline_routes import router as pipeline_router
 from src.api.routes import router
 from src.api.webhooks import router as webhooks_router
-from src.api.ops_routes import router as ops_router
-from src.api.ops_work_routes import router as ops_work_router
+from src.config import get_settings
 from src.db.session import init_db
 
 logging.basicConfig(
@@ -50,7 +54,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=get_settings().cors_allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -60,9 +64,17 @@ MOCKUPS_DIR = Path(__file__).resolve().parents[2] / "mockups"
 MOBILE_DIST_DIR = Path(__file__).resolve().parents[2] / "mobile" / "dist-web"
 WEB_OUT_DIR = Path(__file__).resolve().parents[2] / "web" / "out"
 
+
+class PublicStaticFiles(StaticFiles):
+    async def get_response(self, path: str, scope):
+        if Path(path).name == "ops_console.html":
+            return Response(status_code=404)
+        return await super().get_response(path, scope)
+
+
 # Mount static folder for CSS, JS, and JSON assets
 if STATIC_DIR.exists():
-    app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+    app.mount("/static", PublicStaticFiles(directory=str(STATIC_DIR)), name="static")
 
 if MOCKUPS_DIR.exists():
     app.mount("/mockups", StaticFiles(directory=str(MOCKUPS_DIR)), name="mockups")
@@ -96,6 +108,7 @@ app.include_router(pipeline_router)
 app.include_router(webhooks_router)
 app.include_router(ops_router)
 app.include_router(ops_work_router)
+app.include_router(ops_oidc_router)
 
 
 @app.get("/")
@@ -131,11 +144,18 @@ def get_mobile_app():
 
 @app.get("/ops")
 @app.get("/console")
-def get_ops_console():
+def get_ops_console(request: Request):
     """Serve the company-level Institutional Operations & Quant Console."""
+    settings = get_settings()
     ops_file = STATIC_DIR / "ops_console.html"
-    if ops_file.exists():
+    if resolve_ops_staff(request) is not None and ops_file.exists():
         return FileResponse(ops_file, headers={"Cache-Control": "no-store, max-age=0"})
+    login_file = STATIC_DIR / "ops_login.html"
+    if login_file.exists():
+        login_html = login_file.read_text(encoding="utf-8").replace(
+            "__GOOGLE_OIDC_CLIENT_ID__", json.dumps(settings.google_oidc_client_id)
+        )
+        return HTMLResponse(login_html, headers={"Cache-Control": "no-store, max-age=0"})
     raise HTTPException(status_code=404, detail="Ops console not found")
 
 

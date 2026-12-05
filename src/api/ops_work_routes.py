@@ -18,8 +18,7 @@ from typing import Any
 from fastapi import APIRouter, Body, Depends, HTTPException
 from sqlalchemy import func
 
-from src.api.ops_auth import audit, ops_staff_dep, require_role
-from src.config import get_settings
+from src.api.ops_auth import audit, ops_csrf_dep, ops_staff_dep, require_role
 from src.crucible.valuation_engine import value_single_portfolio
 from src.db.models import (
     AARecurringConsent,
@@ -51,7 +50,7 @@ logger = logging.getLogger(__name__)
 router = APIRouter(
     prefix="/ops/api/v1",
     tags=["ops-work-management"],
-    dependencies=[Depends(ops_staff_dep)],
+    dependencies=[Depends(ops_staff_dep), Depends(ops_csrf_dep)],
 )
 
 
@@ -63,9 +62,7 @@ def _actor(staff: OpsStaff | None, fallback: str | None = None, default_dev: str
     """Derive actor identity from authenticated staff session; never trust spoofable client fields."""
     if staff is not None:
         return staff.staff_id
-    if get_settings().ops_auth_enforced:
-        raise HTTPException(status_code=403, detail="Authenticated staff identity required")
-    return (fallback or "").strip() or default_dev
+    raise HTTPException(status_code=401, detail="Authenticated staff identity required")
 
 
 def _parse_dt(val: str | None) -> datetime | None:

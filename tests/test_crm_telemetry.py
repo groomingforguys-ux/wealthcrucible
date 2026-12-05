@@ -12,8 +12,8 @@ Validates:
 8. Internal /ops/api/v1/telemetry/radar high-intent alerts
 9. Demo seeds are ONLY inserted when OPS_SEED_DEMO=true (default off)
 10. Funnel/live-stream report honest counts — no hardcoded floors
-11. Ops auth: dev bypass works with zero headers; enforced mode requires
-    Bearer token or a valid X-Ops-Staff header; CLIENT_DATA_VIEWED is audited
+11. Ops auth: runtime requires a server session; test-only staff overrides
+    support route coverage; CLIENT_DATA_VIEWED is audited
 """
 
 import pytest
@@ -465,9 +465,8 @@ def test_telemetry_demo_seeds_only_when_enabled(clean_crm_telemetry_db, monkeypa
     assert step5["count"] == 0
 
 
-def test_ops_gets_work_with_zero_headers_in_dev(ops_staff_rows):
-    """Dev bypass: router-level ops_staff_dep never blocks without headers."""
-    assert get_settings().ops_auth_enforced is False
+def test_ops_gets_work_with_test_auth_override(ops_staff_rows):
+    """Read routes remain easy to exercise under the explicit test-only override."""
     for path in (
         "/ops/api/v1/clients",
         "/ops/api/v1/crm/leads",
@@ -520,72 +519,36 @@ def test_client_portfolio_view_audited_when_staff_header_present(ops_staff_rows)
         )
 
 
-def test_approve_batch_dev_bypass_and_role_gate(ops_staff_rows, monkeypatch):
-    # Dev (auth not enforced): any approved_by passes the role gate
-    res = client.post(
-        "/ops/api/v1/staging/approve-batch",
-        json={"client_ids": ["CL_NO_PROPOSAL"], "approved_by": "ANYONE_DEV"},
-    )
-    assert res.status_code == 200
-    assert res.json()["results"][0]["status"] == "NO_PENDING_PROPOSAL"
-
-    # Enforced mode: no credentials => 401 on any ops route
-    settings = get_settings()
-    monkeypatch.setattr(settings, "ops_auth_required", True)
-    monkeypatch.setattr(settings, "ops_api_token", "dev-ops-token")
-    assert client.get("/ops/api/v1/clients").status_code == 401
-
-    # Bearer token alone authenticates GETs...
-    bearer = {"Authorization": "Bearer dev-ops-token"}
-    assert client.get("/ops/api/v1/clients", headers=bearer).status_code == 200
-    # ...but role-gated routes still need an active staff with the role
-    res = client.post(
+def test_approve_batch_role_gate(ops_staff_rows):
+    # Missing staff identity fails closed, even in development.
+    unauthenticated = client.post(
         "/ops/api/v1/staging/approve-batch",
         json={"client_ids": ["CL_NO_PROPOSAL"], "approved_by": "ANYONE"},
-        headers=bearer,
     )
-    assert res.status_code == 403
-    assert "Principal Officer" in res.json()["detail"]
+    assert unauthenticated.status_code == 403
 
-    # Wrong role => 403 with the same message
+    # Wrong role is denied.
     res = client.post(
         "/ops/api/v1/staging/approve-batch",
         json={"client_ids": ["CL_NO_PROPOSAL"], "approved_by": "STAFF_TEST_SUPPORT"},
-        headers={**bearer, "X-Ops-Staff": "STAFF_TEST_SUPPORT"},
+        headers={"X-Ops-Staff": "STAFF_TEST_SUPPORT"},
     )
     assert res.status_code == 403
     assert "Principal Officer" in res.json()["detail"]
 
-    # PRINCIPAL_OFFICER staff => allowed
+    # PRINCIPAL_OFFICER staff is authorized by the test-only override.
     res = client.post(
         "/ops/api/v1/staging/approve-batch",
         json={"client_ids": ["CL_NO_PROPOSAL"], "approved_by": "STAFF_TEST_PO"},
-        headers={**bearer, "X-Ops-Staff": "STAFF_TEST_PO"},
+        headers={"X-Ops-Staff": "STAFF_TEST_PO"},
     )
     assert res.status_code == 200
     assert res.json()["results"][0]["status"] == "NO_PENDING_PROPOSAL"
 
-    # X-Ops-Staff header alone (no bearer) also works for known active staff
-    assert (
-        client.get(
-            "/ops/api/v1/clients", headers={"X-Ops-Staff": "STAFF_TEST_PO"}
-        ).status_code
-        == 200
-    )
-    # Unknown staff id => 401
-    assert (
-        client.get(
-            "/ops/api/v1/clients", headers={"X-Ops-Staff": "STAFF_GHOST"}
-        ).status_code
-        == 401
-    )
+def test_ops_staff_header_does_not_authenticate_in_runtime(ops_staff_rows):
+    from src.api.app import app
+    from src.api.ops_auth import ops_staff_dep
 
-
-def test_ops_auth_enforced_without_token_configured_returns_503(ops_staff_rows, monkeypatch):
-    settings = get_settings()
-    monkeypatch.setattr(settings, "ops_auth_required", True)
-    monkeypatch.setattr(settings, "ops_api_token", "")
-    res = client.get(
-        "/ops/api/v1/clients", headers={"Authorization": "Bearer anything"}
-    )
-    assert res.status_code == 503
+    app.dependency_overrides.pop(ops_staff_dep, None)
+    res = client.get("/ops/api/v1/clients", headers={"X-Ops-Staff": "STAFF_TEST_PO"})
+    assert res.status_code == 401

@@ -37,6 +37,9 @@ dependencies = [
     "python-dotenv>=1.0",
     "pydantic-settings>=2.3",
 
+    # --- Google Workspace OIDC ---
+    "google-auth>=2.30",
+
     # --- Scheduling (replaces Celery+Redis for MVP) ---
     "apscheduler>=3.10",
     "python-multipart>=0.0.9",       # Form data parsing for CAS PDF upload

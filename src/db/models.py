@@ -600,6 +600,29 @@ class OpsStaff(Base):
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
 
+class OpsAuthSession(Base):
+    """Revocable server-side session established after Google Workspace login."""
+    __tablename__ = "ops_auth_sessions"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    staff_id = Column(String(64), ForeignKey("ops_staff.staff_id"), nullable=False, index=True)
+    token_hash = Column(String(64), nullable=False, unique=True, index=True)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    expires_at = Column(DateTime, nullable=False, index=True)
+    revoked_at = Column(DateTime, nullable=True)
+
+
+class OpsOIDCNonce(Base):
+    """Short-lived, one-use nonce for binding a Google ID token to its login attempt."""
+    __tablename__ = "ops_oidc_nonces"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    nonce_hash = Column(String(64), nullable=False, unique=True, index=True)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    expires_at = Column(DateTime, nullable=False, index=True)
+    consumed_at = Column(DateTime, nullable=True)
+
+
 class OpsAuditLog(Base):
     """
     Immutable audit trail for all operations performed

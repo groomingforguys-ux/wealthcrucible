@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Sign in | Sikka Wealth Ops</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Sora:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172a3a;
+      --muted: #64716f;
+      --paper: #f5f0e5;
+      --surface: #fffdf8;
+      --line: #ded7c9;
+      --green: #245846;
+      --gold: #a77c37;
+      --error: #9c3d32;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: 'Sora', sans-serif;
+    }
+    .login {
+      position: relative;
+      width: min(100%, 430px);
+      padding: 38px 36px 34px;
+      border: 1px solid rgb(222 215 201 / 90%);
+      background: var(--surface);
+      box-shadow: 0 22px 65px rgb(23 42 58 / 13%);
+      animation: arrive 420ms ease-out both;
+    }
+    .wordmark {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 38px;
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+    .seal {
+      display: grid;
+      width: 38px;
+      aspect-ratio: 1;
+      place-items: center;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-family: 'Newsreader', serif;
+      font-size: 16px;
+    }
+    .eyebrow {
+      margin: 0 0 9px;
+      color: var(--gold);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0;
+      font-family: 'Newsreader', serif;
+      font-size: 38px;
+      font-weight: 500;
+      line-height: 1.1;
+    }
+    .intro {
+      margin: 13px 0 28px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+    #googleButton { min-height: 42px; }
+    #status {
+      min-height: 22px;
+      margin: 16px 0 0;
+      color: var(--error);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    .rule {
+      margin: 28px 0 16px;
+      border: 0;
+      border-top: 1px solid var(--line);
+    }
+    .access-note {
+      margin: 0;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.7;
+    }
+    @keyframes arrive {
+      from { opacity: 0; transform: translateY(9px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-width: 520px) {
+      body { padding: 16px; }
+      .login { padding: 30px 24px 26px; }
+      .wordmark { margin-bottom: 32px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="login">
+    <div class="wordmark"><span class="seal" aria-hidden="true">SW</span><span>Sikka Wealth</span></div>
+    <p class="eyebrow">Operations Terminal</p>
+    <h1>Sign in</h1>
+    <p class="intro">Continue with your Sikka Wealth Google Workspace account.</p>
+    <div id="googleButton" aria-label="Sign in with Google"></div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <hr class="rule">
+    <p class="access-note">Access is limited to provisioned, active team accounts.</p>
+  </main>
+  <script>
+    const googleClientId = __GOOGLE_OIDC_CLIENT_ID__;
+    const statusNode = document.getElementById('status');
+
+    async function initializeGoogleSignIn() {
+      if (!googleClientId) {
+        statusNode.textContent = 'Google sign-in is not configured for this deployment.';
+        return;
+      }
+      try {
+        const nonceResponse = await fetch('/ops/auth/nonce', { credentials: 'same-origin', cache: 'no-store' });
+        if (!nonceResponse.ok) throw new Error('Google sign-in is temporarily unavailable.');
+        const { nonce } = await nonceResponse.json();
+        google.accounts.id.initialize({
+          client_id: googleClientId,
+          nonce,
+          callback: async ({ credential }) => {
+            statusNode.textContent = '';
+            try {
+              const response = await fetch('/ops/auth/google', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ credential, nonce }),
+              });
+              if (!response.ok) throw new Error('This account is not authorized for ops access.');
+              location.replace('/ops');
+            } catch (error) {
+              statusNode.textContent = error.message || 'Sign-in failed. Please try again.';
+            }
+          },
+        });
+        google.accounts.id.renderButton(document.getElementById('googleButton'), {
+          type: 'standard',
+          theme: 'outline',
+          size: 'large',
+          text: 'signin_with',
+          shape: 'rectangular',
+          width: Math.max(220, Math.min(340, document.querySelector('.login').clientWidth - 48)),
+        });
+      } catch (error) {
+        statusNode.textContent = error.message || 'Google sign-in is temporarily unavailable.';
+      }
+    }
+  </script>
+  <script src="https://accounts.google.com/gsi/client" async defer onload="initializeGoogleSignIn()"></script>
+</body>
+</html>

@@ -24,7 +24,6 @@ import pytest
 from fastapi.testclient import TestClient
 
 from src.api.app import app
-from src.config import get_settings
 from src.db.models import (
     AdvisoryProposal,
     Base,
@@ -52,9 +51,10 @@ client = TestClient(app)
 
 @pytest.fixture(scope="module", autouse=True)
 def setup_db(tmp_path_factory):
-    import src.db.session as db_session
     from sqlalchemy import create_engine
     from sqlalchemy.orm import sessionmaker
+
+    import src.db.session as db_session
 
     db_dir = tmp_path_factory.mktemp("ops_rebuild_db")
     db_url = f"sqlite:///{db_dir / 'ops_rebuild_test.db'}"
@@ -132,9 +132,6 @@ def test_no_synthetic_committee_verdict():
 
 
 def test_server_derived_actor_idempotency_and_optimistic_lock(staff_setup, monkeypatch):
-    settings = get_settings()
-    monkeypatch.setattr(settings, "ops_auth_required", True)
-    monkeypatch.setattr(settings, "ops_api_token", "test-secret-token")
 
     cid = "CL_REBUILD_STG_01"
     pid = "PROP_REBUILD_01"
@@ -204,9 +201,6 @@ def test_server_derived_actor_idempotency_and_optimistic_lock(staff_setup, monke
 
 
 def test_per_row_proposal_reject_and_recon_controlled_codes(staff_setup, monkeypatch):
-    settings = get_settings()
-    monkeypatch.setattr(settings, "ops_auth_required", True)
-    monkeypatch.setattr(settings, "ops_api_token", "test-secret-token")
     po_headers = {"Authorization": "Bearer test-secret-token", "X-Ops-Staff": "STF_PO_1"}
 
     pid = "PROP_REJECT_01"
@@ -258,9 +252,6 @@ def test_per_row_proposal_reject_and_recon_controlled_codes(staff_setup, monkeyp
 
 
 def test_maker_checker_approval_enforcement(staff_setup, monkeypatch):
-    settings = get_settings()
-    monkeypatch.setattr(settings, "ops_auth_required", True)
-    monkeypatch.setattr(settings, "ops_api_token", "test-secret-token")
 
     comp_headers = {"Authorization": "Bearer test-secret-token", "X-Ops-Staff": "STF_COMP_1"}
     po_headers = {"Authorization": "Bearer test-secret-token", "X-Ops-Staff": "STF_PO_1"}

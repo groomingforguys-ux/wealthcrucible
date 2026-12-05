@@ -152,12 +152,12 @@ def delete_otp(phone_hash: str) -> None:
     _get_redis().delete(f"otp:{phone_hash}")
 
 
-def check_rate_limit(phone: str) -> bool:
+def check_rate_limit(phone: str, max_requests: int = MAX_OTP_REQUESTS_PER_MINUTE) -> bool:
     r = _get_redis()
     count = r.incr(f"rate_limit:{phone}")
     if count == 1:
         r.expire(f"rate_limit:{phone}", RATE_LIMIT_TTL_SECS)
-    return count <= MAX_OTP_REQUESTS_PER_MINUTE
+    return count <= max_requests
 
 
 def store_session(token: str, data: dict) -> None:
