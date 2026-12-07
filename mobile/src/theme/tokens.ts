@@ -21,9 +21,11 @@ export const TOKENS = {
 
     emerald: '#0B8A5E',
     emeraldSoft: '#E8F6F0',
+    emeraldBorder: '#C9DFB3',
 
     amber: '#B45309',
     amberSoft: '#FEF3C7',
+    amberBorder: '#F3D299',
     gold: '#B45309',
 
     red: '#D92D20',

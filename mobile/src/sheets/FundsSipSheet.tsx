@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   scroll: { padding: 20, paddingBottom: 40, gap: 14 },
-  noticeCard: { backgroundColor: TOKENS.colors.amberSoft, borderColor: '#F3D299', gap: 4 },
+  noticeCard: { backgroundColor: TOKENS.colors.amberSoft, borderColor: TOKENS.colors.amberBorder, gap: 4 },
   noticeTitle: { fontSize: 13, fontWeight: '700', color: TOKENS.colors.amber },
   noticeBody: { fontSize: 12, lineHeight: 17, color: TOKENS.colors.textPrimary },
   sectionHeading: { fontSize: 11, fontWeight: '700', letterSpacing: 0.9, color: TOKENS.colors.textSecondary },

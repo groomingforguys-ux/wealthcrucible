@@ -371,7 +371,7 @@ const styles = StyleSheet.create({
   verdictCard: {
     padding: 14,
     backgroundColor: TOKENS.colors.emeraldSoft,
-    borderColor: '#C9DFB3',
+    borderColor: TOKENS.colors.emeraldBorder,
   },
   verdictRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   verdictText: {

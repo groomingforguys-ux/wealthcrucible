@@ -297,6 +297,8 @@ export const HomeScreen: React.FC = () => {
           {!kycComplete && (
             <Pressable
               onPress={openOnboarding}
+              accessibilityRole="button"
+              accessibilityLabel="Complete KYC setup"
               style={({ pressed }) => [styles.actionBannerRow, pressed && styles.rowPressed]}
             >
               <View style={styles.actionAccentBar} />
@@ -310,6 +312,8 @@ export const HomeScreen: React.FC = () => {
           {failedSipCount > 0 && (
             <Pressable
               onPress={openFundsSip}
+              accessibilityRole="button"
+              accessibilityLabel="Review SIP debit retry"
               style={({ pressed }) => [styles.actionBannerRow, pressed && styles.rowPressed]}
             >
               <View style={styles.actionAccentBar} />
