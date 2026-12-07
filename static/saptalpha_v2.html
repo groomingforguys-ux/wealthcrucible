@@ -524,7 +524,7 @@
       <li><a href="#calculators">Plan &amp; Calculate</a></li>
       <li><a href="#faq">Questions</a></li>
     </ul>
-    <button type="button" class="btn btn-outline" onclick="openInviteModal()">Request Invitation</button>
+    <button type="button" class="btn btn-outline" onclick="openInviteModal('saptalpha_hero')">Request Invitation</button>
   </div>
 </header>
 
@@ -799,18 +799,33 @@
     <p style="font-size:13.5px;color:var(--body);margin-bottom:16px">
       Share your details for a private walkthrough with an adviser.
     </p>
-    <form onsubmit="submitInvite(event)" style="display:flex;flex-direction:column;gap:12px">
-      <input class="form-input" type="text" required placeholder="Full Name">
-      <input class="form-input" type="email" required placeholder="Email Address">
-      <select class="form-select">
-        <option>₹10L – ₹50L (Core Portfolio)</option>
-        <option>₹50L – ₹2Cr (Private Wealth)</option>
-        <option>₹2Cr+ (Family Office)</option>
-      </select>
-      <button type="submit" class="btn btn-primary" style="width:100%;margin-top:4px">Request Walkthrough</button>
-      <div id="invite-status" style="font-size:12.5px;color:var(--emerald);display:none">
-        Request noted (local prototype). No data was transmitted.
+    <form id="saptalpha-invite-form" onsubmit="submitInvite(event)" style="display:flex;flex-direction:column;gap:12px">
+      <input id="sa-inv-name" class="form-input" type="text" required placeholder="Full Name">
+      <input id="sa-inv-email" class="form-input" type="email" required placeholder="Email Address">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <input id="sa-inv-phone" class="form-input" type="tel" required placeholder="WhatsApp / Phone">
+        <input id="sa-inv-city" class="form-input" type="text" placeholder="City (optional)">
       </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <select id="sa-inv-size" class="form-select">
+          <option value="2000000" selected>₹10L – ₹50L (Core Portfolio)</option>
+          <option value="7500000">₹50L – ₹2Cr (Private Wealth)</option>
+          <option value="20000000">₹2Cr+ (Family Office)</option>
+        </select>
+        <select id="sa-inv-broker" class="form-select">
+          <option value="Zerodha">Zerodha Kite</option>
+          <option value="Dhan">Dhan</option>
+          <option value="Angel One">Angel One</option>
+          <option value="Other">Groww / Other</option>
+        </select>
+      </div>
+      <input id="sa-inv-esop" class="form-input" type="text" placeholder="Employer / ESOP Stock (optional)">
+      <label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--body);line-height:1.4;cursor:pointer">
+        <input id="sa-inv-consent" type="checkbox" required checked style="margin-top:2px">
+        <span>I consent to WealthCrucible contacting me regarding this invitation request.</span>
+      </label>
+      <button id="sa-inv-submit" type="submit" class="btn btn-primary" style="width:100%;margin-top:4px">Request Walkthrough</button>
+      <div id="invite-status" style="font-size:12.5px;color:var(--emerald);display:none"></div>
     </form>
   </div>
 </div>
@@ -902,9 +917,82 @@
     document.getElementById('ret-mult').textContent = (1 / swr).toFixed(1) + '×';
     document.getElementById('ret-sub').textContent = `Assumes 6% annual inflation and a ${(swr * 100).toFixed(1)}% safe withdrawal rate.`;
   }
-  function openInviteModal() { document.getElementById('inviteModal').classList.add('open'); }
+  let _saInviteCta = 'saptalpha_v2';
+  function _saSessionId() {
+    try {
+      let sid = sessionStorage.getItem('sikka_sid');
+      if (!sid) {
+        sid = 'web-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+        sessionStorage.setItem('sikka_sid', sid);
+      }
+      return sid;
+    } catch (_) {
+      return 'web-' + Date.now().toString(36);
+    }
+  }
+  function openInviteModal(cta) {
+    _saInviteCta = cta || 'saptalpha_v2';
+    document.getElementById('inviteModal').classList.add('open');
+    fetch('/api/v1/telemetry/event', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        session_id: _saSessionId(),
+        event_type: 'WAITLIST_MODAL_OPENED',
+        page_path: window.location.pathname || '/saptalpha_v2.html',
+        metadata: { source_cta: _saInviteCta }
+      })
+    }).catch(() => {});
+  }
   function closeInviteModal() { document.getElementById('inviteModal').classList.remove('open'); }
-  function submitInvite(e) { e.preventDefault(); document.getElementById('invite-status').style.display = 'block'; }
+  async function submitInvite(e) {
+    e.preventDefault();
+    const btn = document.getElementById('sa-inv-submit');
+    const statusEl = document.getElementById('invite-status');
+    const consent = document.getElementById('sa-inv-consent');
+    if (!consent || !consent.checked) {
+      statusEl.style.color = '#B45309';
+      statusEl.textContent = 'Please confirm contact consent.';
+      statusEl.style.display = 'block';
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = 'Saving request...';
+    try {
+      const res = await fetch('/api/v1/waitlist/join', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          full_name: document.getElementById('sa-inv-name').value.trim(),
+          email: document.getElementById('sa-inv-email').value.trim(),
+          phone: document.getElementById('sa-inv-phone').value.trim(),
+          city: document.getElementById('sa-inv-city').value.trim() || null,
+          portfolio_size_inr: Number(document.getElementById('sa-inv-size').value) || null,
+          current_broker: document.getElementById('sa-inv-broker').value,
+          esop_company: document.getElementById('sa-inv-esop').value.trim() || null,
+          contact_consent: true,
+          session_id: _saSessionId(),
+          source_cta: _saInviteCta,
+          page_path: window.location.pathname || '/saptalpha_v2.html',
+          referrer: document.referrer || null
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'Could not record request');
+      statusEl.style.color = 'var(--emerald)';
+      statusEl.textContent = (data.message || 'Recorded.') + (data.lead_id ? ` Reference: ${data.lead_id}` : '');
+      statusEl.style.display = 'block';
+      document.getElementById('saptalpha-invite-form').reset();
+      if (consent) consent.checked = true;
+    } catch (err) {
+      statusEl.style.color = '#B45309';
+      statusEl.textContent = err.message || 'Unable to save request right now.';
+      statusEl.style.display = 'block';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Request Walkthrough';
+    }
+  }
   calcReadiness(); calcSip(); calcRetire();
 </script>
 </body>

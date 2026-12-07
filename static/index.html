@@ -785,279 +785,58 @@
     }
 
     .hero-in {
-      display: flex;
-      flex-direction: column;
+      display: grid;
+      grid-template-columns: 1fr 460px;
+      gap: 52px;
+      padding: 64px 0 52px;
       align-items: center;
-      text-align: center;
-      padding: 56px 0 0;
       position: relative;
-      z-index: 2;
-      min-height: calc(100vh - 96px);
-      min-height: calc(100dvh - 96px);
-      justify-content: space-between;
-    }
-
-    .hero-center-stage {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      margin: auto 0;
-      padding-bottom: 28px;
-      max-width: 820px;
-    }
-
-    .hero-kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--font-sans);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--gold-light);
-      background: rgba(184, 144, 71, 0.12);
-      border: 1px solid rgba(223, 200, 148, 0.28);
-      padding: 6px 14px;
-      border-radius: 999px;
-      margin-bottom: 22px;
-      opacity: 0;
-      transform: translateY(10px);
-      animation: heroFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
+      z-index: 1
     }
 
     .hero h1 {
       font-family: var(--font-serif);
-      font-size: clamp(42px, 5.4vw, 72px);
-      line-height: 1.05;
+      font-size: clamp(40px, 4.2vw, 56px);
+      line-height: 1.06;
       font-weight: 500;
-      max-width: 16ch;
+      max-width: 19ch;
       color: #FAF8F5;
-      letter-spacing: -0.028em;
-      text-wrap: balance;
-      margin: 0 auto;
+      letter-spacing: -0.025em;
+      text-wrap: balance
     }
 
     .hero h1 em {
       font-style: italic;
       font-weight: inherit;
-      color: var(--gold-light);
-    }
-
-    /* Kinetic letter/word reveal animation */
-    .hero-word {
-      display: inline-block;
-      white-space: nowrap;
-    }
-
-    .hero-char {
-      display: inline-block;
-      opacity: 0;
-      filter: blur(8px);
-      transform: translateY(22px) scale(0.96);
-      animation: heroCharReveal 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-      animation-delay: calc(0.18s + var(--char-i, 0) * 0.024s);
-      will-change: transform, opacity, filter;
-    }
-
-    .hero-inline-emblem {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 0.86em;
-      height: 0.86em;
-      border-radius: 0.22em;
-      background: linear-gradient(135deg, #DFC894 0%, #B89047 100%);
-      color: #111815;
-      vertical-align: -0.1em;
-      margin: 0 0.12em;
-      box-shadow: 0 10px 28px rgba(184, 144, 71, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.55);
-      opacity: 0;
-      transform: scale(0.55) rotate(-14deg);
-      animation: heroEmblemPop 0.75s cubic-bezier(0.34, 1.56, 0.64, 1) 0.42s forwards;
-    }
-
-    .hero-inline-emblem svg {
-      width: 56%;
-      height: 56%;
-    }
-
-    @keyframes heroCharReveal {
-      to {
-        opacity: 1;
-        filter: blur(0px);
-        transform: translateY(0) scale(1);
-      }
-    }
-
-    @keyframes heroEmblemPop {
-      to {
-        opacity: 1;
-        transform: scale(1) rotate(0deg);
-      }
-    }
-
-    @keyframes heroFadeUp {
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      color: var(--gold-light)
     }
 
     .hero .lead {
-      margin: 20px auto 30px;
-      max-width: 54ch;
-      font-size: clamp(15px, 1.2vw, 17.5px);
-      line-height: 1.58;
-      color: rgba(250, 248, 245, 0.80);
-      opacity: 0;
-      transform: translateY(14px);
-      animation: heroFadeUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.68s forwards;
+      margin: 18px 0 28px;
+      color: rgba(250, 248, 245, .78)
     }
 
     .cta-row {
       display: flex;
       gap: 14px;
-      justify-content: center;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-      opacity: 0;
-      transform: translateY(14px);
-      animation: heroFadeUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.82s forwards;
+      margin-bottom: 24px;
+      flex-wrap: wrap
     }
 
     .hero .btn-dark {
       background: #FAF8F5;
-      color: var(--green);
-      transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease;
-    }
-
-    .hero .btn-dark:active {
-      transform: scale(0.98);
+      color: var(--green)
     }
 
     .hero .btn-ghost {
       color: #FAF8F5;
       border-color: rgba(250, 248, 245, .26);
-      background: rgba(250, 248, 245, .06);
-      transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease;
-    }
-
-    .hero .btn-ghost:active {
-      transform: scale(0.98);
+      background: rgba(250, 248, 245, .06)
     }
 
     .hero .btn-ghost:hover {
       background: rgba(250, 248, 245, .12);
       border-color: rgba(250, 248, 245, .45)
-    }
-
-    /* Peeking Phone at bottom of Hero (Scroll Handoff Anchor) */
-    .hero-peek-wrap {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      margin-top: 8px;
-      opacity: 0;
-      transform: translateY(36px);
-      animation: heroFadeUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.96s forwards;
-      cursor: pointer;
-    }
-
-    .hero-peek-hint {
-      font-family: var(--font-sans);
-      font-size: 11px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: rgba(250, 248, 245, 0.56);
-      margin-bottom: 12px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .hero-peek-hint-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--gold-light);
-      animation: pulseDot 2s ease-in-out infinite;
-    }
-
-    @keyframes pulseDot {
-      0%, 100% { opacity: 0.45; transform: scale(0.9); }
-      50% { opacity: 1; transform: scale(1.2); }
-    }
-
-    .hero-peek-phone {
-      width: min(310px, 78vw);
-      height: 92px;
-      border-radius: 36px 36px 0 0;
-      background: linear-gradient(180deg, #3A3B40 0%, #242529 100%);
-      padding: 6px 6px 0;
-      box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(223, 200, 148, 0.25);
-      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .hero-peek-wrap:hover .hero-peek-phone {
-      transform: translateY(-6px);
-    }
-
-    .hero-peek-screen {
-      width: 100%;
-      height: 100%;
-      border-radius: 30px 30px 0 0;
-      background: linear-gradient(180deg, #FAF7F0 0%, #F2ECE0 100%);
-      padding: 12px 18px 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      box-sizing: border-box;
-      overflow: hidden;
-    }
-
-    .hero-peek-island {
-      width: 78px;
-      height: 20px;
-      border-radius: 999px;
-      background: #111312;
-      margin-bottom: 12px;
-    }
-
-    .hero-peek-bar {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-family: var(--font-sans);
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--green);
-    }
-
-    .hero-peek-pill {
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--gold-dark);
-      background: rgba(184, 144, 71, 0.14);
-      border: 1px solid rgba(184, 144, 71, 0.3);
-      padding: 3px 9px;
-      border-radius: 999px;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .hero-kicker,
-      .hero-char,
-      .hero-inline-emblem,
-      .hero .lead,
-      .cta-row,
-      .hero-peek-wrap {
-        animation: none !important;
-        opacity: 1 !important;
-        filter: none !important;
-        transform: none !important;
-      }
     }
 
     .vwords {
@@ -4372,8 +4151,10 @@
       }
 
       .hero-in {
+        grid-template-columns: 1fr;
+        gap: 36px;
         padding-top: 48px;
-        padding-bottom: 0;
+        padding-bottom: 40px
       }
 
       .perf-grid {
@@ -4570,8 +4351,9 @@
       }
 
       .hero-in {
-        padding-top: 40px;
-        padding-bottom: 0;
+        padding-top: 48px;
+        padding-bottom: 52px;
+        gap: 32px
       }
 
       .lead {
@@ -4824,8 +4606,9 @@
       }
 
       .hero-in {
-        padding-top: 32px;
-        padding-bottom: 0;
+        padding-top: 40px;
+        padding-bottom: 48px;
+        gap: 28px
       }
 
       .lead {
@@ -5279,8 +5062,9 @@
       }
 
       .hero-in {
-        padding-top: 28px;
-        padding-bottom: 0;
+        padding-top: 32px;
+        padding-bottom: 44px;
+        gap: 22px
       }
 
       .lead {
@@ -9908,7 +9692,7 @@
         <a href="/about">About Sikka</a>
       </div>
       <div class="nav-right">
-        <button type="button" class="btn btn-dark" onclick="openInviteModal()">Request Invitation</button>
+        <button type="button" class="btn btn-dark" onclick="openInviteModal('header_nav')">Request Invitation</button>
       </div>
     </div>
   </nav>
@@ -9923,53 +9707,85 @@
         </svg>
       </div>
 
+      <div class="vwords">Discipline<br>Custody<br>Consent</div>
       <div class="wrap hero-in">
-        <div class="hero-center-stage">
-          <div class="hero-kicker">
-            <span>Direct Demat Wealth</span>
-            <span>·</span>
-            <span>SEBI RA</span>
-          </div>
-
-          <h1 class="serif" aria-label="Personalised wealth in your Demat.">
-            <span aria-hidden="true">
-              <span class="hero-word"><span class="hero-char" style="--char-i:0">P</span><span class="hero-char" style="--char-i:1">e</span><span class="hero-char" style="--char-i:2">r</span><span class="hero-char" style="--char-i:3">s</span><span class="hero-char" style="--char-i:4">o</span><span class="hero-char" style="--char-i:5">n</span><span class="hero-char" style="--char-i:6">a</span><span class="hero-char" style="--char-i:7">l</span><span class="hero-char" style="--char-i:8">i</span><span class="hero-char" style="--char-i:9">s</span><span class="hero-char" style="--char-i:10">e</span><span class="hero-char" style="--char-i:11">d</span></span>
-              <span class="hero-word"><span class="hero-char" style="--char-i:12">w</span><span class="hero-char" style="--char-i:13">e</span><span class="hero-char" style="--char-i:14">a</span><span class="hero-char" style="--char-i:15">l</span><span class="hero-char" style="--char-i:16">t</span><span class="hero-char" style="--char-i:17">h</span></span>
-              <span class="hero-inline-emblem" title="Sikka Wealth">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 2L4 6v6c0 5.5 3.4 10.6 8 12 4.6-1.4 8-6.5 8-12V6l-8-4z" />
-                  <path d="M9 12l2 2 4-4" />
-                </svg>
-              </span>
-              <br>
-              <em>
-                <span class="hero-word"><span class="hero-char" style="--char-i:18">i</span><span class="hero-char" style="--char-i:19">n</span></span>
-                <span class="hero-word"><span class="hero-char" style="--char-i:20">y</span><span class="hero-char" style="--char-i:21">o</span><span class="hero-char" style="--char-i:22">u</span><span class="hero-char" style="--char-i:23">r</span></span>
-                <span class="hero-word"><span class="hero-char" style="--char-i:24">D</span><span class="hero-char" style="--char-i:25">e</span><span class="hero-char" style="--char-i:26">m</span><span class="hero-char" style="--char-i:27">a</span><span class="hero-char" style="--char-i:28">t</span><span class="hero-char" style="--char-i:29">.</span></span>
-              </em>
-            </span>
-          </h1>
-
-          <p class="lead">Sign in with your phone &amp; PAN, pick from 3 SEBI RA baskets or build a custom portfolio around your risk appetite, and execute in 1 click.</p>
-
-          <div class="cta-row">
-            <button class="btn btn-dark" onclick="openPortfolioArchitect()">Start Your Portfolio →</button>
-            <button class="btn btn-ghost" onclick="openInviteModal()">Request Invitation</button>
+        <div>
+          <h1 class="serif reveal reveal-delay-1">A personalised portfolio that adapts <em>to markets and to you.</em></h1>
+          <p class="lead reveal reveal-delay-2">Built around the stocks you own, held in your Demat, and rebalanced as markets move.</p>
+          <div class="cta-row reveal reveal-delay-3">
+            <button class="btn btn-dark" onclick="openInviteModal('hero_cta')">Request Invitation →</button>
+            <button class="btn btn-ghost" onclick="openPortfolioArchitect()">Explore Baskets</button>
           </div>
         </div>
 
-        <!-- Peeking Phone anchored at bottom edge — invites the first scroll -->
-        <div class="hero-peek-wrap" onclick="document.getElementById('journey')?.scrollIntoView({behavior:'smooth'})" role="button" tabindex="0" aria-label="Scroll to explore how Sikka Wealth works">
-          <div class="hero-peek-hint">
-            <span class="hero-peek-hint-dot"></span>
-            <span>Scroll to see how it works</span>
+        <!-- Moat Model Baskets Showcase -->
+        <div class="basket-showcase reveal reveal-delay-4" id="hero-baskets">
+          <div class="basket-tabs" id="basket-tabs">
+            <button class="basket-tab" data-basket="shield">
+              <span class="basket-tab-icon">🛡</span>
+              <span>Sikka SHIELD</span>
+              <small>Capital Preservation</small>
+            </button>
+            <button class="basket-tab active" data-basket="core">
+              <span class="basket-tab-icon">◆</span>
+              <span>Sikka CORE</span>
+              <small>Institutional Compounders</small>
+            </button>
+            <button class="basket-tab" data-basket="edge">
+              <span class="basket-tab-icon">△</span>
+              <span>Sikka EDGE</span>
+              <small>Asymmetric Alpha</small>
+            </button>
           </div>
-          <div class="hero-peek-phone">
-            <div class="hero-peek-screen">
-              <div class="hero-peek-island"></div>
-              <div class="hero-peek-bar">
-                <span>Sikka Wealth</span>
-                <span class="hero-peek-pill">01 · Sign In</span>
+
+          <div class="basket-content" id="basket-content">
+            <div class="basket-card active" data-basket="shield">
+              <div class="basket-header">
+                <div class="basket-badge core">SEBI RA Model Basket</div>
+                <div class="basket-arrow-btn" onclick="toggleBasketDrawer('shield')" title="View Allocation Breakdown">↗
+                </div>
+              </div>
+              <h3 class="basket-name">Sikka CORE</h3>
+              <p class="basket-tagline">Structural Growth &amp; Quality Compounders</p>
+              <div class="basket-metrics">
+                <div class="basket-metric"><b class="serif tabular-nums" id="bm-cagr">11.5%</b><span
+                    id="bm-cagr-label">5Y CAGR</span></div>
+                <div class="basket-metric"><b class="serif tabular-nums" id="bm-sharpe">0.33</b><span>Sharpe</span>
+                </div>
+                <div class="basket-metric"><b class="serif" style="color:var(--accent-emerald)"
+                    id="bm-dd">–20.3%</b><span>Max DD</span></div>
+              </div>
+              <div class="basket-benchmark">
+                <span id="bm-bench">Benchmark: Nifty 50 TRI + Popular MF average</span>
+                <span class="basket-alpha" id="bm-alpha">Alpha: +2.1%</span>
+              </div>
+              <div class="basket-meta-row">
+                <span>Rebalance: Monthly</span>
+                <span>Min: ₹ 1,50,000</span>
+                <span class="basket-meta-sebi">SEBI RA Research Model</span>
+              </div>
+              <div class="basket-drawer" id="drawer-shield">
+                <div class="drawer-divider"></div>
+                <div class="drawer-head">Asset Class Allocation (Model Basket Percentages)</div>
+                <div class="drawer-bars">
+                  <div class="drawer-bar-row"><span class="drawer-bar-label">Large-Cap Compounders</span>
+                    <div class="drawer-bar-track">
+                      <div class="drawer-bar-fill" style="width:72%;background:var(--accent-emerald)"></div>
+                    </div><span class="drawer-bar-val tabular-nums">72.0%</span>
+                  </div>
+                  <div class="drawer-bar-row"><span class="drawer-bar-label">Mid-Cap Moats</span>
+                    <div class="drawer-bar-track">
+                      <div class="drawer-bar-fill" style="width:18%;background:var(--gold)"></div>
+                    </div><span class="drawer-bar-val tabular-nums">18.0%</span>
+                  </div>
+                  <div class="drawer-bar-row"><span class="drawer-bar-label">Liquid Cash Sweep</span>
+                    <div class="drawer-bar-track">
+                      <div class="drawer-bar-fill" style="width:10%;background:var(--sage)"></div>
+                    </div><span class="drawer-bar-val tabular-nums">10.0%</span>
+                  </div>
+                </div>
+                <button class="btn btn-dark drawer-cta" onclick="openPortfolioArchitect('architect')">Execute in Your
+                  Demat →</button>
               </div>
             </div>
           </div>
@@ -10335,343 +10151,6 @@
       </svg>
     </div>
 
-  </section>
-
-  <section class="journey-stage" id="journey" aria-label="How Sikka Wealth works in 4 steps">
-    <div class="journey-sticky-viewport">
-      <div class="journey-ambient-glow" id="journey-glow"></div>
-
-      <header class="journey-stage-header">
-        <div class="journey-kicker"><span>4-Step Process</span> · <span>Direct Demat</span> · <span>1-Click Execution</span></div>
-        <h2 class="journey-stage-title">From phone sign-in to <em>1-click Demat execution.</em></h2>
-        <p class="journey-stage-lead">Scroll to walk through the exact app flow: verify your phone &amp; PAN, pick a basket or personalise your portfolio, and rebalance automatically.</p>
-      </header>
-
-      <div class="journey-stage-grid">
-        <!-- Left Stacked Step Pills / Cards (Desktop) -->
-        <div class="journey-story-left" role="tablist" aria-label="Platform workflow steps">
-          <div class="story-card is-active" id="sc-1" data-step="0">
-            <div class="story-card-tag">01 · Sign In &amp; Verify</div>
-            <h3>Phone, PAN &amp; Demat Connect</h3>
-            <p>Sign in with your mobile number, verify your PAN, and link Zerodha, Dhan, or Angel One in seconds.</p>
-            <div class="story-metric-pill">Custody: <b>100% Your Demat</b></div>
-          </div>
-
-          <div class="story-card" id="sc-2" data-step="1">
-            <div class="story-card-tag">02 · Curated Baskets</div>
-            <h3>Choose from 3 SEBI RA Baskets</h3>
-            <p>Start with Sikka SHIELD, CORE, or EDGE—each backed by transparent backtests and risk guardrails.</p>
-            <div class="story-metric-pill">Strategies: <b>SHIELD · CORE · EDGE</b></div>
-          </div>
-
-          <div class="story-card" id="sc-3" data-step="2">
-            <div class="story-card-tag">03 · Personalised Maker</div>
-            <h3>Built Around Your Risk Appetite</h3>
-            <p>Our portfolio maker blends your existing stocks with your risk profile to size every position for you.</p>
-            <div class="story-metric-pill">Tailoring: <b>Risk &amp; Holdings Aware</b></div>
-          </div>
-
-          <div class="story-card" id="sc-4" data-step="3">
-            <div class="story-card-tag">04 · Execute &amp; Rebalance</div>
-            <h3>1-Click Demat &amp; Auto-Rebalance</h3>
-            <p>Authorize your order basket in 1 click. As markets or your goals shift, we rebalance with your consent.</p>
-            <div class="story-metric-pill">Control: <b>1-Tap Client Approval</b></div>
-          </div>
-        </div>
-
-        <!-- Center 3D Titanium Phone Mockup -->
-        <div class="journey-phone-container">
-          <div class="phone-3d-shadow" id="phone-shadow" aria-hidden="true"></div>
-
-          <div class="luxury-phone-frame" id="luxury-phone">
-            <div class="phone-btn-left-action" aria-hidden="true"></div>
-            <div class="phone-btn-left-vol-up" aria-hidden="true"></div>
-            <div class="phone-btn-left-vol-down" aria-hidden="true"></div>
-            <div class="phone-btn-right-power" aria-hidden="true"></div>
-            <div class="phone-glass-glare" id="phone-glare"></div>
-
-            <div class="phone-screen">
-              <div class="phone-status-bar">
-                <span id="phone-clock">9:41</span>
-                <div class="phone-dynamic-island" aria-hidden="true">
-                  <span class="di-lens"><i></i></span>
-                  <span class="di-mic"></span>
-                </div>
-                <div class="phone-icons" aria-hidden="true">
-                  <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor">
-                    <rect x="0" y="8" width="3" height="4" rx="0.6" />
-                    <rect x="4.5" y="5.5" width="3" height="6.5" rx="0.6" />
-                    <rect x="9" y="3" width="3" height="9" rx="0.6" />
-                    <rect x="13.5" y="0" width="3" height="12" rx="0.6" opacity="0.35" />
-                  </svg>
-                  <svg width="15" height="12" viewBox="0 0 15 12" fill="none" stroke="currentColor" stroke-width="1.4">
-                    <path d="M1 4.8c3.4-3.6 9.6-3.6 13 0" />
-                    <path d="M3.4 7.1c2.2-2.2 6-2.2 8.2 0" />
-                    <circle cx="7.5" cy="10.2" r="1.1" fill="currentColor" stroke="none" />
-                  </svg>
-                  <svg width="27" height="12" viewBox="0 0 27 12">
-                    <rect x="0.6" y="0.6" width="21.5" height="10.8" rx="2.4" stroke="currentColor" fill="none" stroke-width="1.1" />
-                    <rect x="2.2" y="2.2" width="18.4" height="7.6" rx="1.3" fill="currentColor" />
-                    <path d="M23.6 4v4c1.1.3 1.6.9 1.6 2s-.5 1.7-1.6 2V4z" fill="currentColor" opacity="0.45" />
-                  </svg>
-                </div>
-              </div>
-
-              <div class="phone-app">
-                <div class="phone-app-inner" id="phone-app-scroll">
-                  <div class="phone-tabs-track" id="phone-tabs-track">
-
-                    <!-- PANE 0: SIGN IN, PAN & CONNECT DEMAT -->
-                    <div class="phone-tab-pane" id="phone-pane-onboard" data-pane="0">
-                      <div class="phone-pane-header">
-                        <div>
-                          <div class="pph-title">SIKKA WEALTH</div>
-                          <div class="pph-sub">Step 1 of 4 · Instant Onboarding</div>
-                        </div>
-                        <span class="pph-badge">SEBI RA</span>
-                      </div>
-
-                      <div class="pflow-card">
-                        <div class="pflow-label">1. Mobile Number</div>
-                        <div class="pflow-input-row">
-                          <span class="pflow-prefix">+91</span>
-                          <span class="pflow-val tabular-nums">98201 44810</span>
-                          <span class="pflow-verified">OTP ✓</span>
-                        </div>
-                      </div>
-
-                      <div class="pflow-card">
-                        <div class="pflow-label">2. PAN &amp; CDSL KYC</div>
-                        <div class="pflow-input-row">
-                          <span class="pflow-val tabular-nums" style="font-family:var(--font-mono);letter-spacing:0.06em;">ABCDE1234F</span>
-                          <span class="pflow-verified">Verified ✓</span>
-                        </div>
-                      </div>
-
-                      <div class="pflow-card">
-                        <div class="pflow-label">3. Connect Your Demat</div>
-                        <div class="pflow-brokers">
-                          <button type="button" class="pflow-broker active">
-                            <span class="pflow-bdot"></span>
-                            <span>Zerodha Kite</span>
-                            <small>Connected</small>
-                          </button>
-                          <button type="button" class="pflow-broker">
-                            <span>Dhan</span>
-                            <small>Link</small>
-                          </button>
-                          <button type="button" class="pflow-broker">
-                            <span>Angel One</span>
-                            <small>Link</small>
-                          </button>
-                        </div>
-                      </div>
-
-                      <button type="button" class="pflow-next-btn" data-next-step="1">
-                        <span>Continue to 3 Baskets</span>
-                        <span>→</span>
-                      </button>
-                    </div>
-
-                    <!-- PANE 1: SELECT FROM 3 CURATED BASKETS -->
-                    <div class="phone-tab-pane" id="phone-pane-baskets" data-pane="1">
-                      <div class="phone-pane-header">
-                        <div>
-                          <div class="pph-title">CHOOSE A BASKET</div>
-                          <div class="pph-sub">3 SEBI RA Model Portfolios</div>
-                        </div>
-                        <span class="pph-badge">Step 2/4</span>
-                      </div>
-
-                      <div class="pflow-basket-list" id="pflow-basket-list">
-                        <div class="pflow-basket-opt" data-basket-opt="shield">
-                          <div class="pbo-top">
-                            <span class="pbo-name">🛡 Sikka SHIELD</span>
-                            <span class="pbo-cagr tabular-nums">11.2% CAGR</span>
-                          </div>
-                          <div class="pbo-sub">Capital Preservation · Low Volatility</div>
-                        </div>
-
-                        <div class="pflow-basket-opt selected" data-basket-opt="core">
-                          <div class="pbo-top">
-                            <span class="pbo-name">◆ Sikka CORE</span>
-                            <span class="pbo-cagr tabular-nums">18.4% CAGR</span>
-                          </div>
-                          <div class="pbo-sub">Institutional Compounders · Selected ✓</div>
-                        </div>
-
-                        <div class="pflow-basket-opt" data-basket-opt="edge">
-                          <div class="pbo-top">
-                            <span class="pbo-name">△ Sikka EDGE</span>
-                            <span class="pbo-cagr tabular-nums">24.6% CAGR</span>
-                          </div>
-                          <div class="pbo-sub">Asymmetric Alpha · High Growth</div>
-                        </div>
-                      </div>
-
-                      <button type="button" class="pflow-next-btn" data-next-step="2">
-                        <span>Personalise Sikka CORE</span>
-                        <span>→</span>
-                      </button>
-                    </div>
-
-                    <!-- PANE 2: PERSONALISED PORTFOLIO MAKER -->
-                    <div class="phone-tab-pane" id="phone-pane-maker" data-pane="2">
-                      <div class="phone-pane-header">
-                        <div>
-                          <div class="pph-title">PORTFOLIO MAKER</div>
-                          <div class="pph-sub">Tailored to Your Risk &amp; Demat</div>
-                        </div>
-                        <span class="pph-badge badge-gold">Custom</span>
-                      </div>
-
-                      <div class="pflow-risk-group" id="pflow-risk-group">
-                        <button type="button" class="pflow-risk-pill" data-risk="conservative">Conservative</button>
-                        <button type="button" class="pflow-risk-pill active" data-risk="balanced">Balanced</button>
-                        <button type="button" class="pflow-risk-pill" data-risk="growth">Growth</button>
-                      </div>
-
-                      <div class="pflow-maker-box">
-                        <div class="pmb-head">
-                          <span>Target Mix (₹15,00,000)</span>
-                          <span class="pmb-blend">+4 Existing Stocks</span>
-                        </div>
-                        <div class="pmb-bars" id="pflow-maker-bars">
-                          <div class="pmb-row"><span>Large-Cap Moats</span><div class="pmb-track"><div class="pmb-fill" style="width:62%;background:var(--accent-emerald)"></div></div><b class="tabular-nums">62%</b></div>
-                          <div class="pmb-row"><span>Mid-Cap Leaders</span><div class="pmb-track"><div class="pmb-fill" style="width:24%;background:var(--gold)"></div></div><b class="tabular-nums">24%</b></div>
-                          <div class="pmb-row"><span>Gold &amp; Sovereign</span><div class="pmb-track"><div class="pmb-fill" style="width:14%;background:var(--sage)"></div></div><b class="tabular-nums">14%</b></div>
-                        </div>
-                      </div>
-
-                      <div class="pflow-tickers">
-                        <span>HDFCBANK 11%</span>
-                        <span>TCS 10%</span>
-                        <span>RELIANCE 9%</span>
-                        <span>TRENT 6%</span>
-                      </div>
-
-                      <button type="button" class="pflow-next-btn" data-next-step="3">
-                        <span>Review 1-Click Order</span>
-                        <span>→</span>
-                      </button>
-                    </div>
-
-                    <!-- PANE 3: 1-CLICK EXECUTION & AUTO-REBALANCE -->
-                    <div class="phone-tab-pane" id="phone-pane-execute" data-pane="3">
-                      <div class="phone-pane-header">
-                        <div>
-                          <div class="pph-title">EXECUTE &amp; REBALANCE</div>
-                          <div class="pph-sub">Zerodha Kite · Direct CDSL</div>
-                        </div>
-                        <span class="pph-badge badge-alert">1-Click</span>
-                      </div>
-
-                      <div class="phone-orders-list">
-                        <div class="phone-order-row">
-                          <span class="por-badge buy">BUY</span>
-                          <div class="por-desc"><b>6 Core Stocks</b> <small>Basket Entry</small></div>
-                          <div class="por-meta"><span class="por-amt">₹11,40,000</span></div>
-                        </div>
-                        <div class="phone-order-row">
-                          <span class="por-badge sell">TRIM</span>
-                          <div class="por-desc"><b>2 Overweight</b> <small>Drift Reset</small></div>
-                          <div class="por-meta"><span class="por-amt">₹1,25,000</span></div>
-                        </div>
-                      </div>
-
-                      <div class="phone-action-card highlight">
-                        <div class="pac-ticket-info">
-                          <div class="pac-ticket-tag">
-                            <span class="pac-order-code">DRIFT 0.2%</span>
-                            <span class="pac-churn-badge">₹0 Comm</span>
-                          </div>
-                          <div class="pac-order-summary">1-Click Demat Authorization</div>
-                        </div>
-                        <button class="phone-tap-btn" type="button" onclick="openPortfolioArchitect()">
-                          <span>Authorize →</span>
-                        </button>
-                      </div>
-
-                      <div class="pflow-rebal-note">
-                        <b>Auto-Rebalance Active</b>
-                        <small>Monitors drift daily &amp; adapts whenever markets move or your risk appetite changes.</small>
-                      </div>
-                    </div>
-
-                  </div>
-                </div>
-
-                <!-- Native iOS Bottom Tab Navigation Bar -->
-                <div class="phone-tab-bar" role="tablist" aria-label="Sikka Wealth Mobile Screens">
-                  <button class="ptab-tab active" data-tab="0" type="button" role="tab" aria-selected="true">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                    <span>Sign In</span>
-                  </button>
-                  <button class="ptab-tab" data-tab="1" type="button" role="tab" aria-selected="false">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z" /></svg>
-                    <span>Baskets</span>
-                  </button>
-                  <button class="ptab-tab" data-tab="2" type="button" role="tab" aria-selected="false">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10M18 20V4M6 20v-4" /></svg>
-                    <span>Maker</span>
-                  </button>
-                  <button class="ptab-tab has-badge" data-tab="3" type="button" role="tab" aria-selected="false">
-                    <span class="ptab-notif-dot">1</span>
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" /></svg>
-                    <span>Execute</span>
-                  </button>
-                </div>
-              </div>
-
-              <div class="phone-home-indicator"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Right Contextual Detail Card (Desktop — updates per active step) -->
-        <div class="journey-story-right">
-          <div class="story-card is-active journey-detail-card" id="journey-detail-card">
-            <div class="story-card-tag" id="jd-tag">Step 01 · Instant Onboarding</div>
-            <h3 id="jd-title">Verify once. Your Demat stays yours.</h3>
-            <p id="jd-desc">Log in with your +91 mobile number and PAN. Link Zerodha, Dhan, or Angel One via official broker OAuth—we never hold your funds or pool your shares.</p>
-            <div class="jd-list" id="jd-list">
-              <div class="jd-list-item"><span>✓</span><span>Mobile OTP + PAN KYC in under 60 seconds</span></div>
-              <div class="jd-list-item"><span>✓</span><span>Direct CDSL custody under your own PAN</span></div>
-              <div class="jd-list-item"><span>✓</span><span>Works with Zerodha, Dhan &amp; Angel One</span></div>
-            </div>
-            <button type="button" class="btn btn-dark jd-cta" id="jd-cta" onclick="openPortfolioArchitect()">Try It Live →</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Mobile Interactive Synchronized Story Deck (Screens <= 900px) -->
-      <div class="journey-mobile-narrative" id="journey-mobile-narrative">
-        <div class="journey-mobile-card-pill">
-          <div class="jm-card-top" style="display:flex; flex-direction:row; justify-content:space-between; align-items:center; gap:8px; flex-wrap:nowrap;">
-            <span class="jm-badge" id="jm-badge" style="font-size:8px; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; color:var(--gold-dark); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1; min-width:0;">01 · Sign In &amp; Verify</span>
-            <div class="jm-nav-controls" style="display:inline-flex; flex-direction:row; align-items:center; flex-wrap:nowrap; gap:5px; flex-shrink:0;">
-              <button type="button" class="jm-nav-btn" id="jm-btn-prev" aria-label="Previous step" style="width:22px; height:22px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; padding:0; flex-shrink:0; background:var(--surface-subtle); border:1px solid var(--border-medium); cursor:pointer; color:var(--green);">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6" /></svg>
-              </button>
-              <div class="jm-pips" id="jm-pips" style="display:inline-flex; flex-direction:row; align-items:center; gap:4px; flex-shrink:0;">
-                <span class="jm-pip active" data-step="0"></span>
-                <span class="jm-pip" data-step="1"></span>
-                <span class="jm-pip" data-step="2"></span>
-                <span class="jm-pip" data-step="3"></span>
-              </div>
-              <button type="button" class="jm-nav-btn" id="jm-btn-next" aria-label="Next step" style="width:22px; height:22px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; padding:0; flex-shrink:0; background:var(--surface-subtle); border:1px solid var(--border-medium); cursor:pointer; color:var(--green);">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6" /></svg>
-              </button>
-            </div>
-          </div>
-          <h4 class="jm-title" id="jm-title">Phone, PAN &amp; Demat Connect</h4>
-          <p class="jm-desc" id="jm-desc">Sign in with your mobile number, verify your PAN, and link Zerodha, Dhan, or Angel One in seconds.</p>
-        </div>
-      </div>
-
-    </div>
-  </section>
-
     <div class="stats-strip">
       <div class="wrap stats-in">
         <div class="lbl">Built for transparent, client-controlled wealth</div>
@@ -10681,6 +10160,7 @@
         <div class="stat"><b>1-Click</b><span>Client-Approved Rebalance</span></div>
       </div>
     </div>
+  </section>
 
   <!-- 01.5 PORTFOLIO X-RAY ACQUISITION HOOK -->
   <section class="xray-section" id="portfolio-xray">
@@ -11188,6 +10668,518 @@
         </div>
         <button class="btn btn-dark" onclick="openPortfolioArchitect()">Connect Demat for Full Report →</button>
       </div>
+    </div>
+  </section>
+
+  <section class="journey-stage" id="journey" aria-label="From pooled products to direct Demat custody">
+    <div class="journey-sticky-viewport">
+      <div class="journey-ambient-glow" id="journey-glow"></div>
+
+      <header class="journey-stage-header">
+        <div class="journey-kicker"><span>🔒 Direct Demat</span> · <span>In Your Own Name</span> · <span>Zero
+            Commissions</span></div>
+        <h2 class="journey-stage-title">The process is ours. <em>The shares are yours.</em></h2>
+        <p class="journey-stage-lead">Your shares stay in your personal Demat account under your own PAN, with
+          disciplined rebalancing.</p>
+      </header>
+
+      <div class="journey-stage-grid">
+        <!-- Left Flanking Story Cards (Desktop) -->
+        <div class="journey-story-left">
+          <div class="story-card is-active" id="sc-1">
+            <div class="story-card-tag">01 — Direct Custody</div>
+            <h3>Your Demat. Your Shares.</h3>
+            <p>Every stock stays in your own Zerodha, Dhan, or Angel One account. We never hold your money.</p>
+            <div class="story-metric-pill">Brokers: <b>Zerodha · Dhan · Angel One</b></div>
+          </div>
+
+          <div class="story-card" id="sc-2">
+            <div class="story-card-tag">02 — Smart Rebalancing</div>
+            <h3>Automatic Drift Checks</h3>
+            <p>When market moves shift your weights, we send a simple rebalance alert—no guesswork.</p>
+            <div class="story-metric-pill">Guardrail: <b>&lt; 2.5% Weight Drift</b></div>
+          </div>
+        </div>
+
+        <!-- Center 3D Titanium Phone Mockup -->
+        <div class="journey-phone-container">
+          <!-- Floating 3D Contact Shadow Plane -->
+          <div class="phone-3d-shadow" id="phone-shadow" aria-hidden="true"></div>
+
+          <div class="luxury-phone-frame" id="luxury-phone">
+            <div class="phone-btn-left-action" aria-hidden="true"></div>
+            <div class="phone-btn-left-vol-up" aria-hidden="true"></div>
+            <div class="phone-btn-left-vol-down" aria-hidden="true"></div>
+            <div class="phone-btn-right-power" aria-hidden="true"></div>
+            <div class="phone-glass-glare" id="phone-glare"></div>
+
+            <div class="phone-screen">
+              <div class="phone-status-bar">
+                <span id="phone-clock">9:41</span>
+                <div class="phone-dynamic-island" aria-hidden="true">
+                  <span class="di-lens"><i></i></span>
+                  <span class="di-mic"></span>
+                </div>
+                <div class="phone-icons" aria-hidden="true">
+                  <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor">
+                    <rect x="0" y="8" width="3" height="4" rx="0.6" />
+                    <rect x="4.5" y="5.5" width="3" height="6.5" rx="0.6" />
+                    <rect x="9" y="3" width="3" height="9" rx="0.6" />
+                    <rect x="13.5" y="0" width="3" height="12" rx="0.6" opacity="0.35" />
+                  </svg>
+                  <svg width="15" height="12" viewBox="0 0 15 12" fill="none" stroke="currentColor" stroke-width="1.4">
+                    <path d="M1 4.8c3.4-3.6 9.6-3.6 13 0" />
+                    <path d="M3.4 7.1c2.2-2.2 6-2.2 8.2 0" />
+                    <circle cx="7.5" cy="10.2" r="1.1" fill="currentColor" stroke="none" />
+                  </svg>
+                  <svg width="27" height="12" viewBox="0 0 27 12">
+                    <rect x="0.6" y="0.6" width="21.5" height="10.8" rx="2.4" stroke="currentColor" fill="none"
+                      stroke-width="1.1" />
+                    <rect x="2.2" y="2.2" width="18.4" height="7.6" rx="1.3" fill="currentColor" />
+                    <path d="M23.6 4v4c1.1.3 1.6.9 1.6 2s-.5 1.7-1.6 2V4z" fill="currentColor" opacity="0.45" />
+                  </svg>
+                </div>
+              </div>
+
+              <div class="phone-app">
+                <div class="phone-app-inner" id="phone-app-scroll">
+                  <div class="phone-tabs-track" id="phone-tabs-track">
+
+                    <!-- ========================================================
+                       TAB 0: PORTFOLIO (Milestone 01: Sovereign Custody)
+                       ======================================================== -->
+                    <div class="phone-tab-pane" id="phone-pane-portfolio" data-pane="0">
+                      <!-- Top Client & Broker Demat Status Bar -->
+                      <div class="phone-user-header">
+                        <div class="phone-user-info">
+                          <div class="phone-avatar-box">
+                            <span class="phone-avatar-txt">RS</span>
+                            <span class="phone-avatar-dot"></span>
+                          </div>
+                          <div class="phone-welcome">
+                            <div class="phone-client-row">
+                              <b>Rajesh Shah</b>
+                              <span class="phone-verified-badge" title="SEBI Registered Client">✓</span>
+                            </div>
+                            <small>PAN: ••••8241K · CDSL DEMAT</small>
+                          </div>
+                        </div>
+                        <div class="phone-demat-badge" id="phone-badge-demat">
+                          <span class="phone-demat-live-dot"></span>
+                          <span class="phone-demat-text">Kite Live</span>
+                        </div>
+                      </div>
+
+                      <!-- Sovereign Demat Net Wealth Hero Card -->
+                      <div class="phone-portfolio-card" id="phone-card-nw">
+                        <div class="phone-card-label">
+                          <span>DEMAT NET WEALTH</span>
+                          <span class="phone-mandate-badge">SIKKA WEALTH</span>
+                        </div>
+                        <div class="phone-net-worth" id="phone-nw-val">₹2,64,50,000</div>
+
+                        <div class="phone-metrics-subline">
+                          <div class="phone-gain-badge">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                              <path d="M18 15l-6-6-6 6" />
+                            </svg>
+                            <span>+18.4% Return · +₹47.1L</span>
+                          </div>
+                          <span class="phone-alpha-metric">+5.2% vs NIFTY</span>
+                        </div>
+
+                        <!-- Financial Chart Area -->
+                        <div class="phone-chart-wrap">
+                          <svg viewBox="0 0 280 64" fill="none" preserveAspectRatio="none">
+                            <defs>
+                              <linearGradient id="phoneCurveGrad" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#108A56" stop-opacity="0.22" />
+                                <stop offset="100%" stop-color="#108A56" stop-opacity="0.0" />
+                              </linearGradient>
+                            </defs>
+                            <line x1="0" y1="20" x2="280" y2="20" stroke="rgba(28,35,30,0.06)" stroke-dasharray="3 3" />
+                            <line x1="0" y1="42" x2="280" y2="42" stroke="rgba(28,35,30,0.06)" stroke-dasharray="3 3" />
+                            <path d="M0 54 Q 38 48, 76 42 T 152 28 T 214 16 T 280 4 L 280 64 L 0 64 Z"
+                              fill="url(#phoneCurveGrad)" />
+                            <path id="phone-curve-path" d="M0 54 Q 38 48, 76 42 T 152 28 T 214 16 T 280 4"
+                              stroke="#108A56" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="320"
+                              stroke-dashoffset="0" />
+                          </svg>
+                          <div class="phone-timeframes" aria-hidden="true">
+                            <span>1M</span>
+                            <span>3M</span>
+                            <span class="active">1Y</span>
+                            <span>3Y</span>
+                            <span>ALL</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Mandate Allocation Bar Strip -->
+                      <div class="phone-alloc-strip">
+                        <div class="phone-alloc-meta">
+                          <span class="phone-alloc-title">PORTFOLIO MIX</span>
+                          <span class="phone-alloc-drift">Drift: <b>&lt; 0.4%</b></span>
+                        </div>
+                        <div class="phone-alloc-bar">
+                          <div class="pab-segment core" style="width: 70%;" title="70% Sikka CORE Compounders"></div>
+                          <div class="pab-segment shield" style="width: 20%;" title="20% Sikka SHIELD Defensive"></div>
+                          <div class="pab-segment tax" style="width: 10%;" title="10% Cash & Tax Buffer">
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Direct Custody Guarantee Strip -->
+                      <div class="phone-custody-strip">
+                        <div class="pcs-left">
+                          <span class="pcs-shield">🛡️</span>
+                          <div class="pcs-text">
+                            <b>Zero Pooled Risk</b>
+                            <small>100% held under PAN ••••8241K in CDSL</small>
+                          </div>
+                        </div>
+                        <span class="pcs-tag">Direct</span>
+                      </div>
+                    </div>
+
+                    <!-- ========================================================
+                       TAB 1: SLEEVES
+                       ======================================================== -->
+                    <div class="phone-tab-pane" id="phone-pane-sleeves" data-pane="1">
+                      <div class="phone-pane-header">
+                        <div>
+                          <div class="pph-title">PORTFOLIO MIX</div>
+                          <div class="pph-sub">3 Active Sleeves · Drift &lt; 0.4%</div>
+                        </div>
+                        <span class="pph-badge">Active</span>
+                      </div>
+
+                      <!-- Sleeve Card 1: CORE -->
+                      <div class="phone-sleeve-card sleeve-core">
+                        <div class="psc-top">
+                          <div class="psc-title-wrap">
+                            <span class="psc-icon core">✦</span>
+                            <div>
+                              <div class="psc-name">Sikka CORE</div>
+                              <div class="psc-spec">Quality Compounders · 70% Target</div>
+                            </div>
+                          </div>
+                          <div class="psc-vals">
+                            <div class="psc-val">₹1,85,15,000</div>
+                            <div class="psc-ret positive">+21.2% / yr</div>
+                          </div>
+                        </div>
+                        <div class="psc-holdings-line">
+                          <span>RELIANCE 12.4%</span>
+                          <span>HDFCBANK 11.8%</span>
+                          <span>TCS 9.6%</span>
+                          <span>L&T 8.2%</span>
+                        </div>
+                        <div class="psc-meter-row">
+                          <div class="psc-meter-bar">
+                            <div class="pmb-fill core" style="width: 69.8%;"></div>
+                          </div>
+                          <div class="psc-drift-text">Target 70% · Drift <b>-0.2%</b></div>
+                        </div>
+                      </div>
+
+                      <!-- Sleeve Card 2: SHIELD -->
+                      <div class="phone-sleeve-card sleeve-shield">
+                        <div class="psc-top">
+                          <div class="psc-title-wrap">
+                            <span class="psc-icon shield">🛡</span>
+                            <div>
+                              <div class="psc-name">Sikka SHIELD</div>
+                              <div class="psc-spec">Govt Bonds &amp; Gold · 20% Target</div>
+                            </div>
+                          </div>
+                          <div class="psc-vals">
+                            <div class="psc-val">₹52,90,000</div>
+                            <div class="psc-ret positive">+7.8% / yr</div>
+                          </div>
+                        </div>
+                        <div class="psc-holdings-line">
+                          <span>GOI 7.18% 2033 (14.0%)</span>
+                          <span>SGB 2029-VI (6.1%)</span>
+                        </div>
+                        <div class="psc-meter-row">
+                          <div class="psc-meter-bar">
+                            <div class="pmb-fill shield" style="width: 20.1%;"></div>
+                          </div>
+                          <div class="psc-drift-text">Target 20% · Drift <b>+0.1%</b></div>
+                        </div>
+                      </div>
+
+                      <!-- Sleeve Card 3: TACTICAL -->
+                      <div class="phone-sleeve-card sleeve-tactical">
+                        <div class="psc-top">
+                          <div class="psc-title-wrap">
+                            <span class="psc-icon tactical">⚡</span>
+                            <div>
+                              <div class="psc-name">Sikka EDGE</div>
+                              <div class="psc-spec">High-Growth Leaders · 10% Target</div>
+                            </div>
+                          </div>
+                          <div class="psc-vals">
+                            <div class="psc-val">₹26,45,000</div>
+                            <div class="psc-ret positive">+28.4% Return</div>
+                          </div>
+                        </div>
+                        <div class="psc-holdings-line">
+                          <span>TRENT 3.8%</span>
+                          <span>BEL 3.4%</span>
+                          <span>DIXON 2.9%</span>
+                        </div>
+                        <div class="psc-meter-row">
+                          <div class="psc-meter-bar">
+                            <div class="pmb-fill tactical" style="width: 10.1%;"></div>
+                          </div>
+                          <div class="psc-drift-text">Target 10% · Drift <b>+0.1%</b></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- ========================================================
+                       TAB 2: REBALANCE
+                       ======================================================== -->
+                    <div class="phone-tab-pane" id="phone-pane-rebalance" data-pane="2">
+                      <div class="phone-pane-header">
+                        <div>
+                          <div class="pph-title">REBALANCE PROPOSAL</div>
+                          <div class="pph-sub">Quarterly Check &amp; Tax-Free Reset</div>
+                        </div>
+                        <span class="pph-badge badge-alert">1-Tap Ready</span>
+                      </div>
+
+                      <!-- Tax Alpha Highlight Banner -->
+                      <div class="phone-tax-alpha-banner">
+                        <div class="ptab-left">
+                          <span class="ptab-symbol">₹</span>
+                          <div>
+                            <b>Annual Tax-Free Harvest</b>
+                            <small>Use ₹1.25L tax-free gains limit</small>
+                          </div>
+                        </div>
+                        <div class="ptab-val">+₹15,625 Saved</div>
+                      </div>
+
+                      <!-- Discrete Integer Orders List (3 rows so Action Card fits cleanly) -->
+                      <div class="phone-orders-list">
+                        <div class="phone-order-row">
+                          <span class="por-badge sell">SELL</span>
+                          <div class="por-desc">
+                            <b>18 INFY</b> <small>@ ₹1,940</small>
+                          </div>
+                          <div class="por-meta">
+                            <span class="por-reason">Tax Reset</span>
+                            <span class="por-amt">₹34,920</span>
+                          </div>
+                        </div>
+
+                        <div class="phone-order-row">
+                          <span class="por-badge sell">SELL</span>
+                          <div class="por-desc">
+                            <b>40 ITC</b> <small>@ ₹512</small>
+                          </div>
+                          <div class="por-meta">
+                            <span class="por-reason">Profit Trim</span>
+                            <span class="por-amt">₹20,480</span>
+                          </div>
+                        </div>
+
+                        <div class="phone-order-row">
+                          <span class="por-badge buy">BUY</span>
+                          <div class="por-desc">
+                            <b>12 TCS</b> <small>@ ₹4,180</small>
+                          </div>
+                          <div class="por-meta">
+                            <span class="por-reason">Rebalance</span>
+                            <span class="por-amt">₹50,160</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- 1-Tap Action Ticket Card -->
+                      <div class="phone-action-card highlight">
+                        <div class="pac-ticket-info">
+                          <div class="pac-ticket-tag">
+                            <span class="pac-order-code">DRIFT 2.8% ➔ 0.1%</span>
+                            <span class="pac-churn-badge">0% Churn</span>
+                          </div>
+                          <div class="pac-order-summary">Executes in Your Demat</div>
+                        </div>
+                        <button class="phone-tap-btn" type="button" onclick="openPortfolioArchitect()">
+                          <span>Approve ➔</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <!-- ========================================================
+                       TAB 3: ADVISORY
+                       ======================================================== -->
+                    <div class="phone-tab-pane" id="phone-pane-advisory" data-pane="3">
+                      <div class="phone-pane-header">
+                        <div>
+                          <div class="pph-title">ADVISORY STANDARD</div>
+                          <div class="pph-sub">Fee-Only · Zero Commissions</div>
+                        </div>
+                        <span class="pph-badge badge-gold">SEBI RIA</span>
+                      </div>
+
+                      <!-- Fiduciary Covenant Card -->
+                      <div class="phone-fiduciary-card">
+                        <div class="pfc-row">
+                          <span class="pfc-label">Platform</span>
+                          <span class="pfc-val">Sikka Wealth</span>
+                        </div>
+                        <div class="pfc-row">
+                          <span class="pfc-label">Execution Mode</span>
+                          <span class="pfc-val highlight">Non-Discretionary · 1-Tap Approval</span>
+                        </div>
+                        <div class="pfc-row">
+                          <span class="pfc-label">Fiduciary Model</span>
+                          <span class="pfc-val">Fee-Only (0% Product Commissions)</span>
+                        </div>
+                        <div class="pfc-row">
+                          <span class="pfc-label">Demat Custody</span>
+                          <span class="pfc-val">Direct CDSL Demat (Zero Pool)</span>
+                        </div>
+                      </div>
+
+                      <!-- Investor Risk Profile Card -->
+                      <div class="phone-profile-card">
+                        <div class="ppc-header">
+                          <span class="ppc-icon">⚖️</span>
+                          <div>
+                            <b>Investor Risk Profile</b>
+                            <small>SEBI Mandated Suitability Assessment</small>
+                          </div>
+                        </div>
+                        <div class="ppc-chips">
+                          <span class="ppc-chip">Growth Affluent</span>
+                          <span class="ppc-chip">5+ Yr Horizon</span>
+                          <span class="ppc-chip">18.5% Max Drawdown</span>
+                        </div>
+                      </div>
+
+                      <!-- Compliance Dossiers -->
+                      <div class="phone-dossier-list">
+                        <div class="phone-dossier-row">
+                          <span class="pdr-icon">📄</span>
+                          <div class="pdr-info">
+                            <b>Q3 Factor Risk &amp; Performance Audit</b>
+                            <small>Signed SHA-256 Ledger • PDF</small>
+                          </div>
+                          <span class="pdr-badge">Audit</span>
+                        </div>
+                        <div class="phone-dossier-row">
+                          <span class="pdr-icon">🧾</span>
+                          <div class="pdr-info">
+                            <b>FIFO Tax-Lot Harvesting Ledger</b>
+                            <small>Section 112A Realized Alpha • PDF</small>
+                          </div>
+                          <span class="pdr-badge">FY26-27</span>
+                        </div>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+
+                <!-- Native iOS Bottom Tab Navigation Bar (Pinned Interactive) -->
+                <div class="phone-tab-bar" role="tablist" aria-label="Sikka Wealth Mobile Screens">
+                  <button class="ptab-tab active" data-tab="0" type="button" role="tab" aria-selected="true"
+                    title="Milestone 01: Portfolio">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z" />
+                    </svg>
+                    <span>Portfolio</span>
+                  </button>
+                  <button class="ptab-tab" data-tab="1" type="button" role="tab" aria-selected="false"
+                    title="Milestone 02: Multi-Factor Sleeves">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 20V10M18 20V4M6 20v-4" />
+                    </svg>
+                    <span>Sleeves</span>
+                  </button>
+                  <button class="ptab-tab has-badge" data-tab="2" type="button" role="tab" aria-selected="false"
+                    title="Milestone 03: §112A Tax Alpha Rebalance">
+                    <span class="ptab-notif-dot">1</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
+                    </svg>
+                    <span>Rebalance</span>
+                  </button>
+                  <button class="ptab-tab" data-tab="3" type="button" role="tab" aria-selected="false"
+                    title="Milestone 04: SEBI RIA Advisory Standard">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    </svg>
+                    <span>Advisory</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="phone-home-indicator"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Flanking Story Cards (Desktop) -->
+        <div class="journey-story-right">
+          <div class="story-card" id="sc-3">
+            <div class="story-card-tag">03 — Annual Tax Savings</div>
+            <h3>Use Your ₹1.25L Tax-Free Limit</h3>
+            <p>Each March, we harvest up to ₹1.25L in long-term gains tax-free—saving up to ₹15,625 every year.</p>
+            <div class="story-metric-pill">Annual Tax Saving: <b>Up to ₹15,625 / Year</b></div>
+          </div>
+
+          <div class="story-card" id="sc-4">
+            <div class="story-card-tag">04 — You Stay in Control</div>
+            <h3>Fee-Only. 1-Tap Approval.</h3>
+            <p>Zero commissions and zero kickbacks. Nothing is ever bought or sold without your 1-tap approval.</p>
+            <div class="story-metric-pill">Control: <b>100% Client-Approved</b></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Interactive Synchronized Story Deck (Screens <= 900px) -->
+      <div class="journey-mobile-narrative" id="journey-mobile-narrative">
+        <div class="journey-mobile-card-pill">
+          <div class="jm-card-top"
+            style="display:flex; flex-direction:row; justify-content:space-between; align-items:center; gap:8px; flex-wrap:nowrap;">
+            <span class="jm-badge" id="jm-badge"
+              style="font-size:8px; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; color:var(--gold-dark); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1; min-width:0;">01
+              · Sovereign Custody (Zero Pool)</span>
+            <div class="jm-nav-controls"
+              style="display:inline-flex; flex-direction:row; align-items:center; flex-wrap:nowrap; gap:5px; flex-shrink:0;">
+              <button type="button" class="jm-nav-btn" id="jm-btn-prev" aria-label="Previous step"
+                style="width:22px; height:22px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; padding:0; flex-shrink:0; background:var(--surface-subtle); border:1px solid var(--border-medium); cursor:pointer; color:var(--green);">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M15 18l-6-6 6-6" />
+                </svg>
+              </button>
+              <div class="jm-pips" id="jm-pips"
+                style="display:inline-flex; flex-direction:row; align-items:center; gap:4px; flex-shrink:0;">
+                <span class="jm-pip active" data-step="0"></span>
+                <span class="jm-pip" data-step="1"></span>
+                <span class="jm-pip" data-step="2"></span>
+                <span class="jm-pip" data-step="3"></span>
+              </div>
+              <button type="button" class="jm-nav-btn" id="jm-btn-next" aria-label="Next step"
+                style="width:22px; height:22px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; padding:0; flex-shrink:0; background:var(--surface-subtle); border:1px solid var(--border-medium); cursor:pointer; color:var(--green);">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M9 18l6-6-6-6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <h4 class="jm-title" id="jm-title">Your Demat. Your Shares. Zero Third-Party Pool.</h4>
+          <p class="jm-desc" id="jm-desc">Every single share is credited directly to your personal Zerodha, Dhan, or
+            Angel One demat under your own PAN. We have zero custody risk because we never touch your funds.</p>
+        </div>
+      </div>
+
     </div>
   </section>
 
@@ -16996,7 +16988,7 @@ if (wi    ndow.location.hash) {
   <div class="byld-dock" id="byld-dock"
     style="opacity:0; transform:translateX(-50%) translateY(30px); pointer-events:none;">
     <span class="byld-dock-text"><span class="dot"></span> Direct Demat Custody · Launching Soon</span>
-    <button class="byld-dock-btn" onclick="openInviteModal()">Request Invitation →</button>
+    <button class="byld-dock-btn" onclick="openInviteModal('sticky_dock')">Request Invitation →</button>
   </div>
 
   <!-- Request Invitation Modal (Wired to /api/v1/waitlist/join) -->
@@ -17016,12 +17008,8 @@ if (wi    ndow.location.hash) {
           style="width:100%;padding:10px 12px;border:1px solid rgba(24,34,29,0.18);border-radius:8px;font-size:14px;">
         <input id="inv-email" type="email" required placeholder="Email Address"
           style="width:100%;padding:10px 12px;border:1px solid rgba(24,34,29,0.18);border-radius:8px;font-size:14px;">
-        <label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.45;color:#49544E;">
-          <input id="inv-contact-consent" type="checkbox" required style="margin-top:2px;">
-          I agree to be contacted by WealthCrucible about my early-access request.
-        </label>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-          <input id="inv-phone" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" title="Enter a 10-digit Indian mobile number" required placeholder="10-digit mobile number"
+          <input id="inv-phone" type="tel" required placeholder="WhatsApp / Phone"
             style="width:100%;padding:10px 12px;border:1px solid rgba(24,34,29,0.18);border-radius:8px;font-size:14px;">
           <input id="inv-city" type="text" placeholder="City (optional)"
             style="width:100%;padding:10px 12px;border:1px solid rgba(24,34,29,0.18);border-radius:8px;font-size:14px;">
@@ -17040,8 +17028,22 @@ if (wi    ndow.location.hash) {
             <option value="Other">Groww / Other</option>
           </select>
         </div>
-        <input id="inv-esop" type="text" placeholder="Employer / ESOP Stock you hold (optional)"
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <input id="inv-esop" type="text" placeholder="Employer / ESOP Stock (optional)"
+            style="width:100%;padding:10px 12px;border:1px solid rgba(24,34,29,0.18);border-radius:8px;font-size:13.5px;">
+          <select id="inv-risk" style="width:100%;padding:10px 12px;border:1px solid rgba(24,34,29,0.18);border-radius:8px;font-size:13.5px;background:#FFFFFF;">
+            <option value="">Mandate Focus (optional)</option>
+            <option value="SHIELD">SHIELD (Capital Preservation)</option>
+            <option value="CORE">CORE (Quality Compounders)</option>
+            <option value="EDGE">EDGE (Concentrated Alpha)</option>
+          </select>
+        </div>
+        <input id="inv-notes" type="text" placeholder="What would you like to discuss? (optional)"
           style="width:100%;padding:10px 12px;border:1px solid rgba(24,34,29,0.18);border-radius:8px;font-size:13.5px;">
+        <label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;color:#49544E;line-height:1.4;cursor:pointer;">
+          <input id="inv-consent" type="checkbox" required checked style="margin-top:2px;accent-color:#111815;">
+          <span>I consent to WealthCrucible contacting me via email, phone, or WhatsApp regarding early access and advisory onboarding.</span>
+        </label>
         <button id="inv-submit-btn" type="submit" class="btn btn-dark" style="width:100%;margin-top:4px;padding:12px;">
           Join Priority Waitlist →
         </button>
@@ -17051,9 +17053,38 @@ if (wi    ndow.location.hash) {
   </div>
 
   <script>
-    function openInviteModal() {
+    const SIKKA_API_BASE = (window.SIKKA_API_BASE || '').replace(/\/+$/, '');
+    let _inviteSourceCta = 'direct';
+
+    function getSikkaSessionId() {
+      try {
+        let sid = sessionStorage.getItem('sikka_sid');
+        if (!sid) {
+          sid = 'web-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+          sessionStorage.setItem('sikka_sid', sid);
+        }
+        return sid;
+      } catch (_) {
+        return 'web-' + Date.now().toString(36);
+      }
+    }
+
+    function openInviteModal(sourceCta) {
+      _inviteSourceCta = sourceCta || 'modal_trigger';
       const m = document.getElementById('sikka-invite-modal');
       if (m) m.style.display = 'flex';
+      try {
+        fetch(`${SIKKA_API_BASE}/api/v1/telemetry/event`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            session_id: getSikkaSessionId(),
+            event_type: 'WAITLIST_MODAL_OPENED',
+            page_path: window.location.pathname || '/',
+            metadata: { source_cta: _inviteSourceCta }
+          })
+        }).catch(() => {});
+      } catch (_) {}
     }
     function closeInviteModal() {
       const m = document.getElementById('sikka-invite-modal');
@@ -17063,21 +17094,37 @@ if (wi    ndow.location.hash) {
       e.preventDefault();
       const btn = document.getElementById('inv-submit-btn');
       const fb = document.getElementById('inv-feedback');
+      const consentEl = document.getElementById('inv-consent');
+      if (!consentEl || !consentEl.checked) {
+        fb.style.display = 'block';
+        fb.style.background = 'rgba(180,83,9,0.10)';
+        fb.style.color = '#B45309';
+        fb.textContent = 'Please confirm consent so our advisory team can contact you.';
+        return;
+      }
       btn.disabled = true;
       btn.textContent = 'Reserving your spot...';
       try {
-        const res = await fetch('/api/v1/waitlist/join', {
+        const params = new URLSearchParams(window.location.search);
+        const res = await fetch(`${SIKKA_API_BASE}/api/v1/waitlist/join`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             full_name: document.getElementById('inv-name').value.trim(),
             email: document.getElementById('inv-email').value.trim(),
-            contact_consent: document.getElementById('inv-contact-consent').checked,
             phone: document.getElementById('inv-phone').value.trim(),
             city: document.getElementById('inv-city').value.trim() || null,
             portfolio_size_inr: Number(document.getElementById('inv-size').value) || null,
             current_broker: document.getElementById('inv-broker').value,
-            esop_company: document.getElementById('inv-esop').value.trim() || null
+            esop_company: document.getElementById('inv-esop').value.trim() || null,
+            risk_preference: document.getElementById('inv-risk').value || null,
+            notes: document.getElementById('inv-notes').value.trim() || null,
+            contact_consent: true,
+            session_id: getSikkaSessionId(),
+            source_cta: _inviteSourceCta,
+            page_path: window.location.pathname || '/',
+            utm_source: params.get('utm_source') || null,
+            referrer: document.referrer || null
           })
         });
         const data = await res.json();
@@ -17087,6 +17134,7 @@ if (wi    ndow.location.hash) {
           fb.style.color = '#108A56';
           fb.textContent = (data.message || 'Invitation request received!') + (data.lead_id ? ` Reference: ${data.lead_id}` : '');
           document.getElementById('sikka-invite-form').reset();
+          if (consentEl) consentEl.checked = true;
         } else {
           throw new Error(data.detail || 'Could not save request');
         }

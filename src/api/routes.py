@@ -11,7 +11,7 @@ import json
 import logging
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import func
 
@@ -1023,8 +1023,41 @@ class WaitlistJoinPayload(BaseModel):
     portfolio_size_inr: float | None = None
     current_broker: str | None = None
     esop_company: str | None = None
+    risk_preference: str | None = None
     notes: str | None = None
     session_id: str | None = None
+    source_cta: str | None = None
+    page_path: str | None = None
+    utm_source: str | None = None
+    referrer: str | None = None
+
+
+def _compute_waitlist_lead_score(
+    portfolio_size_inr: float | None,
+    esop_company: str | None,
+    current_broker: str | None,
+    phone: str | None,
+    city: str | None,
+) -> int:
+    score = 45
+    size = portfolio_size_inr or 0.0
+    if size >= 20_000_000:
+        score += 35
+    elif size >= 5_000_000:
+        score += 25
+    elif size >= 1_000_000:
+        score += 15
+    elif size > 0:
+        score += 5
+    if esop_company:
+        score += 8
+    if current_broker:
+        score += 5
+    if phone:
+        score += 4
+    if city:
+        score += 3
+    return min(100, score)
 
 
 @router.post("/telemetry/event")
@@ -1053,8 +1086,8 @@ def record_telemetry_event(payload: TelemetryEventPayload) -> dict[str, Any]:
 
 
 @router.post("/waitlist/join")
-def join_charter_waitlist(payload: WaitlistJoinPayload) -> dict[str, Any]:
-    """Capture a Founding Charter Member waitlist signup into CRM pipeline."""
+def join_charter_waitlist(payload: WaitlistJoinPayload, request: Request) -> dict[str, Any]:
+    """Capture a Founding Charter Member waitlist signup into AWS PostgreSQL CRM pipeline."""
     import uuid
 
     from src.db.models import CRMLead, UserActivityEvent
@@ -1074,8 +1107,22 @@ def join_charter_waitlist(payload: WaitlistJoinPayload) -> dict[str, Any]:
     if size < 0:
         raise HTTPException(status_code=422, detail="Portfolio size cannot be negative.")
 
+    computed_score = _compute_waitlist_lead_score(
+        payload.portfolio_size_inr,
+        payload.esop_company,
+        payload.current_broker,
+        phone,
+        payload.city,
+    )
+    cta_note = f"CTA: {payload.source_cta}" if payload.source_cta else None
+    merged_notes = " | ".join(p for p in [payload.notes, cta_note] if p) or None
+    forwarded_for = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+    client_ip = forwarded_for or (request.client.host if request.client else None)
+    user_agent = request.headers.get("user-agent")
+    session_id = (payload.session_id or "").strip() or f"web-{uuid.uuid4().hex[:10]}"
+
     with session_scope() as session:
-        # Check if email already registered
+        # Check if email or normalized phone already registered
         existing = session.query(CRMLead).filter(func.lower(CRMLead.email) == email).first()
         normalized_phone = phone
         if existing is None and normalized_phone:
@@ -1088,9 +1135,17 @@ def join_charter_waitlist(payload: WaitlistJoinPayload) -> dict[str, Any]:
                     existing = candidate
                     break
         if existing:
+            if payload.full_name and payload.full_name.strip():
+                existing.full_name = payload.full_name.strip()
             existing.portfolio_size_inr = payload.portfolio_size_inr or existing.portfolio_size_inr
             existing.phone = normalized_phone or existing.phone
             existing.city = payload.city or existing.city
+            existing.current_broker = payload.current_broker or existing.current_broker
+            existing.esop_company = payload.esop_company or existing.esop_company
+            existing.risk_preference = payload.risk_preference or existing.risk_preference
+            if merged_notes:
+                existing.notes = f"{existing.notes}\n{merged_notes}" if existing.notes else merged_notes
+            existing.lead_score = max(existing.lead_score or 0, computed_score)
             existing.contact_consent = True
             existing.contact_consent_at = datetime.utcnow()
             if "WAITLIST_WEB" not in (existing.source or "").split(","):
@@ -1104,16 +1159,18 @@ def join_charter_waitlist(payload: WaitlistJoinPayload) -> dict[str, Any]:
         else:
             lead = CRMLead(
                 lead_id=lead_id,
-                full_name=payload.full_name,
+                full_name=payload.full_name.strip(),
                 email=email,
                 phone=phone,
                 city=payload.city or "India",
                 portfolio_size_inr=payload.portfolio_size_inr,
                 current_broker=payload.current_broker,
                 esop_company=payload.esop_company,
+                risk_preference=payload.risk_preference,
+                lead_score=computed_score,
                 pipeline_stage="WAITLIST",
                 assigned_to="Senior Advisor",
-                notes=payload.notes or "Joined via web charter waitlist.",
+                notes=merged_notes or "Joined via web charter waitlist.",
                 call_logs=[],
                 source="WAITLIST_WEB",
                 contact_consent=True,
@@ -1123,21 +1180,28 @@ def join_charter_waitlist(payload: WaitlistJoinPayload) -> dict[str, Any]:
             lead_res = {
                 "lead_id": lead_id,
                 "status": "created",
-                "message": "You have been registered for the February 2027 Founding Charter Beta.",
+                "message": "You have been registered for the Founding Charter Beta.",
             }
 
-        # Log telemetry event
-        if payload.session_id:
-            evt = UserActivityEvent(
-                session_id=payload.session_id,
-                lead_or_client_id=existing.lead_id if existing else lead_id,
-                event_type="WAITLIST_SUBMITTED",
-                page_path="/waitlist",
-                metadata_payload={
-                    "portfolio_size_inr": payload.portfolio_size_inr,
-                    "broker": payload.current_broker,
-                },
-            )
-            session.add(evt)
+        # Always log telemetry event into PostgreSQL
+        evt = UserActivityEvent(
+            session_id=session_id,
+            lead_or_client_id=existing.lead_id if existing else lead_id,
+            event_type="WAITLIST_SUBMITTED",
+            page_path=payload.page_path or "/waitlist",
+            ip_address=client_ip,
+            geo_city=payload.city or None,
+            user_agent=user_agent,
+            metadata_payload={
+                "portfolio_size_inr": payload.portfolio_size_inr,
+                "broker": payload.current_broker,
+                "esop_company": payload.esop_company,
+                "risk_preference": payload.risk_preference,
+                "source_cta": payload.source_cta,
+                "utm_source": payload.utm_source,
+                "referrer": payload.referrer,
+            },
+        )
+        session.add(evt)
 
     return lead_res
