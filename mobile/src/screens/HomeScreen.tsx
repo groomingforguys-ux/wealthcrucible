@@ -291,27 +291,35 @@ export const HomeScreen: React.FC = () => {
         </View>
       </View>
 
-      {/* Needs Your Action Strip (v3 Sec 3.1) */}
+      {/* Needs Your Action — Single Clean Hairline Row */}
       {(!kycComplete || failedSipCount > 0 || isDriftActionable) && (
         <View style={styles.actionStripWrap}>
-          <Text style={styles.actionStripEyebrow}>NEEDS YOUR ACTION</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.actionStripRow}>
-            {!kycComplete && (
-              <Pressable onPress={openOnboarding} style={styles.actionChip}>
-                <Text style={styles.actionChipText}>Complete KYC (3 mins) →</Text>
-              </Pressable>
-            )}
-            {failedSipCount > 0 && (
-              <Pressable onPress={openFundsSip} style={styles.actionChip}>
-                <Text style={styles.actionChipText}>SIP debit retry · 1-tap fix →</Text>
-              </Pressable>
-            )}
-            {isDriftActionable && (
-              <Pressable onPress={openRebalanceSheet} style={styles.actionChip}>
-                <Text style={styles.actionChipText}>Drift {driftPct.toFixed(1)}% · Rebalance →</Text>
-              </Pressable>
-            )}
-          </ScrollView>
+          {!kycComplete && (
+            <Pressable
+              onPress={openOnboarding}
+              style={({ pressed }) => [styles.actionBannerRow, pressed && styles.rowPressed]}
+            >
+              <View style={styles.actionAccentBar} />
+              <View style={styles.rowLeft}>
+                <Text style={styles.actionBannerTitle}>Complete KYC setup</Text>
+                <Text style={styles.rowSubtitle}>PAN, e-KYC, bank &amp; nominee (~2 min left)</Text>
+              </View>
+              <IconChevronRight size={15} color={TOKENS.colors.amber} />
+            </Pressable>
+          )}
+          {failedSipCount > 0 && (
+            <Pressable
+              onPress={openFundsSip}
+              style={({ pressed }) => [styles.actionBannerRow, pressed && styles.rowPressed]}
+            >
+              <View style={styles.actionAccentBar} />
+              <View style={styles.rowLeft}>
+                <Text style={styles.actionBannerTitle}>SIP debit requires attention</Text>
+                <Text style={styles.rowSubtitle}>Review mandate retry schedule</Text>
+              </View>
+              <IconChevronRight size={15} color={TOKENS.colors.amber} />
+            </Pressable>
+          )}
         </View>
       )}
 
@@ -621,29 +629,45 @@ export const HomeScreen: React.FC = () => {
         ))}
       </View>
 
-      {/* Quick Tools & Research Entry */}
-      <View style={styles.toolsStrip}>
+      {/* Planning & Tools — Clean Native List */}
+      <View style={styles.sectionBlock}>
+        <Text style={styles.sectionTitle}>Planning &amp; tools</Text>
         {[
-          { label: 'Calculators', onPress: openCalculators },
-          { label: 'SIP & Funds', onPress: openFundsSip },
-          { label: 'Risk Fit', onPress: openRiskProfile },
-          { label: 'Learn EN/HI', onPress: openInvestorEducation },
-        ].map((item) => (
-          <Pressable key={item.label} onPress={item.onPress} style={styles.toolChip}>
-            <Text style={styles.toolChipText}>{item.label}</Text>
+          { title: 'Wealth calculators', sub: 'SIP, Step-Up, Goal & Tax-Harvest', onPress: openCalculators },
+          { title: 'SIP & mandates', sub: 'Active schedules, pause or skip', onPress: openFundsSip },
+          { title: 'Risk fit & review', sub: '7-step assessment & basket match', onPress: openRiskProfile },
+          { title: 'Investor glossary', sub: 'Plain-language guide (EN / HI)', onPress: openInvestorEducation },
+        ].map((item, idx, arr) => (
+          <Pressable
+            key={item.title}
+            onPress={() => {
+              triggerSelectionHaptic();
+              item.onPress();
+            }}
+            style={({ pressed }) => [
+              styles.listRow,
+              idx < arr.length - 1 && styles.rowDivider,
+              pressed && styles.rowPressed,
+            ]}
+          >
+            <View style={styles.rowLeft}>
+              <Text style={styles.rowTitle}>{item.title}</Text>
+              <Text style={styles.rowSubtitle}>{item.sub}</Text>
+            </View>
+            <IconChevronRight size={15} color={TOKENS.colors.textTertiary} />
           </Pressable>
         ))}
       </View>
 
-      {/* Daily Brief (3 Market Lines + 1 Portfolio Line) */}
+      {/* Daily Brief — Editorial Hairline List */}
       <View style={styles.sectionBlock}>
         <Text style={styles.sectionTitle}>Daily brief</Text>
-        <View style={styles.briefCard}>
-          <Text style={styles.briefLine}>• Nifty 50 steady near 24,620; quality financials &amp; healthcare lead.</Text>
-          <Text style={styles.briefLine}>• RBI liquidity neutral; 10Y G-Sec yield eases 2 bps to 6.81%.</Text>
-          <Text style={styles.briefLine}>• Sovereign gold holds firm as rupee trades around 84.45/USD.</Text>
+        <View style={styles.briefList}>
+          <Text style={styles.briefLine}>Nifty 50 steady near 24,620 as quality financials and healthcare lead.</Text>
+          <Text style={styles.briefLine}>RBI liquidity remains neutral; 10Y G-Sec yield eases 2 bps to 6.81%.</Text>
+          <Text style={styles.briefLine}>Sovereign gold holds firm with the rupee near 84.45 per USD.</Text>
           <Text style={styles.briefPortfolioLine}>
-            Your portfolio: {activeStrategy} is {driftPct.toFixed(1)}% drifted; 2 Sec 112A harvest lots ready.
+            Your portfolio ({activeStrategy}) has drifted {driftPct.toFixed(1)}%, with 2 Sec 112A harvest lots eligible.
           </Text>
         </View>
       </View>
@@ -660,12 +684,16 @@ export const HomeScreen: React.FC = () => {
           <Pressable
             key={row.id}
             onPress={openImportCas}
-            style={[styles.listRow, idx < outsideAssets.length - 1 && styles.rowDivider]}
+            style={({ pressed }) => [
+              styles.listRow,
+              idx < outsideAssets.length - 1 && styles.rowDivider,
+              pressed && styles.rowPressed,
+            ]}
           >
             <View style={styles.rowLeft}>
               <Text style={styles.rowTitle}>{row.assetClass}</Text>
               <Text style={styles.rowSubtitle}>
-                {row.source} · {row.syncedLabel} · {row.countLabel}
+                {row.countLabel} via {row.source}, {row.syncedLabel.toLowerCase()}
               </Text>
             </View>
             <View style={styles.rowRight}>
@@ -758,98 +786,70 @@ const styles = StyleSheet.create({
   },
   offlineTag: {
     fontSize: 11,
-    fontWeight: '600',
-    color: TOKENS.colors.textSecondary,
-    backgroundColor: TOKENS.colors.groupedFill,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 6,
+    fontWeight: '500',
+    color: TOKENS.colors.textTertiary,
   },
   actionStripWrap: {
     paddingHorizontal: TOKENS.spacing.screen,
     marginBottom: 14,
   },
-  actionStripEyebrow: {
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 0.9,
-    color: TOKENS.colors.amber,
-    marginBottom: 6,
+  actionBannerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: TOKENS.colors.divider,
+    gap: 10,
   },
-  actionStripRow: {
-    gap: 8,
+  actionAccentBar: {
+    width: 3,
+    height: 28,
+    borderRadius: 2,
+    backgroundColor: TOKENS.colors.amber,
   },
-  actionChip: {
-    backgroundColor: TOKENS.colors.amberSoft,
-    borderWidth: 1,
-    borderColor: '#F3D299',
-    borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-  },
-  actionChipText: {
-    fontSize: 12,
-    fontWeight: '700',
+  actionBannerTitle: {
+    fontSize: 13,
+    fontWeight: '600',
     color: TOKENS.colors.amber,
   },
   chartMetaRow: {
     flexDirection: 'row',
-    gap: 8,
+    gap: 18,
     paddingHorizontal: TOKENS.spacing.screen,
-    marginTop: 8,
-    marginBottom: 4,
+    marginTop: 6,
+    marginBottom: 14,
   },
   metaChip: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 999,
-    backgroundColor: TOKENS.colors.groupedFill,
+    paddingVertical: 4,
+    borderBottomWidth: 1.5,
+    borderBottomColor: 'transparent',
   },
   metaChipActive: {
-    backgroundColor: TOKENS.colors.emeraldSoft,
+    borderBottomColor: TOKENS.colors.emerald,
   },
   metaChipText: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: TOKENS.colors.textSecondary,
+    fontSize: 12,
+    fontWeight: '500',
+    color: TOKENS.colors.textTertiary,
   },
   metaChipTextActive: {
+    fontWeight: '600',
     color: TOKENS.colors.emerald,
   },
-  toolsStrip: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+  briefList: {
+    borderTopWidth: 1,
+    borderTopColor: TOKENS.colors.divider,
+    paddingTop: 10,
     gap: 8,
-    paddingHorizontal: TOKENS.spacing.screen,
-    marginTop: 14,
-  },
-  toolChip: {
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.cardBorder,
-    backgroundColor: TOKENS.colors.card,
-  },
-  toolChipText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: TOKENS.colors.textPrimary,
-  },
-  briefCard: {
-    backgroundColor: TOKENS.colors.groupedFill,
-    borderRadius: 12,
-    padding: 14,
-    gap: 6,
   },
   briefLine: {
-    fontSize: 12,
-    lineHeight: 17,
+    fontSize: 13,
+    lineHeight: 19,
     color: TOKENS.colors.textSecondary,
   },
   briefPortfolioLine: {
-    fontSize: 12,
-    lineHeight: 17,
+    fontSize: 13,
+    lineHeight: 19,
     fontWeight: '600',
     color: TOKENS.colors.emerald,
     marginTop: 2,
@@ -895,14 +895,9 @@ const styles = StyleSheet.create({
     color: TOKENS.colors.textSecondary,
   },
   strategyBadge: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
     color: TOKENS.colors.textSecondary,
-    backgroundColor: TOKENS.colors.groupedFill,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: TOKENS.radius.pill,
-    overflow: 'hidden',
   },
   heroBalance: {
     fontSize: 36,
