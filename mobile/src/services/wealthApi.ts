@@ -512,6 +512,159 @@ export const STRESS_SCENARIOS: StressScenario[] = [
   },
 ];
 
+export interface CustomPortfolioApiResponse {
+  client_id: string;
+  offering: string;
+  policy: {
+    policy_id: string;
+    goal: string;
+    rebalance_method: string;
+    optimizer: string;
+    drift_corridor_pct: number;
+    rationale: string;
+  };
+  allocation: {
+    equity_pct: number;
+    debt_pct: number;
+    gold_pct: number;
+  };
+  target_weights: Record<string, number>;
+  proposal?: {
+    proposal_id?: string;
+    drift_pct?: number;
+    net_tax_impact_inr?: number;
+    proposed_trades?: Array<{
+      ticker: string;
+      side: 'BUY' | 'SELL';
+      shares: number;
+      price: number;
+      trade_value: number;
+      reason?: string;
+    }>;
+  };
+}
+
+export async function buildCustomAiPortfolio(params: {
+  capital: number;
+  horizonYears: number;
+  drawdownComfort: 'Conservative' | 'Balanced' | 'Growth';
+  goal?: 'MAINTAIN' | 'PROTECT' | 'CASH_FLOW' | 'TAX_AWARE' | 'GROWTH';
+  excludedTickers?: string[];
+  broker?: string;
+}): Promise<CustomPortfolioApiResponse | null> {
+  try {
+    return await apiFetch<CustomPortfolioApiResponse>('/api/v1/crucible/custom-portfolio', {
+      method: 'POST',
+      body: JSON.stringify({
+        age: '35_50',
+        income: params.capital >= 10_000_000 ? '₹1 Crore+' : params.capital >= 5_000_000 ? '₹50L – ₹1 Crore' : '₹25L – ₹50L',
+        buffer: 'YES_6M',
+        horizon: params.horizonYears <= 3 ? '1_3Y' : params.horizonYears <= 5 ? '3_7Y' : '7Y_PLUS',
+        reflex:
+          params.drawdownComfort === 'Conservative'
+            ? 'DEFENSIVE'
+            : params.drawdownComfort === 'Growth'
+              ? 'AGGRESSIVE'
+              : 'BALANCED',
+        objective:
+          params.drawdownComfort === 'Conservative'
+            ? 'PRESERVE'
+            : params.drawdownComfort === 'Growth'
+              ? 'MAX_GROWTH'
+              : 'GROWTH',
+        knowledge: 'INTERMEDIATE',
+        dependents: 'SOME',
+        capital: params.capital,
+        broker: (params.broker || 'ZERODHA').toUpperCase().replace(/\s+/g, '_'),
+        excluded_sectors: [],
+        excluded_tickers: params.excludedTickers || [],
+        client_consent: true,
+        goal: params.goal || 'TAX_AWARE',
+        horizon_years: params.horizonYears,
+        prefer_tax_harvest: (params.goal || 'TAX_AWARE') === 'TAX_AWARE',
+        run_backtest: false,
+      }),
+    });
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchGoalRebalance(params: {
+  clientId: string;
+  holdings: Record<string, number>;
+  cashBalance?: number;
+  newDepositInr?: number;
+  goal?: 'MAINTAIN' | 'PROTECT' | 'CASH_FLOW' | 'TAX_AWARE' | 'GROWTH';
+  horizonYears?: number;
+  broker?: string;
+}): Promise<RebalanceProposal> {
+  try {
+    const res = await apiFetch<{
+      status: string;
+      policy?: { drift_corridor_pct?: number };
+      proposal?: {
+        proposal_id?: string;
+        drift_pct?: number;
+        net_tax_impact_inr?: number;
+        proposed_trades?: Array<{
+          ticker: string;
+          side: 'BUY' | 'SELL';
+          shares: number;
+          price: number;
+          trade_value: number;
+          reason?: string;
+        }>;
+      };
+      trades?: Array<{
+        ticker: string;
+        side: 'BUY' | 'SELL';
+        shares: number;
+        price: number;
+        trade_value: number;
+        reason?: string;
+      }>;
+    }>('/api/v1/crucible/goal-rebalance', {
+      method: 'POST',
+      body: JSON.stringify({
+        client_id: params.clientId,
+        goal: params.goal || 'TAX_AWARE',
+        horizon_years: params.horizonYears || 5,
+        holdings: params.holdings,
+        cash_balance: params.cashBalance || 0,
+        new_deposit_inr: params.newDepositInr || 0,
+        client_consent: true,
+      }),
+    });
+
+    const rawTrades = res.proposal?.proposed_trades || res.trades || [];
+    if (rawTrades.length === 0) {
+      return INITIAL_REBALANCE_PROPOSAL;
+    }
+
+    const trades: RebalanceTrade[] = rawTrades.slice(0, 8).map((t) => ({
+      side: t.side === 'SELL' ? 'SELL' : 'BUY',
+      ticker: t.ticker,
+      name: t.ticker,
+      shares: t.shares,
+      priceINR: t.price,
+      valueINR: Math.round(t.trade_value || t.shares * t.price),
+      reason: t.reason || (t.side === 'SELL' ? 'Trimmed overweight' : 'Restored target weight'),
+    }));
+
+    return {
+      ...INITIAL_REBALANCE_PROPOSAL,
+      id: res.proposal?.proposal_id || INITIAL_REBALANCE_PROPOSAL.id,
+      broker: (params.broker as RebalanceProposal['broker']) || INITIAL_REBALANCE_PROPOSAL.broker,
+      driftBeforePct: res.proposal?.drift_pct ?? INITIAL_REBALANCE_PROPOSAL.driftBeforePct,
+      taxSavedINR: res.proposal?.net_tax_impact_inr ?? INITIAL_REBALANCE_PROPOSAL.taxSavedINR,
+      trades,
+    };
+  } catch {
+    return INITIAL_REBALANCE_PROPOSAL;
+  }
+}
+
 export async function fetchLiveModelPortfolio(): Promise<PortfolioHolding[]> {
   try {
     const res = await apiFetch<{

@@ -14,14 +14,90 @@ from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request
 
+from src.config import get_settings
 from src.crucible.market_hours import check_nse_session
-from src.db.models import ClientAuditLog, WebhookEvent
+from src.db.models import (
+    AdvisoryProposal,
+    BrokerFillLog,
+    ClientAuditLog,
+    RebalanceDeepLink,
+    WebhookEvent,
+)
 from src.db.session import session_scope
 from src.workers.execution_worker import reconcile_partial_fill
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/v1/webhooks", tags=["webhooks"])
+
+
+def _record_broker_fill(broker: str, payload: dict[str, Any]) -> dict[str, Any]:
+    """Persist real broker fill callbacks and update proposal + deep-link state."""
+    client_id = str(payload.get("client_id") or "")
+    proposal_id = str(payload.get("proposal_id") or "")
+    link_id = str(payload.get("link_id") or "")
+    batch_id = str(payload.get("exchange_batch_id") or f"{broker}_{uuid.uuid4().hex[:8].upper()}")
+    fills = payload.get("fills") or (
+        [
+            {
+                "trading_symbol": payload.get("tradingsymbol") or payload.get("trading_symbol") or "",
+                "exchange_order_id": payload.get("order_id") or f"ORD_{uuid.uuid4().hex[:8]}",
+                "side": payload.get("transaction_type") or payload.get("side") or "BUY",
+                "ordered_qty": int(payload.get("quantity") or payload.get("ordered_qty") or 0),
+                "filled_qty": int(payload.get("filled_quantity") or payload.get("filled_qty") or 0),
+                "ordered_price": float(payload.get("price") or payload.get("ordered_price") or 0.0),
+                "filled_price": float(payload.get("average_price") or payload.get("filled_price") or 0.0),
+                "status": str(payload.get("status") or "COMPLETE").upper(),
+            }
+        ]
+        if (payload.get("tradingsymbol") or payload.get("trading_symbol"))
+        else []
+    )
+
+    has_partials = any(
+        f.get("status") == "PARTIAL" or f.get("filled_qty", 0) < f.get("ordered_qty", 0)
+        for f in fills
+    )
+    recorded = 0
+    if client_id and fills:
+        with session_scope() as session:
+            for f in fills:
+                session.add(
+                    BrokerFillLog(
+                        client_id=client_id,
+                        exchange_batch_id=batch_id,
+                        exchange_order_id=str(f.get("exchange_order_id") or f"ORD_{uuid.uuid4().hex[:8]}"),
+                        trading_symbol=str(f.get("trading_symbol") or ""),
+                        side=str(f.get("side") or "BUY"),
+                        ordered_qty=int(f.get("ordered_qty") or 0),
+                        filled_qty=int(f.get("filled_qty") or 0),
+                        ordered_price=float(f.get("ordered_price") or 0.0),
+                        filled_price=float(f.get("filled_price") or 0.0),
+                        fill_status=str(f.get("status") or "COMPLETE"),
+                    )
+                )
+                recorded += 1
+
+            if proposal_id:
+                prop = session.query(AdvisoryProposal).filter_by(proposal_id=proposal_id).one_or_none()
+                if prop:
+                    prop.status = "EXECUTED_PARTIAL" if has_partials else "EXECUTED_CONFIRMED"
+
+            if link_id:
+                dl = session.query(RebalanceDeepLink).filter_by(link_id=link_id).one_or_none()
+                if dl:
+                    dl.state = "EXECUTED"
+
+            session.add(
+                ClientAuditLog(
+                    client_id=client_id,
+                    event_type="AUTH_5_BROKER_FILL_WEBHOOK",
+                    payload={"broker": broker, "batch_id": batch_id, "fills_recorded": recorded},
+                    hash_signature=hashlib.sha256(f"{client_id}:{batch_id}:{recorded}".encode()).hexdigest(),
+                )
+            )
+
+    return {"fills_recorded": recorded, "batch_id": batch_id, "has_partials": has_partials}
 
 
 def _log_webhook(source: str, event_type: str, payload: dict, client_id: str | None = None) -> str:
@@ -52,29 +128,33 @@ def _verify_signature(request: Request, secret: str) -> bool:
 @router.post("/broker/zerodha/fills")
 async def broker_zerodha_fills(request: Request) -> dict[str, Any]:
     payload = await request.json()
-    if not _verify_signature(request, "zerodha_webhook_secret"):
+    secret = get_settings().zerodha_webhook_secret
+    if not _verify_signature(request, secret):
         raise HTTPException(status_code=401, detail="Invalid webhook signature")
 
     logger.info("[Webhook] Zerodha fill received: %s", payload)
-    _log_webhook("ZERODHA", "order.fill", payload)
+    _log_webhook("ZERODHA", "order.fill", payload, client_id=payload.get("client_id"))
+    summary = _record_broker_fill("ZERODHA", payload)
 
-    return {"status": "ACKNOWLEDGED", "event": "zerodha_fill_received"}
+    return {"status": "ACKNOWLEDGED", "event": "zerodha_fill_received", **summary}
 
 
 @router.post("/broker/dhan/fills")
 async def broker_dhan_fills(request: Request) -> dict[str, Any]:
     payload = await request.json()
-    _log_webhook("DHAN", "order.fill", payload)
+    _log_webhook("DHAN", "order.fill", payload, client_id=payload.get("client_id"))
+    summary = _record_broker_fill("DHAN", payload)
     logger.info("[Webhook] Dhan fill received: %s", payload)
-    return {"status": "ACKNOWLEDGED"}
+    return {"status": "ACKNOWLEDGED", **summary}
 
 
 @router.post("/broker/angel-one/fills")
 async def broker_angel_one_fills(request: Request) -> dict[str, Any]:
     payload = await request.json()
-    _log_webhook("ANGEL_ONE", "order.fill", payload)
+    _log_webhook("ANGEL_ONE", "order.fill", payload, client_id=payload.get("client_id"))
+    summary = _record_broker_fill("ANGEL_ONE", payload)
     logger.info("[Webhook] Angel One fill received: %s", payload)
-    return {"status": "ACKNOWLEDGED"}
+    return {"status": "ACKNOWLEDGED", **summary}
 
 
 @router.post("/aa/setu/fi-ready")

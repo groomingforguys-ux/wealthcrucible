@@ -80,21 +80,37 @@ def generate_deep_link(
         if not proposal:
             raise ValueError(f"Proposal {proposal_id} not found for client {client_id}")
 
-        order_batch = proposal.payload.get("orders", [])
+        order_batch = (
+            proposal.payload.get("orders")
+            or proposal.payload.get("proposed_trades")
+            or []
+        )
 
     if not order_batch:
         raise ValueError("Proposal contains no orders")
 
+    settings = get_settings()
+
     # Convert to gateway format
     if gateway == "SMALLCASE":
         basket_payload = _to_smallcase_format(order_batch)
-        gateway_txn_id = f"SC_{uuid.uuid4().hex[:12].upper()}"
+        gateway_txn_id = _create_smallcase_transaction_id(
+            basket_payload,
+            gateway_name=settings.smallcase_gateway_name,
+            gateway_secret=settings.smallcase_gateway_secret,
+            is_dev=settings.app_env == "development",
+        )
     elif gateway == "KITE_PUBLISHER":
         basket_payload = _to_kite_publisher_format(order_batch)
         gateway_txn_id = f"KP_{uuid.uuid4().hex[:12].upper()}"
     elif gateway == "DHAN":
         basket_payload = _to_dhan_format(order_batch)
-        gateway_txn_id = f"DH_{uuid.uuid4().hex[:12].upper()}"
+        gateway_txn_id = _create_dhan_basket_id(
+            basket_payload,
+            dhan_client_id=settings.dhan_client_id,
+            dhan_access_token=settings.dhan_access_token,
+            is_dev=settings.app_env == "development",
+        )
     else:
         raise ValueError(f"Unsupported gateway: {gateway}")
 
@@ -140,6 +156,62 @@ def generate_deep_link(
         "expires_at": expires_at.isoformat(),
         "state": "CREATED",
     }
+
+
+def _create_smallcase_transaction_id(
+    basket_payload: dict[str, Any],
+    gateway_name: str,
+    gateway_secret: str,
+    is_dev: bool,
+) -> str:
+    """Create a Smallcase Gateway transactionId when credentials are configured."""
+    if gateway_secret:
+        import httpx
+
+        resp = httpx.post(
+            f"https://gatewayapi.smallcase.com/gateway/{gateway_name}/transaction",
+            json={"intent": "TRANSACTION", "orderConfig": basket_payload},
+            headers={"x-gateway-secret": gateway_secret},
+            timeout=10.0,
+        )
+        resp.raise_for_status()
+        data = resp.json()
+        txn_id = (data.get("data") or {}).get("transactionId") or data.get("transactionId")
+        if txn_id:
+            return str(txn_id)
+    if not is_dev:
+        raise RuntimeError(
+            "Smallcase Gateway secret is required in non-development environments."
+        )
+    return f"SC_{uuid.uuid4().hex[:12].upper()}"
+
+
+def _create_dhan_basket_id(
+    basket_payload: dict[str, Any],
+    dhan_client_id: str,
+    dhan_access_token: str,
+    is_dev: bool,
+) -> str:
+    """Create a DhanHQ basket order ID when credentials are configured."""
+    if dhan_client_id and dhan_access_token:
+        import httpx
+
+        resp = httpx.post(
+            "https://api.dhan.co/v2/orders",
+            json={**basket_payload, "dhanClientId": dhan_client_id},
+            headers={"access-token": dhan_access_token},
+            timeout=10.0,
+        )
+        resp.raise_for_status()
+        data = resp.json()
+        order_id = data.get("orderId") or data.get("basketId")
+        if order_id:
+            return str(order_id)
+    if not is_dev:
+        raise RuntimeError(
+            "DhanHQ client_id and access_token are required in non-development environments."
+        )
+    return f"DH_{uuid.uuid4().hex[:12].upper()}"
 
 
 def _to_smallcase_format(order_batch: list[dict]) -> dict:
@@ -317,7 +389,8 @@ def resolve_short_link(short_code: str) -> dict[str, Any]:
             target_url = f"https://gateway.smallcase.com/transaction?transactionId={link.gateway_transaction_id}"
         elif gateway == "KITE_PUBLISHER":
             data_str = json.dumps(orders.get("orders", []))
-            target_url = f"https://kite.zerodha.com/connect/basket?api_key=wealthcrucible&data={quote(data_str)}"
+            api_key = get_settings().zerodha_api_key or "wealthcrucible"
+            target_url = f"https://kite.zerodha.com/connect/basket?api_key={quote(api_key)}&data={quote(data_str)}"
         elif gateway == "DHAN":
             target_url = f"https://invite.dhan.co/basket?id={link.gateway_transaction_id}"
         else:

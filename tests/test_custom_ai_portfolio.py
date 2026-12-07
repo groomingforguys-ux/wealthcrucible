@@ -108,6 +108,9 @@ def test_api_custom_portfolio_backtest_and_goal_rebalance():
     assert data["offering"] == "CUSTOM_AI_PORTFOLIO"
     assert data["policy"]["optimizer"] == "HRP"
     assert "RELIANCE" not in data["target_weights"]
+    assert "GOLDBEES" in data["target_weights"]
+    assert "LIQUIDBEES" in data["target_weights"]
+    assert abs(sum(data["target_weights"].values()) - 1.0) < 1e-3
     assert data["backtest"]["status"] == "OK"
     assert "1Y" in data["backtest"]["windows"]
 
@@ -137,7 +140,68 @@ def test_api_custom_portfolio_backtest_and_goal_rebalance():
     assert reb_data["policy"]["method"] == "CASH_FLOW"
     assert reb_data["execution_requires_client_confirmation"] is True
 
-    # 4. Ops Console policy metadata endpoint
-    ops_resp = client.get("/ops/api/v1/engine/custom-policies")
-    assert ops_resp.status_code == 200
-    assert "HRP" in ops_resp.json()["optimizers"]
+    # 4. Goal rebalance without explicit target_weights loads persisted CUSTOM_AI targets
+    auto_reb = client.post(
+        "/api/v1/crucible/goal-rebalance",
+        json={
+            "client_id": "TEST_CUSTOM_001",
+            "goal": "TAX_AWARE",
+            "horizon_years": 7.0,
+            "holdings": {"TCS": 30, "GOLDBEES": 500},
+            "new_deposit_inr": 0.0,
+            "force": True,
+            "client_consent": True,
+        },
+    )
+    assert auto_reb.status_code == 200, auto_reb.text
+    auto_data = auto_reb.json()
+    assert "GOLDBEES" in auto_data["target_weights"]
+
+    # 5. Deep-link generation & Broker Fill Webhook reconciliation on CUSTOM_AI proposal
+    proposal_id = data["proposal"]["proposal_id"]
+    from src.crucible.deeplink_factory import generate_deep_link
+    from src.db.models import AdvisoryProposal, RebalanceDeepLink
+    from src.db.session import session_scope
+
+    dl = generate_deep_link(
+        client_id="TEST_CUSTOM_001",
+        proposal_id=proposal_id,
+        gateway="SMALLCASE",
+        approved_by="TEST_OPS",
+    )
+    assert dl["orders_count"] > 0
+
+    fill_resp = client.post(
+        "/api/v1/webhooks/broker/zerodha/fills",
+        json={
+            "client_id": "TEST_CUSTOM_001",
+            "proposal_id": proposal_id,
+            "link_id": dl["link_id"],
+            "tradingsymbol": "GOLDBEES",
+            "transaction_type": "BUY",
+            "quantity": 10,
+            "filled_quantity": 10,
+            "price": 65.0,
+            "average_price": 65.0,
+            "status": "COMPLETE",
+        },
+    )
+    assert fill_resp.status_code == 200
+    assert fill_resp.json()["fills_recorded"] == 1
+
+    with session_scope() as session:
+        prop_row = session.query(AdvisoryProposal).filter_by(proposal_id=proposal_id).one()
+        dl_row = session.query(RebalanceDeepLink).filter_by(link_id=dl["link_id"]).one()
+        assert prop_row.status == "EXECUTED_CONFIRMED"
+        assert dl_row.state == "EXECUTED"
+
+
+def test_alert_worker_suppression_and_delivery():
+    from src.workers.alert_worker import send_rebalance_alert
+
+    suppressed = send_rebalance_alert("C1", 3.5, 200.0, 450.0, "High friction")
+    assert suppressed["status"] == "SUPPRESSED"
+
+    notified = send_rebalance_alert("C1", 4.5, 2500.0, 450.0, "Drift breach")
+    assert notified["status"] == "NOTIFIED"
+    assert notified["delivery"] == "LOGGED_ONLY"

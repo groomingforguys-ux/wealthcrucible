@@ -7,6 +7,53 @@ import { Button } from "@astryxdesign/core/Button";
 
 type RiskProfile = "conservative" | "balanced" | "growth";
 type HorizonYears = 3 | 5 | 10;
+type GoalOption = "MAINTAIN" | "PROTECT" | "CASH_FLOW" | "TAX_AWARE" | "GROWTH";
+
+interface LiveBlueprintResponse {
+  client_id: string;
+  policy: {
+    policy_id: string;
+    goal: string;
+    rebalance_method: string;
+    optimizer: string;
+    drift_corridor_pct: number;
+    rationale: string;
+  };
+  allocation: {
+    equity_pct: number;
+    debt_pct: number;
+    gold_pct: number;
+  };
+  target_weights: Record<string, number>;
+  proposal?: {
+    proposed_trades?: Array<{
+      ticker: string;
+      side: string;
+      shares: number;
+      price: number;
+      trade_value: number;
+    }>;
+  };
+  backtest?: {
+    status: string;
+    windows?: Record<
+      string,
+      {
+        cagr_pct?: number;
+        sharpe_ratio?: number;
+        max_drawdown_pct?: number;
+      }
+    >;
+  } | null;
+}
+
+const GOAL_OPTIONS: { value: GoalOption; label: string }[] = [
+  { value: "TAX_AWARE", label: "Tax-Aware" },
+  { value: "MAINTAIN", label: "Balanced Drift" },
+  { value: "PROTECT", label: "Protect" },
+  { value: "CASH_FLOW", label: "Smart SIP" },
+  { value: "GROWTH", label: "Max Growth" },
+];
 
 const BROKERS = ["Zerodha", "Dhan", "Angel One", "Upstox", "Other CDSL/NSDL"] as const;
 
@@ -21,7 +68,12 @@ export default function PersonalizedStudio() {
   const [capital, setCapital] = useState<number>(1500000);
   const [horizon, setHorizon] = useState<HorizonYears>(5);
   const [risk, setRisk] = useState<RiskProfile>("balanced");
+  const [goal, setGoal] = useState<GoalOption>("TAX_AWARE");
   const [driftPct, setDriftPct] = useState<number>(5);
+
+  const [blueprintLoading, setBlueprintLoading] = useState(false);
+  const [liveBlueprint, setLiveBlueprint] = useState<LiveBlueprintResponse | null>(null);
+  const [blueprintError, setBlueprintError] = useState<string | null>(null);
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -59,6 +111,53 @@ export default function PersonalizedStudio() {
     return { equity, gold, debt, estTaxSaved };
   }, [capital, horizon, risk]);
 
+  async function handleGenerateBlueprint() {
+    setBlueprintLoading(true);
+    setBlueprintError(null);
+    try {
+      const res = await fetch("/api/v1/crucible/custom-portfolio", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          age: "35_50",
+          income: capital >= 10000000 ? "₹1 Crore+" : capital >= 5000000 ? "₹50L – ₹1 Crore" : "₹25L – ₹50L",
+          buffer: "YES_6M",
+          horizon: horizon <= 3 ? "1_3Y" : horizon <= 5 ? "3_7Y" : "7Y_PLUS",
+          reflex: risk === "conservative" ? "DEFENSIVE" : risk === "growth" ? "AGGRESSIVE" : "BALANCED",
+          objective: goal === "PROTECT" ? "PRESERVE" : goal === "GROWTH" ? "MAX_GROWTH" : "GROWTH",
+          knowledge: "INTERMEDIATE",
+          dependents: "SOME",
+          capital,
+          broker: broker.toUpperCase().includes("DHAN")
+            ? "DHAN"
+            : broker.toUpperCase().includes("ANGEL")
+            ? "ANGEL_ONE"
+            : "ZERODHA",
+          excluded_sectors: [],
+          excluded_tickers: [],
+          client_consent: true,
+          goal,
+          horizon_years: horizon,
+          prefer_tax_harvest: goal === "TAX_AWARE",
+          run_backtest: true,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setBlueprintError(data.detail || "Could not compute live portfolio blueprint.");
+      } else {
+        setLiveBlueprint(data);
+        if (typeof data?.policy?.drift_corridor_pct === "number") {
+          setDriftPct(data.policy.drift_corridor_pct);
+        }
+      }
+    } catch {
+      setBlueprintError("Live optimizer offline — showing calibrated preview.");
+    } finally {
+      setBlueprintLoading(false);
+    }
+  }
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setErrorMsg(null);
@@ -83,7 +182,7 @@ export default function PersonalizedStudio() {
           portfolio_size_inr: capital,
           current_broker: broker,
           contact_consent: consent,
-          notes: `Studio 1-of-1: ${allocation.equity}% Equity / ${allocation.gold}% Gold / ${allocation.debt}% Debt | Horizon ${horizon}Y | Drift ${driftPct}%`,
+          notes: `Studio 1-of-1: ${liveBlueprint ? `${liveBlueprint.allocation.equity_pct}/${liveBlueprint.allocation.gold_pct}/${liveBlueprint.allocation.debt_pct} (${liveBlueprint.policy.optimizer})` : `${allocation.equity}% Equity / ${allocation.gold}% Gold / ${allocation.debt}% Debt`} | Goal ${goal} | Horizon ${horizon}Y | Drift ${driftPct}%`,
         }),
       });
       const data = await res.json();
@@ -147,19 +246,19 @@ export default function PersonalizedStudio() {
                 <div>
                   <div className="text-xs text-ink-muted">Equity</div>
                   <div className="mt-0.5 text-xl font-semibold text-ink tabular-nums">
-                    {allocation.equity}%
+                    {liveBlueprint ? liveBlueprint.allocation.equity_pct : allocation.equity}%
                   </div>
                 </div>
                 <div>
                   <div className="text-xs text-ink-muted">Sovereign Gold</div>
                   <div className="mt-0.5 text-xl font-semibold text-ink tabular-nums">
-                    {allocation.gold}%
+                    {liveBlueprint ? liveBlueprint.allocation.gold_pct : allocation.gold}%
                   </div>
                 </div>
                 <div>
                   <div className="text-xs text-ink-muted">Short Debt</div>
                   <div className="mt-0.5 text-xl font-semibold text-ink tabular-nums">
-                    {allocation.debt}%
+                    {liveBlueprint ? liveBlueprint.allocation.debt_pct : allocation.debt}%
                   </div>
                 </div>
               </div>
@@ -169,6 +268,79 @@ export default function PersonalizedStudio() {
                 <span className="font-semibold text-ink tabular-nums">
                   ₹{allocation.estTaxSaved.toLocaleString("en-IN")}
                 </span>
+              </div>
+
+              {liveBlueprint && (
+                <div className="mt-4 pt-4 border-t border-ink/10 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="font-medium text-ink">
+                      Live Crucible Engine · {liveBlueprint.policy.optimizer} ({liveBlueprint.policy.rebalance_method})
+                    </span>
+                    <span className="text-ink-muted tabular-nums">
+                      {Object.keys(liveBlueprint.target_weights).length} securities
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    {Object.entries(liveBlueprint.target_weights)
+                      .sort((a, b) => b[1] - a[1])
+                      .slice(0, 6)
+                      .map(([ticker, weight]) => (
+                        <div
+                          key={ticker}
+                          className="rounded-lg border border-ink/10 bg-surface-tint px-2.5 py-1.5 flex items-center justify-between text-xs"
+                        >
+                          <span className="font-medium text-ink">{ticker}</span>
+                          <span className="text-ink-muted tabular-nums">
+                            {(weight * 100).toFixed(1)}%
+                          </span>
+                        </div>
+                      ))}
+                  </div>
+                  {liveBlueprint.backtest?.windows?.["3Y"] && (
+                    <div className="grid grid-cols-3 gap-2 rounded-lg bg-surface-pistachio/60 px-3 py-2 text-xs">
+                      <div>
+                        <span className="text-ink-muted block">3Y Backtest CAGR</span>
+                        <span className="font-semibold text-ink tabular-nums">
+                          {liveBlueprint.backtest.windows["3Y"].cagr_pct?.toFixed(1) ?? "—"}%
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-ink-muted block">Sharpe</span>
+                        <span className="font-semibold text-ink tabular-nums">
+                          {liveBlueprint.backtest.windows["3Y"].sharpe_ratio?.toFixed(2) ?? "—"}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-ink-muted block">Max DD</span>
+                        <span className="font-semibold text-ink tabular-nums">
+                          {liveBlueprint.backtest.windows["3Y"].max_drawdown_pct?.toFixed(1) ?? "—"}%
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {blueprintError && (
+                <p className="mt-3 text-xs text-ink-muted">{blueprintError}</p>
+              )}
+
+              <div className="mt-4">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="md"
+                  width="100%"
+                  isLoading={blueprintLoading}
+                  onClick={handleGenerateBlueprint}
+                  label={
+                    blueprintLoading
+                      ? "Solving integer-share portfolio..."
+                      : liveBlueprint
+                      ? "Recalculate Live Blueprint"
+                      : "Generate Live Crucible Blueprint"
+                  }
+                />
               </div>
             </div>
           </div>
@@ -243,6 +415,29 @@ export default function PersonalizedStudio() {
                       </button>
                     ))}
                   </div>
+                </div>
+              </div>
+
+              {/* Goal selector */}
+              <div>
+                <span className="block text-sm font-medium text-ink">
+                  Rebalance &amp; portfolio goal
+                </span>
+                <div className="mt-2 grid grid-cols-2 sm:grid-cols-5 gap-2">
+                  {GOAL_OPTIONS.map((g) => (
+                    <button
+                      key={g.value}
+                      type="button"
+                      onClick={() => setGoal(g.value)}
+                      className={`min-h-[40px] rounded-lg border px-2 text-xs font-medium transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-deep ${
+                        goal === g.value
+                          ? "bg-forest-deep text-surface-pistachio border-forest-deep"
+                          : "bg-surface-white text-ink border-ink/15 hover:bg-surface-tint"
+                      }`}
+                    >
+                      {g.label}
+                    </button>
+                  ))}
                 </div>
               </div>
 

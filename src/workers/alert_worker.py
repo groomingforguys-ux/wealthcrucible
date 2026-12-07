@@ -9,9 +9,53 @@ from __future__ import annotations
 
 import logging
 
+from src.config import get_settings
 from src.workers.celery_app import ALERT_QUEUE, app
 
 logger = logging.getLogger(__name__)
+
+
+def _dispatch_notification(
+    client_id: str,
+    title: str,
+    message: str,
+    expo_push_token: str | None = None,
+    phone: str | None = None,
+) -> str:
+    """Dispatch via WhatsApp Business API and/or Expo Push when configured."""
+    settings = get_settings()
+    delivered = False
+
+    if settings.whatsapp_api_url and settings.whatsapp_api_token and phone:
+        try:
+            import httpx
+
+            resp = httpx.post(
+                settings.whatsapp_api_url,
+                json={"to": phone, "type": "text", "text": {"body": message}},
+                headers={"Authorization": f"Bearer {settings.whatsapp_api_token}"},
+                timeout=8.0,
+            )
+            if resp.is_success:
+                delivered = True
+        except Exception as exc:
+            logger.warning("[Alert] WhatsApp dispatch failed for %s: %s", client_id, exc)
+
+    if expo_push_token and settings.expo_push_url:
+        try:
+            import httpx
+
+            resp = httpx.post(
+                settings.expo_push_url,
+                json={"to": expo_push_token, "title": title, "body": message},
+                timeout=8.0,
+            )
+            if resp.is_success:
+                delivered = True
+        except Exception as exc:
+            logger.warning("[Alert] Expo push failed for %s: %s", client_id, exc)
+
+    return "DELIVERED" if delivered else "LOGGED_ONLY"
 
 
 @app.task(name="send_rebalance_alert", queue=ALERT_QUEUE)
@@ -21,6 +65,8 @@ def send_rebalance_alert(
     projected_alpha: float | None,
     projected_friction: float,
     rationale: str,
+    expo_push_token: str | None = None,
+    phone: str | None = None,
 ) -> dict:
     if projected_alpha is not None and projected_alpha <= projected_friction:
         logger.info(
@@ -37,20 +83,29 @@ def send_rebalance_alert(
         f"Projected rebalance alpha: ₹{projected_alpha:,.0f}. "
         if projected_alpha is not None else ""
     )
+    msg = (
+        f"SikkaWealth: Portfolio drift detected ({drift_pct:.1f}%). "
+        f"{alpha_note}"
+        f"Tap to review and confirm."
+    )
+    delivery = _dispatch_notification(
+        client_id=client_id,
+        title="Portfolio Rebalance Ready",
+        message=msg,
+        expo_push_token=expo_push_token,
+        phone=phone,
+    )
     logger.info(
-        "[Alert] Rebalance alert dispatched for %s: drift %.1f%%",
-        client_id, drift_pct,
+        "[Alert] Rebalance alert (%s) for %s: drift %.1f%%",
+        delivery, client_id, drift_pct,
     )
     return {
         "status": "NOTIFIED",
+        "delivery": delivery,
         "client_id": client_id,
         "channel": "WHATSAPP_PUSH",
         "drift_pct": drift_pct,
-        "message": (
-            f"SaptAlpha: Portfolio drift detected ({drift_pct:.1f}%). "
-            f"{alpha_note}"
-            f"Tap to review and confirm."
-        ),
+        "message": msg,
     }
 
 

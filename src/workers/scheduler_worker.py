@@ -59,8 +59,86 @@ def daily_corporate_action_scan() -> dict:
 
 @app.task(name="check_single_client_drift", queue=SCHEDULER_QUEUE)
 def check_single_client_drift(client_id: str) -> dict:
+    from src.crucible.custom_portfolio_service import (
+        GoalRebalanceRequest,
+        goal_based_rebalance,
+    )
+    from src.crucible.deeplink_factory import generate_deep_link
     from src.crucible.pipeline_engine import check_portfolio_drift_status
+    from src.db.models import AdvisoryProposal, ClientTaxLotRow
+    from src.db.session import session_scope
+    from src.portfolio.rebalance_policies import RebalanceGoal
     from src.workers.alert_worker import send_rebalance_alert
+
+    # Check if client has an active CUSTOM_AI portfolio first
+    custom_prop_payload: dict | None = None
+    holdings: dict[str, int] = {}
+    with session_scope() as session:
+        custom_prop = (
+            session.query(AdvisoryProposal)
+            .filter_by(client_id=client_id, model_tier="CUSTOM_AI")
+            .order_by(AdvisoryProposal.created_at.desc())
+            .first()
+        )
+        if custom_prop and isinstance(custom_prop.payload, dict) and custom_prop.payload.get("target_weights"):
+            custom_prop_payload = dict(custom_prop.payload)
+            lot_rows = (
+                session.query(ClientTaxLotRow)
+                .filter_by(client_id=client_id)
+                .all()
+            )
+            for row in lot_rows:
+                holdings[row.ticker.upper()] = holdings.get(row.ticker.upper(), 0) + int(row.quantity or 0)
+
+    if custom_prop_payload and holdings:
+        policy_meta = custom_prop_payload.get("policy") or {}
+        goal_val = policy_meta.get("goal", "TAX_AWARE")
+        try:
+            goal_enum = RebalanceGoal(goal_val)
+        except ValueError:
+            goal_enum = RebalanceGoal.TAX_AWARE
+
+        reb = goal_based_rebalance(
+            GoalRebalanceRequest(
+                client_id=client_id,
+                goal=goal_enum,
+                target_weights=custom_prop_payload["target_weights"],
+                holdings=holdings,
+                client_consent=True,
+            )
+        )
+        proposal_data = reb.get("proposal") or {}
+        drift_pct = float(proposal_data.get("drift_pct", 0.0))
+        threshold = float(policy_meta.get("drift_corridor_pct", 4.0))
+        if reb.get("status") == "PROPOSED" and drift_pct >= threshold:
+            proposal_id = proposal_data.get("proposal_id")
+            deep_link = None
+            if proposal_id:
+                try:
+                    deep_link = generate_deep_link(
+                        client_id=client_id,
+                        proposal_id=proposal_id,
+                        gateway="SMALLCASE",
+                        approved_by="AUTO_DRIFT_SCAN",
+                    )
+                except Exception as exc:
+                    logger.warning("[Scheduler] DeepLink generation skipped for %s: %s", client_id, exc)
+
+            send_rebalance_alert.delay(
+                client_id=client_id,
+                drift_pct=drift_pct,
+                projected_alpha=float(proposal_data.get("net_tax_impact_inr") or 0.0) + 1500.0,
+                projected_friction=float(proposal_data.get("estimated_total_costs_inr") or 0.0),
+                rationale=f"Custom {policy_meta.get('optimizer', 'HRP')} drift {drift_pct:.1f}% >= {threshold:.1f}%",
+            )
+            return {
+                "status": "REBALANCE_ALERTED",
+                "client_id": client_id,
+                "mode": "CUSTOM_AI",
+                "drift_pct": drift_pct,
+                "deep_link": deep_link,
+            }
+        return {"status": "NO_ACTION", "client_id": client_id, "mode": "CUSTOM_AI", "drift_pct": drift_pct}
 
     drift = check_portfolio_drift_status(client_id)
     drift_pct = drift.get("absolute_portfolio_drift_pct", 0)

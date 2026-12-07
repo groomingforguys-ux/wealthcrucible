@@ -75,6 +75,20 @@ class Settings(BaseSettings):
     setu_redirect_url: str = "https://main.d64lq2xspxouy.amplifyapp.com/index.html"
     setu_webhook_url: str = "http://3.108.162.74:8000/api/v1/webhooks/aa/setu/fi-ready"
 
+    # ── Broker Gateways & Execution Deep-Links ─────────────────
+    deeplink_base_url: str = "https://sikkawealth.com"
+    smallcase_gateway_name: str = "wealthcrucible"
+    smallcase_gateway_secret: str = ""
+    zerodha_api_key: str = "wealthcrucible"
+    zerodha_webhook_secret: str = "zerodha_webhook_secret"
+    dhan_client_id: str = ""
+    dhan_access_token: str = ""
+
+    # ── Notifications (WhatsApp Business & Expo Push) ────────────
+    whatsapp_api_url: str = ""
+    whatsapp_api_token: str = ""
+    expo_push_url: str = "https://exp.host/--/api/v2/push/send"
+
     # ── Agent Tuning ─────────────────────────────────────────────
     # Max stocks that pass quant screen into triage
     funnel_stage1_top_n: int = 50

@@ -1,5 +1,7 @@
 import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import {
+  buildCustomAiPortfolio,
+  fetchGoalRebalance,
   fetchLiveModelPortfolio,
   fetchLiveRebalance,
   INITIAL_ACTIVITY,
@@ -314,6 +316,7 @@ export const WealthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const ltcgAnnualLimitINR = 125000;
 
   const [mandate, setMandate] = useState<PersonalizedMandate>(DEFAULT_MANDATE);
+  const [liveRebalanceProposal, setLiveRebalanceProposal] = useState<RebalanceProposal | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [dataSource, setDataSource] = useState<'live' | 'cached'>('cached');
 
@@ -327,9 +330,19 @@ export const WealthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const refreshPortfolio = useCallback(async () => {
     setIsRefreshing(true);
     try {
-      const [liveHoldings] = await Promise.all([
+      const holdingsMap = Object.fromEntries(
+        holdings.map((h) => [h.ticker, h.shares])
+      );
+      const horizonYrs = mandate.horizon === '3–5 Yrs' ? 4 : mandate.horizon === '5–10 Yrs' ? 7 : 12;
+      const [liveHoldings, goalReb] = await Promise.all([
         fetchLiveModelPortfolio(),
-        fetchLiveRebalance(),
+        fetchGoalRebalance({
+          clientId: 'MOBILE_DEMO_USER',
+          holdings: holdingsMap,
+          goal: 'TAX_AWARE',
+          horizonYears: horizonYrs,
+          broker: activeBroker,
+        }),
       ]);
       if (liveHoldings && liveHoldings.length > 0) {
         setHoldings((prev) => {
@@ -339,6 +352,7 @@ export const WealthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             lockedOut: lockedSet.has(h.ticker) || h.lockedOut,
           }));
         });
+        setLiveRebalanceProposal(goalReb);
         setDataSource('live');
       }
     } catch {
@@ -346,7 +360,7 @@ export const WealthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     } finally {
       setIsRefreshing(false);
     }
-  }, []);
+  }, [holdings, mandate.horizon, activeBroker]);
 
   const togglePrivacyMode = useCallback(() => {
     setIsPrivacyMode((prev) => !prev);
@@ -454,6 +468,27 @@ export const WealthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       const gold = next.drawdownComfort === 'Conservative' ? 25 : next.drawdownComfort === 'Growth' ? 15 : 25;
       const debt = 100 - eq - gold;
       const stockCount = Math.max(10, 16 - next.excludedTickers.length);
+
+      // Fire-and-forget live Crucible solver sync when backend is reachable
+      const horizonYrs = next.horizon === '3–5 Yrs' ? 4 : next.horizon === '5–10 Yrs' ? 7 : 12;
+      void buildCustomAiPortfolio({
+        capital: next.corpusINR,
+        horizonYears: horizonYrs,
+        drawdownComfort: next.drawdownComfort,
+        excludedTickers: next.excludedTickers,
+        broker: activeBroker,
+      }).then((res) => {
+        if (!res) return;
+        setMandate((curr) => ({
+          ...curr,
+          equityPct: res.allocation.equity_pct,
+          goldPct: res.allocation.gold_pct,
+          debtPct: res.allocation.debt_pct,
+          stockCount: Object.keys(res.target_weights).length,
+          estimatedDriftBandPct: res.policy.drift_corridor_pct,
+        }));
+      });
+
       return {
         ...next,
         equityPct: eq,
@@ -463,16 +498,16 @@ export const WealthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         estimatedDriftBandPct: next.driftBandPct,
       };
     });
-  }, []);
+  }, [activeBroker]);
 
   const rebalanceProposal: RebalanceProposal = useMemo(
     () => ({
-      ...INITIAL_REBALANCE_PROPOSAL,
+      ...(liveRebalanceProposal || INITIAL_REBALANCE_PROPOSAL),
       strategyName: activeStrategy,
       broker: activeBroker,
       driftBeforePct: driftPct,
     }),
-    [activeStrategy, activeBroker, driftPct]
+    [liveRebalanceProposal, activeStrategy, activeBroker, driftPct]
   );
 
   const isDriftActionable = driftPct >= mandate.driftBandPct;

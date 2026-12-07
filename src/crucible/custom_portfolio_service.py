@@ -129,6 +129,8 @@ def _select_custom_tickers(
     for ticker, meta in CUSTOM_EQUITY_UNIVERSE.items():
         if ticker in excluded_t or ticker in selected:
             continue
+        if ticker in {"GOLDBEES", "LIQUIDBEES"}:
+            continue
         if meta["style"] not in allowed_styles:
             continue
         if _sector_excluded(meta["sector"], excluded_secs):
@@ -168,40 +170,68 @@ def build_custom_ai_portfolio(req: CustomPortfolioRequest) -> dict[str, Any]:
     )
     opt_method = req.optimizer_override or policy.optimizer
 
-    tickers, sector_map = _select_custom_tickers(
+    equity_tickers, sector_map = _select_custom_tickers(
         risk_profile=scored.risk_profile,
         excluded_sectors=req.excluded_sectors,
         excluded_tickers=req.excluded_tickers,
         include_tickers=req.include_tickers,
     )
-    if not tickers:
+    if not equity_tickers:
         raise SuitabilityError(
             "No eligible securities remain after sector/ticker exclusions."
         )
 
-    prices, price_source = load_latest_prices(sorted(set(tickers) | {t.upper() for t in req.holdings}))
-    priced_tickers = [t for t in tickers if t in prices and prices[t] > 0]
-    if not priced_tickers:
+    excluded_t_upper = {t.upper() for t in req.excluded_tickers}
+    sleeve_etfs: list[str] = []
+    if policy.target_gold_pct > 0 and "GOLDBEES" not in excluded_t_upper:
+        sleeve_etfs.append("GOLDBEES")
+        sector_map["GOLDBEES"] = "Gold ETF"
+    if policy.target_debt_pct > 0 and "LIQUIDBEES" not in excluded_t_upper:
+        sleeve_etfs.append("LIQUIDBEES")
+        sector_map["LIQUIDBEES"] = "Liquid Debt ETF"
+
+    all_candidate_tickers = sorted(
+        set(equity_tickers) | set(sleeve_etfs) | {t.upper() for t in req.holdings}
+    )
+    prices, price_source = load_latest_prices(all_candidate_tickers)
+    priced_equities = [t for t in equity_tickers if t in prices and prices[t] > 0]
+    if not priced_equities:
         raise SuitabilityError("No priced securities available for custom portfolio.")
 
-    returns_df = load_returns_dataframe(priced_tickers, lookback_days=504)
-    model_weights = compute_optimal_weights(
-        tickers=priced_tickers,
+    returns_df = load_returns_dataframe(priced_equities, lookback_days=504)
+    equity_weights = compute_optimal_weights(
+        tickers=priced_equities,
         returns_df=returns_df,
         method=opt_method,
         min_weight=policy.min_position_weight,
         max_weight=policy.max_position_weight,
     )
 
-    equity_capital = req.capital * (policy.target_equity_pct / 100.0)
+    # Combine Equity sleeve + Gold ETF + Debt ETF into a unified multi-asset target
+    eq_fraction = policy.target_equity_pct / 100.0
+    model_weights: dict[str, float] = {
+        t: w * eq_fraction for t, w in equity_weights.items()
+    }
+    if "GOLDBEES" in sleeve_etfs and prices.get("GOLDBEES", 0.0) > 0:
+        model_weights["GOLDBEES"] = model_weights.get("GOLDBEES", 0.0) + (
+            policy.target_gold_pct / 100.0
+        )
+    if "LIQUIDBEES" in sleeve_etfs and prices.get("LIQUIDBEES", 0.0) > 0:
+        model_weights["LIQUIDBEES"] = model_weights.get("LIQUIDBEES", 0.0) + (
+            policy.target_debt_pct / 100.0
+        )
+    total_model_w = sum(model_weights.values())
+    if total_model_w > 0:
+        model_weights = {t: round(w / total_model_w, 6) for t, w in model_weights.items()}
+
     holdings = {k.upper(): int(v) for k, v in req.holdings.items() if int(v) > 0}
     holding_value = sum(qty * prices.get(t, 0.0) for t, qty in holdings.items())
     cash = (
         req.cash_balance
         if req.cash_balance is not None
-        else max(0.0, equity_capital - holding_value)
+        else max(0.0, req.capital - holding_value)
     )
-    portfolio_value = max(equity_capital, holding_value + cash, 1.0)
+    portfolio_value = max(req.capital, holding_value + cash, 1.0)
 
     lots = _lots_from(req.tax_lots) or load_tax_lots(client_id)
     persist_tax_lots(client_id, lots)
@@ -242,6 +272,15 @@ def build_custom_ai_portfolio(req: CustomPortfolioRequest) -> dict[str, Any]:
     )
 
     payload = _proposal_dict(proposal)
+    payload["target_weights"] = model_weights
+    payload["policy"] = {
+        "policy_id": policy.policy_id,
+        "goal": policy.goal.value,
+        "rebalance_method": policy.method.value,
+        "optimizer": opt_method.value,
+        "drift_corridor_pct": policy.drift_corridor_pct,
+        "rebalance_interval_days": policy.rebalance_interval_days,
+    }
     persist_proposal(
         client_id,
         proposal.proposal_id,
@@ -368,15 +407,45 @@ def goal_based_rebalance(req: GoalRebalanceRequest) -> dict[str, Any]:
             for k in weights
         }
     else:
-        tickers, sector_map = _select_custom_tickers(risk_profile, [], [], list(holdings.keys()))
-        returns_df = load_returns_dataframe(tickers, lookback_days=504)
-        weights = compute_optimal_weights(
-            tickers=tickers,
-            returns_df=returns_df,
-            method=policy.optimizer,
-            min_weight=policy.min_position_weight,
-            max_weight=policy.max_position_weight,
-        )
+        persisted_weights: dict[str, float] = {}
+        try:
+            from src.db.models import AdvisoryProposal
+            from src.db.session import session_scope
+
+            with session_scope() as session:
+                latest_prop = (
+                    session.query(AdvisoryProposal)
+                    .filter_by(client_id=req.client_id, model_tier="CUSTOM_AI")
+                    .order_by(AdvisoryProposal.created_at.desc())
+                    .first()
+                )
+                if latest_prop and isinstance(latest_prop.payload, dict):
+                    raw_tw = latest_prop.payload.get("target_weights") or {}
+                    persisted_weights = {
+                        str(k).upper(): float(v)
+                        for k, v in raw_tw.items()
+                        if float(v) > 0
+                    }
+        except Exception as exc:
+            logger.debug("[CRUCIBLE] Could not load persisted CUSTOM_AI weights: %s", exc)
+
+        if persisted_weights:
+            tot = sum(persisted_weights.values())
+            weights = {k: v / tot for k, v in persisted_weights.items()}
+            sector_map = {
+                k: CUSTOM_EQUITY_UNIVERSE.get(k, {}).get("sector", "Equity")
+                for k in weights
+            }
+        else:
+            tickers, sector_map = _select_custom_tickers(risk_profile, [], [], list(holdings.keys()))
+            returns_df = load_returns_dataframe(tickers, lookback_days=504)
+            weights = compute_optimal_weights(
+                tickers=tickers,
+                returns_df=returns_df,
+                method=policy.optimizer,
+                min_weight=policy.min_position_weight,
+                max_weight=policy.max_position_weight,
+            )
 
     all_tickers = sorted(set(weights) | set(holdings))
     prices, price_source = load_latest_prices(all_tickers)

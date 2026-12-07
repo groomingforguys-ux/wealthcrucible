@@ -44,14 +44,43 @@ FALLBACK_PRICES: dict[str, float] = {
     "HAL": 4500.0,
     "INDHOTEL": 750.0,
     "LIQUIDBEES": 1000.0,
+    "GOLDBEES": 65.0,
+    "NIFTYBEES": 275.0,
     "INFY": 1800.0,
 }
 
-PriceSource = Literal["PARQUET", "FALLBACK_PUBLISHED", "MIXED"]
+PriceSource = Literal["PARQUET", "BHAVCOPY", "FALLBACK_PUBLISHED", "MIXED"]
 
 
-def latest_close(ticker: str) -> tuple[float, Literal["PARQUET", "FALLBACK_PUBLISHED"]]:
+def _latest_bhavcopy_close(ticker: str) -> float | None:
+    """Return latest close from cached NSE Bhavcopy parquet files if available."""
+    try:
+        import polars as pl
+        from src.config import get_settings
+
+        bhav_dir = get_settings().raw_data_dir / "bhavcopy"
+        if not bhav_dir.exists():
+            return None
+        files = sorted(bhav_dir.glob("bhavcopy_*.parquet"), reverse=True)
+        for path in files[:5]:
+            df = pl.read_parquet(path)
+            if "ticker" not in df.columns or "close" not in df.columns:
+                continue
+            row = df.filter(pl.col("ticker") == ticker.upper())
+            if row.height > 0:
+                px = float(row["close"][0] or 0.0)
+                if px > 0:
+                    return px
+    except Exception:
+        return None
+    return None
+
+
+def latest_close(ticker: str) -> tuple[float, Literal["PARQUET", "BHAVCOPY", "FALLBACK_PUBLISHED"]]:
     resolved = resolve_ticker(ticker)
+    bhav_px = _latest_bhavcopy_close(resolved)
+    if bhav_px is not None and bhav_px > 0:
+        return bhav_px, "BHAVCOPY"
     series = load_close_series(resolved)
     if not series and resolved.startswith("AMFI_"):
         try:
@@ -79,6 +108,8 @@ def load_latest_prices(tickers: list[str]) -> tuple[dict[str, float], PriceSourc
             sources.add(src)
     if sources == {"PARQUET"}:
         return prices, "PARQUET"
+    if sources == {"BHAVCOPY"}:
+        return prices, "BHAVCOPY"
     if sources == {"FALLBACK_PUBLISHED"}:
         return prices, "FALLBACK_PUBLISHED"
     return prices, "MIXED"
