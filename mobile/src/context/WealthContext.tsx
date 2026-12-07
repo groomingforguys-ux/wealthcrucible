@@ -12,10 +12,15 @@ import {
   BatchOrderRecord,
   BrokerId,
   BuildMode,
+  KycProgressState,
+  NotificationPrefs,
+  OutsideAssetRow,
   PersonalizedMandate,
   PortfolioHolding,
   PortfolioSubTab,
   RebalanceProposal,
+  RiskProfileResult,
+  SipPlanRecord,
   TabType,
   TaxHarvestLot,
 } from '../types';
@@ -50,7 +55,45 @@ interface WealthContextValue {
   healthCheckSheetOpen: boolean;
   openHealthCheckSheet: () => void;
   closeHealthCheckSheet: () => void;
+  riskProfileOpen: boolean;
+  openRiskProfile: () => void;
+  closeRiskProfile: () => void;
+  calculatorsOpen: boolean;
+  openCalculators: () => void;
+  closeCalculators: () => void;
+  profileOpen: boolean;
+  openProfile: () => void;
+  closeProfile: () => void;
+  notificationsOpen: boolean;
+  openNotifications: () => void;
+  closeNotifications: () => void;
+  importCasOpen: boolean;
+  openImportCas: () => void;
+  closeImportCas: () => void;
+  fundsSipOpen: boolean;
+  openFundsSip: () => void;
+  closeFundsSip: () => void;
+  investorEducationOpen: boolean;
+  openInvestorEducation: () => void;
+  closeInvestorEducation: () => void;
   batchOrders: BatchOrderRecord[];
+
+  // v3 KYC, Risk Profile, Outside Assets, SIPs & Notifications
+  kycState: KycProgressState;
+  updateKycState: (patch: Partial<KycProgressState>) => void;
+  riskProfile: RiskProfileResult;
+  previousRiskProfile: RiskProfileResult | null;
+  saveRiskProfile: (next: RiskProfileResult) => void;
+  outsideAssets: OutsideAssetRow[];
+  outsideNetWorthINR: number;
+  importCasHoldings: (pan: string, dob: string) => void;
+  sipPlans: SipPlanRecord[];
+  toggleSipStatus: (id: string) => void;
+  fixFailedSip: (id: string) => void;
+  addSipPlan: (basketId: 'SHIELD' | 'CORE' | 'EDGE', sipType: 'Regular' | 'Step-Up' | 'Flexible', amountINR: number) => void;
+  notificationPrefs: NotificationPrefs;
+  updateNotificationPrefs: (patch: Partial<NotificationPrefs>) => void;
+  lastSyncedLabel: string;
 
   // Portfolio & Strategy State
   isPrivacyMode: boolean;
@@ -128,6 +171,96 @@ export const WealthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [onboardingOpen, setOnboardingOpen] = useState(false);
   const [selectedBasketId, setSelectedBasketId] = useState<'SHIELD' | 'CORE' | 'EDGE' | null>(null);
   const [healthCheckSheetOpen, setHealthCheckSheetOpen] = useState(false);
+  const [riskProfileOpen, setRiskProfileOpen] = useState(false);
+  const [calculatorsOpen, setCalculatorsOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [importCasOpen, setImportCasOpen] = useState(false);
+  const [fundsSipOpen, setFundsSipOpen] = useState(false);
+  const [investorEducationOpen, setInvestorEducationOpen] = useState(false);
+
+  const [kycState, setKycState] = useState<KycProgressState>({
+    phone: '',
+    step: 1,
+    panCompleted: true,
+    ekycCompleted: false,
+    bankCompleted: false,
+    nomineeCompleted: false,
+    advisorySigned: false,
+    riskDisclosureSigned: false,
+    autopaySigned: false,
+    dematRoute: 'sikka_direct',
+  });
+
+  const [riskProfile, setRiskProfile] = useState<RiskProfileResult>({
+    tier: 'Balanced',
+    score: 64,
+    recommendedBasket: 'CORE',
+    rationale: 'Your 5–10 year horizon and moderate drawdown comfort fit quality equity compounders cushioned by sovereign gold and short debt.',
+    healthVerdict: '88% healthy · 2 tax-lot actions ready this quarter',
+    answers: [3, 3, 4, 3, 3, 3, 4],
+  });
+  const [previousRiskProfile, setPreviousRiskProfile] = useState<RiskProfileResult | null>(null);
+
+  const [outsideAssets, setOutsideAssets] = useState<OutsideAssetRow[]>([
+    {
+      id: 'out-mf-1',
+      assetClass: 'Mutual Funds',
+      label: 'Parag Parikh Flexi Cap + 2 Funds',
+      source: 'CAS PDF',
+      syncedLabel: 'Synced 14d ago',
+      valueINR: 485000,
+      countLabel: '3 funds',
+    },
+    {
+      id: 'out-fd-1',
+      assetClass: 'Fixed Deposits',
+      label: 'HDFC Sweep & Tax-Saver FD',
+      source: 'SMS Trail',
+      syncedLabel: 'Synced 4d ago',
+      valueINR: 220000,
+      countLabel: '2 deposits',
+    },
+    {
+      id: 'out-nps-1',
+      assetClass: 'NPS',
+      label: 'Tier-I NPS Corporate',
+      source: 'CAS PDF',
+      syncedLabel: 'Synced 14d ago',
+      valueINR: 310000,
+      countLabel: '1 PRAN',
+    },
+  ]);
+
+  const [sipPlans, setSipPlans] = useState<SipPlanRecord[]>([
+    {
+      id: 'SIP-CORE-01',
+      basketId: 'CORE',
+      sipType: 'Step-Up',
+      amountINR: 25000,
+      nextDate: '10 Dec 2026',
+      status: 'Active',
+    },
+    {
+      id: 'SIP-SHIELD-02',
+      basketId: 'SHIELD',
+      sipType: 'Regular',
+      amountINR: 15000,
+      nextDate: '05 Dec 2026 (Retry 08 Dec)',
+      status: 'Failed',
+      failedReason: 'Bank mandate limit exceeded · 1-tap fix available',
+    },
+  ]);
+
+  const [notificationPrefs, setNotificationPrefs] = useState<NotificationPrefs>({
+    tradeDone: true,
+    sipAlert: true,
+    rebalanceReady: true,
+    taxDeadline: true,
+    quietHours: false,
+  });
+
+  const [lastSyncedLabel, setLastSyncedLabel] = useState<string>('Demo snapshot · 10:25 IST');
   const [batchOrders, setBatchOrders] = useState<BatchOrderRecord[]>([
     {
       id: 'ORD-2026-1128',
@@ -344,6 +477,80 @@ export const WealthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const isDriftActionable = driftPct >= mandate.driftBandPct;
 
+  const updateKycState = useCallback((patch: Partial<KycProgressState>) => {
+    setKycState((prev) => ({ ...prev, ...patch }));
+  }, []);
+
+  const saveRiskProfile = useCallback((next: RiskProfileResult) => {
+    setRiskProfile((prev) => {
+      setPreviousRiskProfile(prev);
+      return next;
+    });
+  }, []);
+
+  const importCasHoldings = useCallback((pan: string, _dob: string) => {
+    const cleanPan = pan.trim().toUpperCase() || 'ABCDE1234F';
+    setOutsideAssets((prev) => [
+      {
+        id: `cas-${Date.now()}`,
+        assetClass: 'Direct Stocks',
+        label: `CDSL CAS Import (${cleanPan.slice(0, 5)}••••${cleanPan.slice(-1)})`,
+        source: 'CAS PDF',
+        syncedLabel: 'Synced just now',
+        valueINR: 175000,
+        countLabel: '4 holdings',
+      },
+      ...prev.map((row) => ({ ...row, syncedLabel: 'Synced just now' })),
+    ]);
+    setLastSyncedLabel('Live CAS synced · just now');
+  }, []);
+
+  const toggleSipStatus = useCallback((id: string) => {
+    setSipPlans((prev) =>
+      prev.map((s) =>
+        s.id === id
+          ? { ...s, status: s.status === 'Active' ? 'Paused' : 'Active' }
+          : s
+      )
+    );
+  }, []);
+
+  const fixFailedSip = useCallback((id: string) => {
+    setSipPlans((prev) =>
+      prev.map((s) =>
+        s.id === id
+          ? { ...s, status: 'Active', nextDate: '12 Dec 2026', failedReason: undefined }
+          : s
+      )
+    );
+  }, []);
+
+  const addSipPlan = useCallback(
+    (basketId: 'SHIELD' | 'CORE' | 'EDGE', sipType: 'Regular' | 'Step-Up' | 'Flexible', amountINR: number) => {
+      setSipPlans((prev) => [
+        {
+          id: `SIP-${basketId}-${Date.now().toString().slice(-4)}`,
+          basketId,
+          sipType,
+          amountINR,
+          nextDate: '15 Dec 2026',
+          status: 'Active',
+        },
+        ...prev,
+      ]);
+    },
+    []
+  );
+
+  const updateNotificationPrefs = useCallback((patch: Partial<NotificationPrefs>) => {
+    setNotificationPrefs((prev) => ({ ...prev, ...patch }));
+  }, []);
+
+  const outsideNetWorthINR = useMemo(
+    () => outsideAssets.reduce((sum, r) => sum + r.valueINR, 0),
+    [outsideAssets]
+  );
+
   const value: WealthContextValue = {
     activeTab,
     setActiveTab,
@@ -373,7 +580,43 @@ export const WealthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     healthCheckSheetOpen,
     openHealthCheckSheet: () => setHealthCheckSheetOpen(true),
     closeHealthCheckSheet: () => setHealthCheckSheetOpen(false),
+    riskProfileOpen,
+    openRiskProfile: () => setRiskProfileOpen(true),
+    closeRiskProfile: () => setRiskProfileOpen(false),
+    calculatorsOpen,
+    openCalculators: () => setCalculatorsOpen(true),
+    closeCalculators: () => setCalculatorsOpen(false),
+    profileOpen,
+    openProfile: () => setProfileOpen(true),
+    closeProfile: () => setProfileOpen(false),
+    notificationsOpen,
+    openNotifications: () => setNotificationsOpen(true),
+    closeNotifications: () => setNotificationsOpen(false),
+    importCasOpen,
+    openImportCas: () => setImportCasOpen(true),
+    closeImportCas: () => setImportCasOpen(false),
+    fundsSipOpen,
+    openFundsSip: () => setFundsSipOpen(true),
+    closeFundsSip: () => setFundsSipOpen(false),
+    investorEducationOpen,
+    openInvestorEducation: () => setInvestorEducationOpen(true),
+    closeInvestorEducation: () => setInvestorEducationOpen(false),
     batchOrders,
+    kycState,
+    updateKycState,
+    riskProfile,
+    previousRiskProfile,
+    saveRiskProfile,
+    outsideAssets,
+    outsideNetWorthINR,
+    importCasHoldings,
+    sipPlans,
+    toggleSipStatus,
+    fixFailedSip,
+    addSipPlan,
+    notificationPrefs,
+    updateNotificationPrefs,
+    lastSyncedLabel,
 
     isPrivacyMode,
     setIsPrivacyMode,

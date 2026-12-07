@@ -1,6 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { AnimatePresence, motion } from "motion/react";
@@ -8,18 +7,6 @@ import { Plus } from "lucide-react";
 import * as THREE from "three";
 import { gsap, registerGsap } from "@/lib/gsap";
 import { MagneticButton, NumberTicker } from "@/components/ui/Primitives";
-
-const SikkaCoin3D = dynamic(() => import("@/components/SikkaCoin3D"), {
-  ssr: false,
-  loading: () => (
-    <div
-      className="h-full w-full flex items-center justify-center"
-      aria-hidden="true"
-    >
-      <div className="h-36 w-36 rounded-full border border-[#182418]/10 bg-[#F7F7F2]/60" />
-    </div>
-  ),
-});
 
 interface FaqItem {
   id: string;
@@ -411,39 +398,53 @@ export function GlobeFaqFooter() {
         </div>
       </section>
 
-      {/* Section 9 — Signature Closing CTA Banner With 3D Metallic Sikka Coin */}
+      {/* Section 9 — Signature Closing CTA Banner (No Coin · Conversion + Adviser Slots + Social Proof) */}
       <section className="max-w-5xl mx-auto px-6 pb-24">
         <div className="bg-[#FFFFFF] border border-[#182418]/[0.08] rounded-[28px] p-8 md:p-14 relative overflow-hidden grid grid-cols-1 md:grid-cols-12 items-center gap-8 shadow-[0_12px_40px_rgba(24,36,24,0.04)]">
           <div className="md:col-span-7 relative z-10">
+            <div className="inline-flex items-center gap-2 rounded-full bg-[#F5FCEB] border border-[#182418]/12 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#182418] mb-4">
+              <span>RIA · Fee-Only Philosophy · Zero Commissions</span>
+            </div>
             <h2 className="font-display text-3xl md:text-4xl font-medium tracking-[-0.03em] leading-[1.06] text-[#182418]">
               Start compounding with discipline, built around you.
             </h2>
             <p className="font-sans mt-3 text-sm md:text-base text-[#6B756B] max-w-md leading-relaxed">
-              Pick from 3 auto-rebalanced baskets or configure a 1-of-1
-              portfolio directly in your own Demat account.
+              Review your existing holdings, pick from 3 auto-rebalanced baskets, or run tax-loss harvesting and calculators inside the app—held directly in your Demat.
             </p>
-            <div className="mt-7">
+            <div className="mt-7 flex flex-wrap items-center gap-3">
               <MagneticButton
-                href="#studio"
+                href="/app"
                 maxPullPx={5}
                 showArrow
                 className="rounded-full bg-[#182418] text-[#DFF264] hover:bg-[#243A24] px-6 min-h-[44px] py-3 text-sm font-medium transition-colors duration-200"
               >
-                Join early access
+                Review my portfolio
               </MagneticButton>
+              <a
+                href="/app"
+                className="rounded-full border border-[#182418]/20 text-[#182418] hover:bg-[#F5FCEB] px-5 min-h-[44px] py-3 text-sm font-medium transition-colors duration-200 inline-flex items-center"
+              >
+                Next adviser slots: Tomorrow 12:30, 15:30
+              </a>
             </div>
           </div>
 
-          <div className="md:col-span-5 h-[220px] md:h-[260px] relative flex items-center justify-center">
-            <div
-              className="pointer-events-none absolute inset-0 flex items-center justify-center"
-              aria-hidden="true"
-            >
-              <div className="h-52 w-52 rounded-full border border-[#182418]/[0.06]" />
-              <div className="absolute h-36 w-36 rounded-full border border-[#182418]/[0.06]" />
+          <div className="md:col-span-5 flex flex-col gap-3">
+            <div className="rounded-[18px] bg-[#F7F7F2] border border-[#182418]/[0.08] p-5">
+              <p className="text-[13px] leading-relaxed text-[#182418]">
+                &ldquo;Seeing my CDSL lots alongside Section 112A harvest savings made rebalancing effortless.&rdquo;
+              </p>
+              <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.05em] text-[#6B756B]">
+                Rohan Mehta · VP Engineering, Bengaluru
+              </p>
             </div>
-            <div className="relative z-10 h-full w-full">
-              <SikkaCoin3D />
+            <div className="rounded-[18px] bg-[#182418] text-[#F5FCEB] p-5">
+              <p className="text-[13px] leading-relaxed">
+                &ldquo;Zero commissions, direct Demat custody, and clear drift rules—everything stays in my control.&rdquo;
+              </p>
+              <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.05em] text-[#B8E970]">
+                Ananya Iyer · Founder, Mumbai
+              </p>
             </div>
           </div>
         </div>
@@ -457,12 +458,16 @@ export function GlobeFaqFooter() {
               Disciplined wealth tooling for the next generation.
             </p>
             <p className="font-sans mt-3 text-xs leading-relaxed text-[#6B756B] max-w-lg">
-              Investments in the securities market are subject to market risks.
-              Read all related documents carefully before investing. Target
-              CAGRs, simulated projections, and Section 112A tax-harvesting
-              estimates are illustrative and do not guarantee future returns or
-              tax outcomes. Demat custody and execution remain directly with
-              your SEBI-registered broker (CDSL/NSDL).
+              RIA · Direct Demat Wealth Advisory. Investments in the securities
+              market are subject to market risks. Read all related documents
+              carefully before investing. Target CAGRs, simulated projections,
+              and Section 112A tax-harvesting estimates are illustrative and do
+              not guarantee future returns or tax outcomes. Demat custody and
+              execution remain directly with your SEBI-registered broker
+              (CDSL/NSDL). Grievance redressal: SCORES (scores.sebi.gov.in).
+            </p>
+            <p className="font-sans mt-2.5 text-[11px] leading-relaxed text-[#6B756B] max-w-lg">
+              समझदारी से निवेश करें: निवेश से पहले समझें, विनियमित उत्पाद चुनें, और धोखाधड़ी से सावधान रहें।
             </p>
             <p className="font-sans mt-4 text-xs text-[#6B756B]">
               © 2026 SikkaWealth. All rights reserved.

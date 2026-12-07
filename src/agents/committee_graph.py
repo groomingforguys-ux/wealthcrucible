@@ -45,7 +45,7 @@ from typing import Any, Literal
 
 import instructor
 from langgraph.graph import StateGraph, END
-from openai import OpenAI, AzureOpenAI
+from openai import OpenAI
 from pydantic import BaseModel
 
 from src.agents.prompts import (
@@ -123,33 +123,22 @@ class CommitteeState(BaseModel):
 
 def _get_instructor_client(tier: Literal["primary", "secondary", "triage"]) -> tuple[instructor.Instructor, str]:
     """
-    Create an Instructor-patched client (routed through Azure OpenAI or OpenRouter).
+    Create an Instructor-patched client (routed through AWS Bedrock or OpenRouter).
     Instructor forces the LLM to output valid Pydantic models.
     """
     settings = get_settings()
 
-    if settings.llm_provider == "azure_openai":
-        deployment_map = {
-            "primary": settings.azure_openai_primary_deployment,
-            "secondary": settings.azure_openai_secondary_deployment,
-            "triage": settings.azure_openai_triage_deployment,
+    if settings.llm_provider == "aws_bedrock" and settings.aws_bedrock_api_key and settings.aws_bedrock_endpoint:
+        model_map = {
+            "primary": settings.aws_bedrock_primary_model,
+            "secondary": settings.aws_bedrock_secondary_model,
+            "triage": settings.aws_bedrock_triage_model,
         }
-        model_or_deployment = deployment_map[tier]
-
-        # Azure AI Foundry Project endpoint (OpenAI compatible)
-        if "services.ai.azure.com" in settings.azure_openai_endpoint or settings.azure_openai_endpoint.rstrip("/").endswith("/v1"):
-            client = OpenAI(
-                api_key=settings.azure_openai_api_key,
-                base_url=settings.azure_openai_endpoint,
-            )
-            return instructor.from_openai(client), model_or_deployment
-
-        client = AzureOpenAI(
-            api_key=settings.azure_openai_api_key,
-            azure_endpoint=settings.azure_openai_endpoint,
-            api_version=settings.azure_openai_api_version,
+        client = OpenAI(
+            api_key=settings.aws_bedrock_api_key,
+            base_url=settings.aws_bedrock_endpoint,
         )
-        return instructor.from_openai(client), model_or_deployment
+        return instructor.from_openai(client), model_map[tier]
 
     tier_models = {
         "primary": settings.llm_primary_model,
@@ -179,75 +168,47 @@ def _call_agent(
     """
     Call an LLM agent via Instructor and return a validated Pydantic model.
 
-    Implements automatic self-healing multi-tier fallback:
-      1. Primary Azure model (Grok-4.6 / DeepSeek-V4-Pro)
-      2. Secondary Azure model (DeepSeek-V4-Pro / Kimi-K2.7-Code)
-      3. Tertiary Azure model (Kimi-K2.7-Code / Grok-4.6)
-      4. OpenRouter gateway (last resort fallback)
-
-    If a model hits rate limits or capacity constraints, it automatically
-    cascades to the next model in the priority list.
+    Implements automatic multi-provider fallback:
+      1. AWS Bedrock (when configured)
+      2. OpenRouter gateway
     """
     settings = get_settings()
 
-    # Determine candidate order based on tier
     if tier == "primary":
-        azure_models = [
-            settings.azure_openai_primary_deployment,     # grok-4.6
-            settings.azure_openai_secondary_deployment,   # deepseek-v4-pro
-            settings.azure_openai_tertiary_deployment,    # kimi-k2.7-code
-        ]
+        bedrock_models = [settings.aws_bedrock_primary_model, settings.aws_bedrock_secondary_model]
         openrouter_model = settings.llm_primary_model
     elif tier == "secondary":
-        azure_models = [
-            settings.azure_openai_secondary_deployment,   # deepseek-v4-pro
-            settings.azure_openai_tertiary_deployment,    # kimi-k2.7-code
-            settings.azure_openai_primary_deployment,     # grok-4.6
-        ]
+        bedrock_models = [settings.aws_bedrock_secondary_model, settings.aws_bedrock_primary_model]
         openrouter_model = settings.llm_secondary_model
     else:  # triage
-        azure_models = [
-            settings.azure_openai_triage_deployment,      # deepseek-v4-pro
-            settings.azure_openai_primary_deployment,     # grok-4.6
-            settings.azure_openai_tertiary_deployment,    # kimi-k2.7-code
-        ]
+        bedrock_models = [settings.aws_bedrock_triage_model, settings.aws_bedrock_secondary_model]
         openrouter_model = settings.llm_triage_model
 
-    candidates: list[tuple[Literal["azure", "openrouter"], str]] = []
+    candidates: list[tuple[Literal["aws_bedrock", "openrouter"], str]] = []
 
-    # Azure AI Foundry models (Preferred — burns $5k startup credits)
-    if settings.azure_openai_api_key and settings.azure_openai_endpoint:
-        for m in azure_models:
+    if settings.aws_bedrock_api_key and settings.aws_bedrock_endpoint:
+        for m in bedrock_models:
             if m:
-                candidates.append(("azure", m))
+                candidates.append(("aws_bedrock", m))
 
-    # OpenRouter fallback
     if settings.openrouter_api_key:
         candidates.append(("openrouter", openrouter_model))
 
     if settings.llm_provider == "openrouter":
-        # Invert priority if openrouter explicitly selected
         candidates.reverse()
 
     if not candidates:
-        raise RuntimeError("No LLM providers configured in .env (Azure and OpenRouter both missing)")
+        raise RuntimeError("No LLM providers configured in .env (AWS Bedrock and OpenRouter both missing)")
 
     errors: list[str] = []
 
     for provider, model_name in candidates:
         try:
-            if provider == "azure":
-                if "services.ai.azure.com" in settings.azure_openai_endpoint or settings.azure_openai_endpoint.rstrip("/").endswith("/v1"):
-                    raw = OpenAI(
-                        api_key=settings.azure_openai_api_key,
-                        base_url=settings.azure_openai_endpoint,
-                    )
-                else:
-                    raw = AzureOpenAI(
-                        api_key=settings.azure_openai_api_key,
-                        azure_endpoint=settings.azure_openai_endpoint,
-                        api_version=settings.azure_openai_api_version,
-                    )
+            if provider == "aws_bedrock":
+                raw = OpenAI(
+                    api_key=settings.aws_bedrock_api_key,
+                    base_url=settings.aws_bedrock_endpoint,
+                )
                 client = instructor.from_openai(raw)
                 return client.chat.completions.create(
                     model=model_name,
@@ -277,7 +238,7 @@ def _call_agent(
                         {"role": "user", "content": user_message},
                     ],
                     extra_headers={
-                        "HTTP-Referer": "https://wealthcrucible.in",
+                        "HTTP-Referer": settings.aws_amplify_web_url,
                         "X-Title": "WealthCrucible",
                     },
                 )

@@ -1,11 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import dynamic from "next/dynamic";
 import { useGSAP } from "@gsap/react";
-import { Menu, X } from "lucide-react";
+import { AlertTriangle, ArrowRight, Menu, ShieldCheck, Sparkles, X } from "lucide-react";
 import { ManifestoScroll } from "@/components/ManifestoScroll";
-import type { CoinEntranceState } from "@/components/SpadeRupeeCoin3D";
 import { gsap, registerGsap } from "@/lib/gsap";
 
 const HERO_PILLARS = [
@@ -50,11 +48,6 @@ const HERO_PILLARS = [
     amount: 16850,
   },
 ] as const;
-
-const SpadeRupeeCoin3D = dynamic(
-  () => import("@/components/SpadeRupeeCoin3D"),
-  { ssr: false }
-);
 
 const NAV_ITEMS = [
   { label: "Baskets", href: "#baskets" },
@@ -152,12 +145,6 @@ export function HeroSection() {
   const manifestoBlockRef = useRef<HTMLElement>(null);
   const progressLineRef = useRef<HTMLDivElement>(null);
   const scrollSpinRef = useRef<number>(0);
-  const beatSpinRef = useRef<number>(0);
-  const coinEntranceRef = useRef<CoinEntranceState>({
-    y: -0.9,
-    scale: 1,
-    rotY: -1.15,
-  });
 
   const [pillarIdx, setPillarIdx] = useState<number>(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
@@ -165,6 +152,9 @@ export function HeroSection() {
   const [cardsHovered, setCardsHovered] = useState<boolean>(false);
   const [liveAmount, setLiveAmount] = useState<number>(8200);
   const [displayWeights, setDisplayWeights] = useState<[number, number, number]>([55, 25, 20]);
+  const [phoneInput, setPhoneInput] = useState<string>("");
+  const [previewIdeasOpen, setPreviewIdeasOpen] = useState<boolean>(false);
+  const [fraudNoticeOpen, setFraudNoticeOpen] = useState<boolean>(false);
   const liveAmountValRef = useRef<number>(8200);
   const weightsValRef = useRef<[number, number, number]>([55, 25, 20]);
   const hasMountedCycleRef = useRef<boolean>(false);
@@ -221,15 +211,7 @@ export function HeroSection() {
       return;
     }
 
-    // 1. Coin full 360-deg turn so it always lands cleanly back at its 3/4 front-facing ₹ angle
-    gsap.to(beatSpinRef, {
-      current: beatSpinRef.current + Math.PI * 2,
-      duration: 1.05,
-      ease: "expo.out",
-      overwrite: "auto",
-    });
-
-    // 2. Left cards calm micro-crossfade (power3.out, 4px vertical shift)
+    // 1. Left cards calm micro-crossfade (power3.out, 4px vertical shift)
     [leftCard1ContentRef.current, leftCard2ContentRef.current].forEach((el) => {
       if (!el) return;
       gsap.fromTo(
@@ -286,7 +268,6 @@ export function HeroSection() {
 
       if (prefersReducedMotion) {
         if (headlineRef.current) gsap.set(headlineRef.current, { autoAlpha: 1 });
-        coinEntranceRef.current = { y: 0, scale: 1, rotY: -0.58 };
         setLiveAmount(18400);
         return;
       }
@@ -356,20 +337,7 @@ export function HeroSection() {
           }
         }
 
-        // 0.18s — 3D ₹ Coin restrained quarter-turn into 3/4 resting pose (expo.out)
-        masterTl.to(
-          coinEntranceRef.current,
-          {
-            y: 0,
-            scale: 1,
-            rotY: -0.58,
-            duration: 1.1,
-            ease: "expo.out",
-          },
-          0.18
-        );
-
-        // 0.42s, 0.52s, 0.48s — Flanking cards vertical curtain wipes (expo.out, zero rotation/bounce)
+        // 0.42s, 0.52s, 0.48s — Engine cards vertical curtain wipes (expo.out)
         const cardWipes: Array<[HTMLDivElement | null, number]> = [
           [leftCard1Ref.current, 0.42],
           [rightCardRef.current, 0.48],
@@ -676,246 +644,338 @@ export function HeroSection() {
           />
         </div>
 
-        {/* Inner Rounded Pistachio Hero Canvas */}
+        {/* Inner Rounded Pistachio Hero Canvas — Clean Left/Right Conversion Stage */}
         <section
           ref={heroStageRef}
-          className="bg-[#F5FCEB] rounded-[12px] px-4 sm:px-6 pt-8 sm:pt-12 pb-8 relative overflow-hidden flex flex-col items-center justify-between"
+          className="bg-[#F5FCEB] rounded-[14px] px-5 sm:px-10 lg:px-14 pt-10 sm:pt-14 pb-12 sm:pb-14 relative overflow-hidden"
         >
-          {/* Giant Centered 2-Line Headline — Print-Register Semantic Word Reveal */}
-          <h1
-            ref={headlineRef}
-            className="opacity-0 font-display text-[clamp(2.75rem,5.4vw,4.75rem)] font-medium tracking-[-0.04em] leading-[1.03] text-[#16230F] text-center max-w-4xl relative z-10"
-          >
-            <span className="inline-block overflow-hidden align-bottom pb-[0.08em] -mb-[0.08em] relative mr-[0.24em]">
-              <span
-                aria-hidden="true"
-                data-pr-ghost="curated"
-                className="pointer-events-none absolute inset-0 -z-10 text-[#A3D955] inline-block"
-              >
-                Curated
-              </span>
-              <span data-pr-ink="curated" className="inline-block">
-                Curated
-              </span>
-            </span>
-            <span className="inline-block overflow-hidden align-bottom pb-[0.08em] -mb-[0.08em] relative mr-[0.24em]">
-              <span
-                aria-hidden="true"
-                data-pr-ghost="baskets"
-                className="pointer-events-none absolute inset-0 -z-10 text-[#A3D955] inline-block"
-              >
-                baskets
-              </span>
-              <span data-pr-ink="baskets" className="inline-block">
-                baskets
-              </span>
-            </span>
-            <span className="inline-block overflow-hidden align-bottom pb-[0.08em] -mb-[0.08em] relative">
-              <span
-                data-pr-ink="amp"
-                className="inline-block text-[#5F7A1E]"
-              >
-                &amp;
-              </span>
-            </span>
-            <br />
-            <span className="inline-block overflow-hidden align-bottom pb-[0.08em] -mb-[0.08em] relative mr-[0.24em]">
-              <span
-                aria-hidden="true"
-                data-pr-ghost="personalized"
-                className="pointer-events-none absolute inset-0 -z-10 text-[#A3D955] inline-block"
-              >
-                personalized
-              </span>
-              <span data-pr-ink="personalized" className="inline-block">
-                personalized
-              </span>
-            </span>
-            <span className="inline-block overflow-hidden align-bottom pb-[0.08em] -mb-[0.08em] relative">
-              <span
-                aria-hidden="true"
-                data-pr-ghost="wealth"
-                className="pointer-events-none absolute inset-0 -z-10 text-[#A3D955] inline-block"
-              >
-                wealth
-              </span>
-              <span data-pr-ink="wealth" className="inline-block">
-                wealth
-              </span>
-            </span>
-          </h1>
+          <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+            {/* LEFT COLUMN: RIA Tag, Bigger Bold Headline, Phone-First Conversion */}
+            <div className="lg:col-span-6 flex flex-col items-start text-left relative z-10">
+              <div className="inline-flex items-center gap-2 rounded-full bg-[#192811] text-[#F5FCEB] px-3.5 py-1.5 text-[11px] font-medium tracking-[0.06em] uppercase mb-5">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#B8E970]" />
+                <span>RIA · Direct Demat Wealth Advisory</span>
+              </div>
 
-          {/* Centerpiece: 3D Architectural Rupee Coin + Staggered Flanking Data Cards */}
-          <div className="relative w-full max-w-[960px] min-h-[280px] h-auto md:h-[325px] mt-3 md:mt-2 flex flex-col md:flex-row items-center justify-center gap-4 md:gap-0">
-            {/* Left Flanking Technical Cards */}
+              <h1
+                ref={headlineRef}
+                className="opacity-0 font-display text-[clamp(3.15rem,5.8vw,5.25rem)] font-semibold tracking-[-0.04em] leading-[1.0] text-[#16230F]"
+              >
+                <span className="inline-block overflow-hidden align-bottom pb-[0.08em] -mb-[0.08em] relative mr-[0.22em]">
+                  <span
+                    aria-hidden="true"
+                    data-pr-ghost="curated"
+                    className="pointer-events-none absolute inset-0 -z-10 text-[#A3D955] inline-block"
+                  >
+                    Curated
+                  </span>
+                  <span data-pr-ink="curated" className="inline-block">
+                    Curated
+                  </span>
+                </span>
+                <span className="inline-block overflow-hidden align-bottom pb-[0.08em] -mb-[0.08em] relative mr-[0.22em]">
+                  <span
+                    aria-hidden="true"
+                    data-pr-ghost="baskets"
+                    className="pointer-events-none absolute inset-0 -z-10 text-[#A3D955] inline-block"
+                  >
+                    baskets
+                  </span>
+                  <span data-pr-ink="baskets" className="inline-block">
+                    baskets
+                  </span>
+                </span>
+                <span className="inline-block overflow-hidden align-bottom pb-[0.08em] -mb-[0.08em] relative">
+                  <span data-pr-ink="amp" className="inline-block text-[#5F7A1E]">
+                    &amp;
+                  </span>
+                </span>
+                <br />
+                <span className="inline-block overflow-hidden align-bottom pb-[0.08em] -mb-[0.08em] relative mr-[0.22em]">
+                  <span
+                    aria-hidden="true"
+                    data-pr-ghost="personalized"
+                    className="pointer-events-none absolute inset-0 -z-10 text-[#A3D955] inline-block"
+                  >
+                    personalized
+                  </span>
+                  <span data-pr-ink="personalized" className="inline-block">
+                    personalized
+                  </span>
+                </span>
+                <span className="inline-block overflow-hidden align-bottom pb-[0.08em] -mb-[0.08em] relative">
+                  <span
+                    aria-hidden="true"
+                    data-pr-ghost="wealth"
+                    className="pointer-events-none absolute inset-0 -z-10 text-[#A3D955] inline-block"
+                  >
+                    wealth
+                  </span>
+                  <span data-pr-ink="wealth" className="inline-block">
+                    wealth
+                  </span>
+                </span>
+              </h1>
+
+              <p
+                ref={subtitleRef}
+                className="max-w-xl text-[16px] sm:text-[18px] text-[#2D3B26] leading-[1.6] mt-5"
+              >
+                Disciplined asset allocation across 3 auto-rebalanced baskets or a 1-of-1 portfolio—held directly in your own CDSL or NSDL Demat, with tax-loss harvesting and calculators inside the app.
+              </p>
+
+              {/* INDmoney-style Phone-First Entry + 3-Minute Promise */}
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const clean = phoneInput.replace(/\D/g, "").slice(-10);
+                  window.location.href = clean ? `/app?phone=${clean}` : "/app";
+                }}
+                className="mt-6 w-full max-w-lg flex flex-col sm:flex-row gap-2.5"
+              >
+                <div className="flex-1 flex items-center bg-[#FFFFFF] border border-[#16230F]/20 rounded-[8px] px-3.5 min-h-[48px] focus-within:border-[#16230F]">
+                  <span className="text-[14px] font-semibold text-[#4E5C48] pr-2.5 border-r border-[#16230F]/15 tabular-nums">
+                    +91
+                  </span>
+                  <input
+                    type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
+                    value={phoneInput}
+                    onChange={(e) => setPhoneInput(e.target.value.replace(/\D/g, ""))}
+                    placeholder="Enter 10-digit mobile number"
+                    aria-label="Mobile number"
+                    className="w-full pl-3 text-[14px] text-[#16230F] placeholder:text-[#6B7863] bg-transparent outline-none tabular-nums"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="bg-[#1A2912] hover:bg-[#253B1A] text-[#F5FCEB] text-[14px] font-semibold px-6 min-h-[48px] inline-flex items-center justify-center gap-2 rounded-[8px] transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <span>Open in 3 minutes</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </form>
+
+              {/* Novelty-style Wealth Check + Univest-style Preview 3 Free Ideas */}
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <a
+                  ref={ctaRef}
+                  href="/app"
+                  className="bg-[#FFFFFF] hover:bg-[#EEF5E3] border border-[#16230F]/20 text-[#16230F] text-[13px] font-semibold px-4 min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-[7px] transition-colors"
+                >
+                  <span>See your Wealth Check first</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setPreviewIdeasOpen(true)}
+                  className="text-[13px] font-semibold text-[#192811] hover:text-[#3A5622] px-3 min-h-[42px] inline-flex items-center gap-1.5 underline underline-offset-4 cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-[#C58B4B]" />
+                  <span>Preview 3 free ideas</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFraudNoticeOpen(true)}
+                  className="text-[12px] font-medium text-[#5B6B54] hover:text-[#16230F] px-2 min-h-[42px] inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <AlertTriangle className="w-3.5 h-3.5 text-[#C58B4B]" />
+                  <span>Fraud warning</span>
+                </button>
+              </div>
+            </div>
+
+            {/* RIGHT COLUMN: Bigger, Prominent Portfolio Engine & Target Allocation Showcase (No Coin) */}
             <div
               onMouseEnter={() => setCardsHovered(true)}
               onMouseLeave={() => setCardsHovered(false)}
-              className="hidden md:flex flex-col gap-2.5 w-[245px] absolute left-2 lg:left-6 top-1/2 -translate-y-1/2 z-20"
+              className="lg:col-span-6 flex flex-col gap-4 w-full relative z-20"
             >
+              {/* Top Engine Header + Interactive Pillar Switcher */}
               <div
                 ref={leftCard1Ref}
-                className="bg-[#F5FCEB]/92 backdrop-blur-sm border border-[#16230F]/55 rounded-[4px] p-3.5 text-[11px] leading-[1.45] text-[#16230F] tabular-nums"
+                className="bg-[#FFFFFF] border border-[#16230F]/15 rounded-[12px] p-5 sm:p-6 shadow-[0_14px_38px_rgba(22,35,15,0.06)]"
               >
-                <div ref={leftCard1ContentRef}>
-                  <div className="font-semibold tracking-[0.04em]">
-                    • PORTFOLIO ENGINE
+                <div ref={leftCard1ContentRef} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <div className="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#5B6B54]">
+                      • PORTFOLIO ENGINE
+                    </div>
+                    <div className="mt-1 font-display text-[22px] sm:text-[26px] font-semibold text-[#16230F] tracking-[-0.02em]">
+                      {activePillar.id}
+                    </div>
                   </div>
-                  <div className="mt-0.5 text-[#2D3B26]">{activePillar.id}</div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {HERO_PILLARS.map((p, idx) => {
+                      const active = idx === pillarIdx;
+                      return (
+                        <button
+                          key={p.key}
+                          type="button"
+                          onClick={() => setPillarIdx(idx)}
+                          className={`px-3 py-1.5 rounded-[6px] text-[12px] font-semibold tracking-[0.02em] transition-colors cursor-pointer ${
+                            active
+                              ? "bg-[#192811] text-[#B8E970]"
+                              : "bg-[#F5FCEB] text-[#3B4C32] border border-[#16230F]/10 hover:bg-[#EAEFE2]"
+                          }`}
+                        >
+                          {p.short}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
 
+              {/* Target Allocation + Weights Card (Bigger Typography & Bars) */}
               <div
                 ref={leftCard2Ref}
-                className="bg-[#F5FCEB]/92 backdrop-blur-sm border border-[#16230F]/55 rounded-[4px] p-3.5 text-[11px] leading-[1.45] text-[#16230F] tabular-nums"
+                className="bg-[#FFFFFF] border border-[#16230F]/15 rounded-[12px] p-5 sm:p-6 shadow-[0_14px_38px_rgba(22,35,15,0.06)] tabular-nums"
               >
                 <div ref={leftCard2ContentRef}>
-                  <div className="font-semibold tracking-[0.04em]">
-                    • TARGET ALLOCATION
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#5B6B54]">
+                      • TARGET ALLOCATION
+                    </span>
+                    <span className="text-[12px] font-medium text-[#3B4C32]">
+                      {activePillar.footer}
+                    </span>
                   </div>
-                  <div className="mt-1">
-                    {activePillar.labels[0]} · {displayWeights[0]}%
+
+                  <div className="mt-4 space-y-3.5">
+                    {[0, 1, 2].map((i) => (
+                      <div key={activePillar.labels[i]}>
+                        <div className="flex items-center justify-between text-[14px] sm:text-[15px] font-medium text-[#16230F]">
+                          <span>{activePillar.labels[i]}</span>
+                          <span className="font-semibold">{displayWeights[i]}%</span>
+                        </div>
+                        <div className="mt-1.5 h-2 w-full rounded-full bg-[#F0F4EA] overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-[#192811] transition-all duration-300"
+                            style={{ width: `${displayWeights[i]}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                  <div>
-                    {activePillar.labels[1]} · {displayWeights[1]}%
-                  </div>
-                  <div>
-                    {activePillar.labels[2]} · {displayWeights[2]}%
-                  </div>
-                  <div className="mt-1 text-[#4E5C48]">{activePillar.footer}</div>
                 </div>
               </div>
 
-              {/* 4 Interactive Pillar Switcher Dots/Pills */}
-              <div className="flex items-center gap-1.5 pt-0.5">
-                {HERO_PILLARS.map((p, idx) => {
-                  const active = idx === pillarIdx;
-                  return (
-                    <button
-                      key={p.key}
-                      type="button"
-                      onClick={() => setPillarIdx(idx)}
-                      className={`px-2 py-0.5 rounded-[3px] text-[10px] font-medium tracking-[0.02em] transition-colors cursor-pointer ${
-                        active
-                          ? "bg-[#192811] text-[#B8E970]"
-                          : "bg-[#16230F]/[0.07] text-[#3B4C32] hover:bg-[#16230F]/15"
-                      }`}
-                    >
-                      {p.short}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Center Architectural 3D Line-Art Rupee Coin */}
-            <div
-              data-testid="hero-coin-3d"
-              className="w-[230px] h-[230px] sm:w-[280px] sm:h-[280px] md:w-[320px] md:h-[320px] relative z-10"
-            >
-              <SpadeRupeeCoin3D
-                scrollSpinRef={scrollSpinRef}
-                entranceRef={coinEntranceRef}
-                beatSpinRef={beatSpinRef}
-              />
-            </div>
-
-            {/* Right Flanking Floating Execution Card */}
-            <div
-              ref={rightCardRef}
-              onMouseEnter={() => setCardsHovered(true)}
-              onMouseLeave={() => setCardsHovered(false)}
-              className="w-full max-w-[335px] md:w-auto md:min-w-[335px] md:absolute md:right-2 lg:right-6 md:top-1/2 md:-translate-y-1/2 z-20 bg-[#FFFFFF] rounded-[10px] border border-[#16230F]/[0.08] shadow-[0_14px_38px_rgba(22,35,15,0.08)] px-4 py-3.5 flex items-center justify-between gap-3 sm:gap-4"
-            >
-              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                <div className="w-[34px] h-[34px] rounded-[7px] bg-[#192811] text-[#B8E970] flex items-center justify-center shrink-0">
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    aria-hidden="true"
-                  >
-                    <circle
-                      cx="8"
-                      cy="8"
-                      r="5.5"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                    />
-                    <circle cx="8" cy="8" r="2" fill="currentColor" />
-                  </svg>
-                </div>
+              {/* Execution & Rebalance Card */}
+              <div
+                ref={rightCardRef}
+                className="bg-[#192811] text-[#F5FCEB] rounded-[12px] px-5 sm:px-6 py-4 flex items-center justify-between gap-4 shadow-[0_14px_38px_rgba(22,35,15,0.12)]"
+              >
                 <div className="min-w-0">
-                  <div className="text-[12px] sm:text-[13px] font-medium text-[#16230F] truncate">
+                  <div className="text-[14px] sm:text-[15px] font-semibold truncate">
                     {activePillar.rightTitle}
                   </div>
-                  <div className="text-[11px] text-[#5B6B54] tabular-nums whitespace-nowrap">
-                    2026-12-02 09:30:14
+                  <div className="text-[12px] text-[#B8E970]/85 mt-0.5">
+                    Simulated rebalance alpha · Tax-loss harvesting &amp; calculators in app
                   </div>
                 </div>
-              </div>
-
-              <div
-                ref={liveAmountRef}
-                className="text-[16px] sm:text-[18px] font-semibold tracking-[-0.02em] text-[#16230F] tabular-nums whitespace-nowrap shrink-0"
-              >
-                +₹{liveAmount.toLocaleString("en-IN")}
-              </div>
-            </div>
-
-            {/* Mobile-only Compact Pillar Card & Switcher */}
-            <div className="flex md:hidden flex-col gap-2.5 w-full max-w-[335px]">
-              <div className="bg-[#F5FCEB]/92 border border-[#16230F]/55 rounded-[4px] p-3 text-[11px] leading-[1.45] text-[#16230F] tabular-nums">
-                <div className="flex items-center justify-between font-semibold tracking-[0.04em]">
-                  <span>• TARGET ALLOCATION</span>
-                  <span className="text-[#4E5C48]">{activePillar.id}</span>
-                </div>
-                <div className="mt-1 text-[#2D3B26]">
-                  {activePillar.labels[0]} {displayWeights[0]}% · {activePillar.labels[1]} {displayWeights[1]}% · {activePillar.labels[2]} {displayWeights[2]}%
+                <div
+                  ref={liveAmountRef}
+                  className="text-[22px] sm:text-[26px] font-semibold tracking-[-0.02em] text-[#B8E970] tabular-nums whitespace-nowrap shrink-0"
+                >
+                  +₹{liveAmount.toLocaleString("en-IN")}
                 </div>
               </div>
-              <div className="grid grid-cols-4 gap-1.5">
-                {HERO_PILLARS.map((p, idx) => {
-                  const active = idx === pillarIdx;
-                  return (
-                    <button
-                      key={`mob-${p.key}`}
-                      type="button"
-                      onClick={() => setPillarIdx(idx)}
-                      className={`min-h-[40px] px-2 rounded-[4px] text-[11px] font-medium transition-colors cursor-pointer ${
-                        active
-                          ? "bg-[#192811] text-[#B8E970]"
-                          : "bg-[#16230F]/[0.07] text-[#3B4C32]"
-                      }`}
-                    >
-                      {p.short}
-                    </button>
-                  );
-                })}
-              </div>
             </div>
-          </div>
-
-          {/* Below-Coin Summary & Dark Olive CTA */}
-          <div className="flex flex-col items-center relative z-10">
-            <p
-              ref={subtitleRef}
-              className="max-w-md mx-auto text-center text-[15px] text-[#2D3B26] leading-[1.55] mt-4 md:mt-3"
-            >
-              SikkaWealth turns disciplined asset allocation into 3
-              auto-rebalanced baskets—and 1-of-1 personalized portfolios
-              executed directly in your Demat.
-            </p>
-            <a
-              ref={ctaRef}
-              href="#studio"
-              className="mt-4 bg-[#1A2912] hover:bg-[#253B1A] text-[#F5FCEB] text-[13px] font-medium px-6 min-h-[44px] inline-flex items-center justify-center rounded-[6px] transition-colors"
-            >
-              Build my portfolio
-            </a>
           </div>
         </section>
+
+        {/* Univest-style Preview 3 Free Ideas Modal */}
+        {previewIdeasOpen && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Preview 3 Curated Basket Ideas"
+            className="fixed inset-0 z-50 bg-[#16230F]/50 backdrop-blur-sm flex items-center justify-center p-4"
+          >
+            <div className="bg-[#FFFFFF] border border-[#16230F]/15 rounded-[16px] max-w-lg w-full p-6 shadow-2xl">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#C58B4B]">
+                    PREVIEW BEFORE SIGNUP
+                  </div>
+                  <h3 className="font-display text-2xl font-semibold text-[#16230F] mt-0.5">
+                    3 Curated Basket Ideas
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPreviewIdeasOpen(false)}
+                  aria-label="Close preview"
+                  className="w-9 h-9 rounded-full border border-[#16230F]/15 flex items-center justify-center text-[#16230F] cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="mt-4 space-y-3 text-[13px]">
+                <div className="p-3.5 rounded-[10px] bg-[#F5FCEB] border border-[#16230F]/10">
+                  <div className="font-semibold text-[#16230F]">1. Sikka SHIELD · Low Volatility (11.2% Target)</div>
+                  <div className="text-[#4E5C48] mt-1">45% Short Debt · 30% Low-Vol Equity · 25% Sovereign Gold · Max drawdown guardrail -6.5%.</div>
+                </div>
+                <div className="p-3.5 rounded-[10px] bg-[#F5FCEB] border border-[#16230F]/10">
+                  <div className="font-semibold text-[#16230F]">2. Sikka CORE · Wealth Compounder (18.4% Target)</div>
+                  <div className="text-[#4E5C48] mt-1">55% Core Quality Equity · 25% Sovereign Gold · 20% Short Debt · Auto-rebalance at ±3.5% drift.</div>
+                </div>
+                <div className="p-3.5 rounded-[10px] bg-[#F5FCEB] border border-[#16230F]/10">
+                  <div className="font-semibold text-[#16230F]">3. Sikka EDGE · Momentum Rotation (24.6% Target)</div>
+                  <div className="text-[#4E5C48] mt-1">65% Momentum Leaders · 25% Breakout · 10% Liquid Cash · Regime-shift 2FA consent.</div>
+                </div>
+              </div>
+              <div className="mt-5 flex items-center justify-between gap-3">
+                <span className="text-[11px] text-[#5B6B54]">Illustrative targets. Past performance does not guarantee future returns.</span>
+                <a
+                  href="/app"
+                  className="bg-[#192811] text-[#F5FCEB] text-[13px] font-semibold px-4 py-2.5 rounded-[8px] whitespace-nowrap"
+                >
+                  Open App →
+                </a>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Capitalmind-style Fraud & Scam Warning Modal */}
+        {fraudNoticeOpen && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Fraud and Scam Notice"
+            className="fixed inset-0 z-50 bg-[#16230F]/50 backdrop-blur-sm flex items-center justify-center p-4"
+          >
+            <div className="bg-[#FFFFFF] border border-[#16230F]/15 rounded-[16px] max-w-md w-full p-6 shadow-2xl">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 text-[#9B4D1A] font-semibold text-[13px] uppercase tracking-[0.06em]">
+                  <AlertTriangle className="w-4 h-4" />
+                  <span>Investor Fraud Warning</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setFraudNoticeOpen(false)}
+                  aria-label="Close warning"
+                  className="w-9 h-9 rounded-full border border-[#16230F]/15 flex items-center justify-center text-[#16230F] cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <p className="mt-3 text-[13px] leading-relaxed text-[#2D3B26]">
+                SikkaWealth never asks you to transfer funds into personal bank accounts, WhatsApp/Telegram groups, or unofficial UPI IDs. Your equity and ETFs always stay in your own CDSL/NSDL Demat account.
+              </p>
+              <button
+                type="button"
+                onClick={() => setFraudNoticeOpen(false)}
+                className="mt-4 w-full bg-[#192811] text-[#F5FCEB] text-[13px] font-semibold py-2.5 rounded-[8px] cursor-pointer"
+              >
+                I understand
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* 4A. Direct Demat Broker Strip */}

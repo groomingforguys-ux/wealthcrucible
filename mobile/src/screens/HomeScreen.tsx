@@ -92,16 +92,28 @@ export const HomeScreen: React.FC = () => {
     openAccountSheet,
     openInvestSheet,
     openRebalanceSheet,
+    openOnboarding,
+    openRiskProfile,
+    openCalculators,
+    openProfile,
+    openFundsSip,
+    openImportCas,
+    openInvestorEducation,
+    kycState,
+    sipPlans,
+    outsideAssets,
+    lastSyncedLabel,
     setActiveTab,
     setPortfolioSubTab,
     dayGainINR,
     dayGainPct,
-    dataSource,
     isRefreshing,
     refreshPortfolio,
   } = useWealth();
 
   const [horizon, setHorizon] = useState<HorizonKey>('1Y');
+  const [showNifty, setShowNifty] = useState<boolean>(true);
+  const [afterTaxNet, setAfterTaxNet] = useState<boolean>(false);
   const [chartWidth, setChartWidth] = useState(0);
   const [scrubIndex, setScrubIndex] = useState<number | null>(null);
 
@@ -113,6 +125,29 @@ export const HomeScreen: React.FC = () => {
     () => buildChartGeometry(series, chartWidth, CHART_HEIGHT),
     [series, chartWidth]
   );
+
+  const niftyLinePath = useMemo(() => {
+    if (!showNifty || series.length === 0 || chartWidth <= 0) return '';
+    const values = series.map((p) => p.valueINR);
+    const minVal = Math.min(...values);
+    const maxVal = Math.max(...values);
+    const span = Math.max(1, maxVal - minVal);
+    const usableHeight = CHART_HEIGHT - CHART_PAD_TOP - CHART_PAD_BOTTOM;
+    const pts = series.map((p, idx) => {
+      const x = series.length === 1 ? chartWidth / 2 : (idx / (series.length - 1)) * chartWidth;
+      const norm = (p.niftyValueINR - minVal) / span;
+      const y = CHART_PAD_TOP + (1 - norm) * usableHeight;
+      return `${x.toFixed(1)} ${y.toFixed(1)}`;
+    });
+    return `M ${pts.join(' L ')}`;
+  }, [showNifty, series, chartWidth]);
+
+  const kycComplete =
+    kycState.panCompleted &&
+    kycState.ekycCompleted &&
+    kycState.bankCompleted &&
+    kycState.nomineeCompleted;
+  const failedSipCount = sipPlans.filter((s) => s.status === 'Failed').length;
 
   const updateScrubFromX = (locationX: number) => {
     const w = chartWidthRef.current;
@@ -220,9 +255,7 @@ export const HomeScreen: React.FC = () => {
           <Text style={styles.wordmark}>SikkaWealth</Text>
           <View style={styles.custodyRow}>
             <Text style={styles.custodyCaption}>Direct CDSL custody</Text>
-            {dataSource === 'cached' && (
-              <Text style={styles.offlineTag}>Offline snapshot</Text>
-            )}
+            <Text style={styles.offlineTag}>{lastSyncedLabel}</Text>
           </View>
         </View>
         <View style={styles.headerRight}>
@@ -246,17 +279,41 @@ export const HomeScreen: React.FC = () => {
           <Pressable
             onPress={() => {
               triggerSelectionHaptic();
-              openAccountSheet();
+              openProfile();
             }}
             style={({ pressed }) => [styles.avatarBtn, pressed && { opacity: 0.8 }]}
             accessibilityRole="button"
-            accessibilityLabel="Open account settings"
+            accessibilityLabel="Open profile and compliance"
             hitSlop={6}
           >
             <Text style={styles.avatarText}>PR</Text>
           </Pressable>
         </View>
       </View>
+
+      {/* Needs Your Action Strip (v3 Sec 3.1) */}
+      {(!kycComplete || failedSipCount > 0 || isDriftActionable) && (
+        <View style={styles.actionStripWrap}>
+          <Text style={styles.actionStripEyebrow}>NEEDS YOUR ACTION</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.actionStripRow}>
+            {!kycComplete && (
+              <Pressable onPress={openOnboarding} style={styles.actionChip}>
+                <Text style={styles.actionChipText}>Complete KYC (3 mins) →</Text>
+              </Pressable>
+            )}
+            {failedSipCount > 0 && (
+              <Pressable onPress={openFundsSip} style={styles.actionChip}>
+                <Text style={styles.actionChipText}>SIP debit retry · 1-tap fix →</Text>
+              </Pressable>
+            )}
+            {isDriftActionable && (
+              <Pressable onPress={openRebalanceSheet} style={styles.actionChip}>
+                <Text style={styles.actionChipText}>Drift {driftPct.toFixed(1)}% · Rebalance →</Text>
+              </Pressable>
+            )}
+          </ScrollView>
+        </View>
+      )}
 
       {/* Hero Balance Block */}
       <View style={styles.heroSection}>
@@ -284,7 +341,11 @@ export const HomeScreen: React.FC = () => {
               style={styles.metricPositive}
             />
             <Text style={styles.metricPositive}>
-              {isPrivacyMode ? ' (••• XIRR)' : ` (+${xirrPct.toFixed(1)}% XIRR)`}
+              {isPrivacyMode
+                ? ' (••• XIRR)'
+                : afterTaxNet
+                  ? ` (+${(xirrPct - 1.8).toFixed(1)}% net of fees & tax)`
+                  : ` (+${xirrPct.toFixed(1)}% XIRR)`}
             </Text>
             <Text style={styles.metricLabel}> All time</Text>
           </View>
@@ -327,6 +388,15 @@ export const HomeScreen: React.FC = () => {
             />
 
             {areaPath !== '' && <Path d={areaPath} fill="url(#sikkaArea)" />}
+            {niftyLinePath !== '' && (
+              <Path
+                d={niftyLinePath}
+                stroke={TOKENS.colors.amber}
+                strokeWidth={1.5}
+                strokeDasharray="4,4"
+                fill="none"
+              />
+            )}
             {linePath !== '' && (
               <Path
                 d={linePath}
@@ -382,6 +452,32 @@ export const HomeScreen: React.FC = () => {
             </Pressable>
           );
         })}
+      </View>
+
+      {/* Benchmark & After-Tax Toggles */}
+      <View style={styles.chartMetaRow}>
+        <Pressable
+          onPress={() => {
+            triggerSelectionHaptic();
+            setShowNifty((v) => !v);
+          }}
+          style={[styles.metaChip, showNifty && styles.metaChipActive]}
+        >
+          <Text style={[styles.metaChipText, showNifty && styles.metaChipTextActive]}>
+            {showNifty ? '✓ Nifty 50 overlay' : '+ Nifty 50'}
+          </Text>
+        </Pressable>
+        <Pressable
+          onPress={() => {
+            triggerSelectionHaptic();
+            setAfterTaxNet((v) => !v);
+          }}
+          style={[styles.metaChip, afterTaxNet && styles.metaChipActive]}
+        >
+          <Text style={[styles.metaChipText, afterTaxNet && styles.metaChipTextActive]}>
+            {afterTaxNet ? '✓ Net after fees & tax' : 'Gross XIRR'}
+          </Text>
+        </Pressable>
       </View>
 
       {/* Action Row */}
@@ -523,6 +619,61 @@ export const HomeScreen: React.FC = () => {
         ))}
       </View>
 
+      {/* Quick Tools & Research Entry */}
+      <View style={styles.toolsStrip}>
+        {[
+          { label: 'Calculators', onPress: openCalculators },
+          { label: 'SIP & Funds', onPress: openFundsSip },
+          { label: 'Risk Fit', onPress: openRiskProfile },
+          { label: 'Learn EN/HI', onPress: openInvestorEducation },
+        ].map((item) => (
+          <Pressable key={item.label} onPress={item.onPress} style={styles.toolChip}>
+            <Text style={styles.toolChipText}>{item.label}</Text>
+          </Pressable>
+        ))}
+      </View>
+
+      {/* Daily Brief (3 Market Lines + 1 Portfolio Line) */}
+      <View style={styles.sectionBlock}>
+        <Text style={styles.sectionTitle}>Daily brief</Text>
+        <View style={styles.briefCard}>
+          <Text style={styles.briefLine}>• Nifty 50 steady near 24,620; quality financials &amp; healthcare lead.</Text>
+          <Text style={styles.briefLine}>• RBI liquidity neutral; 10Y G-Sec yield eases 2 bps to 6.81%.</Text>
+          <Text style={styles.briefLine}>• Sovereign gold holds firm as rupee trades around 84.45/USD.</Text>
+          <Text style={styles.briefPortfolioLine}>
+            Your portfolio: {activeStrategy} is {driftPct.toFixed(1)}% drifted; 2 Sec 112A harvest lots ready.
+          </Text>
+        </View>
+      </View>
+
+      {/* Beyond Sikka — Outside Asset-Class Rows */}
+      <View style={styles.sectionBlock}>
+        <View style={styles.sectionHeaderRow}>
+          <Text style={styles.sectionTitle}>Beyond Sikka</Text>
+          <Pressable onPress={openImportCas} hitSlop={8}>
+            <Text style={styles.sectionLink}>Import CAS</Text>
+          </Pressable>
+        </View>
+        {outsideAssets.map((row, idx) => (
+          <Pressable
+            key={row.id}
+            onPress={openImportCas}
+            style={[styles.listRow, idx < outsideAssets.length - 1 && styles.rowDivider]}
+          >
+            <View style={styles.rowLeft}>
+              <Text style={styles.rowTitle}>{row.assetClass}</Text>
+              <Text style={styles.rowSubtitle}>
+                {row.source} · {row.syncedLabel} · {row.countLabel}
+              </Text>
+            </View>
+            <View style={styles.rowRight}>
+              <MoneyText amount={row.valueINR} style={styles.rowAmount} />
+            </View>
+            <IconChevronRight size={15} color={TOKENS.colors.textTertiary} />
+          </Pressable>
+        ))}
+      </View>
+
       {/* Recent Activity */}
       <View style={styles.sectionBlock}>
         <View style={styles.sectionHeaderRow}>
@@ -608,6 +759,99 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: TOKENS.colors.textSecondary,
     backgroundColor: TOKENS.colors.groupedFill,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 6,
+  },
+  actionStripWrap: {
+    paddingHorizontal: TOKENS.spacing.screen,
+    marginBottom: 14,
+  },
+  actionStripEyebrow: {
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 0.9,
+    color: TOKENS.colors.amber,
+    marginBottom: 6,
+  },
+  actionStripRow: {
+    gap: 8,
+  },
+  actionChip: {
+    backgroundColor: TOKENS.colors.amberSoft,
+    borderWidth: 1,
+    borderColor: '#F3D299',
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+  },
+  actionChipText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: TOKENS.colors.amber,
+  },
+  chartMetaRow: {
+    flexDirection: 'row',
+    gap: 8,
+    paddingHorizontal: TOKENS.spacing.screen,
+    marginTop: 8,
+    marginBottom: 4,
+  },
+  metaChip: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+    backgroundColor: TOKENS.colors.groupedFill,
+  },
+  metaChipActive: {
+    backgroundColor: TOKENS.colors.emeraldSoft,
+  },
+  metaChipText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: TOKENS.colors.textSecondary,
+  },
+  metaChipTextActive: {
+    color: TOKENS.colors.emerald,
+  },
+  toolsStrip: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    paddingHorizontal: TOKENS.spacing.screen,
+    marginTop: 14,
+  },
+  toolChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: TOKENS.colors.cardBorder,
+    backgroundColor: TOKENS.colors.card,
+  },
+  toolChipText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: TOKENS.colors.textPrimary,
+  },
+  briefCard: {
+    backgroundColor: TOKENS.colors.groupedFill,
+    borderRadius: 12,
+    padding: 14,
+    gap: 6,
+  },
+  briefLine: {
+    fontSize: 12,
+    lineHeight: 17,
+    color: TOKENS.colors.textSecondary,
+  },
+  briefPortfolioLine: {
+    fontSize: 12,
+    lineHeight: 17,
+    fontWeight: '600',
+    color: TOKENS.colors.emerald,
+    marginTop: 2,
+  },
     paddingHorizontal: 7,
     paddingVertical: 1,
     borderRadius: TOKENS.radius.pill,

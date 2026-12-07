@@ -127,3 +127,55 @@ export interface StressScenario {
   cushionSleeve: string;
   cushionNote: string;
 }
+
+export type DematRoute = 'sikka_direct' | 'readonly_cdsl_nsdl';
+
+export interface KycProgressState {
+  phone: string;
+  step: 0 | 1 | 2 | 3 | 4;
+  panCompleted: boolean;
+  ekycCompleted: boolean;
+  bankCompleted: boolean;
+  nomineeCompleted: boolean;
+  advisorySigned: boolean;
+  riskDisclosureSigned: boolean;
+  autopaySigned: boolean;
+  dematRoute: DematRoute;
+}
+
+export interface RiskProfileResult {
+  tier: 'Conservative' | 'Balanced' | 'Aggressive';
+  score: number;
+  recommendedBasket: 'SHIELD' | 'CORE' | 'EDGE';
+  rationale: string;
+  healthVerdict: string;
+  answers: number[];
+}
+
+export interface OutsideAssetRow {
+  id: string;
+  assetClass: 'Mutual Funds' | 'Direct Stocks' | 'Fixed Deposits' | 'NPS';
+  label: string;
+  source: string;
+  syncedLabel: string;
+  valueINR: number;
+  countLabel: string;
+}
+
+export interface SipPlanRecord {
+  id: string;
+  basketId: 'SHIELD' | 'CORE' | 'EDGE';
+  sipType: 'Regular' | 'Step-Up' | 'Flexible';
+  amountINR: number;
+  nextDate: string;
+  status: 'Active' | 'Paused' | 'Failed';
+  failedReason?: string;
+}
+
+export interface NotificationPrefs {
+  tradeDone: boolean;
+  sipAlert: boolean;
+  rebalanceReady: boolean;
+  taxDeadline: boolean;
+  quietHours: boolean;
+}

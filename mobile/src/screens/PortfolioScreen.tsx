@@ -59,6 +59,10 @@ export const PortfolioScreen: React.FC = () => {
     openStockDetailSheet,
     openStressTestSheet,
     openHealthCheckSheet,
+    openImportCas,
+    netWorthINR,
+    outsideNetWorthINR,
+    lastSyncedLabel,
     isDriftActionable,
     batchOrders,
     isRefreshing,
@@ -145,6 +149,20 @@ export const PortfolioScreen: React.FC = () => {
 
       {portfolioSubTab === 'holdings' && (
         <View style={styles.body}>
+          {/* Invesol-style Combined Net Worth + Vouch CAS Import */}
+          <SurfaceCard padding={16} style={styles.netWorthSummaryCard}>
+            <View style={styles.netWorthTopRow}>
+              <View>
+                <Text style={styles.netWorthEyebrow}>TOTAL NET WORTH (SIKKA + OUTSIDE)</Text>
+                <MoneyText amount={netWorthINR + outsideNetWorthINR} style={styles.netWorthTotal} />
+                <Text style={styles.netWorthSub}>{lastSyncedLabel}</Text>
+              </View>
+              <Pressable onPress={openImportCas} style={styles.importBtn}>
+                <Text style={styles.importBtnText}>+ Import CAS</Text>
+              </Pressable>
+            </View>
+          </SurfaceCard>
+
           {/* Sleeve Allocation Bar & Filter Pills */}
           <SurfaceCard padding={16} style={styles.sleeveCard}>
             <View style={styles.sleeveHeaderRow}>
@@ -317,6 +335,15 @@ export const PortfolioScreen: React.FC = () => {
           </Text>
         </SurfaceCard>
       </PressScale>
+
+      <Pressable
+        onPress={() => triggerImpactHaptic('light')}
+        style={styles.exportStatementBtn}
+      >
+        <Text style={styles.exportStatementText}>
+          Export Holdings Statement &amp; Contract Notes (PDF)
+        </Text>
+      </Pressable>
     </View>
   );
 
@@ -580,6 +607,58 @@ const styles = StyleSheet.create({
   },
   sleeveCard: {
     gap: 12,
+  },
+  netWorthSummaryCard: {
+    gap: 6,
+  },
+  netWorthTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  netWorthEyebrow: {
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 0.8,
+    color: TOKENS.colors.textSecondary,
+  },
+  netWorthTotal: {
+    fontSize: 22,
+    fontWeight: '700',
+    color: TOKENS.colors.textPrimary,
+    marginTop: 2,
+  },
+  netWorthSub: {
+    fontSize: 11,
+    color: TOKENS.colors.emerald,
+    marginTop: 2,
+  },
+  importBtn: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 10,
+    backgroundColor: TOKENS.colors.darkCard,
+  },
+  importBtnText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: TOKENS.colors.chartreuse,
+  },
+  exportStatementBtn: {
+    minHeight: 44,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: TOKENS.colors.cardBorder,
+    backgroundColor: TOKENS.colors.card,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 14,
+  },
+  exportStatementText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: TOKENS.colors.textPrimary,
   },
   sleeveHeaderRow: {
     flexDirection: 'row',

@@ -42,7 +42,7 @@ COPY data/ ./data/
 COPY mobile/dist-web/ ./mobile/dist-web/
 COPY web/out/ ./web/out/
 
-# Expose port (Azure Container Apps defaults to port 8000)
+# Expose port (AWS ECS / EC2 / App Runner port 8000)
 EXPOSE 8000
 
 # Health check probe

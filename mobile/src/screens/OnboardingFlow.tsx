@@ -7,6 +7,7 @@ import {
   StyleSheet,
   Switch,
   Text,
+  TextInput,
   View,
 } from 'react-native';
 import {
@@ -90,6 +91,9 @@ export const OnboardingFlow: React.FC = () => {
     setActiveBroker,
     mandate,
     updateMandate,
+    kycState,
+    updateKycState,
+    openRiskProfile,
   } = useWealth();
 
   const [screen, setScreen] = useState<OnboardingScreen>(1);
@@ -229,17 +233,66 @@ export const OnboardingFlow: React.FC = () => {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
-          {/* SCREEN 1: Welcome + Face ID Setup */}
+          {/* SCREEN 1: Phone-First Entry + RIA Badge + 4-Step KYC Progress */}
           {screen === 1 && (
             <View style={styles.screenWrap}>
-              <StatusPill label="SEBI Registered · Non-Custodial" tone="emerald" />
+              <StatusPill label="RIA · Non-Custodial · Direct Demat" tone="emerald" />
               <Text style={styles.heroTitle}>
-                Private Wealth Discipline, Directly in Your Demat.
+                Open your direct Demat wealth account in 3 minutes.
               </Text>
               <Text style={styles.heroSubtitle}>
                 Whole-share equity, sovereign gold, and short-duration debt calibrated to your
                 tax slab—without ever handing over custody of your funds.
               </Text>
+
+              <SurfaceCard variant="elevated" padding={16} style={styles.faceIdCard}>
+                <Text style={styles.stepEyebrow}>STEP 1 · MOBILE NUMBER</Text>
+                <View style={styles.phoneRow}>
+                  <View style={styles.phonePrefix}>
+                    <Text style={[styles.phonePrefixText, TABULAR_NUMS]}>+91</Text>
+                  </View>
+                  <TextInput
+                    value={kycState.phone}
+                    onChangeText={(t) => updateKycState({ phone: t.replace(/\D/g, '').slice(0, 10) })}
+                    keyboardType="number-pad"
+                    maxLength={10}
+                    placeholder="10-digit mobile number"
+                    placeholderTextColor={TOKENS.colors.textTertiary}
+                    style={[styles.phoneInput, TABULAR_NUMS]}
+                  />
+                </View>
+
+                <View style={styles.kycBlock}>
+                  <View style={styles.kycHeaderRow}>
+                    <Text style={styles.kycTitle}>4-Step KYC Checklist</Text>
+                    <Text style={styles.kycTime}>~2 min left</Text>
+                  </View>
+                  <View style={styles.kycStepsRow}>
+                    {[
+                      { key: 'panCompleted', label: '1. PAN' },
+                      { key: 'ekycCompleted', label: '2. e-KYC' },
+                      { key: 'bankCompleted', label: '3. Bank' },
+                      { key: 'nomineeCompleted', label: '4. Nominee' },
+                    ].map((item) => {
+                      const done = Boolean(kycState[item.key as keyof typeof kycState]);
+                      return (
+                        <Pressable
+                          key={item.key}
+                          onPress={() => {
+                            triggerSelectionHaptic();
+                            updateKycState({ [item.key]: !done } as Record<string, boolean>);
+                          }}
+                          style={[styles.kycChip, done && styles.kycChipDone]}
+                        >
+                          <Text style={[styles.kycChipText, done && styles.kycChipTextDone]}>
+                            {done ? `✓ ${item.label}` : item.label}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                </View>
+              </SurfaceCard>
 
               <SurfaceCard variant="elevated" padding={18} style={styles.faceIdCard}>
                 <View style={styles.faceIdRow}>
@@ -267,15 +320,6 @@ export const OnboardingFlow: React.FC = () => {
                 </View>
               </SurfaceCard>
 
-              <SurfaceCard variant="grouped" padding={16} style={styles.trustCard}>
-                <View style={styles.trustRow}>
-                  <IconShield size={18} color={TOKENS.colors.emerald} />
-                  <Text style={styles.trustText}>
-                    Zero lock-in, zero fractional cash drag, and automatic Sec 112A LTCG harvesting.
-                  </Text>
-                </View>
-              </SurfaceCard>
-
               <Pressable
                 onPress={() => {
                   triggerSelectionHaptic();
@@ -283,8 +327,21 @@ export const OnboardingFlow: React.FC = () => {
                 }}
                 style={({ pressed }) => [styles.primaryBtn, pressed && styles.btnPressed]}
               >
-                <Text style={styles.primaryBtnText}>Get Started</Text>
+                <Text style={styles.primaryBtnText}>Continue Setup (3 mins)</Text>
                 <IconArrowRight size={16} color={TOKENS.colors.textInverse} />
+              </Pressable>
+
+              <Pressable
+                onPress={() => {
+                  triggerSelectionHaptic();
+                  closeOnboarding();
+                  openRiskProfile();
+                }}
+                style={styles.previewLinkBtn}
+              >
+                <Text style={styles.previewLinkText}>
+                  See your Wealth Check &amp; Risk Fit first →
+                </Text>
               </Pressable>
             </View>
           )}
@@ -650,27 +707,75 @@ export const OnboardingFlow: React.FC = () => {
             </View>
           )}
 
-          {/* SCREEN 5: Connect Broker + Non-Custodial Guarantee */}
+          {/* SCREEN 5: Two Demat Routes + e-Sign Preview + Connect Broker */}
           {screen === 5 && (
             <View style={styles.screenWrap}>
               <Text style={styles.stepEyebrow}>STEP 5 OF 5</Text>
-              <Text style={styles.screenHeading}>Connect your Demat broker</Text>
+              <Text style={styles.screenHeading}>Choose your Demat route</Text>
               <Text style={styles.screenSub}>
-                Orders are staged for your approval and settle directly in your existing Demat.
+                Say plainly what we can and cannot do on each route.
               </Text>
 
-              <SurfaceCard variant="grouped" padding={16} style={styles.guaranteeCard}>
-                <View style={styles.guaranteeRow}>
-                  <View style={styles.guaranteeIcon}>
-                    <IconShield size={20} color={TOKENS.colors.emerald} />
-                  </View>
-                  <View style={styles.guaranteeTextWrap}>
-                    <Text style={styles.guaranteeTitle}>Non-Custodial Guarantee</Text>
-                    <Text style={styles.guaranteeBody}>
-                      SikkaWealth never touches your funds. Shares stay in your CDSL/NSDL Demat.
-                    </Text>
-                  </View>
+              <View style={styles.optionStack}>
+                {[
+                  {
+                    id: 'sikka_direct' as const,
+                    title: 'Sikka Direct Demat Route',
+                    sub: 'Can: 1-tap rebalance & SIP execution via broker 2FA. Cannot: Move cash without your approval.',
+                  },
+                  {
+                    id: 'readonly_cdsl_nsdl' as const,
+                    title: 'Link Existing CDSL / NSDL (Read-Only)',
+                    sub: 'Can: Track net worth, drift & Sec 112A tax lots. Cannot: Place buy/sell orders automatically.',
+                  },
+                ].map((route) => {
+                  const selected = kycState.dematRoute === route.id;
+                  return (
+                    <Pressable
+                      key={route.id}
+                      onPress={() => {
+                        triggerSelectionHaptic();
+                        updateKycState({ dematRoute: route.id });
+                      }}
+                      style={[styles.optionCard, selected && styles.optionCardActive]}
+                    >
+                      <View style={styles.optionTextWrap}>
+                        <Text style={styles.optionTitle}>{route.title}</Text>
+                        <Text style={styles.optionSub}>{route.sub}</Text>
+                      </View>
+                      {selected && <IconCheck size={18} color={TOKENS.colors.emerald} />}
+                    </Pressable>
+                  );
+                })}
+              </View>
+
+              <SurfaceCard variant="grouped" padding={14} style={styles.guaranteeCard}>
+                <Text style={styles.kycTitle}>e-Sign &amp; Disclosures (Preview)</Text>
+                <View style={styles.kycStepsRow}>
+                  {[
+                    { key: 'advisorySigned', label: 'Advisory Agreement' },
+                    { key: 'riskDisclosureSigned', label: 'Risk Disclosure' },
+                  ].map((item) => {
+                    const signed = Boolean(kycState[item.key as keyof typeof kycState]);
+                    return (
+                      <Pressable
+                        key={item.key}
+                        onPress={() => {
+                          triggerSelectionHaptic();
+                          updateKycState({ [item.key]: !signed } as Record<string, boolean>);
+                        }}
+                        style={[styles.kycChip, signed && styles.kycChipDone]}
+                      >
+                        <Text style={[styles.kycChipText, signed && styles.kycChipTextDone]}>
+                          {signed ? `✓ ${item.label}` : `Sign ${item.label}`}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
                 </View>
+                <Text style={styles.guaranteeBody}>
+                  Note: Autopay bank mandate activation is skipped until bank settlement onboarding is live.
+                </Text>
               </SurfaceCard>
 
               <View style={styles.optionStack}>
@@ -701,7 +806,7 @@ export const OnboardingFlow: React.FC = () => {
                 onPress={handleCompleteOnboarding}
                 style={({ pressed }) => [styles.primaryBtn, pressed && styles.btnPressed]}
               >
-                <Text style={styles.primaryBtnText}>Connect {chosenBroker} & Finish</Text>
+                <Text style={styles.primaryBtnText}>Connect {chosenBroker} &amp; Finish</Text>
                 <IconCheck size={16} color={TOKENS.colors.textInverse} />
               </Pressable>
             </View>
@@ -827,6 +932,94 @@ const styles = StyleSheet.create({
     color: TOKENS.colors.textSecondary,
     flex: 1,
     lineHeight: 18,
+  },
+  phoneRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 8,
+  },
+  phonePrefix: {
+    height: 44,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    backgroundColor: TOKENS.colors.groupedFill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  phonePrefixText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: TOKENS.colors.textPrimary,
+  },
+  phoneInput: {
+    flex: 1,
+    height: 44,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: TOKENS.colors.cardBorder,
+    paddingHorizontal: 12,
+    fontSize: 15,
+    color: TOKENS.colors.textPrimary,
+    backgroundColor: TOKENS.colors.canvas,
+  },
+  kycBlock: {
+    marginTop: 14,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: TOKENS.colors.divider,
+  },
+  kycHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 8,
+  },
+  kycTitle: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: TOKENS.colors.textPrimary,
+  },
+  kycTime: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: TOKENS.colors.emerald,
+  },
+  kycStepsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+    marginTop: 4,
+  },
+  kycChip: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+    backgroundColor: TOKENS.colors.groupedFill,
+    borderWidth: 1,
+    borderColor: TOKENS.colors.cardBorder,
+  },
+  kycChipDone: {
+    backgroundColor: TOKENS.colors.emeraldSoft,
+    borderColor: TOKENS.colors.emerald,
+  },
+  kycChipText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: TOKENS.colors.textSecondary,
+  },
+  kycChipTextDone: {
+    color: TOKENS.colors.emerald,
+  },
+  previewLinkBtn: {
+    minHeight: 42,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  previewLinkText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: TOKENS.colors.emerald,
   },
   stepEyebrow: {
     fontSize: 11,

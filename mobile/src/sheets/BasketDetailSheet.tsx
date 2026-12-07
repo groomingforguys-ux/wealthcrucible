@@ -108,6 +108,31 @@ export const BasketDetailSheet: React.FC = () => {
         <Text style={styles.allocCaption}>{basket.allocationSummary}</Text>
       </View>
 
+      {/* Turtle-style Strategy Factsheet Table (v3 Sec 5.3 & 5.4) */}
+      <View style={styles.section}>
+        <Text style={styles.eyebrow}>Strategy Factsheet &amp; 1Y vs BSE 500</Text>
+        <View style={{ backgroundColor: TOKENS.colors.groupedFill, borderRadius: 12, padding: 12, gap: 8 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <Text style={styles.metricLabel}>Investing Style</Text>
+            <Text style={styles.constTicker}>{basket.riskTag}</Text>
+          </View>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <Text style={styles.metricLabel}>Focus &amp; Stocks</Text>
+            <Text style={styles.constTicker}>Large &amp; Mid Cap · {constituents.length}–20 stocks</Text>
+          </View>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <Text style={styles.metricLabel}>Min Investment</Text>
+            <Text style={styles.constTicker}>₹1,00,000 (Whole shares)</Text>
+          </View>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <Text style={styles.metricLabel}>1Y Return vs BSE 500</Text>
+            <Text style={[styles.constTicker, { color: TOKENS.colors.emerald }]}>
+              +{basket.targetProfilePct.toFixed(1)}% vs +14.8% BSE 500 (Est.)
+            </Text>
+          </View>
+        </View>
+      </View>
+
       {/* Rules */}
       <View style={styles.section}>
         <Text style={styles.eyebrow}>Mandate rules</Text>

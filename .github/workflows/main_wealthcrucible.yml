@@ -1,8 +1,4 @@
-# Docs for the Azure Web Apps Deploy action: https://github.com/Azure/webapps-deploy
-# More GitHub Actions for Azure: https://github.com/Azure/actions
-# More info on Python, GitHub Actions, and Azure App Service: https://aka.ms/python-webapps-actions
-
-name: Build and deploy Python app to Azure Web App - wealthcrucible
+name: Build, Test, and Deploy WealthCrucible to AWS
 
 on:
   push:
@@ -11,66 +7,50 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
+  test:
     runs-on: ubuntu-latest
     permissions:
-      contents: read #This is required for actions/checkout
+      contents: read
 
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Python version
+      - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      # 🛠️ Local Build Section (Optional)
-      # The following section in your workflow is designed to catch build issues early on the client side, before deployment. This can be helpful for debugging and validation. However, if this step significantly increases deployment time and early detection is not critical for your workflow, you may remove this section to streamline the deployment process.
-      - name: Create and Start virtual environment and Install dependencies
+      - name: Install dependencies
         run: |
-          python -m venv antenv
-          source antenv/bin/activate
+          python -m pip install --upgrade pip
           pip install -r requirements.txt
-                
-      # By default, when you enable GitHub CI/CD integration through the Azure portal, the platform automatically sets the SCM_DO_BUILD_DURING_DEPLOYMENT application setting to true. This triggers the use of Oryx, a build engine that handles application compilation and dependency installation (e.g., pip install) directly on the platform during deployment. Hence, we exclude the antenv virtual environment directory from the deployment artifact to reduce the payload size. 
-      - name: Upload artifact for deployment jobs
-        uses: actions/upload-artifact@v4
-        with:
-          name: python-app
-          path: |
-            .
-            !antenv/
 
-      # 🚫 Opting Out of Oryx Build
-      # If you prefer to disable the Oryx build process during deployment, follow these steps:
-      # 1. Remove the SCM_DO_BUILD_DURING_DEPLOYMENT app setting from your Azure App Service Environment variables.
-      # 2. Refer to sample workflows for alternative deployment strategies: https://github.com/Azure/actions-workflow-samples/tree/master/AppService
-      
+      - name: Run core Ops & CRM tests
+        run: |
+          pytest tests/test_ops_models.py tests/test_crm_telemetry.py tests/test_ibor_ops_pipeline.py tests/test_ops_rebuild.py -q
 
-  deploy:
+  deploy-amplify-static:
     runs-on: ubuntu-latest
-    needs: build
+    needs: test
+    if: ${{ secrets.AWS_ACCESS_KEY_ID != '' && secrets.AWS_SECRET_ACCESS_KEY != '' }}
     permissions:
-      id-token: write #This is required for requesting the JWT
-      contents: read #This is required for actions/checkout
+      contents: read
 
     steps:
-      - name: Download artifact from build job
-        uses: actions/download-artifact@v4
-        with:
-          name: python-app
-      
-      - name: Login to Azure
-        uses: azure/login@v2
-        with:
-          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_4D565EC5BBE74FCA977D7F4C1B68DD39 }}
-          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_A5BFE4FC9C1B4BFDA60EE0FAB0EC7FAC }}
-          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_BB879C250D5246C68FD3F950353F9BFA }}
+      - uses: actions/checkout@v4
 
-      - name: 'Deploy to Azure Web App'
-        uses: azure/webapps-deploy@v3
-        id: deploy-to-webapp
+      - name: Configure AWS credentials (ap-south-1)
+        uses: aws-actions/configure-aws-credentials@v4
         with:
-          app-name: 'wealthcrucible'
-          slot-name: 'Production'
-          
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ap-south-1
+
+      - name: Package and deploy static/ to AWS Amplify (d64lq2xspxouy)
+        run: |
+          python -c "import os, zipfile; z=zipfile.ZipFile('/tmp/static.zip','w',zipfile.ZIP_DEFLATED); [z.write(os.path.join(dp,f), os.path.relpath(os.path.join(dp,f),'static').replace(os.sep,'/')) for dp,_,fs in os.walk('static') for f in fs]; z.close()"
+          DEP=$(aws amplify create-deployment --app-id d64lq2xspxouy --branch-name main --output json)
+          JOB_ID=$(echo "$DEP" | python -c "import sys,json; print(json.load(sys.stdin)['jobId'])")
+          UPLOAD_URL=$(echo "$DEP" | python -c "import sys,json; print(json.load(sys.stdin)['zipUploadUrl'])")
+          curl -sf -X PUT -T /tmp/static.zip -H "Content-Type: application/zip" "$UPLOAD_URL"
+          aws amplify start-deployment --app-id d64lq2xspxouy --branch-name main --job-id "$JOB_ID"

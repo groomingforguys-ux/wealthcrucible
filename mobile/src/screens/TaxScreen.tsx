@@ -63,6 +63,21 @@ export const TaxScreen: React.FC = () => {
 
   const [confirmingLotId, setConfirmingLotId] = useState<string | null>(null);
   const [exportedDocs, setExportedDocs] = useState<Record<string, boolean>>({});
+  const [selectedFy, setSelectedFy] = useState<'FY 2025–26' | 'FY 2026–27'>('FY 2025–26');
+  const [gainMode, setGainMode] = useState<'Unrealised' | 'Realised'>('Unrealised');
+  const [simTickerIdx, setSimTickerIdx] = useState<number>(0);
+  const [simSellPct, setSimSellPct] = useState<25 | 50 | 100>(50);
+  const [caShared, setCaShared] = useState(false);
+
+  const simHolding = holdings[simTickerIdx] ?? holdings[0];
+  const simGainINR = simHolding
+    ? Math.round((simHolding.currentPrice - simHolding.avgBuyPrice) * simHolding.shares * (simSellPct / 100))
+    : 0;
+  const simLtcgShare = simHolding ? simHolding.ltcgPct / 100 : 0.7;
+  const simTaxSavedINR = Math.max(0, Math.round(simGainINR * simLtcgShare * 0.125));
+  const simSttINR = simHolding
+    ? Math.max(1, Math.round(simHolding.currentPrice * simHolding.shares * (simSellPct / 100) * 0.001))
+    : 0;
 
   const remainingExemptionINR = Math.max(0, ltcgAnnualLimitINR - ltcgUsedINR);
   const progressRatio = Math.min(1, ltcgUsedINR / ltcgAnnualLimitINR);
@@ -122,10 +137,44 @@ export const TaxScreen: React.FC = () => {
           { useNativeDriver: true }
         )}
       >
-      {/* Top Header */}
+      {/* Top Header + FY & Realised/Unrealised Controls */}
       <View style={styles.header}>
-        <Text style={TYPOGRAPHY.screenTitle}>Tax & Audit</Text>
-        <Text style={styles.subtitle}>FY 2025–26 · Direct CDSL FIFO ledger</Text>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Text style={TYPOGRAPHY.screenTitle}>Tax &amp; Audit</Text>
+          <StatusPill label="Estimate · Demo Ledger" tone="amber" />
+        </View>
+        <Text style={styles.subtitle}>{selectedFy} · Direct CDSL FIFO ledger</Text>
+
+        <View style={styles.simChipRow}>
+          {(['FY 2025–26', 'FY 2026–27'] as const).map((fy) => (
+            <Pressable
+              key={fy}
+              onPress={() => {
+                triggerSelectionHaptic();
+                setSelectedFy(fy);
+              }}
+              style={[styles.simChip, selectedFy === fy && styles.simChipActive]}
+            >
+              <Text style={[styles.simChipText, selectedFy === fy && styles.simChipTextActive]}>
+                {fy}
+              </Text>
+            </Pressable>
+          ))}
+          {(['Unrealised', 'Realised'] as const).map((mode) => (
+            <Pressable
+              key={mode}
+              onPress={() => {
+                triggerSelectionHaptic();
+                setGainMode(mode);
+              }}
+              style={[styles.simChip, gainMode === mode && styles.simChipActive]}
+            >
+              <Text style={[styles.simChipText, gainMode === mode && styles.simChipTextActive]}>
+                {mode}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
       </View>
 
       {/* FY Section 112A Progress Card */}
@@ -373,6 +422,87 @@ export const TaxScreen: React.FC = () => {
           );
         })}
       </SurfaceCard>
+
+      {/* Interactive "What if I sell this?" Simulator (v3 Sec 6.1) */}
+      {simHolding && (
+        <SurfaceCard style={styles.sectionCard}>
+          <View style={styles.cardTopRow}>
+            <View style={styles.cardTitleGroup}>
+              <Text style={TYPOGRAPHY.cardTitle}>What if I sell this?</Text>
+              <Text style={styles.cardCaption}>
+                Preview rupee tax impact &amp; STT before confirming
+              </Text>
+            </View>
+            <StatusPill label="Simulator" tone="emerald" />
+          </View>
+
+          <View style={styles.simChipRow}>
+            {holdings.slice(0, 4).map((h, idx) => (
+              <Pressable
+                key={h.ticker}
+                onPress={() => {
+                  triggerSelectionHaptic();
+                  setSimTickerIdx(idx);
+                }}
+                style={[styles.simChip, simTickerIdx === idx && styles.simChipActive]}
+              >
+                <Text style={[styles.simChipText, simTickerIdx === idx && styles.simChipTextActive]}>
+                  {h.ticker}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+
+          <View style={styles.simChipRow}>
+            {([25, 50, 100] as const).map((pct) => (
+              <Pressable
+                key={pct}
+                onPress={() => {
+                  triggerSelectionHaptic();
+                  setSimSellPct(pct);
+                }}
+                style={[styles.simChip, simSellPct === pct && styles.simChipActive]}
+              >
+                <Text style={[styles.simChipText, simSellPct === pct && styles.simChipTextActive]}>
+                  Sell {pct}%
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+
+          <View style={styles.simResultBox}>
+            <View style={styles.simResultRow}>
+              <Text style={styles.metricLabel}>Estimated Gain ({gainMode})</Text>
+              <MoneyText amount={simGainINR} signed style={styles.simResultVal} />
+            </View>
+            <View style={styles.simResultRow}>
+              <Text style={styles.metricLabel}>112A Tax Saved (12.5% LTCG)</Text>
+              <MoneyText amount={simTaxSavedINR} style={[styles.simResultVal, { color: TOKENS.colors.emerald }]} />
+            </View>
+            <View style={styles.simResultRow}>
+              <Text style={styles.metricLabel}>Estimated STT (0.1%)</Text>
+              <MoneyText amount={simSttINR} style={styles.simResultVal} />
+            </View>
+          </View>
+
+          <Text style={styles.taxFootnote}>
+            Footnote: Calculated under Sec 112A ({selectedFy}, ₹1.25L annual exemption). Marked as estimate until live CDSL depository ledger sync.
+          </Text>
+        </SurfaceCard>
+      )}
+
+      {/* Share with my CA CTA */}
+      <Pressable
+        onPress={() => {
+          triggerSuccessHaptic();
+          setCaShared(true);
+        }}
+        style={styles.caShareBtn}
+      >
+        <Text style={styles.caShareBtnText}>
+          {caShared ? '✓ FIFO CSV + Audit PDF Ready for CA' : 'Share with my CA (FIFO CSV + PDF)'}
+        </Text>
+      </Pressable>
       </Animated.ScrollView>
     </View>
   );
@@ -394,6 +524,69 @@ const styles = StyleSheet.create({
   subtitle: {
     marginTop: 4,
     fontSize: 13,
+    color: TOKENS.colors.textSecondary,
+  },
+  simChipRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginTop: 10,
+  },
+  simChip: {
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: 999,
+    backgroundColor: TOKENS.colors.groupedFill,
+  },
+  simChipActive: {
+    backgroundColor: TOKENS.colors.darkCard,
+  },
+  simChipText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: TOKENS.colors.textSecondary,
+  },
+  simChipTextActive: {
+    color: TOKENS.colors.chartreuse,
+  },
+  simResultBox: {
+    marginTop: 12,
+    padding: 12,
+    borderRadius: 12,
+    backgroundColor: TOKENS.colors.groupedFill,
+    gap: 6,
+  },
+  simResultRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  simResultVal: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: TOKENS.colors.textPrimary,
+    ...TABULAR_NUMS,
+  },
+  taxFootnote: {
+    marginTop: 10,
+    fontSize: 11,
+    lineHeight: 16,
+    color: TOKENS.colors.textTertiary,
+  },
+  caShareBtn: {
+    marginTop: 14,
+    minHeight: 46,
+    borderRadius: 12,
+    backgroundColor: TOKENS.colors.darkCard,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+  },
+  caShareBtnText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: TOKENS.colors.chartreuse,
+  },
     fontWeight: '500',
     color: TOKENS.colors.textSecondary,
     ...TABULAR_NUMS,

@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Literal
 
 from dotenv import load_dotenv
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -29,23 +29,34 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
 
     # ── LLM Provider & Settings ──────────────────────────────────
-    llm_provider: Literal["openrouter", "azure_openai"] = "azure_openai"
+    llm_provider: Literal["aws_bedrock", "openrouter"] = "openrouter"
 
-    # OpenRouter (Fallback)
+    @field_validator("llm_provider", mode="before")
+    @classmethod
+    def _normalize_legacy_llm_provider(cls, v: str) -> str:
+        if isinstance(v, str) and v.strip().lower() in {"azure", "azure_openai", "azure_foundry"}:
+            return "openrouter"
+        return v
+
+    # AWS Infrastructure & Bedrock (ap-south-1)
+    aws_region: str = "ap-south-1"
+    aws_rds_endpoint: str = "sikka-wealth-db.c728ig04s2n6.ap-south-1.rds.amazonaws.com"
+    aws_web_ec2_host: str = "3.108.162.74"
+    aws_quant_ec2_host: str = "13.204.166.49"
+    aws_amplify_web_url: str = "https://main.d64lq2xspxouy.amplifyapp.com"
+    aws_amplify_mobile_url: str = "https://main.dub3orthtsmmk.amplifyapp.com"
+    aws_bedrock_endpoint: str = ""
+    aws_bedrock_api_key: str = ""
+    aws_bedrock_primary_model: str = "anthropic.claude-3-5-sonnet-20241022-v2:0"
+    aws_bedrock_secondary_model: str = "deepseek.r1-v1:0"
+    aws_bedrock_triage_model: str = "anthropic.claude-3-5-haiku-20241022-v1:0"
+
+    # OpenRouter
     openrouter_api_key: str = ""
     openrouter_base_url: str = "https://openrouter.ai/api/v1"
     llm_primary_model: str = "anthropic/claude-3.5-sonnet"
     llm_secondary_model: str = "deepseek/deepseek-chat"
     llm_triage_model: str = "openai/gpt-4o-mini"
-
-    # Azure OpenAI & AI Foundry (Microsoft for Startups - 100% Free Credits)
-    azure_openai_api_key: str = ""
-    azure_openai_endpoint: str = ""
-    azure_openai_api_version: str = "2024-08-01-preview"
-    azure_openai_primary_deployment: str = "grok-4.6"
-    azure_openai_secondary_deployment: str = "deepseek-v4-pro"
-    azure_openai_tertiary_deployment: str = "kimi-k2.7-code"
-    azure_openai_triage_deployment: str = "deepseek-v4-pro"
 
     # ── Database ─────────────────────────────────────────────────
     database_url: str = "sqlite:///wealthcrucible.db"
@@ -61,8 +72,8 @@ class Settings(BaseSettings):
     setu_client_secret: str = "ekdA4zL1YYMh3d22a3J5OWWPnJ8cebCu"
     setu_product_instance_id: str = "497637f8-cf02-4bef-9f62-35066480edae"
     setu_aa_env: str = "sandbox"
-    setu_redirect_url: str = "https://wealthcrucible-e6hvbwerf5cghyac.indiasouthcentral-01.azurewebsites.net/static/index.html"
-    setu_webhook_url: str = "https://wealthcrucible-e6hvbwerf5cghyac.indiasouthcentral-01.azurewebsites.net/api/v1/webhooks/aa/setu/fi-ready"
+    setu_redirect_url: str = "https://main.d64lq2xspxouy.amplifyapp.com/index.html"
+    setu_webhook_url: str = "http://3.108.162.74:8000/api/v1/webhooks/aa/setu/fi-ready"
 
     # ── Agent Tuning ─────────────────────────────────────────────
     # Max stocks that pass quant screen into triage
