@@ -587,10 +587,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: TOKENS.colors.chartreuse,
   },
-    fontWeight: '500',
-    color: TOKENS.colors.textSecondary,
-    ...TABULAR_NUMS,
-  },
   sectionCard: {
     marginBottom: 22,
   },

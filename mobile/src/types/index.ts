@@ -70,6 +70,7 @@ export interface RebalanceProposal {
   netCashNeededINR: number;
   sttAndChargesINR: number;
   taxImpactINR: number;
+  taxSavedINR?: number;
   taxNote: string;
   broker: BrokerId;
   trades: RebalanceTrade[];

@@ -20,7 +20,7 @@ const CUSTODY_PILLARS: CustodyPillar[] = [
   {
     title: "Your Demat, Your Name",
     description:
-      "Shares and ETFs sit directly in your CDSL or NSDL Demat account. SikkaWealth never pools or touches your funds.",
+      "Shares and ETFs sit directly in your own Demat account. SikkaWealth never pools or touches your funds.",
     icon: "demat",
   },
   {
@@ -53,9 +53,9 @@ const FAQ_ITEMS: FaqItem[] = [
   },
   {
     id: "broker-support",
-    question: "Which brokers and Demat accounts are supported?",
+    question: "How does Direct Demat linking work?",
     answer:
-      "SikkaWealth connects seamlessly with leading Indian brokers including Zerodha, Dhan, Angel One, and Upstox. Your equities and ETFs are held directly in your existing CDSL or NSDL Demat account with no new custody account required.",
+      "SikkaWealth connects directly to your existing Demat account via official broker OAuth—no new custody account is required.",
   },
   {
     id: "rebalancing-frequency",
@@ -171,7 +171,7 @@ export default function CalculatorAndFaq() {
         {/* 3-Pillar Custody Guarantee Strip */}
         <div id="advantage" className="pb-20 border-b border-white/10">
           <div className="max-w-2xl">
-            <span className="inline-flex items-center rounded-full border border-white/15 bg-[#223222] px-3.5 py-1.5 text-xs font-medium text-[#B4C0B4]">
+            <span className="text-xs font-medium text-[#B4C0B4]">
               Direct Demat Advantage
             </span>
             <h2
@@ -210,7 +210,7 @@ export default function CalculatorAndFaq() {
         {/* Clean Accordion FAQ */}
         <div className="pt-20 grid gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5">
-            <span className="inline-flex items-center rounded-full border border-white/15 bg-[#223222] px-3.5 py-1.5 text-xs font-medium text-[#B4C0B4]">
+            <span className="text-xs font-medium text-[#B4C0B4]">
               Custody, Consent &amp; Clarity
             </span>
             <h2
@@ -227,7 +227,7 @@ export default function CalculatorAndFaq() {
             <div className="mt-8">
               <a
                 href="#studio"
-                className="group inline-flex items-center gap-2 rounded-full bg-[#DFF264] px-5 py-2.5 text-sm font-medium text-[#182418] transition-all duration-200 hover:bg-[#e8f686] active:scale-[0.98]"
+                className="group inline-flex items-center gap-2 rounded-[8px] bg-[#DFF264] px-5 py-2.5 text-sm font-medium text-[#182418] transition-colors duration-200 hover:bg-[#e8f686] active:scale-[0.98]"
               >
                 <span>Build My Portfolio</span>
                 <span
@@ -252,7 +252,7 @@ export default function CalculatorAndFaq() {
                       onClick={() => toggleFaq(item.id)}
                       aria-expanded={isOpen}
                       aria-controls={`faq-panel-${item.id}`}
-                      className="flex w-full items-start justify-between gap-4 text-left focus:outline-none group"
+                      className="flex w-full items-start justify-between gap-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DFF264] rounded-[4px] group"
                     >
                       <span className="font-display text-base sm:text-lg font-medium text-white group-hover:text-[#DFF264] transition-colors">
                         {item.question}

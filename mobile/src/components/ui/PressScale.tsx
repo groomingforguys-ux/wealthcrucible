@@ -8,6 +8,7 @@ interface PressScaleProps {
   disabled?: boolean;
   scaleTo?: number;
   style?: StyleProp<ViewStyle>;
+  containerStyle?: StyleProp<ViewStyle>;
   hitSlop?: number;
   accessibilityLabel?: string;
 }
@@ -18,6 +19,7 @@ export const PressScale: React.FC<PressScaleProps> = ({
   disabled = false,
   scaleTo = 0.97,
   style,
+  containerStyle,
   hitSlop,
   accessibilityLabel,
 }) => {
@@ -43,6 +45,7 @@ export const PressScale: React.FC<PressScaleProps> = ({
       onPress={onPress}
       disabled={disabled}
       hitSlop={hitSlop}
+      style={containerStyle}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       onPressIn={() => !disabled && animateTo(scaleTo)}

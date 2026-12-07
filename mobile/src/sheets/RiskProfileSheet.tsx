@@ -324,7 +324,7 @@ export const RiskProfileSheet: React.FC = () => {
                   <Text style={styles.primaryBtnText}>
                     {stepIdx < QUESTIONS.length - 1 ? 'Next question' : 'See my recommendation'}
                   </Text>
-                  <IconArrowRight size={16} color={TOKENS.colors.surface} />
+                  <IconArrowRight size={16} color={TOKENS.colors.textInverse} />
                 </Pressable>
               </View>
             </>

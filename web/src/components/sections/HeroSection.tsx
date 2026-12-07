@@ -4,7 +4,38 @@ import { useEffect, useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import { AlertTriangle, ArrowRight, Menu, ShieldCheck, Sparkles, X } from "lucide-react";
 import { ManifestoScroll } from "@/components/ManifestoScroll";
+import { BASKETS, type BasketId, type TimeframeKey } from "@/data/baskets";
 import { gsap, registerGsap } from "@/lib/gsap";
+
+const TIMEFRAMES: TimeframeKey[] = ["1Y", "3Y", "5Y", "ALL"];
+
+function buildHeroChartPaths(
+  basketSeries: number[],
+  benchmarkSeries: number[],
+  width = 420,
+  height = 112
+): { basketPath: string; areaPath: string; benchPath: string } {
+  const all = [...basketSeries, ...benchmarkSeries];
+  const min = Math.min(...all);
+  const max = Math.max(...all);
+  const span = Math.max(1, max - min);
+  const padY = 10;
+  const usableH = height - padY * 2;
+  const toPoint = (v: number, idx: number, len: number) => {
+    const x = len <= 1 ? width / 2 : (idx / (len - 1)) * width;
+    const y = padY + (1 - (v - min) / span) * usableH;
+    return { x, y };
+  };
+  const bPts = basketSeries.map((v, i) => toPoint(v, i, basketSeries.length));
+  const nPts = benchmarkSeries.map((v, i) => toPoint(v, i, benchmarkSeries.length));
+  const basketPath = bPts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
+  const benchPath = nPts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
+  const areaPath =
+    bPts.length > 1
+      ? `${basketPath} L ${bPts[bPts.length - 1].x.toFixed(1)} ${height} L ${bPts[0].x.toFixed(1)} ${height} Z`
+      : "";
+  return { basketPath, areaPath, benchPath };
+}
 
 const HERO_PILLARS = [
   {
@@ -57,24 +88,17 @@ const NAV_ITEMS = [
   { label: "FAQ", href: "#faq" },
 ] as const;
 
-const BROKERS_AND_DEPOSITORIES = [
-  "ZERODHA",
-  "DHAN",
-  "ANGEL ONE",
-  "UPSTOX",
-  "NSE",
-  "BSE",
-  "CDSL",
-  "NSDL",
-] as const;
-
 const INFINITE_MARQUEE_ITEMS = [
   "SIKKA SHIELD · 11.2%",
   "SIKKA CORE · 18.4%",
   "SIKKA EDGE · 24.6%",
   "1-OF-1 PERSONALIZED REBALANCER",
-  "DIRECT DEMAT · CDSL & NSDL",
+  "DIRECT DEMAT CUSTODY",
   "ZERO EXIT LOAD",
+  "SEC 112A TAX-LOSS HARVESTING",
+  "WHOLE-SHARE ALLOCATION",
+  "ZERO HIDDEN COMMISSIONS",
+  "IN-APP WEALTH CALCULATORS",
 ] as const;
 
 const SCROLL_STAGE_BLOCKS = [
@@ -155,11 +179,20 @@ export function HeroSection() {
   const [phoneInput, setPhoneInput] = useState<string>("");
   const [previewIdeasOpen, setPreviewIdeasOpen] = useState<boolean>(false);
   const [fraudNoticeOpen, setFraudNoticeOpen] = useState<boolean>(false);
+  const [timeframe, setTimeframe] = useState<TimeframeKey>("3Y");
   const liveAmountValRef = useRef<number>(8200);
   const weightsValRef = useRef<[number, number, number]>([55, 25, 20]);
   const hasMountedCycleRef = useRef<boolean>(false);
 
   const activePillar = HERO_PILLARS[pillarIdx] ?? HERO_PILLARS[0];
+  const mappedBasketId: BasketId =
+    activePillar.key === "SHIELD"
+      ? "shield"
+      : activePillar.key === "EDGE"
+        ? "edge"
+        : "core";
+  const activePerf = BASKETS[mappedBasketId].performanceByTimeframe[timeframe];
+  const heroChart = buildHeroChartPaths(activePerf.basketSeries, activePerf.benchmarkSeries);
 
   // Observe Hero viewport visibility to pause 4.5s loop when scrolled past
   useEffect(() => {
@@ -543,12 +576,9 @@ export function HeroSection() {
       {/* 1. Slim Announcement Bar */}
       <a
         href="#studio"
-        className="w-full bg-[#192811] text-[#F5FCEB] text-[11px] tracking-[0.08em] uppercase py-2 px-4 flex items-center justify-center gap-2.5 hover:bg-[#1F3315] transition-colors"
+        className="w-full bg-[#192811] text-[#F5FCEB] text-[12px] py-2 px-4 flex items-center justify-center hover:bg-[#1F3315] transition-colors"
       >
-        <span className="bg-[#B8E970] text-[#192811] font-semibold px-1.5 py-0.5 rounded-[3px] text-[10px] leading-none">
-          NEW
-        </span>
-        <span>INTRODUCING SIKKA PERSONALIZED REBALANCER &gt;</span>
+        <span>Introducing Sikka Personalized Rebalancer</span>
       </a>
 
       {/* 2. Spade-Style White Navbar + Mobile Drawer */}
@@ -650,13 +680,8 @@ export function HeroSection() {
           className="bg-[#F5FCEB] rounded-[14px] px-5 sm:px-10 lg:px-14 pt-10 sm:pt-14 pb-12 sm:pb-14 relative overflow-hidden"
         >
           <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
-            {/* LEFT COLUMN: RIA Tag, Bigger Bold Headline, Phone-First Conversion */}
+            {/* LEFT COLUMN: Bigger Bold Headline, Phone-First Conversion */}
             <div className="lg:col-span-6 flex flex-col items-start text-left relative z-10">
-              <div className="inline-flex items-center gap-2 rounded-full bg-[#192811] text-[#F5FCEB] px-3.5 py-1.5 text-[11px] font-medium tracking-[0.06em] uppercase mb-5">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#B8E970]" />
-                <span>RIA · Direct Demat Wealth Advisory</span>
-              </div>
-
               <h1
                 ref={headlineRef}
                 className="opacity-0 font-display text-[clamp(3.15rem,5.8vw,5.25rem)] font-semibold tracking-[-0.04em] leading-[1.0] text-[#16230F]"
@@ -721,7 +746,7 @@ export function HeroSection() {
                 ref={subtitleRef}
                 className="max-w-xl text-[16px] sm:text-[18px] text-[#2D3B26] leading-[1.6] mt-5"
               >
-                Disciplined asset allocation across 3 auto-rebalanced baskets or a 1-of-1 portfolio—held directly in your own CDSL or NSDL Demat, with tax-loss harvesting and calculators inside the app.
+                Disciplined asset allocation across 3 auto-rebalanced baskets or a 1-of-1 portfolio, held directly in your own Demat, with tax-loss harvesting and calculators inside the app.
               </p>
 
               {/* INDmoney-style Phone-First Entry + 3-Minute Promise */}
@@ -733,7 +758,7 @@ export function HeroSection() {
                 }}
                 className="mt-6 w-full max-w-lg flex flex-col sm:flex-row gap-2.5"
               >
-                <div className="flex-1 flex items-center bg-[#FFFFFF] border border-[#16230F]/20 rounded-[8px] px-3.5 min-h-[48px] focus-within:border-[#16230F]">
+                <div className="flex-1 flex items-center bg-[#FFFFFF] border border-[#16230F]/20 rounded-[8px] px-3.5 min-h-[48px] focus-within:border-[#16230F] focus-within:ring-2 focus-within:ring-[#16230F]/20">
                   <span className="text-[14px] font-semibold text-[#4E5C48] pr-2.5 border-r border-[#16230F]/15 tabular-nums">
                     +91
                   </span>
@@ -745,7 +770,7 @@ export function HeroSection() {
                     onChange={(e) => setPhoneInput(e.target.value.replace(/\D/g, ""))}
                     placeholder="Enter 10-digit mobile number"
                     aria-label="Mobile number"
-                    className="w-full pl-3 text-[14px] text-[#16230F] placeholder:text-[#6B7863] bg-transparent outline-none tabular-nums"
+                    className="w-full pl-3 text-[14px] text-[#16230F] placeholder:text-[#6B7863] bg-transparent focus-visible:outline-none tabular-nums"
                   />
                 </div>
                 <button
@@ -799,8 +824,8 @@ export function HeroSection() {
               >
                 <div ref={leftCard1ContentRef} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <div className="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#5B6B54]">
-                      • PORTFOLIO ENGINE
+                    <div className="text-[12px] font-medium text-[#5B6B54]">
+                      Portfolio engine
                     </div>
                     <div className="mt-1 font-display text-[22px] sm:text-[26px] font-semibold text-[#16230F] tracking-[-0.02em]">
                       {activePillar.id}
@@ -828,36 +853,142 @@ export function HeroSection() {
                 </div>
               </div>
 
-              {/* Target Allocation + Weights Card (Bigger Typography & Bars) */}
+              {/* Backtest Performance Graph + Timeframe Selector + Target Allocation */}
               <div
                 ref={leftCard2Ref}
                 className="bg-[#FFFFFF] border border-[#16230F]/15 rounded-[12px] p-5 sm:p-6 shadow-[0_14px_38px_rgba(22,35,15,0.06)] tabular-nums"
               >
                 <div ref={leftCard2ContentRef}>
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#5B6B54]">
-                      • TARGET ALLOCATION
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[12px] font-medium text-[#5B6B54]">
+                      Backtest vs Nifty 50
                     </span>
-                    <span className="text-[12px] font-medium text-[#3B4C32]">
-                      {activePillar.footer}
-                    </span>
+                    <div className="flex items-center gap-1 bg-[#F5FCEB] border border-[#16230F]/10 rounded-[7px] p-0.5">
+                      {TIMEFRAMES.map((tf) => {
+                        const activeTf = tf === timeframe;
+                        return (
+                          <button
+                            key={tf}
+                            type="button"
+                            onClick={() => setTimeframe(tf)}
+                            className={`px-2.5 py-1 rounded-[5px] text-[11px] font-semibold transition-colors cursor-pointer ${
+                              activeTf
+                                ? "bg-[#192811] text-[#B8E970]"
+                                : "text-[#3B4C32] hover:bg-[#16230F]/10"
+                            }`}
+                          >
+                            {tf}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
 
-                  <div className="mt-4 space-y-3.5">
-                    {[0, 1, 2].map((i) => (
-                      <div key={activePillar.labels[i]}>
-                        <div className="flex items-center justify-between text-[14px] sm:text-[15px] font-medium text-[#16230F]">
-                          <span>{activePillar.labels[i]}</span>
-                          <span className="font-semibold">{displayWeights[i]}%</span>
-                        </div>
-                        <div className="mt-1.5 h-2 w-full rounded-full bg-[#F0F4EA] overflow-hidden">
-                          <div
-                            className="h-full rounded-full bg-[#192811] transition-all duration-300"
-                            style={{ width: `${displayWeights[i]}%` }}
-                          />
-                        </div>
+                  {/* Key Backtest Metrics */}
+                  <div className="mt-3.5 grid grid-cols-4 gap-2 border-b border-[#16230F]/10 pb-3">
+                    <div>
+                      <div className="text-[11px] font-medium text-[#5B6B54]">
+                        {activePillar.short} CAGR
                       </div>
-                    ))}
+                      <div className="text-[18px] sm:text-[20px] font-semibold text-[#16230F] mt-0.5">
+                        {activePerf.cagr}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[11px] font-medium text-[#5B6B54]">
+                        Nifty 50
+                      </div>
+                      <div className="text-[16px] sm:text-[18px] font-semibold text-[#5B6B54] mt-0.5">
+                        {activePerf.benchmarkCagr}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[11px] font-medium text-[#5B6B54]">
+                        Alpha
+                      </div>
+                      <div className="text-[16px] sm:text-[18px] font-semibold text-[#0B8A5E] mt-0.5">
+                        {activePerf.alpha}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[11px] font-medium text-[#5B6B54]">
+                        Max DD
+                      </div>
+                      <div className="text-[16px] sm:text-[18px] font-semibold text-[#9B4D1A] mt-0.5">
+                        {activePerf.maxDrawdown}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Backtest SVG Curve */}
+                  <div className="mt-3">
+                    <svg
+                      viewBox="0 0 420 112"
+                      className="w-full h-[112px] overflow-visible"
+                      role="img"
+                      aria-label={`${activePillar.short} ${timeframe} backtest vs Nifty 50`}
+                    >
+                      <defs>
+                        <linearGradient id="heroBasketFill" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#192811" stopOpacity="0.16" />
+                          <stop offset="100%" stopColor="#192811" stopOpacity="0" />
+                        </linearGradient>
+                      </defs>
+                      {heroChart.areaPath && (
+                        <path d={heroChart.areaPath} fill="url(#heroBasketFill)" />
+                      )}
+                      {heroChart.benchPath && (
+                        <path
+                          d={heroChart.benchPath}
+                          fill="none"
+                          stroke="#C58B4B"
+                          strokeWidth="1.75"
+                          strokeDasharray="4 4"
+                        />
+                      )}
+                      {heroChart.basketPath && (
+                        <path
+                          d={heroChart.basketPath}
+                          fill="none"
+                          stroke="#192811"
+                          strokeWidth="2.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      )}
+                    </svg>
+                    <div className="flex items-center justify-between text-[11px] text-[#5B6B54] mt-1">
+                      <span>{activePerf.labels[0]}</span>
+                      <span className="flex items-center gap-3">
+                        <span className="inline-flex items-center gap-1">
+                          <span className="w-2.5 h-0.5 bg-[#192811] inline-block" /> {activePillar.short}
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <span className="w-2.5 h-0.5 bg-[#C58B4B] inline-block" /> Nifty 50
+                        </span>
+                      </span>
+                      <span>{activePerf.labels[activePerf.labels.length - 1]}</span>
+                    </div>
+                  </div>
+
+                  {/* Compact Target Allocation Strip */}
+                  <div className="mt-4 pt-3.5 border-t border-[#16230F]/10 space-y-2">
+                    <div className="flex items-center justify-between text-[12px] font-medium text-[#5B6B54]">
+                      <span>Target allocation</span>
+                      <span>{activePillar.footer}</span>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2.5">
+                      {[0, 1, 2].map((i) => (
+                        <div key={activePillar.labels[i]} className="bg-[#F5FCEB] rounded-[8px] px-3 py-2">
+                          <div className="text-[11px] font-medium text-[#5B6B54] truncate">
+                            {activePillar.labels[i]}
+                          </div>
+                          <div className="text-[15px] font-semibold text-[#16230F] mt-0.5">
+                            {displayWeights[i]}%
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -964,7 +1095,7 @@ export function HeroSection() {
                 </button>
               </div>
               <p className="mt-3 text-[13px] leading-relaxed text-[#2D3B26]">
-                SikkaWealth never asks you to transfer funds into personal bank accounts, WhatsApp/Telegram groups, or unofficial UPI IDs. Your equity and ETFs always stay in your own CDSL/NSDL Demat account.
+                SikkaWealth never asks you to transfer funds into personal bank accounts, WhatsApp/Telegram groups, or unofficial UPI IDs. Your equity and ETFs always stay in your own Demat account.
               </p>
               <button
                 type="button"
@@ -978,19 +1109,6 @@ export function HeroSection() {
         )}
       </div>
 
-      {/* 4A. Direct Demat Broker Strip */}
-      <section className="bg-[#FFFFFF] py-14 px-6 text-center">
-        <p className="text-[13px] text-[#4E5C48] mb-8">
-          Direct Demat execution &amp; custody across India&apos;s leading
-          brokers and depositories
-        </p>
-        <div className="max-w-4xl mx-auto flex flex-wrap items-center justify-center gap-x-6 sm:gap-x-12 gap-y-4 text-[15px] sm:text-[18px] font-semibold tracking-[-0.02em] text-[#16230F]/85">
-          {BROKERS_AND_DEPOSITORIES.map((name) => (
-            <span key={name}>{name}</span>
-          ))}
-        </div>
-      </section>
-
       {/* 4B. Goldsand Continuous Sentence Scroll */}
       <ManifestoScroll />
 
@@ -1003,8 +1121,8 @@ export function HeroSection() {
         <div className="relative lg:min-h-[260vh] pb-16 lg:pb-0">
           {/* Sticky Center Headline */}
           <div className="py-14 sm:py-20 lg:py-0 lg:h-screen lg:sticky lg:top-0 flex flex-col items-center justify-center px-6 z-10 pointer-events-none">
-            <span className="border border-[#B8E970]/25 bg-[#223519] text-[#B8E970] text-[11px] uppercase tracking-[0.12em] px-3 py-1 rounded-[4px] mb-6">
-              THE SIKKA ARCHITECTURE
+            <span className="text-[#B8E970] text-[12px] font-medium mb-4">
+              The Sikka architecture
             </span>
             <p className="max-w-2xl text-center font-display text-[clamp(2rem,4.2vw,3.4rem)] font-medium tracking-[-0.035em] leading-[1.1]">
               <span className="text-[#FFFFFF]">

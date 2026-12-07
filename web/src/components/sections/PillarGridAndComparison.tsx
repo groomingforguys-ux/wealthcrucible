@@ -14,10 +14,10 @@ const BASKET_TABS: { id: BasketId; short: string; cagr: string; role: string }[]
 ];
 
 const ORBIT_BADGES = [
-  { label: "NSE", posClass: "top-0 left-1/2 -translate-x-1/2 -translate-y-1/2" },
-  { label: "BSE", posClass: "right-0 top-1/2 translate-x-1/2 -translate-y-1/2" },
-  { label: "CDSL", posClass: "bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2" },
-  { label: "NSDL", posClass: "left-0 top-1/2 -translate-x-1/2 -translate-y-1/2" },
+  { label: "EQUITY", posClass: "top-0 left-1/2 -translate-x-1/2 -translate-y-1/2" },
+  { label: "GOLD", posClass: "right-0 top-1/2 translate-x-1/2 -translate-y-1/2" },
+  { label: "DEBT", posClass: "bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2" },
+  { label: "DEMAT", posClass: "left-0 top-1/2 -translate-x-1/2 -translate-y-1/2" },
 ];
 
 const CARD3_CURVE_PATH =
@@ -473,7 +473,7 @@ export function PillarGridAndComparison() {
                         <span className="font-sans text-3xl font-normal tracking-[-0.03em] text-[#182418] tabular-nums whitespace-nowrap">
                           ₹15,00,000
                         </span>
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCFCE7] text-[#166534] px-3 py-1 text-xs font-medium whitespace-nowrap">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#166534] whitespace-nowrap">
                           <Check className="w-3.5 h-3.5 shrink-0" />
                           Custom Rebalance Ready
                         </span>
@@ -489,7 +489,7 @@ export function PillarGridAndComparison() {
                         transition={{ duration: 0.25, ease: "easeOut" }}
                         className="relative flex flex-col items-center gap-3"
                       >
-                        <span className="relative inline-flex items-center gap-2 rounded-full bg-[#DCFCE7] text-[#166534] border border-[#166534]/15 px-4 py-2 text-xs font-medium shadow-sm whitespace-nowrap">
+                        <span className="relative inline-flex items-center gap-2 rounded-[8px] bg-[#FFFFFF] text-[#166534] border border-[#166534]/20 px-4 py-2 text-xs font-semibold shadow-sm whitespace-nowrap">
                           <BorderBeam durationSeconds={5} />
                           <svg
                             viewBox="0 0 16 16"
@@ -521,7 +521,7 @@ export function PillarGridAndComparison() {
                   {USP_STATES.map((st, idx) => (
                     <span
                       key={st}
-                      className={`h-1.5 rounded-full transition-[width,background-color] duration-300 ${
+                      className={`h-1.5 rounded-full transition-colors duration-300 ${
                         idx === uspStateIdx
                           ? "w-5 bg-[#182418]"
                           : "w-1.5 bg-[#182418]/20"
@@ -691,7 +691,7 @@ export function PillarGridAndComparison() {
                       ref={(el) => {
                         orbitItemRefs.current[idx] = el;
                       }}
-                      className="rounded-full bg-white shadow-sm border border-[#182418]/10 px-2.5 py-1 text-[10px] font-medium text-[#182418]"
+                      className="rounded-[6px] bg-white shadow-sm border border-[#182418]/10 px-2.5 py-1 text-[10px] font-medium text-[#182418]"
                     >
                       {item.label}
                     </div>
@@ -761,8 +761,7 @@ export function PillarGridAndComparison() {
               Institutional-grade Demat custody
             </h3>
             <p className="font-sans text-sm text-[#6B756B] mt-1.5 leading-relaxed">
-              Your shares and ETFs remain directly in your CDSL/NSDL Demat via
-              Zerodha, Dhan, or Angel One.
+              Your shares and ETFs remain directly in your own Demat account—never pooled or held by us.
             </p>
           </div>
         </div>
@@ -794,7 +793,7 @@ export function PillarGridAndComparison() {
                 <div
                   data-comp-badge
                   data-testid="bar-pill-fd"
-                  className="mb-3 self-center inline-flex items-center justify-center rounded-full bg-[#F7F7F2] px-2.5 py-1 text-[10px] font-medium text-[#6B756B] border border-[#182418]/[0.08] whitespace-nowrap"
+                  className="mb-2 self-center text-[11px] font-semibold text-[#6B756B] whitespace-nowrap"
                 >
                   FD / Cash
                 </div>
@@ -816,7 +815,7 @@ export function PillarGridAndComparison() {
                 <div
                   data-comp-badge
                   data-testid="bar-pill-mf"
-                  className="mb-3 self-center inline-flex items-center justify-center rounded-full bg-[#F7F7F2] px-2.5 py-1 text-[10px] font-medium text-[#526052] border border-[#182418]/[0.08] whitespace-nowrap"
+                  className="mb-2 self-center text-[11px] font-semibold text-[#526052] whitespace-nowrap"
                 >
                   1.5% TER Drag
                 </div>

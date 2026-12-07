@@ -487,9 +487,10 @@ export const HomeScreen: React.FC = () => {
             triggerImpactHaptic('light');
             openInvestSheet();
           }}
+          containerStyle={{ flex: 1 }}
           style={styles.primaryBtn}
         >
-          <Text style={styles.primaryBtnText}>Add Funds</Text>
+          <Text style={styles.primaryBtnText}>Stage Order</Text>
         </PressScale>
 
         <PressScale
@@ -497,6 +498,7 @@ export const HomeScreen: React.FC = () => {
             triggerImpactHaptic('light');
             openRebalanceSheet();
           }}
+          containerStyle={{ flex: 1 }}
           style={styles.secondaryBtn}
         >
           <Text style={styles.secondaryBtnText}>
@@ -852,11 +854,6 @@ const styles = StyleSheet.create({
     color: TOKENS.colors.emerald,
     marginTop: 2,
   },
-    paddingHorizontal: 7,
-    paddingVertical: 1,
-    borderRadius: TOKENS.radius.pill,
-    overflow: 'hidden',
-  },
   headerRight: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -988,8 +985,9 @@ const styles = StyleSheet.create({
   },
   primaryBtn: {
     flex: 1,
-    height: 44,
-    borderRadius: TOKENS.radius.pill,
+    height: 46,
+    paddingHorizontal: 18,
+    borderRadius: 10,
     backgroundColor: TOKENS.colors.darkCard,
     alignItems: 'center',
     justifyContent: 'center',
@@ -1001,9 +999,12 @@ const styles = StyleSheet.create({
   },
   secondaryBtn: {
     flex: 1,
-    height: 44,
-    borderRadius: TOKENS.radius.pill,
-    backgroundColor: TOKENS.colors.groupedFill,
+    height: 46,
+    paddingHorizontal: 18,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: TOKENS.colors.cardBorder,
+    backgroundColor: TOKENS.colors.card,
     alignItems: 'center',
     justifyContent: 'center',
   },

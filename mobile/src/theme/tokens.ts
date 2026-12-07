@@ -42,7 +42,7 @@ export const TOKENS = {
     lg: 14,
     card: 16,
     sheet: 24,
-    pill: 9999,
+    pill: 10,
   },
 
   spacing: {

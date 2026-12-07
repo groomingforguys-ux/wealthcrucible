@@ -12,7 +12,7 @@ interface StatusPillProps {
 export const StatusPill: React.FC<StatusPillProps> = ({ label, tone = 'neutral' }) => {
   const toneStyles = TONE_MAP[tone];
   return (
-    <View style={[styles.pill, { backgroundColor: toneStyles.bg }]}>
+    <View style={[styles.pill, { borderLeftColor: toneStyles.fg }]}>
       <Text style={[styles.label, { color: toneStyles.fg }]} numberOfLines={1}>
         {label}
       </Text>
@@ -21,23 +21,24 @@ export const StatusPill: React.FC<StatusPillProps> = ({ label, tone = 'neutral' 
 };
 
 const TONE_MAP: Record<StatusTone, { bg: string; fg: string }> = {
-  emerald: { bg: TOKENS.colors.emeraldSoft, fg: TOKENS.colors.emerald },
-  amber: { bg: TOKENS.colors.amberSoft, fg: TOKENS.colors.amber },
-  red: { bg: TOKENS.colors.redSoft, fg: TOKENS.colors.red },
-  neutral: { bg: TOKENS.colors.groupedFill, fg: TOKENS.colors.textSecondary },
-  dark: { bg: TOKENS.colors.darkCard, fg: TOKENS.colors.chartreuse },
+  emerald: { bg: 'transparent', fg: TOKENS.colors.emerald },
+  amber: { bg: 'transparent', fg: TOKENS.colors.amber },
+  red: { bg: 'transparent', fg: TOKENS.colors.red },
+  neutral: { bg: 'transparent', fg: TOKENS.colors.textSecondary },
+  dark: { bg: 'transparent', fg: TOKENS.colors.textPrimary },
 };
 
 const styles = StyleSheet.create({
   pill: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: TOKENS.radius.pill,
+    paddingLeft: 7,
+    paddingVertical: 1,
+    borderLeftWidth: 2,
     alignSelf: 'flex-start',
   },
   label: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '700',
+    letterSpacing: 0.2,
     ...TABULAR_NUMS,
   },
 });

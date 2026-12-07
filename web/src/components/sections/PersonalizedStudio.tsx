@@ -55,7 +55,7 @@ const GOAL_OPTIONS: { value: GoalOption; label: string }[] = [
   { value: "GROWTH", label: "Max Growth" },
 ];
 
-const BROKERS = ["Zerodha", "Dhan", "Angel One", "Upstox", "Other CDSL/NSDL"] as const;
+const BROKERS = ["Direct Demat", "Existing Demat (Read-Only)"] as const;
 
 const CAPITAL_PRESETS = [
   { label: "₹5L", value: 500000 },
@@ -78,7 +78,7 @@ export default function PersonalizedStudio() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [broker, setBroker] = useState<string>("Zerodha");
+  const [broker, setBroker] = useState<string>("Direct Demat");
   const [consent, setConsent] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [submittedLeadId, setSubmittedLeadId] = useState<string | null>(null);
@@ -209,10 +209,10 @@ export default function PersonalizedStudio() {
             1-of-1 Portfolio Studio
           </p>
           <h2 className="mt-2 font-display text-[clamp(2rem,4vw,3.1rem)] font-medium tracking-[-0.03em] leading-[1.08] text-ink">
-            Calibrate your direct Demat blueprint
+            Build your own 1-of-1 portfolio
           </h2>
           <p className="mt-3 text-base text-ink-muted leading-relaxed">
-            Set your horizon, risk comfort, and rebalance drift threshold. Inspect how your three asset plates snap back into balance before requesting charter access.
+            Pick your risk comfort and rebalance threshold to preview your Equity, Gold, and Debt mix before opening the app.
           </p>
         </div>
 
@@ -224,7 +224,6 @@ export default function PersonalizedStudio() {
                 <span className="text-sm font-medium text-ink">
                   Drift threshold: {driftPct}%
                 </span>
-                <Badge label="SIKKA-PERS-1OF1" variant="green" />
               </div>
               <div className="py-3">
                 <input
@@ -447,7 +446,7 @@ export default function PersonalizedStudio() {
                   Non-custodial execution flow
                 </div>
                 <ol className="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-ink-muted">
-                  <li>1. Held in your CDSL/NSDL Demat</li>
+                  <li>1. Held directly in your own Demat</li>
                   <li>2. Connected via official broker OAuth</li>
                   <li>3. Executed only on your 2FA approval</li>
                 </ol>
