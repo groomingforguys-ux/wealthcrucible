@@ -75,6 +75,10 @@ if HAS_CELERY and Celery is not None:
                 "task": "daily_drift_scan",
                 "schedule": crontab(hour=15, minute=35),
             },
+            "daily-bhavcopy-refresh": {
+                "task": "daily_bhavcopy_refresh",
+                "schedule": crontab(hour=18, minute=30),
+            },
             "expire-stale-deeplinks": {
                 "task": "expire_stale_deep_links",
                 "schedule": crontab(hour=0, minute=15),

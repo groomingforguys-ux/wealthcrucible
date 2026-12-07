@@ -164,3 +164,22 @@ def expire_stale_deep_links_task() -> dict:
 
     count = expire_stale_deep_links()
     return {"expired": count}
+
+
+@app.task(name="daily_bhavcopy_refresh", queue=SCHEDULER_QUEUE)
+def daily_bhavcopy_refresh() -> dict:
+    """Download today's NSE Bhavcopy (18:30 IST) into shared raw_data_dir/bhavcopy."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    from src.ingestion.nse_bhavcopy import download_bhavcopy
+    from src.scheduler.rebalancer import is_nse_trading_day
+
+    today = datetime.now(ZoneInfo("Asia/Kolkata")).date()
+    if not is_nse_trading_day(today):
+        logger.info("[Scheduler] %s is an NSE holiday/weekend; skipping Bhavcopy refresh.", today)
+        return {"status": "SKIPPED_HOLIDAY", "date": today.isoformat()}
+
+    df = download_bhavcopy(today)
+    logger.info("[Scheduler] Refreshed NSE Bhavcopy for %s (%d rows).", today, len(df))
+    return {"status": "REFRESHED", "date": today.isoformat(), "rows": len(df)}
