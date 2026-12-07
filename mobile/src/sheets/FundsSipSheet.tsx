@@ -145,9 +145,9 @@ export const FundsSipSheet: React.FC = () => {
             <View style={styles.trackerList}>
               {[
                 { label: '1. Mandate / Payment Initiated', done: true },
-                { label: '2. Basket Order Staged (Whole Shares)', done: true },
-                { label: '3. NSE / BSE Exchange Execution (2FA)', done: true },
-                { label: '4. CDSL / NSDL Demat Delivery (T+1)', done: false },
+                { label: '2. Basket Order Prepared (Whole Shares)', done: true },
+                { label: '3. Exchange Execution (2FA Approved)', done: true },
+                { label: '4. Settled in Your Demat (T+1)', done: false },
               ].map((step) => (
                 <View key={step.label} style={styles.trackerRow}>
                   <IconCheck

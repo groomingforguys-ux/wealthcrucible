@@ -52,7 +52,7 @@ export const ImportCasSheet: React.FC = () => {
         <View style={styles.header}>
           <View>
             <Text style={styles.eyebrow}>EXTERNAL HOLDINGS · VOUCH-STYLE SYNC</Text>
-            <Text style={styles.title}>Import CAS &amp; Outside Accounts</Text>
+            <Text style={styles.title}>Import External Accounts</Text>
           </View>
           <Pressable onPress={closeImportCas} style={styles.closeBtn}>
             <IconClose size={18} color={TOKENS.colors.textPrimary} />
@@ -76,7 +76,7 @@ export const ImportCasSheet: React.FC = () => {
 
           {/* CAS PDF Unlock Form */}
           <SurfaceCard padding={16} style={styles.formCard}>
-            <Text style={styles.sectionTitle}>Upload CDSL / NSDL CAS Statement</Text>
+            <Text style={styles.sectionTitle}>Upload Consolidated Account Statement</Text>
             <Text style={styles.helperText}>
               Protected PDFs require your PAN and Date of Birth (DDMMYYYY) to parse lots locally.
             </Text>

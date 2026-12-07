@@ -12,9 +12,15 @@ import { PortfolioScreen } from './src/screens/PortfolioScreen';
 import { TaxScreen } from './src/screens/TaxScreen';
 import { AccountCustodySheet } from './src/sheets/AccountCustodySheet';
 import { BasketDetailSheet } from './src/sheets/BasketDetailSheet';
+import { CalculatorsSheet } from './src/sheets/CalculatorsSheet';
+import { FundsSipSheet } from './src/sheets/FundsSipSheet';
 import { HealthCheckSheet } from './src/sheets/HealthCheckSheet';
+import { ImportCasSheet } from './src/sheets/ImportCasSheet';
 import { InvestSheet } from './src/sheets/InvestSheet';
+import { InvestorEducationSheet } from './src/sheets/InvestorEducationSheet';
+import { ProfileComplianceSheet } from './src/sheets/ProfileComplianceSheet';
 import { RebalanceSheet } from './src/sheets/RebalanceSheet';
+import { RiskProfileSheet } from './src/sheets/RiskProfileSheet';
 import { StockDetailSheet } from './src/sheets/StockDetailSheet';
 import { StressTestSheet } from './src/sheets/StressTestSheet';
 import { TOKENS } from './src/theme/tokens';
@@ -33,6 +39,12 @@ const AppShell: React.FC = () => {
     accountSheetOpen,
     selectedBasketId,
     healthCheckSheetOpen,
+    riskProfileOpen,
+    calculatorsOpen,
+    profileOpen,
+    importCasOpen,
+    fundsSipOpen,
+    investorEducationOpen,
   } = useWealth();
 
   const anySheetOpen =
@@ -42,7 +54,13 @@ const AppShell: React.FC = () => {
     stressTestSheetOpen ||
     accountSheetOpen ||
     !!selectedBasketId ||
-    healthCheckSheetOpen;
+    healthCheckSheetOpen ||
+    riskProfileOpen ||
+    calculatorsOpen ||
+    profileOpen ||
+    importCasOpen ||
+    fundsSipOpen ||
+    investorEducationOpen;
 
   const depthScale = useRef(new Animated.Value(1)).current;
 
@@ -91,6 +109,12 @@ const AppShell: React.FC = () => {
         <AccountCustodySheet />
         <BasketDetailSheet />
         <HealthCheckSheet />
+        <RiskProfileSheet />
+        <ImportCasSheet />
+        <CalculatorsSheet />
+        <FundsSipSheet />
+        <ProfileComplianceSheet />
+        <InvestorEducationSheet />
         <OnboardingFlow />
       </View>
     </SafeAreaView>

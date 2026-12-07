@@ -24,7 +24,7 @@ import { TABULAR_NUMS, TOKENS } from '../theme/tokens';
 import { BrokerId } from '../types';
 import { triggerSelectionHaptic, triggerSuccessHaptic } from '../utils/haptics';
 
-const BROKERS: BrokerId[] = ['Zerodha', 'Dhan', 'Angel One', 'Upstox'];
+const BROKERS: BrokerId[] = ['Direct Demat', 'Existing Demat (Read-Only)'];
 
 export const AccountCustodySheet: React.FC = () => {
   const {
@@ -71,7 +71,7 @@ export const AccountCustodySheet: React.FC = () => {
 
   const handleExportAll = () => {
     triggerSuccessHaptic();
-    const message = 'Consolidated CDSL holdings, FIFO gains, and tax statements prepared.';
+    const message = 'Consolidated Demat holdings, FIFO gains, and tax statements prepared.';
     setStatusNotice(message);
     if (Platform.OS !== 'web') {
       Alert.alert('Statements Exported', message);
@@ -83,7 +83,7 @@ export const AccountCustodySheet: React.FC = () => {
       visible={accountSheetOpen}
       onClose={closeAccountSheet}
       title="Account & Custody"
-      subtitle="Pranav R. · Direct CDSL Demat"
+      subtitle="Pranav R. · Your Own Demat"
     >
       {!!statusNotice && (
         <View style={styles.noticeBanner}>
@@ -196,7 +196,7 @@ export const AccountCustodySheet: React.FC = () => {
       <Text style={styles.groupLabel}>CUSTODY & NOMINEE</Text>
       <SurfaceCard padding={0} style={styles.groupCard}>
         <View style={[styles.infoRow, styles.rowDivider]}>
-          <Text style={styles.infoLabel}>CDSL BO ID</Text>
+          <Text style={styles.infoLabel}>Demat Account ID</Text>
           <Text style={styles.infoValue}>12081600 •••• 4821</Text>
         </View>
 
@@ -224,7 +224,7 @@ export const AccountCustodySheet: React.FC = () => {
           onPress={() =>
             handleRegulatoryAction(
               'Non-Custodial Custody Charter',
-              'Securities remain in your personal CDSL Demat. SikkaWealth never pools client funds.'
+              'Securities remain in your personal Demat account. SikkaWealth never pools client funds.'
             )
           }
           style={({ pressed }) => [
@@ -289,7 +289,7 @@ export const AccountCustodySheet: React.FC = () => {
         >
           <View style={styles.navTextWrap}>
             <Text style={styles.rowTitle}>Export All Statements</Text>
-            <Text style={styles.rowSubtitle}>CDSL ledger, FIFO gains & contract notes</Text>
+            <Text style={styles.rowSubtitle}>Demat ledger, FIFO gains &amp; contract notes</Text>
           </View>
           <IconDownload size={16} color={TOKENS.colors.textPrimary} />
         </Pressable>

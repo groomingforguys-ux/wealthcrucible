@@ -208,9 +208,9 @@ export const HomeScreen: React.FC = () => {
       'Short Debt': TOKENS.colors.emerald,
     };
     const subtitles: Record<(typeof order)[number], string> = {
-      'Quality Equity': '9 NSE equity holdings',
-      'Sovereign Gold': '2 gold ETF and SGB holdings',
-      'Short Debt': '3 liquid and G-Sec holdings',
+      'Quality Equity': '9 Indian blue-chip stocks',
+      'Sovereign Gold': '2 gold reserves',
+      'Short Debt': '3 safe short-term bonds',
     };
     const totals: Record<(typeof order)[number], number> = {
       'Quality Equity': 0,
@@ -254,7 +254,7 @@ export const HomeScreen: React.FC = () => {
         <View>
           <Text style={styles.wordmark}>SikkaWealth</Text>
           <View style={styles.custodyRow}>
-            <Text style={styles.custodyCaption}>Direct CDSL custody</Text>
+            <Text style={styles.custodyCaption}>Held in your own Demat</Text>
             <Text style={styles.offlineTag}>{lastSyncedLabel}</Text>
           </View>
         </View>
@@ -331,7 +331,7 @@ export const HomeScreen: React.FC = () => {
       <View style={styles.heroSection}>
         <View style={styles.heroTopRow}>
           <Text style={styles.heroDateLabel}>
-            {activePoint ? activePoint.dateLabel : 'Net portfolio value'}
+            {activePoint ? activePoint.dateLabel : 'Your portfolio value'}
           </Text>
           <Text style={styles.strategyBadge}>{activeStrategy}</Text>
         </View>
@@ -354,10 +354,10 @@ export const HomeScreen: React.FC = () => {
             />
             <Text style={styles.metricPositive}>
               {isPrivacyMode
-                ? ' (••• XIRR)'
+                ? ' (••• yearly return)'
                 : afterTaxNet
-                  ? ` (+${(xirrPct - 1.8).toFixed(1)}% net of fees & tax)`
-                  : ` (+${xirrPct.toFixed(1)}% XIRR)`}
+                  ? ` (+${(xirrPct - 1.8).toFixed(1)}% after fees & tax)`
+                  : ` (+${xirrPct.toFixed(1)}% yearly return)`}
             </Text>
             <Text style={styles.metricLabel}> All time</Text>
           </View>
@@ -476,7 +476,7 @@ export const HomeScreen: React.FC = () => {
           style={[styles.metaChip, showNifty && styles.metaChipActive]}
         >
           <Text style={[styles.metaChipText, showNifty && styles.metaChipTextActive]}>
-            {showNifty ? '✓ Nifty 50 overlay' : '+ Nifty 50'}
+            {showNifty ? '✓ Compare Nifty 50' : 'Compare Nifty 50'}
           </Text>
         </Pressable>
         <Pressable
@@ -487,7 +487,7 @@ export const HomeScreen: React.FC = () => {
           style={[styles.metaChip, afterTaxNet && styles.metaChipActive]}
         >
           <Text style={[styles.metaChipText, afterTaxNet && styles.metaChipTextActive]}>
-            {afterTaxNet ? '✓ Net after fees & tax' : 'Gross XIRR'}
+            {afterTaxNet ? '✓ After fees & tax' : 'After fees & tax'}
           </Text>
         </Pressable>
       </View>
@@ -502,7 +502,7 @@ export const HomeScreen: React.FC = () => {
           containerStyle={{ flex: 1 }}
           style={styles.primaryBtn}
         >
-          <Text style={styles.primaryBtnText}>Stage Order</Text>
+          <Text style={styles.primaryBtnText}>Invest More</Text>
         </PressScale>
 
         <PressScale
@@ -514,7 +514,7 @@ export const HomeScreen: React.FC = () => {
           style={styles.secondaryBtn}
         >
           <Text style={styles.secondaryBtnText}>
-            {isDriftActionable ? `Rebalance · ${driftPct.toFixed(1)}%` : 'Rebalance'}
+            {isDriftActionable ? `Align (${driftPct.toFixed(1)}% off)` : 'Align Portfolio'}
           </Text>
         </PressScale>
       </View>
@@ -637,10 +637,10 @@ export const HomeScreen: React.FC = () => {
       <View style={styles.sectionBlock}>
         <Text style={styles.sectionTitle}>Planning &amp; tools</Text>
         {[
-          { title: 'Wealth calculators', sub: 'SIP, Step-Up, Goal & Tax-Harvest', onPress: openCalculators },
-          { title: 'SIP & mandates', sub: 'Active schedules, pause or skip', onPress: openFundsSip },
-          { title: 'Risk fit & review', sub: '7-step assessment & basket match', onPress: openRiskProfile },
-          { title: 'Investor glossary', sub: 'Plain-language guide (EN / HI)', onPress: openInvestorEducation },
+          { title: 'Wealth calculators', sub: 'SIP, goal & tax-saving projections', onPress: openCalculators },
+          { title: 'SIP & monthly plans', sub: 'Manage schedules, pause or skip', onPress: openFundsSip },
+          { title: 'Find your risk fit', sub: '7-step check to match your basket', onPress: openRiskProfile },
+          { title: 'Simple investing guide', sub: 'Plain-language glossary (EN / HI)', onPress: openInvestorEducation },
         ].map((item, idx, arr) => (
           <Pressable
             key={item.title}
@@ -667,21 +667,21 @@ export const HomeScreen: React.FC = () => {
       <View style={styles.sectionBlock}>
         <Text style={styles.sectionTitle}>Daily brief</Text>
         <View style={styles.briefList}>
-          <Text style={styles.briefLine}>Nifty 50 steady near 24,620 as quality financials and healthcare lead.</Text>
-          <Text style={styles.briefLine}>RBI liquidity remains neutral; 10Y G-Sec yield eases 2 bps to 6.81%.</Text>
-          <Text style={styles.briefLine}>Sovereign gold holds firm with the rupee near 84.45 per USD.</Text>
+          <Text style={styles.briefLine}>Indian markets (Nifty 50) held steady near 24,620, led by banking and healthcare.</Text>
+          <Text style={styles.briefLine}>Government bond rates dipped slightly to 6.81% with comfortable market liquidity.</Text>
+          <Text style={styles.briefLine}>Gold prices held firm while the rupee traded near 84.45 per USD.</Text>
           <Text style={styles.briefPortfolioLine}>
-            Your portfolio ({activeStrategy}) has drifted {driftPct.toFixed(1)}%, with 2 Sec 112A harvest lots eligible.
+            Your portfolio ({activeStrategy}) is {driftPct.toFixed(1)}% off target. You can save up to ₹10,325 in long-term tax this year.
           </Text>
         </View>
       </View>
 
-      {/* Beyond Sikka — Outside Asset-Class Rows */}
+      {/* Outside Investments */}
       <View style={styles.sectionBlock}>
         <View style={styles.sectionHeaderRow}>
-          <Text style={styles.sectionTitle}>Beyond Sikka</Text>
+          <Text style={styles.sectionTitle}>Outside investments</Text>
           <Pressable onPress={openImportCas} hitSlop={8}>
-            <Text style={styles.sectionLink}>Import CAS</Text>
+            <Text style={styles.sectionLink}>Add external funds</Text>
           </Pressable>
         </View>
         {outsideAssets.map((row, idx) => (

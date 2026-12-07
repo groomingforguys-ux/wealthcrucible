@@ -153,12 +153,17 @@ export const PortfolioScreen: React.FC = () => {
           <SurfaceCard padding={16} style={styles.netWorthSummaryCard}>
             <View style={styles.netWorthTopRow}>
               <View>
-                <Text style={styles.netWorthEyebrow}>TOTAL NET WORTH (SIKKA + OUTSIDE)</Text>
+                <Text style={styles.netWorthEyebrow}>Total net worth (Sikka + external)</Text>
                 <MoneyText amount={netWorthINR + outsideNetWorthINR} style={styles.netWorthTotal} />
                 <Text style={styles.netWorthSub}>{lastSyncedLabel}</Text>
               </View>
-              <Pressable onPress={openImportCas} style={styles.importBtn}>
-                <Text style={styles.importBtnText}>+ Import CAS</Text>
+              <Pressable
+                onPress={openImportCas}
+                accessibilityRole="button"
+                accessibilityLabel="Add external accounts"
+                style={styles.importBtn}
+              >
+                <Text style={styles.importBtnText}>+ Add external</Text>
               </Pressable>
             </View>
           </SurfaceCard>
@@ -341,7 +346,7 @@ export const PortfolioScreen: React.FC = () => {
         style={styles.exportStatementBtn}
       >
         <Text style={styles.exportStatementText}>
-          Export Holdings Statement &amp; Contract Notes (PDF)
+          Download Holdings Statement (PDF)
         </Text>
       </Pressable>
     </View>

@@ -71,10 +71,8 @@ const TAX_SLAB_CHOICES: { value: TaxSlabOption; subtitle: string }[] = [
 const ESOP_OPTIONS = ['INFY', 'TCS', 'WIPRO', 'RELIANCE', 'HDFCBANK'];
 
 const BROKERS: { id: BrokerId; subtitle: string; depository: string }[] = [
-  { id: 'Zerodha', subtitle: 'Kite Connect · Instant OAuth', depository: 'CDSL' },
-  { id: 'Dhan', subtitle: 'DhanHQ · Zero-Fee Demat Sync', depository: 'CDSL' },
-  { id: 'Angel One', subtitle: 'SmartAPI · Whole-Share Execution', depository: 'CDSL' },
-  { id: 'Upstox', subtitle: 'Upstox Pro · Direct Demat', depository: 'CDSL / NSDL' },
+  { id: 'Direct Demat', subtitle: 'Official OAuth · Whole-Share Execution', depository: 'Your Demat' },
+  { id: 'Existing Demat (Read-Only)', subtitle: 'Statement & Sync · Portfolio Tracking', depository: 'Read-Only' },
 ];
 
 export const OnboardingFlow: React.FC = () => {
@@ -302,7 +300,7 @@ export const OnboardingFlow: React.FC = () => {
                   <View style={styles.faceIdTextWrap}>
                     <Text style={TYPOGRAPHY.cardTitle}>Require Face ID on Launch</Text>
                     <Text style={styles.faceIdSub}>
-                      Keep balances and CDSL holdings private on this device.
+                      Keep balances and Demat holdings private on this device.
                     </Text>
                   </View>
                   <Switch
@@ -725,8 +723,8 @@ export const OnboardingFlow: React.FC = () => {
                   },
                   {
                     id: 'readonly_cdsl_nsdl' as const,
-                    title: 'Link Existing CDSL / NSDL (Read-Only)',
-                    sub: 'Can: Track net worth, drift & Sec 112A tax lots. Cannot: Place buy/sell orders automatically.',
+                    title: 'Link Existing Demat (Read-Only)',
+                    sub: 'Can: Track net worth, drift & tax-saving lots. Cannot: Place buy/sell orders automatically.',
                   },
                 ].map((route) => {
                   const selected = kycState.dematRoute === route.id;

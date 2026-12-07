@@ -221,7 +221,7 @@ export const StockDetailSheet: React.FC = () => {
           <Text style={TYPOGRAPHY.cardTitle}>Research Highlights &amp; Risks</Text>
           <View style={{ gap: 6, marginTop: 6 }}>
             <Text style={styles.taxLegendText}>+ Consistent 5Y ROCE above 18% with low net debt</Text>
-            <Text style={styles.taxLegendText}>+ Direct {holding.depository} custody with zero lock-in</Text>
+            <Text style={styles.taxLegendText}>+ Direct Demat custody with zero lock-in</Text>
             <Text style={styles.taxLegendText}>+ Institutional accumulation over last 2 quarters</Text>
             <Text style={styles.taxLegendText}>+ Eligible for Sec 112A LTCG tax-harvesting ({holding.ltcgPct}% LT)</Text>
             <Text style={[styles.taxLegendText, { color: TOKENS.colors.amber }]}>
@@ -229,7 +229,7 @@ export const StockDetailSheet: React.FC = () => {
             </Text>
           </View>
           <View style={{ marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: TOKENS.colors.divider, gap: 4 }}>
-            <Text style={styles.taxLegendText}>Filings: Q2 FY27 Results &amp; Board Outcome · NSE/BSE</Text>
+            <Text style={styles.taxLegendText}>Filings: Q2 FY27 Results &amp; Board Outcome</Text>
             <Text style={styles.taxLegendText}>Dividends: ₹18.50/sh (FY26) · ₹16.00/sh (FY25)</Text>
           </View>
         </SurfaceCard>

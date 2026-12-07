@@ -117,7 +117,7 @@ export const ProfileComplianceSheet: React.FC = () => {
             >
               <View>
                 <Text style={styles.itemTitle}>Linked Demat &amp; Bank</Text>
-                <Text style={styles.itemSub}>{activeBroker} · Direct CDSL Custody</Text>
+                <Text style={styles.itemSub}>{activeBroker} · Your Own Demat</Text>
               </View>
               <Text style={styles.linkText}>Manage</Text>
             </Pressable>

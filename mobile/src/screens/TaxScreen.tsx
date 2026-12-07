@@ -35,7 +35,7 @@ const AUDIT_DOCS: AuditDoc[] = [
   {
     id: 'fifo-csv',
     title: 'FY 2025–26 Capital Gains (FIFO CSV)',
-    subtitle: 'Lot-wise CDSL buy/sell ledger for ITR-2 / ITR-3',
+    subtitle: 'Lot-wise Demat buy/sell ledger for ITR-2 / ITR-3',
     format: 'CSV · 142 KB',
   },
   {
@@ -143,7 +143,7 @@ export const TaxScreen: React.FC = () => {
           <Text style={TYPOGRAPHY.screenTitle}>Tax &amp; Audit</Text>
           <StatusPill label="Estimate · Demo Ledger" tone="amber" />
         </View>
-        <Text style={styles.subtitle}>{selectedFy} · Direct CDSL FIFO ledger</Text>
+        <Text style={styles.subtitle}>{selectedFy} · Direct Demat FIFO ledger</Text>
 
         <View style={styles.simChipRow}>
           {(['FY 2025–26', 'FY 2026–27'] as const).map((fy) => (
@@ -325,7 +325,7 @@ export const TaxScreen: React.FC = () => {
               {isConfirming && (
                 <View style={styles.confirmBox}>
                   <Text style={styles.confirmText}>
-                    Reset cost basis via CDSL · Saves{' '}
+                    Reset cost basis in Demat · Saves{' '}
                     {isPrivacyMode ? '••••••' : formatINR(lot.taxSavedINR)} (STT{' '}
                     {isPrivacyMode ? '••' : formatINR(lot.estSttINR)})
                   </Text>
@@ -486,7 +486,7 @@ export const TaxScreen: React.FC = () => {
           </View>
 
           <Text style={styles.taxFootnote}>
-            Footnote: Calculated under Sec 112A ({selectedFy}, ₹1.25L annual exemption). Marked as estimate until live CDSL depository ledger sync.
+            Footnote: Calculated under Sec 112A ({selectedFy}, ₹1.25L annual exemption). Marked as estimate until your live Demat ledger syncs.
           </Text>
         </SurfaceCard>
       )}

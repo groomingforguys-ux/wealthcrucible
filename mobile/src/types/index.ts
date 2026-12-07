@@ -2,7 +2,7 @@ export type TabType = 'home' | 'portfolio' | 'build' | 'tax';
 export type PortfolioSubTab = 'holdings' | 'activity' | 'orders';
 export type BuildMode = 'curated' | 'personalized' | 'path';
 export type SleeveType = 'Quality Equity' | 'Sovereign Gold' | 'Short Debt';
-export type BrokerId = 'Zerodha' | 'Dhan' | 'Angel One' | 'Upstox';
+export type BrokerId = 'Direct Demat' | 'Existing Demat (Read-Only)';
 export type HorizonOption = '3–5 Yrs' | '5–10 Yrs' | '10+ Yrs';
 export type DrawdownOption = 'Conservative' | 'Balanced' | 'Growth';
 export type DriftBandOption = 2.5 | 3.5 | 5.0;
@@ -26,7 +26,7 @@ export interface PortfolioHolding {
   ltcgPct: number;
   stcgPct: number;
   lockedOut: boolean;
-  depository: 'CDSL' | 'NSDL';
+  depository: 'Direct Demat';
 }
 
 export interface ActivityEvent {

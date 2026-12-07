@@ -26,8 +26,8 @@ const JARGON_ITEMS = [
   },
   {
     term: 'Direct Demat Custody',
-    en: 'Shares sit in your own CDSL/NSDL account; SikkaWealth cannot move your money.',
-    hi: 'शेयर आपके अपने CDSL/NSDL खाते में रहते हैं; SikkaWealth आपका पैसा नहीं निकाल सकता।',
+    en: 'Shares sit in your own Demat account; SikkaWealth cannot move your money.',
+    hi: 'शेयर आपके अपने Demat खाते में रहते हैं; SikkaWealth आपका पैसा नहीं निकाल सकता।',
   },
   {
     term: 'Drift Rebalance',

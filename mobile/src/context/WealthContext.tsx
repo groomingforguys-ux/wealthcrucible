@@ -262,36 +262,36 @@ export const WealthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     quietHours: false,
   });
 
-  const [lastSyncedLabel, setLastSyncedLabel] = useState<string>('Demo snapshot · 10:25 IST');
+  const [lastSyncedLabel, setLastSyncedLabel] = useState<string>('Preview data · Updated today');
   const [batchOrders, setBatchOrders] = useState<BatchOrderRecord[]>([
     {
       id: 'ORD-2026-1128',
       title: 'Auto-Rebalance · Sikka CORE',
-      broker: 'Zerodha',
+      broker: 'Direct Demat',
       dateLabel: '28 Nov 2026',
       legsCount: 6,
       filledCount: 6,
       totalValueINR: 84200,
       status: 'Filled',
       steps: [
-        { label: 'Order Placed', done: true },
-        { label: 'Broker 2FA', done: true },
-        { label: 'CDSL Settled', done: true },
+        { label: 'Order Prepared', done: true },
+        { label: '2FA Approved', done: true },
+        { label: 'In Your Demat', done: true },
       ],
     },
     {
       id: 'ORD-2026-1105',
       title: 'Monthly SIP · Underweight Route',
-      broker: 'Zerodha',
+      broker: 'Direct Demat',
       dateLabel: '05 Nov 2026',
       legsCount: 4,
       filledCount: 4,
       totalValueINR: 50000,
       status: 'Filled',
       steps: [
-        { label: 'Order Placed', done: true },
-        { label: 'Broker 2FA', done: true },
-        { label: 'CDSL Settled', done: true },
+        { label: 'Order Prepared', done: true },
+        { label: '2FA Approved', done: true },
+        { label: 'In Your Demat', done: true },
       ],
     },
   ]);
@@ -302,7 +302,7 @@ export const WealthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const [activeStrategy, setActiveStrategy] = useState('Sikka CORE');
   const [buildMode, setBuildMode] = useState<BuildMode>('curated');
-  const [activeBroker, setActiveBroker] = useState<BrokerId>('Zerodha');
+  const [activeBroker, setActiveBroker] = useState<BrokerId>('Direct Demat');
 
   const [netWorthINR, setNetWorthINR] = useState(1542800);
   const [totalGainINR] = useState(242800);
@@ -384,7 +384,7 @@ export const WealthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       {
         id: `act-${Date.now()}`,
         title: `Auto-Rebalance · ${activeStrategy.replace('Sikka ', '')}`,
-        subtitle: '6 whole-share legs filled · CDSL',
+        subtitle: '6 whole-share orders filled',
         amountINR: 59764,
         dateLabel: '02 Dec 2026',
         monthGroup: 'December 2026',
@@ -404,9 +404,9 @@ export const WealthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         totalValueINR: 59764,
         status: 'Filled',
         steps: [
-          { label: 'Order Placed', done: true },
-          { label: 'Broker 2FA', done: true },
-          { label: 'CDSL Settled', done: true },
+          { label: 'Order Prepared', done: true },
+          { label: '2FA Approved', done: true },
+          { label: 'In Your Demat', done: true },
         ],
       },
       ...prev,
@@ -529,7 +529,7 @@ export const WealthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       {
         id: `cas-${Date.now()}`,
         assetClass: 'Direct Stocks',
-        label: `CDSL CAS Import (${cleanPan.slice(0, 5)}••••${cleanPan.slice(-1)})`,
+        label: `Statement Import (${cleanPan.slice(0, 5)}••••${cleanPan.slice(-1)})`,
         source: 'CAS PDF',
         syncedLabel: 'Synced just now',
         valueINR: 175000,

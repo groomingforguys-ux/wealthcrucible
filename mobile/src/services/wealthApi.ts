@@ -51,7 +51,7 @@ export const INITIAL_HOLDINGS: PortfolioHolding[] = [
     ltcgPct: 78,
     stcgPct: 22,
     lockedOut: false,
-    depository: 'CDSL',
+    depository: 'Direct Demat',
   },
   {
     ticker: 'BAJAJ-AUTO',
@@ -65,7 +65,7 @@ export const INITIAL_HOLDINGS: PortfolioHolding[] = [
     ltcgPct: 84,
     stcgPct: 16,
     lockedOut: false,
-    depository: 'CDSL',
+    depository: 'Direct Demat',
   },
   {
     ticker: 'ICICIBANK',
@@ -79,7 +79,7 @@ export const INITIAL_HOLDINGS: PortfolioHolding[] = [
     ltcgPct: 90,
     stcgPct: 10,
     lockedOut: false,
-    depository: 'CDSL',
+    depository: 'Direct Demat',
   },
   {
     ticker: 'TCS',
@@ -93,7 +93,7 @@ export const INITIAL_HOLDINGS: PortfolioHolding[] = [
     ltcgPct: 100,
     stcgPct: 0,
     lockedOut: true,
-    depository: 'CDSL',
+    depository: 'Direct Demat',
   },
   {
     ticker: 'HDFCBANK',
@@ -107,7 +107,7 @@ export const INITIAL_HOLDINGS: PortfolioHolding[] = [
     ltcgPct: 72,
     stcgPct: 28,
     lockedOut: false,
-    depository: 'CDSL',
+    depository: 'Direct Demat',
   },
   {
     ticker: 'BHARTIARTL',
@@ -121,7 +121,7 @@ export const INITIAL_HOLDINGS: PortfolioHolding[] = [
     ltcgPct: 65,
     stcgPct: 35,
     lockedOut: false,
-    depository: 'CDSL',
+    depository: 'Direct Demat',
   },
   {
     ticker: 'LT',
@@ -135,7 +135,7 @@ export const INITIAL_HOLDINGS: PortfolioHolding[] = [
     ltcgPct: 80,
     stcgPct: 20,
     lockedOut: false,
-    depository: 'CDSL',
+    depository: 'Direct Demat',
   },
   {
     ticker: 'SUNPHARMA',
@@ -149,7 +149,7 @@ export const INITIAL_HOLDINGS: PortfolioHolding[] = [
     ltcgPct: 74,
     stcgPct: 26,
     lockedOut: false,
-    depository: 'CDSL',
+    depository: 'Direct Demat',
   },
   {
     ticker: 'TITAN',
@@ -163,7 +163,7 @@ export const INITIAL_HOLDINGS: PortfolioHolding[] = [
     ltcgPct: 60,
     stcgPct: 40,
     lockedOut: false,
-    depository: 'CDSL',
+    depository: 'Direct Demat',
   },
   {
     ticker: 'GOLDBEES',
@@ -177,7 +177,7 @@ export const INITIAL_HOLDINGS: PortfolioHolding[] = [
     ltcgPct: 88,
     stcgPct: 12,
     lockedOut: false,
-    depository: 'CDSL',
+    depository: 'Direct Demat',
   },
   {
     ticker: 'SGBFEB32IV',
@@ -191,7 +191,7 @@ export const INITIAL_HOLDINGS: PortfolioHolding[] = [
     ltcgPct: 100,
     stcgPct: 0,
     lockedOut: false,
-    depository: 'CDSL',
+    depository: 'Direct Demat',
   },
   {
     ticker: 'LIQUIDBEES',
@@ -205,7 +205,7 @@ export const INITIAL_HOLDINGS: PortfolioHolding[] = [
     ltcgPct: 55,
     stcgPct: 45,
     lockedOut: false,
-    depository: 'CDSL',
+    depository: 'Direct Demat',
   },
   {
     ticker: 'SDL2027ETF',
@@ -219,7 +219,7 @@ export const INITIAL_HOLDINGS: PortfolioHolding[] = [
     ltcgPct: 92,
     stcgPct: 8,
     lockedOut: false,
-    depository: 'CDSL',
+    depository: 'Direct Demat',
   },
   {
     ticker: 'GILT5YBEES',
@@ -233,7 +233,7 @@ export const INITIAL_HOLDINGS: PortfolioHolding[] = [
     ltcgPct: 68,
     stcgPct: 32,
     lockedOut: false,
-    depository: 'CDSL',
+    depository: 'Direct Demat',
   },
 ];
 
@@ -241,7 +241,7 @@ export const INITIAL_ACTIVITY: ActivityEvent[] = [
   {
     id: 'act-1',
     title: 'Auto-Rebalance · CORE',
-    subtitle: '6 whole-share legs filled · CDSL',
+    subtitle: '6 whole-share orders filled',
     amountINR: 84200,
     dateLabel: '28 Nov 2026',
     monthGroup: 'November 2026',
@@ -337,7 +337,7 @@ export const INITIAL_REBALANCE_PROPOSAL: RebalanceProposal = {
   sttAndChargesINR: 148,
   taxImpactINR: 0,
   taxNote: 'Sec 112A',
-  broker: 'Zerodha',
+  broker: 'Direct Demat',
   trades: [
     {
       side: 'SELL',
@@ -424,7 +424,7 @@ export const CURATED_BASKETS: BasketSpec[] = [
     rules: [
       'Whole-share allocation engine with zero fractional cash drag',
       'Self-funded drift trims before deploying fresh capital',
-      'Direct CDSL/NSDL custody with Zero-Fee Demat pledges',
+      'Held in your own Demat with zero lock-in',
     ],
   },
   {

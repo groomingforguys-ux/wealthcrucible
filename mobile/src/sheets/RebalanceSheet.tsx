@@ -199,7 +199,7 @@ export const RebalanceSheet: React.FC = () => {
       visible={rebalanceSheetOpen}
       onClose={closeRebalanceSheet}
       title="Portfolio Rebalance"
-      subtitle="Whole-share allocation engine · Direct CDSL"
+      subtitle="Whole-share allocation engine · Direct Demat"
       footer={renderFooter()}
     >
       {phase === 'review' ? (
@@ -307,7 +307,7 @@ export const RebalanceSheet: React.FC = () => {
                     : 'Executing Rebalance'}
                 </Text>
                 <Text style={styles.execSubtitle}>
-                  Direct CDSL settlement · {activeBroker}
+                  Direct Demat settlement · {activeBroker}
                 </Text>
               </View>
             </View>
@@ -328,7 +328,7 @@ export const RebalanceSheet: React.FC = () => {
               <ExecutionStepRow
                 done={execStep >= 3}
                 active={execStep === 2 && phase === 'executing'}
-                label={`${totalOrders}/${totalOrders} whole-share orders filled in CDSL`}
+                label={`${totalOrders}/${totalOrders} whole-share orders filled in Demat`}
                 detail="Portfolio drift aligned to 0.2%"
                 isLast
               />
@@ -340,7 +340,7 @@ export const RebalanceSheet: React.FC = () => {
               <View style={styles.custodyRow}>
                 <IconShield size={18} color={TOKENS.colors.emerald} />
                 <Text style={styles.custodyText}>
-                  All {totalOrders} whole-share legs are settled in your direct CDSL Demat account with ₹0 capital gains tax impact.
+                  All {totalOrders} whole-share legs are settled in your direct Demat account with ₹0 capital gains tax impact.
                 </Text>
               </View>
             </SurfaceCard>

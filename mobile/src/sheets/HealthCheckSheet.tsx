@@ -100,7 +100,7 @@ export const HealthCheckSheet: React.FC = () => {
         <View style={styles.auditLeft}>
           <Text style={styles.auditTitle}>Expense & Regular-Plan Drag</Text>
           <Text style={styles.auditSub}>
-            0.00% distributor trail commissions · Direct CDSL custody
+            0.00% distributor trail commissions · Held in your own Demat
           </Text>
         </View>
         <StatusPill label="Optimal" tone="emerald" />
