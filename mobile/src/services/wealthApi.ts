@@ -16,21 +16,34 @@ export const API_BASE: string =
 
 const DEFAULT_TIMEOUT_MS = 5000;
 
+let _sessionToken: string | null = null;
+
+export function setSessionToken(token: string | null): void {
+  _sessionToken = token;
+}
+
+export function getSessionToken(): string | null {
+  return _sessionToken;
+}
+
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), DEFAULT_TIMEOUT_MS);
 
   try {
     const res = await fetch(`${API_BASE}${path}`, {
+      credentials: 'include',
       ...init,
       headers: {
         'Content-Type': 'application/json',
+        ...(_sessionToken ? { Authorization: `Bearer ${_sessionToken}` } : {}),
         ...(init?.headers || {}),
       },
       signal: controller.signal,
     });
     if (!res.ok) {
-      throw new Error(`HTTP ${res.status}`);
+      const errBody = await res.json().catch(() => ({}));
+      throw new Error(errBody.detail || `HTTP ${res.status}`);
     }
     return (await res.json()) as T;
   } finally {
@@ -511,6 +524,182 @@ export const STRESS_SCENARIOS: StressScenario[] = [
     cushionNote: 'Short-duration debt (<1.8Y) avoids long-bond duration loss.',
   },
 ];
+
+export interface ClientSessionBootstrap {
+  client_id: string;
+  phone_masked: string;
+  pipeline_phase: string;
+  broker: string;
+  ltcg_exemption_used_inr: number;
+  subscription: {
+    subscription_id: string;
+    plan_type: string;
+    billing_cycle: 'QUARTERLY' | 'ANNUAL';
+    status: string;
+    active_blueprint_id: string | null;
+    current_period_end: string;
+  } | null;
+  latest_blueprint: {
+    blueprint_id: string;
+    plan_type: string;
+    capital_inr: number;
+    is_unlocked: boolean;
+    policy: Record<string, unknown>;
+    sector_breakdown: Array<{ sector: string; weight_pct: number }>;
+  } | null;
+  holdings: Array<{
+    ticker: string;
+    shares: number;
+    avg_buy_price: number;
+    current_price: number;
+    market_value_inr: number;
+    lots_count: number;
+  }>;
+  portfolio_value_inr: number;
+}
+
+export async function requestClientOtp(phone: string): Promise<{ status: string; message: string }> {
+  return apiFetch('/api/v1/pipeline/auth/request-otp', {
+    method: 'POST',
+    body: JSON.stringify({ phone }),
+  });
+}
+
+export async function verifyClientOtp(phone: string, otp: string): Promise<{
+  status: string;
+  client_id: string;
+  session_token: string;
+  phone_masked: string;
+}> {
+  const res = await apiFetch<{
+    status: string;
+    client_id: string;
+    session_token: string;
+    phone_masked: string;
+  }>('/api/v1/pipeline/auth/verify-otp', {
+    method: 'POST',
+    body: JSON.stringify({ phone, otp }),
+  });
+  setSessionToken(res.session_token);
+  return res;
+}
+
+export async function fetchClientSession(): Promise<ClientSessionBootstrap | null> {
+  try {
+    return await apiFetch<ClientSessionBootstrap>('/api/v1/pipeline/me');
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchPublicBaskets(capitalInr = 1_500_000): Promise<{
+  capital_inr: number;
+  baskets: Array<{
+    basket: 'SHIELD' | 'CORE' | 'EDGE';
+    name: string;
+    tagline: string;
+    risk_profile: string;
+    sector_allocation: Array<{ sector: string; weight_pct: number }>;
+    security_count: number;
+    hints: string[];
+    rebalance_rules: { cadence: string; trigger: string; basis: string };
+    pricing: {
+      quarterly: { total_payable_inr: number; base_amount_inr: number; gst_amount_inr: number };
+      annual: { total_payable_inr: number; base_amount_inr: number; gst_amount_inr: number };
+    };
+  }>;
+}> {
+  return apiFetch(`/api/v1/crucible/public-baskets?capital_inr=${Math.round(capitalInr)}`);
+}
+
+export async function previewCustomAiPortfolio(params: {
+  capital: number;
+  horizonYears: number;
+  drawdownComfort: 'Conservative' | 'Balanced' | 'Growth';
+  goal?: 'MAINTAIN' | 'PROTECT' | 'CASH_FLOW' | 'TAX_AWARE' | 'GROWTH';
+  excludedTickers?: string[];
+  broker?: string;
+}): Promise<{
+  blueprint_id: string;
+  ip_redacted: true;
+  suitability: { risk_profile: string };
+  policy: { optimizer: string; rebalance_method: string; drift_corridor_pct: number; rationale: string };
+  allocation: { equity_pct: number; debt_pct: number; gold_pct: number };
+  sector_breakdown: Array<{ sector: string; weight_pct: number }>;
+  security_count: number;
+  pricing: {
+    quarterly: { total_payable_inr: number; base_amount_inr: number; gst_amount_inr: number };
+    annual: { total_payable_inr: number; base_amount_inr: number; gst_amount_inr: number };
+  };
+}> {
+  return apiFetch('/api/v1/crucible/custom-portfolio/preview', {
+    method: 'POST',
+    body: JSON.stringify({
+      age: '35_50',
+      income: params.capital >= 10_000_000 ? '₹1 Crore+' : params.capital >= 5_000_000 ? '₹50L – ₹1 Crore' : '₹25L – ₹50L',
+      buffer: 'YES_6M',
+      horizon: params.horizonYears <= 3 ? '1_3Y' : params.horizonYears <= 5 ? '3_7Y' : '7Y_PLUS',
+      reflex:
+        params.drawdownComfort === 'Conservative'
+          ? 'DEFENSIVE'
+          : params.drawdownComfort === 'Growth'
+            ? 'AGGRESSIVE'
+            : 'BALANCED',
+      objective:
+        params.drawdownComfort === 'Conservative'
+          ? 'PRESERVE'
+          : params.drawdownComfort === 'Growth'
+            ? 'MAX_GROWTH'
+            : 'GROWTH',
+      knowledge: 'INTERMEDIATE',
+      dependents: 'SOME',
+      capital: params.capital,
+      broker: (params.broker || 'ZERODHA').toUpperCase().replace(/\s+/g, '_'),
+      excluded_sectors: [],
+      excluded_tickers: params.excludedTickers || [],
+      client_consent: true,
+      goal: params.goal || 'TAX_AWARE',
+      horizon_years: params.horizonYears,
+      prefer_tax_harvest: (params.goal || 'TAX_AWARE') === 'TAX_AWARE',
+      run_backtest: true,
+    }),
+  });
+}
+
+export async function fetchUnlockedBlueprint(blueprintId: string): Promise<{
+  blueprint_id: string;
+  target_weights: Record<string, number>;
+  proposal: {
+    proposal_id: string;
+    proposed_trades: Array<{
+      ticker: string;
+      side: 'BUY' | 'SELL';
+      shares: number;
+      price: number;
+      trade_value: number;
+      reason: string;
+    }>;
+  };
+}> {
+  return apiFetch(`/api/v1/crucible/blueprint/${blueprintId}`);
+}
+
+export async function executeLiveRebalance(params: {
+  clientId: string;
+  proposalId: string;
+  broker: string;
+}): Promise<{ status: string; broker_batch_id?: string; message?: string }> {
+  return apiFetch('/api/v1/pipeline/broker/execute-basket', {
+    method: 'POST',
+    body: JSON.stringify({
+      client_id: params.clientId,
+      proposal_id: params.proposalId,
+      broker: params.broker.toUpperCase().replace(/\s+/g, '_'),
+      idempotency_key: `${params.clientId}:${params.proposalId}:${Date.now()}`,
+      client_confirmed: true,
+    }),
+  });
+}
 
 export interface CustomPortfolioApiResponse {
   client_id: string;

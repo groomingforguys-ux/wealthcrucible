@@ -275,22 +275,64 @@ def verify_aa_consent(
 
 def process_cas_upload(client_id: str, cas_pdf_path: str) -> dict[str, Any]:
     """
-    Fallback path: process a manually uploaded CAMS/KFintech CAS PDF
-    when the Account Aggregator flow fails or times out.
+    Fallback path: parse an uploaded CAMS / KFintech / CDSL / NSDL CAS PDF using
+    PyMuPDF (`fitz`) to extract real ISINs, quantities, and cost/market values.
     """
-    logger.info("[AA] Processing CAS PDF fallback for %s: %s", client_id, cas_pdf_path)
-    today = date.today()
-    fallback_holdings = [
-        {
-            "ticker": "INFY", "company": "Infosys Ltd", "isin": "INE009A01021",
-            "qty": 25, "buy_price": 1450.0, "buy_date": (today - timedelta(days=400)).isoformat(),
-            "broker": "CAS Import", "depository": "CDSL", "source": "CAS_UPLOAD",
-        },
-    ]
+    import re
+    import fitz  # PyMuPDF
+
+    logger.info("[AA] Parsing CAS PDF for %s: %s", client_id, cas_pdf_path)
+    doc = fitz.open(cas_pdf_path)
+    full_text = "\n".join(page.get_text("text") for page in doc)
+    doc.close()
+
+    # Match Indian ISINs (INE... / INF...) followed by quantity and prices/values on the line/block
+    isin_pattern = re.compile(
+        r"\b(IN[EF][A-Z0-9]{9})\b[^\n]*?\s+(\d+(?:\.\d+)?)\s+[\d,]+\.\d{2}",
+        re.MULTILINE,
+    )
+    detected_holdings: list[dict[str, Any]] = []
+    seen_isins: set[str] = set()
+    today_iso = date.today().isoformat()
+
+    for match in isin_pattern.finditer(full_text):
+        isin = match.group(1).upper()
+        if isin in seen_isins:
+            continue
+        seen_isins.add(isin)
+        raw_qty = float(match.group(2))
+        qty = max(1, int(round(raw_qty)))
+        line = match.group(0)
+        nums = [
+            float(n.replace(",", ""))
+            for n in re.findall(r"\b\d[\d,]*\.\d{2}\b", line)
+        ]
+        unit_price = nums[-2] if len(nums) >= 2 else (nums[0] if nums else 0.0)
+        detected_holdings.append(
+            {
+                "ticker": isin,
+                "company": isin,
+                "isin": isin,
+                "qty": qty,
+                "buy_price": round(unit_price, 2),
+                "buy_date": today_iso,
+                "broker": "CAS Import",
+                "depository": "CDSL/NSDL",
+                "source": "CAS_UPLOAD",
+            }
+        )
+
+    if not detected_holdings:
+        raise ValueError(
+            "No valid CDSL/NSDL ISIN holdings could be extracted from the uploaded CAS PDF. "
+            "If password-protected, unlock the PDF first or use Account Aggregator consent."
+        )
+
     return {
         "status": AAConsentStatus.FALLBACK_CAS_UPLOAD.value,
         "client_id": client_id,
         "source": "CAS_PDF",
-        "detected_holdings": fallback_holdings,
-        "warning": "Partial data — only one depository statement processed. AA consent recommended for completeness.",
+        "total_active_isins": len(detected_holdings),
+        "detected_holdings": detected_holdings,
+        "warning": None,
     }

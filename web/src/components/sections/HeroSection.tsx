@@ -3,8 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import { AlertTriangle, ArrowRight, Menu, ShieldCheck, Sparkles, X } from "lucide-react";
+import BasketPipelineModal from "@/components/pipeline/BasketPipelineModal";
 import { ManifestoScroll } from "@/components/ManifestoScroll";
 import { BASKETS, type BasketId, type TimeframeKey } from "@/data/baskets";
+import { fetchPublicBaskets, type PublicBasketId, type PublicBasketSpec } from "@/lib/sikkaApi";
 import { gsap, registerGsap } from "@/lib/gsap";
 
 const TIMEFRAMES: TimeframeKey[] = ["1Y", "3Y", "5Y", "ALL"];
@@ -179,10 +181,24 @@ export function HeroSection() {
   const [phoneInput, setPhoneInput] = useState<string>("");
   const [previewIdeasOpen, setPreviewIdeasOpen] = useState<boolean>(false);
   const [fraudNoticeOpen, setFraudNoticeOpen] = useState<boolean>(false);
+  const [activePipelineBasket, setActivePipelineBasket] = useState<PublicBasketId | null>(null);
+  const [liveBaskets, setLiveBaskets] = useState<Record<string, PublicBasketSpec>>({});
   const [timeframe, setTimeframe] = useState<TimeframeKey>("3Y");
   const liveAmountValRef = useRef<number>(8200);
   const weightsValRef = useRef<[number, number, number]>([55, 25, 20]);
   const hasMountedCycleRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    void fetchPublicBaskets(1_500_000)
+      .then((res) => {
+        const map: Record<string, PublicBasketSpec> = {};
+        for (const b of res.baskets || []) {
+          map[b.basket] = b;
+        }
+        setLiveBaskets(map);
+      })
+      .catch(() => {});
+  }, []);
 
   const activePillar = HERO_PILLARS[pillarIdx] ?? HERO_PILLARS[0];
   const mappedBasketId: BasketId =
@@ -191,8 +207,49 @@ export function HeroSection() {
       : activePillar.key === "EDGE"
         ? "edge"
         : "core";
-  const activePerf = BASKETS[mappedBasketId].performanceByTimeframe[timeframe];
+  const mappedPublicKey: PublicBasketId =
+    activePillar.key === "SHIELD"
+      ? "SHIELD"
+      : activePillar.key === "EDGE"
+        ? "EDGE"
+        : "CORE";
+  const liveSpec = liveBaskets[mappedPublicKey];
+  const liveWin = liveSpec?.backtest_windows?.[timeframe];
+  const fallbackPerf = BASKETS[mappedBasketId].performanceByTimeframe[timeframe];
+  const activePerf = liveWin
+    ? {
+        cagr: liveWin.cagr_pct != null ? `${liveWin.cagr_pct.toFixed(1)}%` : fallbackPerf.cagr,
+        benchmarkCagr:
+          liveWin.benchmark_cagr_pct != null
+            ? `${liveWin.benchmark_cagr_pct.toFixed(1)}%`
+            : fallbackPerf.benchmarkCagr,
+        alpha:
+          liveWin.alpha_vs_nifty50_pct != null
+            ? `${liveWin.alpha_vs_nifty50_pct >= 0 ? "+" : ""}${liveWin.alpha_vs_nifty50_pct.toFixed(1)}%`
+            : fallbackPerf.alpha,
+        maxDrawdown:
+          liveWin.max_drawdown_pct != null
+            ? `${liveWin.max_drawdown_pct.toFixed(1)}%`
+            : fallbackPerf.maxDrawdown,
+        labels: liveWin.chart?.dates?.length ? liveWin.chart.dates : fallbackPerf.labels,
+        basketSeries: liveWin.chart?.basket?.length
+          ? liveWin.chart.basket
+          : fallbackPerf.basketSeries,
+        benchmarkSeries: liveWin.chart?.nifty50?.length
+          ? liveWin.chart.nifty50
+          : fallbackPerf.benchmarkSeries,
+      }
+    : fallbackPerf;
   const heroChart = buildHeroChartPaths(activePerf.basketSeries, activePerf.benchmarkSeries);
+
+  function openPillarPipeline(key: string) {
+    if (key === "1OF1") {
+      document.getElementById("studio")?.scrollIntoView({ behavior: "smooth" });
+      window.dispatchEvent(new CustomEvent("sikka:start-personalized"));
+      return;
+    }
+    setActivePipelineBasket(key === "SHIELD" ? "SHIELD" : key === "EDGE" ? "EDGE" : "CORE");
+  }
 
   // Observe Hero viewport visibility to pause 4.5s loop when scrolled past
   useEffect(() => {
@@ -993,17 +1050,23 @@ export function HeroSection() {
                 </div>
               </div>
 
-              {/* Execution & Rebalance Card */}
-              <div
-                ref={rightCardRef}
-                className="bg-[#192811] text-[#F5FCEB] rounded-[12px] px-5 sm:px-6 py-4 flex items-center justify-between gap-4 shadow-[0_14px_38px_rgba(22,35,15,0.12)]"
+              {/* Execution & Rebalance Card — Clickable to launch exact Pipeline */}
+              <button
+                type="button"
+                onClick={() => openPillarPipeline(activePillar.key)}
+                ref={rightCardRef as unknown as React.RefObject<HTMLButtonElement>}
+                className="w-full text-left bg-[#192811] hover:bg-[#223618] text-[#F5FCEB] rounded-[12px] px-5 sm:px-6 py-4 flex items-center justify-between gap-4 shadow-[0_14px_38px_rgba(22,35,15,0.12)] transition-colors cursor-pointer"
               >
                 <div className="min-w-0">
                   <div className="text-[14px] sm:text-[15px] font-semibold truncate">
                     {activePillar.rightTitle}
                   </div>
-                  <div className="text-[12px] text-[#B8E970]/85 mt-0.5">
-                    Simulated rebalance alpha · Tax-loss harvesting &amp; calculators in app
+                  <div className="text-[12px] text-[#B8E970]/85 mt-0.5 flex items-center gap-1.5">
+                    <span>
+                      {activePillar.key === "1OF1"
+                        ? "Start 7-Question Personalized Assessment →"
+                        : `Inspect ${activePillar.short} sectors, rebalance rules & exact pricing →`}
+                    </span>
                   </div>
                 </div>
                 <div
@@ -1012,12 +1075,16 @@ export function HeroSection() {
                 >
                   +₹{liveAmount.toLocaleString("en-IN")}
                 </div>
-              </div>
+              </button>
             </div>
           </div>
         </section>
 
         {/* Univest-style Preview 3 Free Ideas Modal */}
+        <BasketPipelineModal
+          basketId={activePipelineBasket}
+          onClose={() => setActivePipelineBasket(null)}
+        />
         {previewIdeasOpen && (
           <div
             role="dialog"
@@ -1045,18 +1112,32 @@ export function HeroSection() {
                 </button>
               </div>
               <div className="mt-4 space-y-3 text-[13px]">
-                <div className="p-3.5 rounded-[10px] bg-[#F5FCEB] border border-[#16230F]/10">
-                  <div className="font-semibold text-[#16230F]">1. Sikka SHIELD · Low Volatility (11.2% Target)</div>
-                  <div className="text-[#4E5C48] mt-1">45% Short Debt · 30% Low-Vol Equity · 25% Sovereign Gold · Max drawdown guardrail -6.5%.</div>
-                </div>
-                <div className="p-3.5 rounded-[10px] bg-[#F5FCEB] border border-[#16230F]/10">
-                  <div className="font-semibold text-[#16230F]">2. Sikka CORE · Wealth Compounder (18.4% Target)</div>
-                  <div className="text-[#4E5C48] mt-1">55% Core Quality Equity · 25% Sovereign Gold · 20% Short Debt · Auto-rebalance at ±3.5% drift.</div>
-                </div>
-                <div className="p-3.5 rounded-[10px] bg-[#F5FCEB] border border-[#16230F]/10">
-                  <div className="font-semibold text-[#16230F]">3. Sikka EDGE · Momentum Rotation (24.6% Target)</div>
-                  <div className="text-[#4E5C48] mt-1">65% Momentum Leaders · 25% Breakout · 10% Liquid Cash · Regime-shift 2FA consent.</div>
-                </div>
+                {(["SHIELD", "CORE", "EDGE"] as const).map((bid, i) => {
+                  const spec = liveBaskets[bid];
+                  const fallback = BASKETS[bid === "SHIELD" ? "shield" : bid === "EDGE" ? "edge" : "core"];
+                  const cagr = spec?.backtest_windows?.["3Y"]?.cagr_pct;
+                  return (
+                    <button
+                      key={bid}
+                      type="button"
+                      onClick={() => {
+                        setPreviewIdeasOpen(false);
+                        setActivePipelineBasket(bid);
+                      }}
+                      className="w-full text-left p-3.5 rounded-[10px] bg-[#F5FCEB] hover:bg-[#E7F4D3] border border-[#16230F]/10 transition-colors cursor-pointer"
+                    >
+                      <div className="flex items-center justify-between font-semibold text-[#16230F]">
+                        <span>
+                          {i + 1}. {spec?.name || fallback.name} · {cagr != null ? `${cagr.toFixed(1)}% 3Y CAGR` : fallback.targetCagrLabel}
+                        </span>
+                        <ArrowRight className="w-4 h-4 shrink-0" />
+                      </div>
+                      <div className="text-[#4E5C48] mt-1">
+                        {spec?.rebalance_rules?.trigger || fallback.rebalanceRule} · {spec?.hints?.[0] || fallback.description}
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
               <div className="mt-5 flex items-center justify-between gap-3">
                 <span className="text-[11px] text-[#5B6B54]">Illustrative targets. Past performance does not guarantee future returns.</span>

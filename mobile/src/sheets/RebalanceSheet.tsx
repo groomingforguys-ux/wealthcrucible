@@ -39,25 +39,19 @@ export const RebalanceSheet: React.FC = () => {
 
   const [phase, setPhase] = useState<ExecutionPhase>('review');
   const [execStep, setExecStep] = useState(0);
+  const [execError, setExecError] = useState<string | null>(null);
   const [trackWidth, setTrackWidth] = useState(0);
 
   const slideX = useRef(new Animated.Value(0)).current;
   const maxSlideRef = useRef(0);
-  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
-
-  const clearTimers = () => {
-    timersRef.current.forEach(clearTimeout);
-    timersRef.current = [];
-  };
 
   useEffect(() => {
     if (!rebalanceSheetOpen) {
-      clearTimers();
       setPhase('review');
       setExecStep(0);
+      setExecError(null);
       slideX.setValue(0);
     }
-    return clearTimers;
   }, [rebalanceSheetOpen, slideX]);
 
   const sellTrades = useMemo(
@@ -69,25 +63,27 @@ export const RebalanceSheet: React.FC = () => {
     [rebalanceProposal.trades]
   );
 
-  const startExecution = () => {
+  const startExecution = async () => {
     if (phase !== 'review') return;
+    setExecError(null);
     triggerSuccessHaptic();
     setPhase('executing');
     setExecStep(1);
 
-    const t1 = setTimeout(() => {
-      triggerImpactHaptic('light');
-      setExecStep(2);
-    }, 650);
+    const res = await executeRebalance();
+    if (!res.ok) {
+      setPhase('review');
+      setExecStep(0);
+      slideX.setValue(0);
+      setExecError(res.message || 'Execution requires active subscription, KYC & eSign.');
+      return;
+    }
 
-    const t2 = setTimeout(() => {
-      triggerSuccessHaptic();
-      setExecStep(3);
-      executeRebalance();
-      setPhase('complete');
-    }, 1350);
-
-    timersRef.current = [t1, t2];
+    triggerImpactHaptic('light');
+    setExecStep(2);
+    triggerSuccessHaptic();
+    setExecStep(3);
+    setPhase('complete');
   };
 
   const panResponder = useMemo(
@@ -204,6 +200,11 @@ export const RebalanceSheet: React.FC = () => {
     >
       {phase === 'review' ? (
         <View style={styles.body}>
+          {execError ? (
+            <View style={{ padding: 10, borderRadius: 10, backgroundColor: '#FEF2F2', marginBottom: 12 }}>
+              <Text style={{ fontSize: 12, color: '#991B1B', fontWeight: '600' }}>{execError}</Text>
+            </View>
+          ) : null}
           {/* 2x2 Impact Summary Grid */}
           <View style={styles.impactGrid}>
             <View style={styles.impactTile}>

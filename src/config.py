@@ -84,6 +84,32 @@ class Settings(BaseSettings):
     dhan_client_id: str = ""
     dhan_access_token: str = ""
 
+    # ── Client Authentication & Session JWT ──────────────────────
+    client_jwt_secret: str = "dev-insecure-change-in-prod-sikka-jwt"
+    client_session_ttl_hours: int = 168
+
+    # ── Payment Gateway (Direct Bank / Razorpay Adapter) ─────────
+    payment_gateway_provider: Literal["direct_bank", "razorpay"] = "direct_bank"
+    razorpay_key_id: str = ""
+    razorpay_key_secret: str = ""
+    razorpay_webhook_secret: str = ""
+    direct_bank_gateway_url: str = ""
+    direct_bank_merchant_id: str = ""
+    direct_bank_api_key: str = ""
+    direct_bank_webhook_secret: str = ""
+
+    # ── Fee & GST Configuration (Single Source of Truth) ─────────
+    fee_gst_pct: float = 18.0
+    fee_schedule_json: str = ""
+    sebi_annual_fee_cap_inr: float = 125000.0
+
+    # ── KYC & eSign Providers ────────────────────────────────────
+    digio_api_url: str = "https://api.digio.in"
+    digio_client_id: str = ""
+    digio_client_secret: str = ""
+    kra_api_url: str = ""
+    kra_api_key: str = ""
+
     # ── Notifications (WhatsApp Business & Expo Push) ────────────
     whatsapp_api_url: str = ""
     whatsapp_api_token: str = ""

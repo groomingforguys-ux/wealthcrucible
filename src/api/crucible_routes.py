@@ -5,8 +5,9 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 
+from src.api.auth import optional_client_auth, require_active_subscription
 from src.crucible.service import (
     ClientRebalanceRequest,
     HouseholdPlanRequest,
@@ -25,7 +26,12 @@ from src.crucible.custom_portfolio_service import (
     GoalRebalanceRequest,
     backtest_any_portfolio,
     build_custom_ai_portfolio,
+    get_public_basket_detail,
+    get_public_baskets,
+    get_unlocked_basket,
+    get_unlocked_blueprint,
     goal_based_rebalance,
+    preview_custom_ai_portfolio,
 )
 from src.crucible.suitability import SuitabilityAnswers, score_suitability
 from src.db.session import init_db
@@ -113,6 +119,81 @@ def household_plan(req: HouseholdPlanRequest) -> dict[str, Any]:
     except Exception as exc:
         logger.error("[CRUCIBLE] household plan failed: %s", exc, exc_info=True)
         raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@router.get("/public-baskets")
+def list_public_baskets(capital_inr: float = Query(default=1_500_000.0, gt=0)) -> dict[str, Any]:
+    """IP-redacted curated baskets (sectors, hints, real backtests, capital-specific quote)."""
+    try:
+        return get_public_baskets(capital_inr=capital_inr)
+    except Exception as exc:
+        logger.error("[CRUCIBLE] public-baskets failed: %s", exc, exc_info=True)
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@router.get("/public-baskets/{basket}")
+def detail_public_basket(
+    basket: str,
+    capital_inr: float = Query(default=1_500_000.0, gt=0),
+) -> dict[str, Any]:
+    try:
+        return get_public_basket_detail(basket=basket, capital_inr=capital_inr)
+    except SuitabilityError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except Exception as exc:
+        logger.error("[CRUCIBLE] public-basket detail failed: %s", exc, exc_info=True)
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@router.post("/custom-portfolio/preview")
+def preview_custom_ai(
+    req: CustomPortfolioRequest,
+    claims: dict[str, Any] | None = Depends(optional_client_auth),
+) -> dict[str, Any]:
+    """Build 1-of-1 portfolio server-side and return IP-redacted sectors, backtest, and quote."""
+    try:
+        init_db()
+        client_id = str(claims["sub"]) if claims else None
+        return preview_custom_ai_portfolio(req, authenticated_client_id=client_id)
+    except SuitabilityError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except InfeasiblePortfolioError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        logger.error("[CRUCIBLE] custom-portfolio preview failed: %s", exc, exc_info=True)
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@router.get("/blueprint/{blueprint_id}")
+def read_unlocked_blueprint(
+    blueprint_id: str,
+    claims: dict[str, Any] = Depends(require_active_subscription),
+) -> dict[str, Any]:
+    """Unlock exact holdings, integer share counts, and trades for paid subscribers."""
+    try:
+        init_db()
+        return get_unlocked_blueprint(blueprint_id=blueprint_id, client_id=str(claims["sub"]))
+    except PermissionError as exc:
+        raise HTTPException(status_code=402, detail=str(exc)) from exc
+    except SuitabilityError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.get("/baskets/{basket}/unlocked")
+def read_unlocked_basket(
+    basket: str,
+    capital_inr: float = Query(default=1_500_000.0, gt=0),
+    claims: dict[str, Any] = Depends(require_active_subscription),
+) -> dict[str, Any]:
+    """Unlock exact holdings and share allocations for a curated basket after payment."""
+    try:
+        return get_unlocked_basket(
+            basket=basket,
+            capital_inr=capital_inr,
+            client_id=str(claims["sub"]),
+        )
+    except SuitabilityError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
 
 
 @router.post("/custom-portfolio")

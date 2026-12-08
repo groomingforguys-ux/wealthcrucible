@@ -1044,3 +1044,122 @@ class OpsIncident(Base):
     __table_args__ = (
         Index("ix_ops_incident_status_sev", "status", "severity"),
     )
+
+
+# =============================================================================
+# 9. IP-Protected Blueprints, Payment Orders, Subscriptions & GST Invoices
+# =============================================================================
+
+class CustomBlueprintSnapshot(Base):
+    """
+    Stores synthesized portfolio blueprints (Curated or 1-of-1 Personalized).
+    Exact target_weights and proposed_trades remain locked server-side until
+    is_unlocked is True (activated by verified PaymentOrder / ClientSubscription).
+    """
+    __tablename__ = "custom_blueprint_snapshots"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    blueprint_id = Column(String(64), unique=True, nullable=False, index=True)
+    client_id = Column(String(64), nullable=True, index=True)
+    plan_type = Column(
+        String(32),
+        nullable=False,
+        doc="SHIELD, CORE, EDGE, PERSONALIZED",
+    )
+    capital_inr = Column(Float, nullable=False)
+    suitability_json = Column(PortableJSON, nullable=False)
+    policy_json = Column(PortableJSON, nullable=False)
+    sector_breakdown_json = Column(PortableJSON, nullable=False)
+    redacted_backtest_json = Column(PortableJSON, nullable=True)
+    full_target_weights_json = Column(PortableJSON, nullable=False)
+    full_proposal_json = Column(PortableJSON, nullable=False)
+    is_unlocked = Column(Boolean, nullable=False, default=False)
+    expires_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+    __table_args__ = (
+        Index("ix_blueprint_client_created", "client_id", "created_at"),
+    )
+
+
+class PaymentOrder(Base):
+    """
+    Gateway-agnostic payment order ledger (Direct Bank Gateway or Razorpay).
+    """
+    __tablename__ = "payment_orders"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    order_id = Column(String(64), unique=True, nullable=False, index=True)
+    gateway_provider = Column(String(32), nullable=False)
+    gateway_order_id = Column(String(128), unique=True, nullable=False, index=True)
+    gateway_payment_id = Column(String(128), unique=True, nullable=True)
+    gateway_signature = Column(String(256), nullable=True)
+    client_id = Column(String(64), nullable=False, index=True)
+    blueprint_id = Column(String(64), nullable=True, index=True)
+    plan_type = Column(String(32), nullable=False)
+    billing_cycle = Column(String(16), nullable=False, doc="QUARTERLY, ANNUAL")
+    capital_band_inr = Column(Float, nullable=False)
+    base_amount_inr = Column(Float, nullable=False)
+    gst_amount_inr = Column(Float, nullable=False)
+    total_amount_inr = Column(Float, nullable=False)
+    currency = Column(String(8), nullable=False, default="INR")
+    status = Column(
+        String(24),
+        nullable=False,
+        default="CREATED",
+        doc="CREATED, PAID, FAILED, REFUNDED",
+    )
+    idempotency_key = Column(String(128), unique=True, nullable=False)
+    gateway_metadata = Column(PortableJSON, nullable=True)
+    webhook_verified_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+
+class ClientSubscription(Base):
+    """
+    Active client entitlement granting access to unlocked stock blueprints,
+    live rebalance proposals, and automated Celery drift monitoring.
+    """
+    __tablename__ = "client_subscriptions"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    subscription_id = Column(String(64), unique=True, nullable=False, index=True)
+    client_id = Column(String(64), nullable=False, index=True)
+    gateway_subscription_id = Column(String(128), unique=True, nullable=True)
+    plan_type = Column(String(32), nullable=False)
+    billing_cycle = Column(String(16), nullable=False)
+    active_blueprint_id = Column(String(64), nullable=True)
+    status = Column(
+        String(24),
+        nullable=False,
+        default="ACTIVE",
+        doc="ACTIVE, PAST_DUE, CANCELLED, EXPIRED",
+    )
+    current_period_start = Column(DateTime, nullable=False)
+    current_period_end = Column(DateTime, nullable=False)
+    auto_renew = Column(Boolean, nullable=False, default=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+    __table_args__ = (
+        Index("ix_client_sub_status", "client_id", "status"),
+    )
+
+
+class BillingInvoice(Base):
+    """GST-compliant advisory invoice record."""
+    __tablename__ = "billing_invoices"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    invoice_number = Column(String(64), unique=True, nullable=False, index=True)
+    client_id = Column(String(64), nullable=False, index=True)
+    payment_order_id = Column(String(64), nullable=False, unique=True)
+    sac_code = Column(String(16), nullable=False, default="998319")
+    base_inr = Column(Float, nullable=False)
+    cgst_inr = Column(Float, nullable=False)
+    sgst_inr = Column(Float, nullable=False)
+    igst_inr = Column(Float, nullable=False, default=0.0)
+    total_inr = Column(Float, nullable=False)
+    sebi_cap_ytd_inr = Column(Float, nullable=False)
+    issued_at = Column(DateTime, default=datetime.utcnow, nullable=False)

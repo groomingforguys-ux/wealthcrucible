@@ -1,13 +1,14 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
-  buildCustomAiPortfolio,
+  executeLiveRebalance,
+  fetchClientSession,
   fetchGoalRebalance,
   fetchLiveModelPortfolio,
-  fetchLiveRebalance,
   INITIAL_ACTIVITY,
   INITIAL_HOLDINGS,
   INITIAL_REBALANCE_PROPOSAL,
   INITIAL_TAX_LOTS,
+  previewCustomAiPortfolio,
 } from '../services/wealthApi';
 import {
   ActivityEvent,
@@ -124,8 +125,11 @@ interface WealthContextValue {
   toggleHoldingLockout: (ticker: string) => void;
   activity: ActivityEvent[];
   rebalanceProposal: RebalanceProposal;
-  executeRebalance: () => void;
+  executeRebalance: () => Promise<{ ok: boolean; message?: string }>;
   deployCash: (amountINR: number, mode: 'One-Time' | 'Monthly SIP') => void;
+  clientId: string | null;
+  subscriptionActive: boolean;
+  activeBlueprintId: string | null;
 
   // Tax Harvesting
   taxLots: TaxHarvestLot[];
@@ -316,9 +320,54 @@ export const WealthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const ltcgAnnualLimitINR = 125000;
 
   const [mandate, setMandate] = useState<PersonalizedMandate>(DEFAULT_MANDATE);
+  const [clientId, setClientId] = useState<string | null>(null);
+  const [subscriptionActive, setSubscriptionActive] = useState(false);
+  const [activeBlueprintId, setActiveBlueprintId] = useState<string | null>(null);
   const [liveRebalanceProposal, setLiveRebalanceProposal] = useState<RebalanceProposal | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [dataSource, setDataSource] = useState<'live' | 'cached'>('cached');
+
+  const hydrateFromBackend = useCallback(async () => {
+    const me = await fetchClientSession();
+    if (!me) return false;
+    setClientId(me.client_id);
+    setSubscriptionActive(me.subscription?.status === 'ACTIVE');
+    setActiveBlueprintId(me.latest_blueprint?.blueprint_id || me.subscription?.active_blueprint_id || null);
+    setLtcgUsedINR(me.ltcg_exemption_used_inr || 0);
+    if (me.portfolio_value_inr > 0) {
+      setNetWorthINR(me.portfolio_value_inr);
+    }
+    if (me.holdings && me.holdings.length > 0) {
+      const tot = me.portfolio_value_inr || me.holdings.reduce((s, h) => s + h.market_value_inr, 0) || 1;
+      setHoldings(
+        me.holdings.map((h) => ({
+          ticker: h.ticker,
+          name: h.ticker,
+          sleeve: 'Quality Equity',
+          shares: h.shares,
+          avgBuyPrice: h.avg_buy_price,
+          currentPrice: h.current_price,
+          targetWeightPct: Number(((h.market_value_inr / tot) * 100).toFixed(1)),
+          actualWeightPct: Number(((h.market_value_inr / tot) * 100).toFixed(1)),
+          ltcgPct: 50,
+          stcgPct: 50,
+          lockedOut: false,
+          depository: 'Direct Demat',
+        }))
+      );
+      setDataSource('live');
+      setLastSyncedLabel('Live CDSL/NSDL · synced');
+    } else if (me.subscription?.status === 'ACTIVE') {
+      setHoldings([]);
+      setDataSource('live');
+      setLastSyncedLabel('Connect Demat / Upload CAS');
+    }
+    return true;
+  }, []);
+
+  useEffect(() => {
+    void hydrateFromBackend();
+  }, [hydrateFromBackend]);
 
   const dayGainINR = useMemo(() => {
     const total = holdings.reduce((acc, h) => acc + h.shares * h.currentPrice, 0);
@@ -330,37 +379,33 @@ export const WealthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const refreshPortfolio = useCallback(async () => {
     setIsRefreshing(true);
     try {
+      await hydrateFromBackend();
       const holdingsMap = Object.fromEntries(
         holdings.map((h) => [h.ticker, h.shares])
       );
       const horizonYrs = mandate.horizon === '3–5 Yrs' ? 4 : mandate.horizon === '5–10 Yrs' ? 7 : 12;
-      const [liveHoldings, goalReb] = await Promise.all([
-        fetchLiveModelPortfolio(),
-        fetchGoalRebalance({
-          clientId: 'MOBILE_DEMO_USER',
+      if (clientId) {
+        const goalReb = await fetchGoalRebalance({
+          clientId,
           holdings: holdingsMap,
           goal: 'TAX_AWARE',
           horizonYears: horizonYrs,
           broker: activeBroker,
-        }),
-      ]);
-      if (liveHoldings && liveHoldings.length > 0) {
-        setHoldings((prev) => {
-          const lockedSet = new Set(prev.filter((h) => h.lockedOut).map((h) => h.ticker));
-          return liveHoldings.map((h) => ({
-            ...h,
-            lockedOut: lockedSet.has(h.ticker) || h.lockedOut,
-          }));
         });
         setLiveRebalanceProposal(goalReb);
         setDataSource('live');
+      } else {
+        const liveHoldings = await fetchLiveModelPortfolio();
+        if (liveHoldings && liveHoldings.length > 0) {
+          setDataSource('live');
+        }
       }
     } catch {
       setDataSource('cached');
     } finally {
       setIsRefreshing(false);
     }
-  }, [holdings, mandate.horizon, activeBroker]);
+  }, [hydrateFromBackend, holdings, mandate.horizon, activeBroker, clientId]);
 
   const togglePrivacyMode = useCallback(() => {
     setIsPrivacyMode((prev) => !prev);
@@ -372,46 +417,65 @@ export const WealthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     );
   }, []);
 
-  const executeRebalance = useCallback(() => {
-    setDriftPct(0.2);
-    setHoldings((prev) =>
-      prev.map((h) => ({
-        ...h,
-        actualWeightPct: h.targetWeightPct,
-      }))
-    );
-    setActivity((prev) => [
-      {
-        id: `act-${Date.now()}`,
-        title: `Auto-Rebalance · ${activeStrategy.replace('Sikka ', '')}`,
-        subtitle: '6 whole-share orders filled',
-        amountINR: 59764,
-        dateLabel: '02 Dec 2026',
-        monthGroup: 'December 2026',
-        kind: 'rebalance',
-        status: 'Filled',
-      },
-      ...prev,
-    ]);
-    setBatchOrders((prev) => [
-      {
-        id: `ORD-${Date.now().toString().slice(-6)}`,
-        title: `Auto-Rebalance · ${activeStrategy}`,
+  const executeRebalance = useCallback(async (): Promise<{ ok: boolean; message?: string }> => {
+    if (!clientId || !subscriptionActive) {
+      return {
+        ok: false,
+        message: 'Sign in with OTP and activate your advisory plan before executing broker trades.',
+      };
+    }
+    try {
+      const res = await executeLiveRebalance({
+        clientId,
+        proposalId: (liveRebalanceProposal || INITIAL_REBALANCE_PROPOSAL).id,
         broker: activeBroker,
-        dateLabel: '02 Dec 2026',
-        legsCount: 6,
-        filledCount: 6,
-        totalValueINR: 59764,
-        status: 'Filled',
-        steps: [
-          { label: 'Order Prepared', done: true },
-          { label: '2FA Approved', done: true },
-          { label: 'In Your Demat', done: true },
-        ],
-      },
-      ...prev,
-    ]);
-  }, [activeStrategy, activeBroker]);
+      });
+      setDriftPct(0.2);
+      setHoldings((prev) =>
+        prev.map((h) => ({
+          ...h,
+          actualWeightPct: h.targetWeightPct,
+        }))
+      );
+      setActivity((prev) => [
+        {
+          id: `act-${Date.now()}`,
+          title: `Auto-Rebalance · ${activeStrategy.replace('Sikka ', '')}`,
+          subtitle: res.message || `Dispatched via ${activeBroker}`,
+          amountINR: 0,
+          dateLabel: 'Today',
+          monthGroup: 'Current',
+          kind: 'rebalance',
+          status: 'Filled',
+        },
+        ...prev,
+      ]);
+      setBatchOrders((prev) => [
+        {
+          id: res.broker_batch_id || `ORD-${Date.now().toString().slice(-6)}`,
+          title: `Auto-Rebalance · ${activeStrategy}`,
+          broker: activeBroker,
+          dateLabel: 'Today',
+          legsCount: (liveRebalanceProposal || INITIAL_REBALANCE_PROPOSAL).trades.length,
+          filledCount: (liveRebalanceProposal || INITIAL_REBALANCE_PROPOSAL).trades.length,
+          totalValueINR: 0,
+          status: 'Filled',
+          steps: [
+            { label: 'Order Prepared', done: true },
+            { label: '2FA Approved', done: true },
+            { label: 'In Your Demat', done: true },
+          ],
+        },
+        ...prev,
+      ]);
+      return { ok: true, message: res.message };
+    } catch (err) {
+      return {
+        ok: false,
+        message: err instanceof Error ? err.message : 'Broker execution requires active KYC & eSign.',
+      };
+    }
+  }, [clientId, subscriptionActive, liveRebalanceProposal, activeStrategy, activeBroker]);
 
   const deployCash = useCallback((amountINR: number, mode: 'One-Time' | 'Monthly SIP') => {
     setNetWorthINR((prev) => prev + amountINR);
@@ -469,9 +533,8 @@ export const WealthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       const debt = 100 - eq - gold;
       const stockCount = Math.max(10, 16 - next.excludedTickers.length);
 
-      // Fire-and-forget live Crucible solver sync when backend is reachable
       const horizonYrs = next.horizon === '3–5 Yrs' ? 4 : next.horizon === '5–10 Yrs' ? 7 : 12;
-      void buildCustomAiPortfolio({
+      void previewCustomAiPortfolio({
         capital: next.corpusINR,
         horizonYears: horizonYrs,
         drawdownComfort: next.drawdownComfort,
@@ -479,15 +542,16 @@ export const WealthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         broker: activeBroker,
       }).then((res) => {
         if (!res) return;
+        setActiveBlueprintId(res.blueprint_id);
         setMandate((curr) => ({
           ...curr,
           equityPct: res.allocation.equity_pct,
           goldPct: res.allocation.gold_pct,
           debtPct: res.allocation.debt_pct,
-          stockCount: Object.keys(res.target_weights).length,
+          stockCount: res.security_count,
           estimatedDriftBandPct: res.policy.drift_corridor_pct,
         }));
-      });
+      }).catch(() => {});
 
       return {
         ...next,
@@ -681,6 +745,9 @@ export const WealthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     rebalanceProposal,
     executeRebalance,
     deployCash,
+    clientId,
+    subscriptionActive,
+    activeBlueprintId,
 
     taxLots,
     ltcgUsedINR,

@@ -20,7 +20,14 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Query, UploadFile
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, UploadFile
+
+from src.api.auth import (
+    CLIENT_COOKIE_NAME,
+    has_active_subscription,
+    require_client_auth,
+)
+from src.config import get_settings
 
 from src.crucible.account_aggregator import process_cas_upload
 from src.crucible.advisor_chat import AdvisorChatRequest, advise_conversational_turn
@@ -72,13 +79,159 @@ def api_request_otp(req: RequestOtpRequest) -> dict[str, Any]:
 
 
 @router.post("/auth/verify-otp")
-def api_verify_otp(req: VerifyOtpRequest) -> dict[str, Any]:
+def api_verify_otp(req: VerifyOtpRequest, response: Response) -> dict[str, Any]:
     try:
         init_db()
-        return verify_phone_otp(req.phone, req.otp)
+        res = verify_phone_otp(req.phone, req.otp)
+        settings = get_settings()
+        response.set_cookie(
+            key=CLIENT_COOKIE_NAME,
+            value=res["session_token"],
+            httponly=True,
+            secure=settings.app_env != "development",
+            samesite="lax",
+            max_age=settings.client_session_ttl_hours * 3600,
+            path="/",
+        )
+        return res
     except Exception as exc:
         logger.error("[PIPELINE] verify-otp failed: %s", exc)
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/auth/logout")
+def api_logout(response: Response) -> dict[str, str]:
+    response.delete_cookie(key=CLIENT_COOKIE_NAME, path="/")
+    return {"status": "LOGGED_OUT"}
+
+
+@router.get("/me")
+def api_get_me(claims: dict[str, Any] = Depends(require_client_auth)) -> dict[str, Any]:
+    """Authenticated client bootstrap for both /app and web landing continuity."""
+    from src.crucible.prices import load_latest_prices
+    from src.db.models import (
+        AdvisoryProposal,
+        ClientAccount,
+        ClientTaxLotRow,
+        CustomBlueprintSnapshot,
+        RebalanceDeepLink,
+    )
+    from src.db.session import session_scope
+
+    init_db()
+    client_id = str(claims["sub"])
+    sub = has_active_subscription(client_id)
+
+    with session_scope() as session:
+        account = session.query(ClientAccount).filter_by(client_id=client_id).one_or_none()
+        bp = (
+            session.query(CustomBlueprintSnapshot)
+            .filter_by(client_id=client_id)
+            .order_by(CustomBlueprintSnapshot.created_at.desc())
+            .first()
+        )
+        lot_rows = (
+            session.query(ClientTaxLotRow)
+            .filter_by(client_id=client_id, is_exhausted=False)
+            .all()
+        )
+        latest_prop = (
+            session.query(AdvisoryProposal)
+            .filter_by(client_id=client_id)
+            .order_by(AdvisoryProposal.created_at.desc())
+            .first()
+        )
+        links = (
+            session.query(RebalanceDeepLink)
+            .filter_by(client_id=client_id)
+            .order_by(RebalanceDeepLink.approved_at.desc())
+            .limit(10)
+            .all()
+        )
+
+        # Aggregate holdings by ticker from real tax lots
+        agg: dict[str, dict[str, Any]] = {}
+        for row in lot_rows:
+            t = row.ticker.upper()
+            cur = agg.setdefault(t, {"ticker": t, "shares": 0, "cost_basis": 0.0, "lots": 0})
+            cur["shares"] += int(row.quantity or 0)
+            cur["cost_basis"] += float(row.quantity or 0) * float(row.purchase_price or 0.0)
+            cur["lots"] += 1
+
+        tickers = sorted(agg.keys())
+        prices, price_source = load_latest_prices(tickers) if tickers else ({}, "PARQUET")
+        holdings_out = []
+        total_val = 0.0
+        for t in tickers:
+            qty = agg[t]["shares"]
+            if qty <= 0:
+                continue
+            cmp_px = float(prices.get(t) or (agg[t]["cost_basis"] / qty))
+            val = round(qty * cmp_px, 2)
+            total_val += val
+            holdings_out.append({
+                "ticker": t,
+                "shares": qty,
+                "avg_buy_price": round(agg[t]["cost_basis"] / qty, 2),
+                "current_price": cmp_px,
+                "market_value_inr": val,
+                "lots_count": agg[t]["lots"],
+            })
+
+        return {
+            "client_id": client_id,
+            "phone_masked": claims.get("phone", ""),
+            "pipeline_phase": account.pipeline_phase if account else "AUTHENTICATED",
+            "broker": account.broker if account else "ZERODHA",
+            "ltcg_exemption_used_inr": float(account.ltcg_exemption_used or 0.0) if account else 0.0,
+            "subscription": (
+                {
+                    "subscription_id": sub.subscription_id,
+                    "plan_type": sub.plan_type,
+                    "billing_cycle": sub.billing_cycle,
+                    "status": sub.status,
+                    "active_blueprint_id": sub.active_blueprint_id,
+                    "current_period_end": sub.current_period_end.isoformat(),
+                }
+                if sub
+                else None
+            ),
+            "latest_blueprint": (
+                {
+                    "blueprint_id": bp.blueprint_id,
+                    "plan_type": bp.plan_type,
+                    "capital_inr": bp.capital_inr,
+                    "is_unlocked": bool(bp.is_unlocked or (sub is not None)),
+                    "policy": bp.policy_json,
+                    "sector_breakdown": bp.sector_breakdown_json,
+                }
+                if bp
+                else None
+            ),
+            "holdings": holdings_out,
+            "portfolio_value_inr": round(total_val, 2),
+            "price_source": price_source,
+            "latest_proposal": (
+                {
+                    "proposal_id": latest_prop.proposal_id,
+                    "model_tier": latest_prop.model_tier,
+                    "status": latest_prop.status,
+                    "created_at": latest_prop.created_at.isoformat(),
+                }
+                if latest_prop
+                else None
+            ),
+            "deep_links": [
+                {
+                    "link_id": l.link_id,
+                    "proposal_id": l.proposal_id,
+                    "gateway": l.gateway_provider,
+                    "short_url": l.short_url,
+                    "state": l.state,
+                }
+                for l in links
+            ],
+        }
 
 
 # =============================================================================
@@ -144,14 +297,38 @@ async def api_upload_cas(
     file: UploadFile | None = None,
 ) -> dict[str, Any]:
     try:
-        if file:
-            import tempfile
-            with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp:
-                content = await file.read()
-                tmp.write(content)
-                cas_path = tmp.name
-            return process_cas_upload(client_id, cas_path)
-        return process_cas_upload(client_id, "inline_upload")
+        if not file:
+            raise ValueError("Please upload a valid CDSL/NSDL/CAMS/KFintech CAS PDF file.")
+        import tempfile
+        from datetime import date as _date
+        from src.db.models import ClientAccount, ClientTaxLotRow
+        from src.db.session import session_scope
+
+        init_db()
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp:
+            content = await file.read()
+            tmp.write(content)
+            cas_path = tmp.name
+
+        res = process_cas_upload(client_id, cas_path)
+        with session_scope() as session:
+            for idx, item in enumerate(res.get("detected_holdings") or []):
+                session.add(
+                    ClientTaxLotRow(
+                        client_id=client_id,
+                        lot_id=f"CAS_{item['isin']}_{idx}",
+                        ticker=item["ticker"],
+                        quantity=int(item["qty"]),
+                        purchase_price=float(item["buy_price"] or 1.0),
+                        purchase_date=_date.fromisoformat(item["buy_date"]),
+                        source="CAS_IMPORT",
+                        is_exhausted=False,
+                    )
+                )
+            account = session.query(ClientAccount).filter_by(client_id=client_id).one_or_none()
+            if account:
+                account.pipeline_phase = "DEMAT_INGESTED"
+        return res
     except Exception as exc:
         logger.error("[PIPELINE] CAS upload failed: %s", exc)
         raise HTTPException(status_code=400, detail=str(exc)) from exc

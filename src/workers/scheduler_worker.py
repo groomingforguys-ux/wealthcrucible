@@ -20,7 +20,7 @@ logger = logging.getLogger(__name__)
 def daily_drift_scan() -> dict:
     """Daily post-market (15:30 IST) drift scan for all active client portfolios."""
     from src.crucible.valuation_engine import DEFAULT_UNIVERSE, value_all_portfolios
-    from src.db.models import ClientAccount
+    from src.db.models import ClientAccount, ClientSubscription
     from src.db.session import session_scope
 
     logger.info("[Scheduler] Daily drift scan triggered at %s", datetime.now(timezone.utc))
@@ -30,7 +30,8 @@ def daily_drift_scan() -> dict:
                 ["EXECUTED", "ACTIVE", "PORTFOLIO_SYNTHESIZED"]
             )
         ).all()
-        client_ids = [a.client_id for a in accounts]
+        active_subs = session.query(ClientSubscription).filter_by(status="ACTIVE").all()
+        client_ids = sorted({a.client_id for a in accounts} | {s.client_id for s in active_subs})
 
     valuations = value_all_portfolios(client_ids, DEFAULT_UNIVERSE)
     breaches = [v for v in valuations if v.get("rebalance_needed")]

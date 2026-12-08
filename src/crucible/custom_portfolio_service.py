@@ -549,3 +549,279 @@ def goal_based_rebalance(req: GoalRebalanceRequest) -> dict[str, Any]:
         "execution_requires_client_confirmation": True,
         "disclaimers": RIA_DISCLAIMERS,
     }
+
+
+def _load_published_and_backtests() -> tuple[dict[str, Any], dict[str, Any]]:
+    import json
+    from src.config import get_settings
+
+    data_dir = get_settings().data_dir
+    pub_path = data_dir / "sample_portfolio_published.json"
+    bt_path = data_dir / "backtest_baskets.json"
+    pub = json.loads(pub_path.read_text(encoding="utf-8")) if pub_path.exists() else {}
+    bt = json.loads(bt_path.read_text(encoding="utf-8")) if bt_path.exists() else {}
+    return pub, bt
+
+
+def _redact_basket_detail(
+    basket_id: str,
+    b_data: dict[str, Any],
+    bt_data: dict[str, Any],
+    capital_inr: float,
+) -> dict[str, Any]:
+    from src.crucible.pricing import compute_exact_client_quote
+
+    holdings = list(b_data.get("holdings") or [])
+    sector_map: dict[str, float] = {}
+    for row in holdings:
+        sec = str(row.get("sector") or row.get("category") or "Other")
+        wt = float(row.get("weight_pct") or 0.0)
+        if wt > 0:
+            sector_map[sec] = round(sector_map.get(sec, 0.0) + wt, 2)
+
+    sector_allocation = [
+        {"sector": k, "weight_pct": v}
+        for k, v in sorted(sector_map.items(), key=lambda kv: kv[1], reverse=True)
+    ]
+
+    windows_out: dict[str, Any] = {}
+    for wk, wv in (bt_data.get("windows") or {}).items():
+        b_metrics = wv.get("basket") or {}
+        n_metrics = wv.get("nifty50") or {}
+        chart = wv.get("chart") or {}
+        windows_out[wk] = {
+            "start_date": wv.get("start_date"),
+            "end_date": wv.get("end_date"),
+            "cagr_pct": b_metrics.get("cagr_pct"),
+            "total_return_pct": b_metrics.get("total_return_pct"),
+            "benchmark_cagr_pct": n_metrics.get("cagr_pct"),
+            "benchmark_total_return_pct": n_metrics.get("total_return_pct"),
+            "alpha_vs_nifty50_pct": wv.get("alpha_vs_nifty50_pct"),
+            "rebalance_alpha_pct": wv.get("rebalance_alpha_pct"),
+            "sharpe_ratio": b_metrics.get("sharpe_ratio"),
+            "sortino_ratio": b_metrics.get("sortino_ratio"),
+            "max_drawdown_pct": b_metrics.get("max_drawdown_pct"),
+            "rebalance_count": wv.get("rebalance_count"),
+            "chart": {
+                "dates": chart.get("dates") or [],
+                "basket": chart.get("basket") or [],
+                "nifty50": chart.get("nifty50") or [],
+            },
+        }
+
+    rebalance_basis_map = {
+        "SHIELD": {
+            "cadence": b_data.get("rebalance_frequency") or "Annual / Trigger-Based",
+            "trigger": "±3.5% sleeve drift or annual weight restoration",
+            "basis": "Downside protection via direct-plan debt/gold buffers + transaction-friction hurdle.",
+        },
+        "CORE": {
+            "cadence": b_data.get("rebalance_frequency") or "Quarterly / ±3.5% Drift",
+            "trigger": "Quarterly drift check + Sec 112A LTCG tax-lot awareness",
+            "basis": "Restores core compounder weights while harvesting ₹1.25L annual LTCG exemption.",
+        },
+        "EDGE": {
+            "cadence": b_data.get("rebalance_frequency") or "Bi-Weekly / Regime Shift",
+            "trigger": "Factor rank hysteresis (+15% score delta) & regime risk scaling",
+            "basis": "Rotates momentum leaders only when expected alpha exceeds Indian delivery frictions.",
+        },
+    }
+
+    quote = compute_exact_client_quote(capital_inr=capital_inr, plan_type=basket_id)
+    hints = [
+        f"{len(holdings)} direct instruments held directly in your CDSL/NSDL Demat (zero pooled PMS).",
+        "Exact stock/fund names & share counts unlock immediately after subscription activation.",
+    ]
+
+    return {
+        "basket": basket_id,
+        "name": b_data.get("name") or f"Sikka {basket_id}",
+        "tagline": b_data.get("tagline") or "",
+        "risk_profile": b_data.get("risk_profile") or "BALANCED",
+        "min_investment_inr": b_data.get("min_investment_inr") or 100000,
+        "benchmark": b_data.get("benchmark") or "NIFTY50",
+        "metrics": b_data.get("metrics") or {},
+        "sector_allocation": sector_allocation,
+        "security_count": len(holdings),
+        "hints": hints,
+        "rebalance_rules": rebalance_basis_map.get(basket_id, rebalance_basis_map["CORE"]),
+        "backtest_windows": windows_out,
+        "pricing": quote.model_dump(),
+        "ip_redacted": True,
+    }
+
+
+def get_public_baskets(capital_inr: float = 1_500_000.0) -> dict[str, Any]:
+    pub, bt = _load_published_and_backtests()
+    baskets_pub = pub.get("baskets") or {}
+    baskets_bt = bt.get("baskets") or {}
+    items = []
+    for bid in ("SHIELD", "CORE", "EDGE"):
+        if bid in baskets_pub:
+            items.append(
+                _redact_basket_detail(
+                    bid,
+                    baskets_pub[bid],
+                    baskets_bt.get(bid) or {},
+                    capital_inr,
+                )
+            )
+    return {
+        "capital_inr": capital_inr,
+        "baskets": items,
+        "disclaimers": RIA_DISCLAIMERS,
+    }
+
+
+def get_public_basket_detail(basket: str, capital_inr: float = 1_500_000.0) -> dict[str, Any]:
+    bid = basket.upper()
+    if bid not in ("SHIELD", "CORE", "EDGE"):
+        raise SuitabilityError(f"Unknown basket '{basket}'. Valid: SHIELD, CORE, EDGE")
+    pub, bt = _load_published_and_backtests()
+    b_data = (pub.get("baskets") or {}).get(bid)
+    if not b_data:
+        raise SuitabilityError(f"Published metadata missing for basket '{bid}'.")
+    bt_data = (bt.get("baskets") or {}).get(bid) or {}
+    return _redact_basket_detail(bid, b_data, bt_data, capital_inr)
+
+
+def preview_custom_ai_portfolio(
+    req: CustomPortfolioRequest,
+    authenticated_client_id: str | None = None,
+) -> dict[str, Any]:
+    """
+    Synthesize a 1-of-1 Personalized Portfolio + real Parquet backtest, persist the
+    full blueprint server-side, and return ONLY the IP-redacted preview (sectors,
+    rebalance policy, backtest metrics/curves, and capital-specific pricing quote).
+    """
+    from datetime import datetime, timedelta, timezone
+    from src.crucible.pricing import compute_exact_client_quote
+    from src.db.models import CustomBlueprintSnapshot
+    from src.db.session import session_scope
+
+    if authenticated_client_id and not req.client_id:
+        req.client_id = authenticated_client_id
+
+    full = build_custom_ai_portfolio(req)
+    blueprint_id = f"BP_{uuid.uuid4().hex[:14].upper()}"
+
+    target_weights: dict[str, float] = full.get("target_weights") or {}
+    sector_totals: dict[str, float] = {}
+    for ticker, w in target_weights.items():
+        if ticker == "GOLDBEES":
+            sec = "Sovereign Gold ETF"
+        elif ticker == "LIQUIDBEES":
+            sec = "Short-Duration Debt ETF"
+        else:
+            sec = CUSTOM_EQUITY_UNIVERSE.get(ticker, {}).get("sector", "Core Equity")
+        sector_totals[sec] = round(sector_totals.get(sec, 0.0) + (float(w) * 100.0), 2)
+
+    sector_breakdown = [
+        {"sector": k, "weight_pct": v}
+        for k, v in sorted(sector_totals.items(), key=lambda kv: kv[1], reverse=True)
+    ]
+
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    with session_scope() as session:
+        session.add(
+            CustomBlueprintSnapshot(
+                blueprint_id=blueprint_id,
+                client_id=full["client_id"] if authenticated_client_id else None,
+                plan_type="PERSONALIZED",
+                capital_inr=req.capital,
+                suitability_json=full["suitability"],
+                policy_json=full["policy"],
+                sector_breakdown_json=sector_breakdown,
+                redacted_backtest_json=full.get("backtest"),
+                full_target_weights_json=target_weights,
+                full_proposal_json=full["proposal"],
+                is_unlocked=False,
+                expires_at=now + timedelta(days=7),
+            )
+        )
+
+    quote = compute_exact_client_quote(capital_inr=req.capital, plan_type="PERSONALIZED")
+    return {
+        "blueprint_id": blueprint_id,
+        "ip_redacted": True,
+        "offering": "CUSTOM_AI_PORTFOLIO_PREVIEW",
+        "operating_framework": full["operating_framework"],
+        "suitability": full["suitability"],
+        "policy": full["policy"],
+        "allocation": full["allocation"],
+        "sector_breakdown": sector_breakdown,
+        "security_count": len(target_weights),
+        "backtest": full.get("backtest"),
+        "pricing": quote.model_dump(),
+        "disclaimers": RIA_DISCLAIMERS,
+    }
+
+
+def get_unlocked_blueprint(blueprint_id: str, client_id: str) -> dict[str, Any]:
+    """Return full unlocked tickers, weights, trades, and backtest after active payment."""
+    from src.api.auth import has_active_subscription
+    from src.db.models import CustomBlueprintSnapshot
+    from src.db.session import session_scope
+
+    sub = has_active_subscription(client_id)
+    with session_scope() as session:
+        bp = (
+            session.query(CustomBlueprintSnapshot)
+            .filter_by(blueprint_id=blueprint_id)
+            .one_or_none()
+        )
+        if not bp:
+            raise SuitabilityError(f"Blueprint '{blueprint_id}' not found.")
+        if bp.client_id and bp.client_id != client_id:
+            raise SuitabilityError("Blueprint belongs to another client account.")
+        if not bp.is_unlocked and not sub:
+            raise PermissionError("Payment required to unlock exact portfolio holdings.")
+
+        return {
+            "blueprint_id": bp.blueprint_id,
+            "client_id": client_id,
+            "plan_type": bp.plan_type,
+            "capital_inr": bp.capital_inr,
+            "is_unlocked": True,
+            "suitability": bp.suitability_json,
+            "policy": bp.policy_json,
+            "sector_breakdown": bp.sector_breakdown_json,
+            "target_weights": bp.full_target_weights_json,
+            "proposal": bp.full_proposal_json,
+            "backtest": bp.redacted_backtest_json,
+            "disclaimers": RIA_DISCLAIMERS,
+        }
+
+
+def get_unlocked_basket(basket: str, capital_inr: float, client_id: str) -> dict[str, Any]:
+    """Return full published basket holdings + integer-share plan for paid clients."""
+    bid = basket.upper()
+    if bid not in ("SHIELD", "CORE", "EDGE"):
+        raise SuitabilityError(f"Unknown basket '{basket}'. Valid: SHIELD, CORE, EDGE")
+
+    weights, sector_map, names = model_weights_and_sectors(bid)
+    prices, price_source = load_latest_prices(sorted(weights.keys()))
+    holdings_out = []
+    for ticker, w in sorted(weights.items(), key=lambda kv: kv[1], reverse=True):
+        px = prices.get(ticker, 0.0)
+        alloc_inr = round(capital_inr * w, 2)
+        shares = int(alloc_inr // px) if px > 0 else 0
+        holdings_out.append({
+            "ticker": ticker,
+            "name": names.get(ticker, ticker),
+            "sector": sector_map.get(ticker, "Other"),
+            "weight_pct": round(w * 100.0, 2),
+            "cmp_inr": px,
+            "suggested_shares": shares,
+            "allocated_inr": round(shares * px, 2) if px > 0 else alloc_inr,
+        })
+
+    return {
+        "basket": bid,
+        "client_id": client_id,
+        "capital_inr": capital_inr,
+        "is_unlocked": True,
+        "price_source": price_source,
+        "holdings": holdings_out,
+        "disclaimers": RIA_DISCLAIMERS,
+    }

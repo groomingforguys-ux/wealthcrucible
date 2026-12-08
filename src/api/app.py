@@ -16,6 +16,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
+from src.api.billing_routes import router as billing_router
 from src.api.crucible_routes import router as crucible_router
 from src.api.ops_auth import resolve_ops_staff
 from src.api.ops_oidc import router as ops_oidc_router
@@ -104,6 +105,7 @@ def get_favicon():
 
 app.include_router(router)
 app.include_router(crucible_router)
+app.include_router(billing_router)
 app.include_router(pipeline_router)
 app.include_router(webhooks_router)
 app.include_router(ops_router)

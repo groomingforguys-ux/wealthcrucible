@@ -165,7 +165,9 @@ def verify_phone_otp(phone_raw: str, otp: str) -> dict[str, Any]:
 
     delete_otp(phone_hash)
     client_id = f"SAPT_{hashlib.sha256(phone.encode()).hexdigest()[:10].upper()}"
-    token = f"JWT_SAPT_{uuid.uuid4().hex}"
+    phone_masked = phone[:3] + "******" + phone[-2:]
+    from src.api.auth import sign_client_jwt
+    token = sign_client_jwt(client_id=client_id, phone_masked=phone_masked)
 
     try:
         with session_scope() as session:
@@ -568,9 +570,16 @@ class SignAgreementRequest(BaseModel):
     )
 
 
-def generate_sebi_advisory_contract(client_id: str, mandate_key: str = "SAMANVAY") -> dict[str, Any]:
+def generate_sebi_advisory_contract(
+    client_id: str,
+    mandate_key: str = "SAMANVAY",
+    capital_inr: float = 1_500_000.0,
+) -> dict[str, Any]:
+    from src.crucible.pricing import compute_exact_client_quote
+
     contract_id = f"AGR_{client_id}_{date.today().strftime('%Y%m%d')}"
-    fee_inr = 49999.0
+    quote = compute_exact_client_quote(capital_inr=capital_inr, plan_type="PERSONALIZED")
+    fee_inr = quote.annual.total_payable_inr
     return {
         "contract_id": contract_id,
         "client_id": client_id,

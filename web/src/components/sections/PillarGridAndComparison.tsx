@@ -2,9 +2,11 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, SlidersHorizontal } from "lucide-react";
+import { ArrowRight, Check, SlidersHorizontal } from "lucide-react";
+import BasketPipelineModal from "@/components/pipeline/BasketPipelineModal";
 import { BorderBeam, SpotlightCard } from "@/components/ui/Primitives";
 import { BASKETS, type BasketId } from "@/data/baskets";
+import type { PublicBasketId } from "@/lib/sikkaApi";
 import { Flip, gsap, registerGsap } from "@/lib/gsap";
 
 const BASKET_TABS: { id: BasketId; short: string; cagr: string; role: string }[] = [
@@ -44,6 +46,7 @@ export function PillarGridAndComparison() {
   const barsContainerRef = useRef<HTMLDivElement>(null);
 
   const [activeBasket, setActiveBasket] = useState<BasketId>("core");
+  const [pipelineBasket, setPipelineBasket] = useState<PublicBasketId | null>(null);
   const [basketPaused, setBasketPaused] = useState<boolean>(false);
   const [uspStateIdx, setUspStateIdx] = useState<number>(0);
   const [uspPaused, setUspPaused] = useState<boolean>(false);
@@ -418,6 +421,18 @@ export function PillarGridAndComparison() {
               Pick SHIELD for stability, CORE for compounding, or EDGE for
               momentum—rebalanced automatically on drift.
             </p>
+            <button
+              type="button"
+              onClick={() =>
+                setPipelineBasket(
+                  activeBasket === "shield" ? "SHIELD" : activeBasket === "edge" ? "EDGE" : "CORE"
+                )
+              }
+              className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#182418] underline underline-offset-4 hover:text-[#3A5622] cursor-pointer"
+            >
+              <span>Open {activeBasket.toUpperCase()} Pipeline</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
           </div>
 
           {/* Card 2 — Personalized Portfolio Maker (Core USP) */}
@@ -434,7 +449,8 @@ export function PillarGridAndComparison() {
                 onMouseLeave={() => setUspPaused(false)}
                 onClick={() => {
                   setUspPaused(true);
-                  setUspStateIdx((prev) => (prev + 1) % USP_STATES.length);
+                  document.getElementById("studio")?.scrollIntoView({ behavior: "smooth" });
+                  window.dispatchEvent(new CustomEvent("sikka:start-personalized"));
                 }}
               >
               <div className="w-full max-w-[300px] flex flex-col items-center justify-center text-center min-h-[180px] font-sans">
@@ -766,6 +782,11 @@ export function PillarGridAndComparison() {
           </div>
         </div>
       </section>
+
+      <BasketPipelineModal
+        basketId={pipelineBasket}
+        onClose={() => setPipelineBasket(null)}
+      />
 
       {/* SECTION 4 — Animated 3-Bar Comparison */}
       <section className="max-w-5xl mx-auto px-6 py-28">
