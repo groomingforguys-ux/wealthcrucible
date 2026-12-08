@@ -633,9 +633,11 @@ def _redact_basket_detail(
         "Exact stock/fund names & share counts unlock immediately after subscription activation.",
     ]
 
+    display_names = {"SHIELD": "Shield", "CORE": "Core", "EDGE": "Edge"}
+
     return {
         "basket": basket_id,
-        "name": b_data.get("name") or f"Sikka {basket_id}",
+        "name": display_names.get(basket_id, basket_id.title()),
         "tagline": b_data.get("tagline") or "",
         "risk_profile": b_data.get("risk_profile") or "BALANCED",
         "min_investment_inr": b_data.get("min_investment_inr") or 100000,

@@ -49,7 +49,7 @@ const FAQ_ITEMS: FaqItem[] = [
     question:
       "How do the 3 curated baskets differ from the Personalized Engine?",
     answer:
-      "Sikka SHIELD (11.2% target CAGR), CORE (18.4%), and EDGE (24.6%) are pre-built institutional model portfolios with standardized quarterly drift checks. The Personalized Engine in the studio calibrates a 1-of-1 equity, gold, and debt mix to your exact capital, time horizon, and risk comfort—with custom drift bands and Section 112A tax-lot awareness.",
+      "Shield, Core, and Edge are pre-built model portfolios with standardized quarterly and drift-based rebalancing, backed by historical NSE/BSE Bhavcopy simulations. The 1-of-1 Personalized Engine calibrates a unique equity, gold, and debt mix to your exact capital, time horizon, ESOP exclusions, and risk comfort—with custom drift bands and Section 112A tax-lot awareness.",
   },
   {
     id: "broker-support",

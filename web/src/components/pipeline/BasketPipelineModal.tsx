@@ -34,6 +34,21 @@ export default function BasketPipelineModal({ basketId, onClose }: BasketPipelin
 
   useEffect(() => {
     if (!basketId) return;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    window.__sikkaLenis?.stop();
+
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      window.__sikkaLenis?.start();
+    };
+  }, [basketId]);
+
+  useEffect(() => {
+    if (!basketId) return;
     let cancelled = false;
     setLoading(true);
     setErrorMsg(null);
@@ -100,21 +115,28 @@ export default function BasketPipelineModal({ basketId, onClose }: BasketPipelin
     }
   }
 
+  const displayTitle =
+    basketId === "SHIELD" ? "Shield" : basketId === "EDGE" ? "Edge" : "Core";
+
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={`Sikka ${basketId} Pipeline`}
-      className="fixed inset-0 z-50 bg-[#16230F]/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+      aria-label={`${displayTitle} Portfolio Pipeline`}
+      data-lenis-prevent
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 bg-[#16230F]/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-hidden"
     >
-      <div className="bg-[#F7F7F2] border border-[#16230F]/15 rounded-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 shadow-2xl space-y-6">
+      <div
+        data-lenis-prevent
+        className="bg-[#F7F7F2] border border-[#16230F]/15 rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto overscroll-contain p-6 sm:p-8 shadow-2xl space-y-6"
+      >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <div className="text-xs font-semibold uppercase tracking-[0.08em] text-[#5F7A1E]">
-              Curated Demat Pipeline · {basketId}
-            </div>
-            <h3 className="mt-1 font-display text-2xl sm:text-3xl font-medium text-[#16230F]">
-              {spec?.name || `Sikka ${basketId}`}
+            <h3 className="font-display text-2xl sm:text-3xl font-medium text-[#16230F]">
+              {displayTitle}
             </h3>
             {spec?.tagline && <p className="mt-1 text-sm text-[#5B6B54]">{spec.tagline}</p>}
           </div>
@@ -203,11 +225,11 @@ export default function BasketPipelineModal({ basketId, onClose }: BasketPipelin
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="rounded-xl border border-[#16230F]/10 bg-white p-5 space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold uppercase tracking-[0.06em] text-[#5B6B54]">
-                        Sector Allocation (IP-Protected)
+                      <span className="text-sm font-semibold text-[#16230F]">
+                        Sector Exposure
                       </span>
                       <span className="inline-flex items-center gap-1 text-[11px] text-[#5B6B54]">
-                        <Lock className="w-3 h-3" /> {spec.security_count} securities hidden
+                        <Lock className="w-3 h-3" /> {spec.security_count} holdings locked pre-payment
                       </span>
                     </div>
                     <div className="space-y-2.5">
@@ -235,8 +257,8 @@ export default function BasketPipelineModal({ basketId, onClose }: BasketPipelin
 
                   {/* Rebalancing Methodology */}
                   <div className="rounded-xl border border-[#16230F]/10 bg-white p-5 space-y-3">
-                    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.06em] text-[#5B6B54]">
-                      <RefreshCw className="w-3.5 h-3.5 text-[#166534]" />
+                    <div className="flex items-center gap-2 text-sm font-semibold text-[#16230F]">
+                      <RefreshCw className="w-4 h-4 text-[#166534]" />
                       <span>Rebalancing Structure &amp; Basis</span>
                     </div>
                     <div className="space-y-2 text-xs">
@@ -265,11 +287,11 @@ export default function BasketPipelineModal({ basketId, onClose }: BasketPipelin
                   <div className="rounded-xl border border-[#16230F]/10 bg-white p-5 space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <div className="text-xs font-semibold uppercase tracking-[0.06em] text-[#5B6B54]">
-                          Point-In-Time Historical Backtest (After Indian Frictions)
+                        <div className="text-sm font-semibold text-[#16230F]">
+                          Historical Performance (Bhavcopy &amp; NAV Backtest)
                         </div>
                         <div className="text-[11px] text-[#6B756B]">
-                          {activeWindow.start_date} to {activeWindow.end_date} · Benchmark: {spec.benchmark}
+                          {activeWindow.start_date} to {activeWindow.end_date} · After Indian delivery frictions
                         </div>
                       </div>
                       <div className="flex items-center gap-1 bg-[#F7F7F2] p-1 rounded-lg">

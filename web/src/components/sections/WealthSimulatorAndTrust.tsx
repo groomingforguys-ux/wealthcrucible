@@ -14,21 +14,16 @@ import {
   calculateTenYearFeeTaxEdge,
   formatINR,
 } from "@/data/baskets";
+import { fetchPublicBaskets, type PublicBasketSpec } from "@/lib/sikkaApi";
 import { Flip, gsap, registerGsap } from "@/lib/gsap";
 
 type StrategyOptionId = "shield" | "core" | "edge" | "personalized";
 
-interface StrategyOption {
-  id: StrategyOptionId;
-  label: string;
-  cagr: number;
-}
-
-const STRATEGY_OPTIONS: StrategyOption[] = [
-  { id: "shield", label: "SHIELD (11.2%)", cagr: 11.2 },
-  { id: "core", label: "CORE (18.4%)", cagr: 18.4 },
-  { id: "edge", label: "EDGE (24.6%)", cagr: 24.6 },
-  { id: "personalized", label: "Personalized (16.5%)", cagr: 16.5 },
+const STRATEGY_DEFS: { id: StrategyOptionId; name: string; apiKey?: "SHIELD" | "CORE" | "EDGE" }[] = [
+  { id: "shield", name: "Shield", apiKey: "SHIELD" },
+  { id: "core", name: "Core", apiKey: "CORE" },
+  { id: "edge", name: "Edge", apiKey: "EDGE" },
+  { id: "personalized", name: "1-of-1" },
 ];
 
 const DISCIPLINE_PILLARS = [
@@ -42,7 +37,7 @@ const DISCIPLINE_PILLARS = [
     icon: Layers,
     title: "3 Baskets + 1-of-1 Engine",
     description:
-      "Choose proven static baskets SHIELD, CORE, and EDGE or build a 5-question personalized portfolio.",
+      "Choose disciplined Shield, Core, or Edge baskets or build a 7-question personalized portfolio.",
   },
   {
     icon: SlidersHorizontal,
@@ -110,6 +105,39 @@ export function WealthSimulatorAndTrust() {
   const [strategyId, setStrategyId] = useState<StrategyOptionId>("personalized");
   const [capital, setCapital] = useState<number>(1_500_000);
   const [hoveredYear, setHoveredYear] = useState<number | null>(null);
+  const [liveBaskets, setLiveBaskets] = useState<Record<string, PublicBasketSpec>>({});
+
+  useEffect(() => {
+    void fetchPublicBaskets(1_500_000)
+      .then((res) => {
+        const map: Record<string, PublicBasketSpec> = {};
+        for (const b of res.baskets || []) {
+          map[b.basket] = b;
+        }
+        setLiveBaskets(map);
+      })
+      .catch(() => {});
+  }, []);
+
+  const strategyOptions = useMemo(() => {
+    const coreCagr = liveBaskets["CORE"]?.backtest_windows?.["5Y"]?.cagr_pct;
+    const shieldCagr = liveBaskets["SHIELD"]?.backtest_windows?.["5Y"]?.cagr_pct;
+    const blendedCagr =
+      coreCagr != null && shieldCagr != null
+        ? Number(((coreCagr + shieldCagr) / 2).toFixed(1))
+        : undefined;
+    return STRATEGY_DEFS.map((def) => {
+      const liveCagr = def.apiKey
+        ? liveBaskets[def.apiKey]?.backtest_windows?.["5Y"]?.cagr_pct
+        : blendedCagr;
+      const rate = liveCagr ?? 12.0;
+      const label =
+        liveCagr != null
+          ? `${def.name} (${liveCagr.toFixed(1)}% 5Y)`
+          : def.name;
+      return { id: def.id, label, cagr: rate };
+    });
+  }, [liveBaskets]);
 
   const trustSectionRef = useRef<HTMLElement>(null);
   const simPillRef = useRef<HTMLSpanElement>(null);
@@ -141,7 +169,7 @@ export function WealthSimulatorAndTrust() {
   }, [strategyId]);
 
   const activeStrategy =
-    STRATEGY_OPTIONS.find((s) => s.id === strategyId) ?? STRATEGY_OPTIONS[3];
+    strategyOptions.find((s) => s.id === strategyId) ?? strategyOptions[3];
 
   useGSAP(
     () => {
@@ -242,7 +270,7 @@ export function WealthSimulatorAndTrust() {
                   aria-label="Simulation strategy"
                   className="mt-6 flex flex-wrap gap-1.5"
                 >
-                  {STRATEGY_OPTIONS.map((option) => {
+                  {strategyOptions.map((option) => {
                     const isActive = strategyId === option.id;
                     return (
                       <button

@@ -5,14 +5,14 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Check, SlidersHorizontal } from "lucide-react";
 import BasketPipelineModal from "@/components/pipeline/BasketPipelineModal";
 import { BorderBeam, SpotlightCard } from "@/components/ui/Primitives";
-import { BASKETS, type BasketId } from "@/data/baskets";
-import type { PublicBasketId } from "@/lib/sikkaApi";
+import type { BasketId } from "@/data/baskets";
+import { fetchPublicBaskets, type PublicBasketId, type PublicBasketSpec } from "@/lib/sikkaApi";
 import { Flip, gsap, registerGsap } from "@/lib/gsap";
 
-const BASKET_TABS: { id: BasketId; short: string; cagr: string; role: string }[] = [
-  { id: "shield", short: "SHIELD", cagr: "11.2%", role: "Low Volatility" },
-  { id: "core", short: "CORE", cagr: "18.4%", role: "Wealth Compounder" },
-  { id: "edge", short: "EDGE", cagr: "24.6%", role: "High Growth" },
+const BASKET_TABS: { id: BasketId; apiKey: PublicBasketId; short: string; title: string; role: string; fallbackRule: string }[] = [
+  { id: "shield", apiKey: "SHIELD", short: "Shield", title: "Shield", role: "Low Volatility", fallbackRule: "Quarterly drift check" },
+  { id: "core", apiKey: "CORE", short: "Core", title: "Core", role: "Wealth Compounder", fallbackRule: "Quarterly / ±3.5% drift" },
+  { id: "edge", apiKey: "EDGE", short: "Edge", title: "Edge", role: "Momentum Growth", fallbackRule: "Monthly regime rotation" },
 ];
 
 const ORBIT_BADGES = [
@@ -51,7 +51,20 @@ export function PillarGridAndComparison() {
   const [uspStateIdx, setUspStateIdx] = useState<number>(0);
   const [uspPaused, setUspPaused] = useState<boolean>(false);
   const [card3Value, setCard3Value] = useState<number>(1864200);
+  const [liveBaskets, setLiveBaskets] = useState<Record<string, PublicBasketSpec>>({});
   const card3AnimatedRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    void fetchPublicBaskets(1_500_000)
+      .then((res) => {
+        const map: Record<string, PublicBasketSpec> = {};
+        for (const b of res.baskets || []) {
+          map[b.basket] = b;
+        }
+        setLiveBaskets(map);
+      })
+      .catch(() => {});
+  }, []);
 
   const selectBasketWithFlip = (nextId: BasketId) => {
     if (nextId === activeBasket) return;
@@ -315,7 +328,15 @@ export function PillarGridAndComparison() {
 
   const currentTab =
     BASKET_TABS.find((t) => t.id === activeBasket) ?? BASKET_TABS[1];
-  const basketSpec = BASKETS[activeBasket];
+  const liveSpec = liveBaskets[currentTab.apiKey];
+  const live5YCagr = liveSpec?.backtest_windows?.["5Y"]?.cagr_pct;
+  const cagrDisplay = live5YCagr != null ? `${live5YCagr.toFixed(1)}%` : "—";
+  const core5YCagr = liveBaskets["CORE"]?.backtest_windows?.["5Y"]?.cagr_pct;
+  const edge5YCagr = liveBaskets["EDGE"]?.backtest_windows?.["5Y"]?.cagr_pct;
+  const directRangeLabel =
+    core5YCagr != null && edge5YCagr != null
+      ? `${core5YCagr.toFixed(1)}%–${edge5YCagr.toFixed(1)}%`
+      : "Bhavcopy 5Y";
   const uspState = USP_STATES[uspStateIdx];
 
   return (
@@ -340,7 +361,7 @@ export function PillarGridAndComparison() {
               <div className="w-full max-w-[304px] rounded-2xl bg-white border border-[#182418]/10 p-5 shadow-[0_14px_40px_rgba(24,36,24,0.06)] flex flex-col justify-between min-h-[244px]">
                 <div className="flex items-center justify-between text-[11px] font-sans">
                   <span className="font-medium text-[#182418]">
-                    {basketSpec.name}
+                    {currentTab.title}
                   </span>
                   <span className="text-[#6B756B]">{currentTab.role}</span>
                 </div>
@@ -348,9 +369,9 @@ export function PillarGridAndComparison() {
                 <div className="my-5 flex flex-col items-center justify-center">
                   <div
                     className="flex items-baseline justify-center font-sans text-4xl sm:text-[42px] font-normal tracking-[-0.035em] text-[#182418] tabular-nums h-[48px] overflow-hidden"
-                    aria-label={`${currentTab.cagr} Target CAGR`}
+                    aria-label={`${cagrDisplay} 5Y Bhavcopy CAGR`}
                   >
-                    {currentTab.cagr.split("").map((char, idx) => (
+                    {cagrDisplay.split("").map((char, idx) => (
                       <span
                         key={idx}
                         className="relative inline-flex justify-center overflow-hidden"
@@ -376,7 +397,7 @@ export function PillarGridAndComparison() {
                     ))}
                   </div>
                   <span className="mt-1 font-sans text-[11px] font-medium text-[#16A34A]">
-                    Target CAGR · {basketSpec.rebalanceRule}
+                    5Y Bhavcopy CAGR · {liveSpec?.rebalance_rules?.trigger || currentTab.fallbackRule}
                   </span>
                 </div>
 
@@ -418,19 +439,15 @@ export function PillarGridAndComparison() {
               Three curated, auto-rebalanced baskets
             </h3>
             <p className="font-sans text-sm text-[#6B756B] mt-1.5 leading-relaxed">
-              Pick SHIELD for stability, CORE for compounding, or EDGE for
+              Pick Shield for stability, Core for compounding, or Edge for
               momentum—rebalanced automatically on drift.
             </p>
             <button
               type="button"
-              onClick={() =>
-                setPipelineBasket(
-                  activeBasket === "shield" ? "SHIELD" : activeBasket === "edge" ? "EDGE" : "CORE"
-                )
-              }
+              onClick={() => setPipelineBasket(currentTab.apiKey)}
               className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#182418] underline underline-offset-4 hover:text-[#3A5622] cursor-pointer"
             >
-              <span>Open {activeBasket.toUpperCase()} Pipeline</span>
+              <span>Inspect {currentTab.title} Mandate &amp; Backtest</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
@@ -468,7 +485,7 @@ export function PillarGridAndComparison() {
                         <span className="relative inline-flex items-center gap-2 rounded-full bg-[#182418] text-white px-6 py-3 text-sm font-medium shadow-[0_14px_32px_rgba(24,36,24,0.18)] whitespace-nowrap">
                           <BorderBeam durationSeconds={6} />
                           <SlidersHorizontal className="w-4 h-4 text-[#DFF264] shrink-0" aria-hidden="true" />
-                          <span>Answer 5 Questions</span>
+                          <span>Answer 7 Questions</span>
                         </span>
                         <span className="text-xs text-[#6B756B]">
                           Horizon, capital, risk &amp; Sec 112A calibration
@@ -553,8 +570,8 @@ export function PillarGridAndComparison() {
               Built around you, rebalanced for you
             </h3>
             <p className="font-sans text-sm text-[#6B756B] mt-1.5 leading-relaxed">
-              Don&apos;t fit a template? Our 5-question engine constructs a
-              personalized portfolio with custom rebalancing rules.
+              Don&apos;t fit a template? Our 7-question engine constructs a
+              1-of-1 portfolio with custom rebalancing and exclusion rules.
             </p>
           </div>
 
@@ -574,7 +591,7 @@ export function PillarGridAndComparison() {
                     {formatInrWhole(card3Value)}
                   </span>
                   <span className="text-[11px] font-medium text-[#16A34A] tabular-nums">
-                    +18.4%
+                    {core5YCagr != null ? `+${core5YCagr.toFixed(1)}% 5Y` : "5Y Backtest"}
                   </span>
                 </div>
 
@@ -643,10 +660,10 @@ export function PillarGridAndComparison() {
                 <div ref={card3RowsRef} className="mt-3 space-y-2">
                   <div className="rounded-xl bg-[#F7F7F2] px-3 py-2 flex items-center justify-between text-[10px]">
                     <span className="font-medium text-[#182418] truncate">
-                      Auto-Rebalance · Sikka CORE
+                      Auto-Rebalance · Core
                     </span>
                     <span className="font-semibold text-[#16A34A] tabular-nums shrink-0">
-                      +₹18,400
+                      ±3.5% Drift
                     </span>
                   </div>
                   <div className="rounded-xl bg-[#DCFCE7] px-3 py-1.5 flex items-center justify-between text-[10px]">
@@ -873,7 +890,7 @@ export function PillarGridAndComparison() {
                   <div className="relative z-10 flex items-center gap-1.5 sm:gap-2 min-w-0">
                     <span className="w-2 h-2 rounded-full bg-[#DFF264] shrink-0" />
                     <span className="text-xs sm:text-lg font-normal tracking-[-0.03em] text-white tabular-nums whitespace-nowrap">
-                      18.4%–24.6%
+                      {directRangeLabel}
                     </span>
                   </div>
                 </div>
@@ -884,8 +901,8 @@ export function PillarGridAndComparison() {
             </div>
 
             <p className="mt-4 text-[11px] text-[#6B756B] text-right">
-              *Illustrative strategy target range (CORE–EDGE); market returns
-              are not guaranteed.
+              *5Y historical NSE/BSE Bhavcopy simulation (Core–Edge) net of
+              brokerage, STT &amp; statutory charges; market returns are not guaranteed.
             </p>
           </div>
         </div>

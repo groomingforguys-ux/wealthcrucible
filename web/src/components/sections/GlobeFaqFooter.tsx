@@ -19,20 +19,20 @@ const FAQ_ITEMS: FaqItem[] = [
     id: "what-is-sikkawealth",
     question: "What is SikkaWealth?",
     answer:
-      "SikkaWealth is a direct Demat portfolio platform for Indian investors. You can invest in 3 curated, auto-rebalanced baskets (SHIELD, CORE, and EDGE) or build a 1-of-1 personalized portfolio with custom drift rebalancing—held directly in your own CDSL or NSDL Demat account.",
+      "SikkaWealth is a direct Demat portfolio platform for Indian investors. You can invest in 3 curated, auto-rebalanced baskets (Shield, Core, and Edge) or build a 1-of-1 personalized portfolio with custom drift rebalancing—held directly in your own Demat account.",
   },
   {
     id: "how-baskets-work",
-    question: "How do Sikka SHIELD, CORE, and EDGE work?",
+    question: "How do Shield, Core, and Edge work?",
     answer:
-      "Each basket targets a distinct risk-return profile: Sikka SHIELD (11.2% target CAGR) blends short-duration debt, sovereign gold ETFs, and low-volatility large caps; Sikka CORE (18.4% target CAGR) focuses on quality large and emerging mid-cap compounders; Sikka EDGE (24.6% target CAGR) captures high-momentum leaders with a trailing drawdown stop.",
+      "Each basket serves a distinct risk-return mandate backed by historical NSE/BSE Bhavcopy simulations net of Indian taxes and transaction costs: Shield emphasizes low-volatility defensives and fixed-income stability; Core compounds through high-quality large and mid-cap leaders; Edge captures systematic momentum with strict regime guardrails.",
   },
   {
     id: "personalized-maker",
     question:
       "How does the Personalized Portfolio Maker & Custom Rebalancer work?",
     answer:
-      "Instead of forcing you into a one-size-fits-all fund, our 5-question engine calibrates your equity, gold, and debt weights around your capital, time horizon, and risk comfort. It then monitors your portfolio for drift and prepares tax-lot aware rebalance orders tailored to your exact thresholds.",
+      "Instead of forcing you into a one-size-fits-all template, our 7-question engine calibrates your equity, gold, and debt weights around your capital, time horizon, ESOP exclusions, and risk comfort. It then simulates your unique portfolio on historical Bhavcopy data and tracks tax-lot aware rebalance thresholds.",
   },
   {
     id: "custody",
@@ -305,26 +305,14 @@ export function GlobeFaqFooter() {
               />
             </p>
             <p className="font-sans mt-3 text-sm md:text-base text-[#E5ECE3]/90 leading-relaxed">
-              Annual Sec 112A tax-free LTCG harvesting across 3 baskets &amp;
-              custom portfolios.
+              Annual Sec 112A tax-free LTCG harvesting—stepping up cost basis
+              lot by lot so more capital stays compounded in your name.
             </p>
           </div>
 
-          {/* Bottom-Left Badges */}
           <div className="relative z-10 mt-16">
-            <div className="flex items-center -space-x-2">
-              {["NSE", "BSE", "CDSL", "NSDL"].map((badge) => (
-                <span
-                  key={badge}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/95 border border-[#182418]/10 text-[10px] font-semibold tracking-[0.02em] text-[#182418] shadow-sm"
-                >
-                  {badge}
-                </span>
-              ))}
-            </div>
-            <p className="font-sans mt-3 text-xs md:text-sm text-[#3D593D] max-w-xs leading-relaxed">
-              Direct Demat rails across India&apos;s exchanges and
-              depositories—your shares never leave your name.
+            <p className="font-sans text-xs md:text-sm text-[#DCE8D3]/85 max-w-xs leading-relaxed">
+              Non-custodial architecture—your shares never leave your own Demat account.
             </p>
           </div>
         </div>
@@ -402,9 +390,6 @@ export function GlobeFaqFooter() {
       <section className="max-w-5xl mx-auto px-6 pb-24">
         <div className="bg-[#FFFFFF] border border-[#182418]/[0.08] rounded-[28px] p-8 md:p-14 relative overflow-hidden grid grid-cols-1 md:grid-cols-12 items-center gap-8 shadow-[0_12px_40px_rgba(24,36,24,0.04)]">
           <div className="md:col-span-7 relative z-10">
-            <div className="inline-flex items-center gap-2 rounded-full bg-[#F5FCEB] border border-[#182418]/12 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#182418] mb-4">
-              <span>RIA · Fee-Only Philosophy · Zero Commissions</span>
-            </div>
             <h2 className="font-display text-3xl md:text-4xl font-medium tracking-[-0.03em] leading-[1.06] text-[#182418]">
               Start compounding with discipline, built around you.
             </h2>
@@ -541,8 +526,8 @@ export function GlobeFaqFooter() {
                   </a>
                 </li>
                 <li>
-                  <a href="/ops" className="hover:text-[#182418] transition-colors">
-                    Staff sign in
+                  <a href="/app" className="hover:text-[#182418] transition-colors">
+                    Open App
                   </a>
                 </li>
               </ul>

@@ -185,11 +185,8 @@ export default function PaymentCheckoutPanel({
     <div className="rounded-xl border border-[#16230F]/15 bg-[#FFFFFF] p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <div className="text-xs font-semibold uppercase tracking-[0.08em] text-[#5B6B54]">
-            Direct Advisory Activation · {formatINR(pricing.capital_inr)} Allocation
-          </div>
-          <h4 className="mt-1 font-display text-xl font-medium text-[#16230F]">
-            Choose your billing cadence
+          <h4 className="font-display text-xl font-medium text-[#16230F]">
+            Choose your billing cadence ({formatINR(pricing.capital_inr)})
           </h4>
         </div>
         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#166534] bg-[#F5FCEB] border border-[#16230F]/10 px-2.5 py-1 rounded-full">

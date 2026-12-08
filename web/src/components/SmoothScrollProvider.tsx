@@ -4,13 +4,19 @@ import Lenis from "lenis";
 import { type ReactNode, useEffect } from "react";
 import { gsap, registerGsap, ScrollTrigger } from "@/lib/gsap";
 
+declare global {
+  interface Window {
+    __sikkaLenis?: Lenis;
+  }
+}
+
 interface SmoothScrollProviderProps {
   children: ReactNode;
 }
 
 /**
  * Provides weighted Lenis smooth scrolling synchronized with GSAP ticker and ScrollTrigger.
- * Automatically disables smooth scroll when prefers-reduced-motion is enabled.
+ * Exposes window.__sikkaLenis so modals can pause background scrolling cleanly.
  */
 export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
   useEffect(() => {
@@ -29,6 +35,7 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
       wheelMultiplier: 0.85,
       smoothWheel: true,
     });
+    window.__sikkaLenis = lenis;
 
     lenis.on("scroll", ScrollTrigger.update);
 
@@ -41,6 +48,7 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
 
     return () => {
       gsap.ticker.remove(updateLenis);
+      delete window.__sikkaLenis;
       lenis.destroy();
     };
   }, []);

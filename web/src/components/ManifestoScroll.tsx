@@ -5,17 +5,17 @@ import { useGSAP } from "@gsap/react";
 import { gsap, registerGsap } from "@/lib/gsap";
 
 const BEAT_1_WORDS =
-  "Traditional mutual funds dilute your returns with hidden fees and rigid mandates.".split(
+  "Mutual funds pool you with strangers—charging compounding fees while ignoring your tax lots.".split(
     " "
   );
 
 const BEAT_2_WORDS =
-  "Static templates never rebalance around your goals, your risk, or your taxes.".split(
+  "Cookie-cutter baskets never adapt to your ESOP concentration, downside limit, or horizon.".split(
     " "
   );
 
-const BEAT_3_PREFIX = "SikkaWealth: not a fund, but".split(" ");
-const BEAT_3_ACCENT = "built for you.".split(" ");
+const BEAT_3_PREFIX = "Direct Demat, whole shares, and a".split(" ");
+const BEAT_3_ACCENT = "1-of-1 engine built around you.".split(" ");
 
 export function ManifestoScroll() {
   const sectionRef = useRef<HTMLElement>(null);
