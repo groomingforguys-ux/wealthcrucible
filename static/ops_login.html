@@ -127,6 +127,7 @@
   </main>
   <script>
     const googleClientId = __GOOGLE_OIDC_CLIENT_ID__;
+    const googleWorkspaceDomain = __OPS_ALLOWED_EMAIL_DOMAIN__;
     const statusNode = document.getElementById('status');
 
     async function initializeGoogleSignIn() {
@@ -140,6 +141,9 @@
         const { nonce } = await nonceResponse.json();
         google.accounts.id.initialize({
           client_id: googleClientId,
+            hd: googleWorkspaceDomain,
+          auto_select: false,
+          button_auto_select: false,
           nonce,
           callback: async ({ credential }) => {
             statusNode.textContent = '';

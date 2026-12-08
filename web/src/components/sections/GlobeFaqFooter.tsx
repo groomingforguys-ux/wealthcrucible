@@ -540,6 +540,11 @@ export function GlobeFaqFooter() {
                     Risk Disclosures
                   </a>
                 </li>
+                <li>
+                  <a href="/ops" className="hover:text-[#182418] transition-colors">
+                    Staff sign in
+                  </a>
+                </li>
               </ul>
             </div>
           </div>

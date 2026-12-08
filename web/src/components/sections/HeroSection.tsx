@@ -605,6 +605,12 @@ export function HeroSection() {
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <a
+            href="/ops"
+            className="hidden md:inline-flex min-h-10 items-center px-1 text-[12px] sm:text-[13px] font-medium text-[#526052] hover:text-[#16230F] transition-colors whitespace-nowrap"
+          >
+            Staff sign in
+          </a>
+          <a
             href="#studio"
             className="bg-[#F4F6F0] hover:bg-[#EAEFE2] border border-[#16230F]/12 text-[#16230F] text-[11px] sm:text-[13px] font-medium px-2.5 sm:px-4 min-h-[40px] inline-flex items-center justify-center rounded-[6px] transition-colors whitespace-nowrap"
           >
@@ -636,6 +642,13 @@ export function HeroSection() {
                 {item.label}
               </a>
             ))}
+            <a
+              href="/ops"
+              onClick={() => setMobileMenuOpen(false)}
+              className="min-h-11 flex items-center text-[15px] font-medium text-[#526052] hover:text-[#16230F] border-t border-[#16230F]/[0.06] mt-1"
+            >
+              Staff sign in
+            </a>
           </nav>
         )}
       </header>
