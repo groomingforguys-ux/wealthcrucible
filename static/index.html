@@ -529,6 +529,25 @@
       padding: 9px 18px
     }
 
+    .nav-right .staff-signin-link {
+      color: rgba(250, 248, 245, .88);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 8px 10px;
+      white-space: nowrap;
+      transition: color var(--dur-hover) ease
+    }
+
+    .nav-right .staff-signin-link:hover {
+      color: var(--gold-light)
+    }
+
+    @media (max-width:480px) {
+      .nav-right .staff-signin-link {
+        display: none
+      }
+    }
+
     @media (max-width:768px) {
       nav {
         top: 0;
@@ -9692,6 +9711,7 @@
         <a href="/about">About Sikka</a>
       </div>
       <div class="nav-right">
+        <a href="/ops" class="staff-signin-link">Staff sign in</a>
         <button type="button" class="btn btn-dark" onclick="openInviteModal('header_nav')">Request Invitation</button>
       </div>
     </div>
@@ -12143,6 +12163,7 @@
           <a href="/security">Security Architecture</a>
           <a href="/status">Telemetry Status</a>
           <a href="/support">Client Support &amp; SLAs</a>
+          <a href="/ops">Staff sign in</a>
         </div>
 
         <div class="fcol">

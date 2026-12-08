@@ -156,6 +156,8 @@ def get_ops_console(request: Request):
     if login_file.exists():
         login_html = login_file.read_text(encoding="utf-8").replace(
             "__GOOGLE_OIDC_CLIENT_ID__", json.dumps(settings.google_oidc_client_id)
+        ).replace(
+            "__OPS_ALLOWED_EMAIL_DOMAIN__", json.dumps(settings.ops_allowed_email_domain)
         )
         return HTMLResponse(login_html, headers={"Cache-Control": "no-store, max-age=0"})
     raise HTTPException(status_code=404, detail="Ops console not found")
