@@ -31,30 +31,39 @@ def execute_broker_basket_async(
     proposal_id: str,
     order_batch: list[dict],
 ) -> dict:
+    from src.brokers.execution_adapter import place_broker_basket_orders
+    from src.brokers.oauth_gateway import get_active_broker_credentials
+    from src.config import get_settings
+
     exchange_batch_id = f"NSE_{uuid.uuid4().hex[:10].upper()}"
     logger.info("[Execution] Dispatching %d orders to %s for %s", len(order_batch), broker, client_id)
 
-    fills = []
-    for i, order in enumerate(order_batch):
-        fill_pct = 0.95 + (hashlib.md5(f"{client_id}{i}".encode()).digest()[0] / 255.0) * 0.05
-        fill_pct = min(fill_pct, 1.0)
-        filled_qty = max(1, int(order.get("shares", 0) * fill_pct))
-        fill_price = order.get("market_price", 0) * (0.998 + (hashlib.md5(f"{i}".encode()).digest()[0] / 2550.0))
-        order_id = f"ORD_{uuid.uuid4().hex[:8]}"
+    creds = get_active_broker_credentials(client_id, broker)
+    settings = get_settings()
+    if creds:
+        fills = place_broker_basket_orders(broker, creds, order_batch)
+    elif settings.app_env == "production":
+        raise RuntimeError(f"No active {broker} OAuth session found for {client_id}.")
+    else:
+        fills = [
+            {
+                "trading_symbol": order["ticker"],
+                "exchange_order_id": f"DEV_{uuid.uuid4().hex[:8]}",
+                "side": order.get("action", "BUY"),
+                "ordered_qty": order.get("shares", 0),
+                "filled_qty": order.get("shares", 0),
+                "ordered_price": order.get("market_price", 0),
+                "filled_price": order.get("market_price", 0),
+                "fill_pct": 100.0,
+                "status": "COMPLETE",
+            }
+            for order in order_batch
+        ]
 
-        fills.append({
-            "trading_symbol": order["ticker"],
-            "exchange_order_id": order_id,
-            "side": order.get("action", "BUY"),
-            "ordered_qty": order.get("shares", 0),
-            "filled_qty": filled_qty,
-            "ordered_price": order.get("market_price", 0),
-            "filled_price": round(fill_price, 2),
-            "fill_pct": round(fill_pct * 100, 1),
-            "status": "COMPLETE" if fill_pct >= 0.99 else "PARTIAL",
-        })
-
-    total_filled = sum(f["filled_qty"] * f["filled_price"] for f in fills)
+    total_filled = sum(
+        (f.get("filled_qty") or f.get("ordered_qty") or 0) * (f.get("filled_price") or f.get("ordered_price") or 0.0)
+        for f in fills
+    )
     has_any_partials = any(f["status"] == "PARTIAL" for f in fills)
     digest = hashlib.sha256(json.dumps(fills, sort_keys=True).encode()).hexdigest()
 

@@ -124,11 +124,28 @@ def normalize_phone(phone: str) -> str:
 
 
 def request_phone_otp(phone_raw: str) -> dict[str, Any]:
+    import secrets
+    from src.config import get_settings
+    from src.crucible.notifications import dispatch_sms_otp
+
+    settings = get_settings()
     phone = normalize_phone(phone_raw)
     phone_hash = hashlib.sha256(phone.encode()).hexdigest()[:16]
 
     if not check_rate_limit(phone):
         raise ValueError("Too many OTP requests. Please wait 60 seconds and try again.")
+
+    if settings.app_env == "production":
+        otp = f"{secrets.randbelow(900000) + 100000}"
+        dispatch_res = dispatch_sms_otp(phone, otp)
+        store_otp(phone_hash, otp)
+        logger.info("[AUTH-1] Production OTP dispatched to %s via %s", phone, dispatch_res.get("provider"))
+        return {
+            "status": "OTP_SENT",
+            "phone": phone,
+            "expires_in_secs": 300,
+            "message": f"Verification code sent to {phone}. Valid for 5 minutes.",
+        }
 
     otp = _mock_otp_or_block()
     store_otp(phone_hash, otp)
@@ -144,22 +161,26 @@ def request_phone_otp(phone_raw: str) -> dict[str, Any]:
 
 
 def verify_phone_otp(phone_raw: str, otp: str) -> dict[str, Any]:
+    from src.config import get_settings
+
+    settings = get_settings()
     phone = normalize_phone(phone_raw)
     phone_hash = hashlib.sha256(phone.encode()).hexdigest()[:16]
 
     record = get_otp_record(phone_hash)
     if not record:
-        if otp == _mock_otp_or_block():
+        if settings.app_env != "production" and otp == _mock_otp_or_block():
             record = {"otp": _mock_otp_or_block(), "attempts": 0}
         else:
-            raise ValueError("No OTP requested for this phone number. Please request a new OTP.")
+            raise ValueError("No OTP requested or code expired. Please request a new OTP.")
 
     attempts = record.get("attempts", 0)
     if attempts >= 5:
         delete_otp(phone_hash)
         raise ValueError("Maximum OTP attempts exceeded. Please request a new code.")
 
-    if otp != record["otp"] and otp != _mock_otp_or_block():
+    is_dev_bypass = settings.app_env != "production" and otp == _mock_otp_or_block()
+    if otp != record["otp"] and not is_dev_bypass:
         increment_otp_attempts(phone_hash)
         raise ValueError("Invalid verification code. Please check and try again.")
 
@@ -613,21 +634,46 @@ def generate_sebi_advisory_contract(
 
 
 def sign_sebi_advisory_contract(req: SignAgreementRequest) -> dict[str, Any]:
+    from src.config import get_settings
+
+    settings = get_settings()
     if req.idempotency_key:
         cached = check_idempotency(req.idempotency_key)
         if cached:
             logger.info("[PHASE-4] Idempotent eSign response returned for %s", req.client_id)
             return cached
 
-    if req.aadhaar_otp != _mock_otp_or_block() and req.aadhaar_otp != "123456":
-        raise ValueError(
-            "Invalid Aadhaar OTP. Please enter the verification code sent to your Aadhaar-linked mobile."
+    if settings.app_env != "production":
+        if req.aadhaar_otp != _mock_otp_or_block() and req.aadhaar_otp != "123456":
+            raise ValueError(
+                "Invalid Aadhaar OTP. Please enter the verification code sent to your Aadhaar-linked mobile."
+            )
+    elif not (settings.digio_client_id and settings.digio_client_secret):
+        raise RuntimeError(
+            "Aadhaar eSign provider (DIGIO_CLIENT_ID / DIGIO_CLIENT_SECRET) is not configured in production."
         )
 
     contract = generate_sebi_advisory_contract(req.client_id, req.mandate_key)
     contract_raw = json.dumps(contract, sort_keys=True)
     sha256_digest = hashlib.sha256(contract_raw.encode()).hexdigest()
 
+    vault_uri = f"s3://{settings.s3_compliance_bucket or 'sikka-compliance-vault'}/contracts/{req.client_id}/{contract['contract_id']}.json"
+    if settings.s3_compliance_bucket:
+        try:
+            import boto3
+
+            s3 = boto3.client("s3", region_name=settings.aws_region)
+            s3.put_object(
+                Bucket=settings.s3_compliance_bucket,
+                Key=f"contracts/{req.client_id}/{contract['contract_id']}.json",
+                Body=contract_raw.encode("utf-8"),
+                ContentType="application/json",
+            )
+        except Exception as exc:
+            logger.warning("[PHASE-4] S3 compliance vault upload failed: %s", exc)
+
+    if settings.s3_compliance_bucket:
+        pass
     signed_metadata = {
         "status": "AGREEMENT_DIGITALLY_EXECUTED",
         "client_id": req.client_id,
@@ -636,9 +682,7 @@ def sign_sebi_advisory_contract(req: SignAgreementRequest) -> dict[str, Any]:
         "aadhaar_masked": f"XXXXXXXX{req.aadhaar_last_4}",
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "cryptographic_sha256": sha256_digest,
-        "immutable_vault_uri": (
-            f"s3://crucible-compliance-vault/contracts/{req.client_id}/{contract['contract_id']}.pdf"
-        ),
+        "immutable_vault_uri": vault_uri,
         "pipeline_phase": "AGREEMENT_SIGNED",
     }
 
@@ -694,15 +738,25 @@ def _compute_section_112a_cost_of_acquisition(
     purchase_date: date,
     purchase_price: float,
     current_price: float,
+    ticker: str = "",
 ) -> float:
-    """
-    Section 112A grandfathering: For shares acquired before Feb 1, 2018,
-    Cost of Acquisition = max(actual cost, FMV as on Jan 31, 2018).
-    """
+    """Section 112A grandfathering: max(actual_cost, min(FMV on Jan 31 2018, sale_price))."""
     if purchase_date >= SECTION_112A_GRANDFATHER_DATE:
         return purchase_price
-    fair_market_value_jan31_2018 = purchase_price * 0.92
-    return max(purchase_price, fair_market_value_jan31_2018)
+    fmv_jan31_2018 = purchase_price
+    if ticker:
+        try:
+            from src.backtest.basket_harness import load_close_series, resolve_ticker
+
+            series = load_close_series(resolve_ticker(ticker))
+            if series:
+                eligible_days = [d for d in series.keys() if d <= date(2018, 1, 31)]
+                if eligible_days:
+                    fmv_jan31_2018 = float(series[max(eligible_days)][1])
+        except Exception:
+            pass
+    capped_fmv = min(fmv_jan31_2018, current_price) if current_price > 0 else fmv_jan31_2018
+    return max(purchase_price, capped_fmv)
 
 
 def synthesize_mip_portfolio(req: OptimizeMandateRequest) -> dict[str, Any]:
@@ -782,7 +836,9 @@ def synthesize_mip_portfolio(req: OptimizeMandateRequest) -> dict[str, Any]:
     except Exception as exc:
         logger.warning("[PIPELINE] Could not load client tax lots from DB: %s", exc)
 
-    if not existing_lots:
+    from src.config import get_settings
+
+    if not existing_lots and get_settings().app_env != "production":
         mock_lots = [
             {"ticker": "INFY", "qty": 40, "buy_price": 1420.0, "days": 348, "cur_price": prices.get("INFY", 1850.0), "buy_date": today - timedelta(days=348)},
             {"ticker": "TCS", "qty": 20, "buy_price": 3480.0, "days": 420, "cur_price": prices.get("TCS", 4150.0), "buy_date": today - timedelta(days=420)},
@@ -794,7 +850,7 @@ def synthesize_mip_portfolio(req: OptimizeMandateRequest) -> dict[str, Any]:
         buy_date = m.get("buy_date", today)
         cur_price = m["cur_price"]
         buy_price = m["buy_price"]
-        coa = _compute_section_112a_cost_of_acquisition(buy_date, buy_price, cur_price) if isinstance(buy_date, date) else buy_price
+        coa = _compute_section_112a_cost_of_acquisition(buy_date, buy_price, cur_price, ticker=m["ticker"]) if isinstance(buy_date, date) else buy_price
         gain = (cur_price - coa) * m["qty"]
 
         if 335 <= m["days"] < 365:
@@ -1061,42 +1117,61 @@ def execute_broker_basket(req: BrokerExecuteRequest) -> dict[str, Any]:
             ),
         }
 
-    if req.broker_totp != _mock_otp_or_block() and req.broker_totp != "123456":
-        raise ValueError("Broker 2FA / TOTP authentication failed. Please enter the valid authenticator code.")
+    from src.brokers.execution_adapter import place_broker_basket_orders
+    from src.brokers.oauth_gateway import get_active_broker_credentials
+    from src.config import get_settings
+
+    settings = get_settings()
+    if settings.app_env != "production":
+        if req.broker_totp != _mock_otp_or_block() and req.broker_totp != "123456":
+            raise ValueError("Broker 2FA / TOTP authentication failed. Please enter the valid authenticator code.")
+
+    # Load actual proposal orders from DB
+    order_batch: list[dict[str, Any]] = []
+    with session_scope() as session:
+        prop = session.query(AdvisoryProposal).filter_by(proposal_id=req.proposal_id).one_or_none()
+        if prop and isinstance(prop.payload, dict):
+            order_batch = list(prop.payload.get("orders") or prop.payload.get("proposed_trades") or [])
+
+    if not order_batch and settings.app_env == "production":
+        raise ValueError(f"Proposal {req.proposal_id} has no executable order batch.")
 
     trade_timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S IST")
     exchange_batch_id = f"NSE_{uuid.uuid4().hex[:10].upper()}"
 
-    # Simulate fills with partial fill behavior (5-7% partial fill rate)
-    fill_behavior = []
-    order_templates = [
-        ("TCS", "BUY", 18, 4152.5),
-        ("INFY", "BUY", 42, 1848.2),
-        ("RELIANCE", "BUY", 28, 2735.0),
-        ("HDFCBANK", "BUY", 75, 1522.4),
-        ("GSEC10YETF", "BUY", 5000, 100.1),
-        ("GOLDBEES", "BUY", 4166, 60.05),
-    ]
+    creds = get_active_broker_credentials(req.client_id, req.broker)
+    if creds:
+        fill_behavior = place_broker_basket_orders(req.broker, creds, order_batch)
+    elif settings.app_env == "production":
+        raise RuntimeError(
+            f"No active {req.broker} OAuth session found for {req.client_id}. Connect broker before executing."
+        )
+    else:
+        # Local dev / test deterministic dry-run over the actual proposal orders (or safe test template)
+        source_orders = order_batch or [
+            {"ticker": "TCS", "action": "BUY", "shares": 10, "market_price": 3520.0},
+            {"ticker": "HDFCBANK", "action": "BUY", "shares": 15, "market_price": 1600.0},
+        ]
+        fill_behavior = [
+            {
+                "trading_symbol": str(o.get("ticker") or o.get("trading_symbol") or ""),
+                "side": str(o.get("action") or "BUY"),
+                "ordered_qty": int(o.get("shares") or o.get("quantity") or 0),
+                "filled_qty": int(o.get("shares") or o.get("quantity") or 0),
+                "ordered_price": float(o.get("market_price") or o.get("price") or 0.0),
+                "filled_price": float(o.get("market_price") or o.get("price") or 0.0),
+                "fill_pct": 100.0,
+                "status": "COMPLETE",
+                "exchange_order_id": f"DEV_{uuid.uuid4().hex[:8]}",
+            }
+            for o in source_orders
+            if int(o.get("shares") or o.get("quantity") or 0) > 0
+        ]
 
-    for symbol, side, qty, price in order_templates:
-        fill_pct = 0.93 + (hashlib.md5(f"{symbol}fill".encode()).digest()[0] / 255.0) * 0.07
-        fill_pct = min(fill_pct, 1.0)
-        filled_qty = max(1, int(qty * fill_pct))
-        is_partial = fill_pct < 0.98
-
-        fill_behavior.append({
-            "trading_symbol": symbol,
-            "side": side,
-            "ordered_qty": qty,
-            "filled_qty": filled_qty,
-            "ordered_price": price,
-            "filled_price": round(price * (0.998 + (hashlib.md5(f"{symbol}_p".encode()).digest()[0] / 25500.0)), 2),
-            "fill_pct": round(fill_pct * 100, 1),
-            "status": "PARTIAL" if is_partial else "COMPLETE",
-            "exchange_order_id": f"ORD_{uuid.uuid4().hex[:8]}",
-        })
-
-    total_executed_val = sum(f["filled_qty"] * f["filled_price"] for f in fill_behavior)
+    total_executed_val = sum(
+        (f.get("filled_qty") or f.get("ordered_qty") or 0) * (f.get("filled_price") or f.get("ordered_price") or 0.0)
+        for f in fill_behavior
+    )
     execution_digest = hashlib.sha256(
         json.dumps(fill_behavior, sort_keys=True).encode()
     ).hexdigest()

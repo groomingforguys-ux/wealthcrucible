@@ -1163,3 +1163,26 @@ class BillingInvoice(Base):
     total_inr = Column(Float, nullable=False)
     sebi_cap_ytd_inr = Column(Float, nullable=False)
     issued_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+
+class ClientBrokerSession(Base):
+    """Encrypted OAuth/API broker session token for live BYOB quotes, holdings & execution."""
+    __tablename__ = "client_broker_sessions"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    client_id = Column(String(64), nullable=False, index=True)
+    broker = Column(String(32), nullable=False)
+    broker_account_id = Column(String(128), nullable=False)
+    access_token_enc = Column(Text, nullable=False)
+    iv_hex = Column(String(32), nullable=False)
+    auth_tag_hex = Column(String(64), nullable=False)
+    refresh_token_enc = Column(Text, nullable=True)
+    metadata_json = Column(PortableJSON, nullable=True)
+    expires_at = Column(DateTime, nullable=False)
+    status = Column(String(24), nullable=False, default="ACTIVE")
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+    __table_args__ = (
+        Index("ix_client_broker_active", "client_id", "broker", "status"),
+    )

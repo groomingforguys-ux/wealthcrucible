@@ -80,13 +80,21 @@ class Settings(BaseSettings):
     smallcase_gateway_name: str = "wealthcrucible"
     smallcase_gateway_secret: str = ""
     zerodha_api_key: str = "wealthcrucible"
+    zerodha_api_secret: str = ""
     zerodha_webhook_secret: str = "zerodha_webhook_secret"
+    upstox_api_key: str = ""
+    upstox_api_secret: str = ""
+    fyers_app_id: str = ""
+    fyers_secret_key: str = ""
+    angelone_api_key: str = ""
     dhan_client_id: str = ""
     dhan_access_token: str = ""
 
-    # ── Client Authentication & Session JWT ──────────────────────
+    # ── Client Authentication, Encryption & Session JWT ──────────
     client_jwt_secret: str = "dev-insecure-change-in-prod-sikka-jwt"
     client_session_ttl_hours: int = 168
+    encryption_key: str = ""
+    s3_compliance_bucket: str = ""
 
     # ── Payment Gateway (Direct Bank / Razorpay Adapter) ─────────
     payment_gateway_provider: Literal["direct_bank", "razorpay"] = "direct_bank"
@@ -102,13 +110,26 @@ class Settings(BaseSettings):
     fee_gst_pct: float = 18.0
     fee_schedule_json: str = ""
     sebi_annual_fee_cap_inr: float = 125000.0
+    gst_supplier_legal_name: str = "SikkaWealth Advisory Services"
+    gst_supplier_trade_name: str = "SikkaWealth"
+    gst_supplier_gstin: str = ""
+    gst_supplier_pan: str = ""
+    gst_supplier_state: str = "Delhi"
+    gst_supplier_state_code: str = "07"
+    gst_supplier_address: str = "New Delhi, India"
+    gst_support_email: str = "billing@sikkawealth.com"
 
-    # ── KYC & eSign Providers ────────────────────────────────────
+    # ── KYC, SMS OTP, Email & eSign Providers ───────────────────
     digio_api_url: str = "https://api.digio.in"
     digio_client_id: str = ""
     digio_client_secret: str = ""
     kra_api_url: str = ""
     kra_api_key: str = ""
+    sms_provider: Literal["msg91", "kaleyra", "sns", "none"] = "none"
+    sms_api_key: str = ""
+    sms_sender_id: str = "SIKKAW"
+    sms_template_id: str = ""
+    ses_sender_email: str = "noreply@sikkawealth.com"
 
     # ── Notifications (WhatsApp Business & Expo Push) ────────────
     whatsapp_api_url: str = ""

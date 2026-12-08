@@ -2549,8 +2549,19 @@ def update_crm_invitation(
                 detail="response_notes are required for a recorded response",
             )
         invitation.status = next_status
+        delivery_note = "Status updated."
         if next_status == "SENT" and invitation.sent_at is None:
             invitation.sent_at = now
+            if invitation.channel == "EMAIL" and payload.get("dispatch_now", True):
+                from src.crucible.notifications import send_email_ses
+
+                ses_res = send_email_ses(
+                    to_email=invitation.recipient,
+                    subject="Your SikkaWealth Charter Invitation",
+                    html_body=f"<p>{invitation.message}</p><p><a href='https://sikkawealth.com/app'>Open SikkaWealth</a></p>",
+                    text_body=invitation.message,
+                )
+                delivery_note = f"Email dispatch: {ses_res.get('status', 'QUEUED')}"
         if next_status in {"ACCEPTED", "DECLINED"}:
             invitation.responded_at = now
             invitation.response_notes = str(payload["response_notes"]).strip()
@@ -2567,7 +2578,7 @@ def update_crm_invitation(
     return {
         "status": "updated",
         "invitation": output,
-        "delivery_note": "Status is staff-recorded; this endpoint does not send messages.",
+        "delivery_note": delivery_note,
     }
 
 

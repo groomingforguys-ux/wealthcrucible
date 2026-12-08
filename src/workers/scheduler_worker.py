@@ -49,12 +49,46 @@ def daily_drift_scan() -> dict:
 
 @app.task(name="daily_corporate_action_scan", queue=SCHEDULER_QUEUE)
 def daily_corporate_action_scan() -> dict:
-    """Daily corporate action scan for all held securities."""
-    logger.info("[Scheduler] Daily CA scan triggered")
+    """Scan held client tickers for overnight >35% price discontinuities (unadjusted splits/bonuses)."""
+    import uuid
+    from src.backtest.basket_harness import load_close_series, resolve_ticker
+    from src.db.models import IborHolding, ReconciliationEvent
+    from src.db.session import session_scope
+
+    with session_scope() as session:
+        tickers = sorted({str(r[0]).upper() for r in session.query(IborHolding.ticker).distinct().all() if r[0]})
+
+    anomalies: list[dict] = []
+    for sym in tickers:
+        series = load_close_series(resolve_ticker(sym))
+        if len(series) < 2:
+            continue
+        days = sorted(series.keys())
+        prev_px = float(series[days[-2]][1] or 0.0)
+        curr_px = float(series[days[-1]][1] or 0.0)
+        if prev_px > 0 and curr_px > 0 and (curr_px / prev_px) < 0.65:
+            anomalies.append({"ticker": sym, "prev_close": prev_px, "curr_close": curr_px, "date": days[-1].isoformat()})
+
+    if anomalies:
+        with session_scope() as session:
+            for item in anomalies:
+                session.add(
+                    ReconciliationEvent(
+                        event_id=f"CA_{uuid.uuid4().hex[:10].upper()}",
+                        client_id="SYSTEM",
+                        event_type="CORPORATE_ACTION_SPLIT_ALERT",
+                        ticker=item["ticker"],
+                        details=item,
+                        resolved=False,
+                    )
+                )
+
+    logger.info("[Scheduler] Daily CA scan checked %d tickers, detected %d anomalies.", len(tickers), len(anomalies))
     return {
         "status": "SCAN_COMPLETE",
         "scanned_at": datetime.now(timezone.utc).isoformat(),
-        "corporate_actions_detected": 0,
+        "tickers_checked": len(tickers),
+        "corporate_actions_detected": len(anomalies),
     }
 
 

@@ -357,10 +357,12 @@ export const WealthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       );
       setDataSource('live');
       setLastSyncedLabel('Live CDSL/NSDL · synced');
-    } else if (me.subscription?.status === 'ACTIVE') {
+    } else {
       setHoldings([]);
+      setNetWorthINR(me.portfolio_value_inr || 0);
+      setTaxLots([]);
       setDataSource('live');
-      setLastSyncedLabel('Connect Demat / Upload CAS');
+      setLastSyncedLabel('Connect Broker or Upload CAS');
     }
     return true;
   }, []);

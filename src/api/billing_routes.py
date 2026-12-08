@@ -17,9 +17,11 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 from src.api.auth import require_client_auth
+from src.crucible.gst_invoice import build_gst_invoice_payload, render_gst_invoice_html
 from src.crucible.payment_gateway import (
     PaymentGatewayNotConfiguredError,
     create_gateway_order,
@@ -330,3 +332,48 @@ async def payment_gateway_webhook(
                 order.status = "FAILED"
 
     return {"status": "ACKNOWLEDGED"}
+
+
+@router.get("/billing/invoice/{order_or_invoice_id}")
+def get_gst_invoice(
+    order_or_invoice_id: str,
+    format: Literal["html", "json"] = Query(default="html"),
+    state: str | None = Query(default=None),
+    gstin: str | None = Query(default=None),
+    claims: dict[str, Any] = Depends(require_client_auth),
+):
+    """Return a CGST/SGST/IGST compliant tax invoice (HTML or JSON) for the authenticated client."""
+    init_db()
+    client_id = str(claims["sub"])
+    with session_scope() as session:
+        inv = (
+            session.query(BillingInvoice)
+            .filter(
+                BillingInvoice.client_id == client_id,
+                (BillingInvoice.invoice_number == order_or_invoice_id)
+                | (BillingInvoice.payment_order_id == order_or_invoice_id),
+            )
+            .first()
+        )
+        if not inv:
+            raise HTTPException(status_code=404, detail="Tax invoice not found for this client.")
+        order = session.query(PaymentOrder).filter_by(order_id=inv.payment_order_id).one_or_none()
+        payload = build_gst_invoice_payload(
+            invoice_number=inv.invoice_number,
+            client_id=client_id,
+            customer_name=claims.get("phone") or client_id,
+            customer_state=state,
+            customer_gstin=gstin,
+            plan_type=order.plan_type if order else "ADVISORY",
+            billing_cycle=order.billing_cycle if order else "QUARTERLY",
+            base_inr=inv.base_inr,
+            gst_inr=inv.cgst_inr + inv.sgst_inr + inv.igst_inr,
+            total_inr=inv.total_inr,
+            payment_order_id=inv.payment_order_id,
+            gateway_payment_id=order.gateway_payment_id if order else None,
+            issued_at=inv.issued_at,
+            sac_code=inv.sac_code or "997159",
+        )
+    if format == "json":
+        return {"success": True, "invoice": payload}
+    return HTMLResponse(content=render_gst_invoice_html(payload), headers={"Cache-Control": "no-store"})

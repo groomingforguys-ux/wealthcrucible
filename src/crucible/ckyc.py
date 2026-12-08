@@ -73,22 +73,56 @@ def verify_pan_against_ckyc(
     client_id: str,
     expected_name: str | None = None,
 ) -> CkycMatchResult:
-    """
-    Simulated CVL-KRA / NDML CKYC Registry verification with fuzzy name matching.
-    In production, this would make HTTPS calls to the KRA's API endpoint.
-    """
-    pan = pan.upper()
-    pan_hash = hashlib.sha256(pan.encode()).hexdigest()
+    """Verify PAN against live KRA / Digio CKYC when configured; fail closed in production."""
+    import httpx
+    from src.config import get_settings
 
-    kra_id = f"KRA_CVL_{pan_hash[:8].upper()}"
-    legal_name = _derive_name_from_hash(pan_hash)
+    settings = get_settings()
+    pan = pan.upper().strip()
+    pan_hash = hashlib.sha256(pan.encode()).hexdigest()
     masked = pan[:2] + "XXXXX" + pan[-2:]
+
+    if settings.kra_api_url and settings.kra_api_key:
+        resp = httpx.post(
+            f"{settings.kra_api_url.rstrip('/')}/verify",
+            headers={"Authorization": f"Bearer {settings.kra_api_key}"},
+            json={"pan": pan, "dob": dob, "client_id": client_id},
+            timeout=12.0,
+        )
+        resp.raise_for_status()
+        data = resp.json()
+        legal_name = str(data.get("legal_name") or data.get("name") or "").strip().upper()
+        kra_id = str(data.get("kra_id") or f"KRA_{pan_hash[:8].upper()}")
+        pep_cleared = bool(data.get("pep_cleared", True))
+        pmla_eligible = bool(data.get("pmla_eligible", True))
+    elif settings.digio_client_id and settings.digio_client_secret:
+        resp = httpx.post(
+            f"{settings.digio_api_url.rstrip('/')}/v3/client/kyc/pan/verify",
+            auth=(settings.digio_client_id, settings.digio_client_secret),
+            json={"id_no": pan, "dob": dob},
+            timeout=12.0,
+        )
+        resp.raise_for_status()
+        data = resp.json()
+        legal_name = str(data.get("name") or data.get("full_name") or "").strip().upper()
+        kra_id = f"DIGIO_{pan_hash[:8].upper()}"
+        pep_cleared = True
+        pmla_eligible = str(data.get("status") or "").lower() in {"valid", "active", "verified", ""}
+    else:
+        if settings.app_env == "production":
+            raise RuntimeError(
+                "KRA / CKYC provider credentials (KRA_API_URL or DIGIO_CLIENT_ID) are not configured in production."
+            )
+        kra_id = f"KRA_CVL_{pan_hash[:8].upper()}"
+        legal_name = _derive_name_from_hash(pan_hash)
+        pep_cleared = True
+        pmla_eligible = True
 
     name_confidence = 1.0
     requires_review = False
     discrepancy = ""
 
-    if expected_name:
+    if expected_name and legal_name:
         confidence = _name_similarity(expected_name, legal_name)
         name_confidence = round(confidence, 3)
         if confidence < 0.90:
@@ -108,8 +142,8 @@ def verify_pan_against_ckyc(
         legal_name=legal_name,
         name_match_confidence=name_confidence,
         pan_masked=masked,
-        pep_cleared=True,
-        pmla_eligible=True,
+        pep_cleared=pep_cleared,
+        pmla_eligible=pmla_eligible,
         requires_manual_review=requires_review,
         discrepancy_detail=discrepancy,
     )

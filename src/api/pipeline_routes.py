@@ -20,7 +20,8 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, UploadFile
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, UploadFile
+from fastapi.responses import RedirectResponse
 
 from src.api.auth import (
     CLIENT_COOKIE_NAME,
@@ -451,3 +452,135 @@ def pipeline_health() -> dict[str, Any]:
             "PORTFOLIO_SYNTHESIZED", "EXECUTED", "ACTIVE", "SUSPENDED",
         ],
     }
+
+
+# =============================================================================
+# Live Multi-Broker OAuth & Demat Holdings Sync
+# =============================================================================
+
+@router.get("/broker/oauth/authorize")
+def api_broker_oauth_authorize(
+    request: Request,
+    broker: str = Query(..., description="ZERODHA, UPSTOX, FYERS, ANGELONE, DHAN"),
+    mode: str = Query(default="json"),
+    claims: dict[str, Any] = Depends(require_client_auth),
+):
+    from src.brokers.oauth_gateway import build_authorize_url
+
+    client_id = str(claims["sub"])
+    origin = f"{request.url.scheme}://{request.url.netloc}"
+    redirect_uri = f"{origin}/api/v1/pipeline/broker/oauth/callback"
+    try:
+        res = build_authorize_url(broker=broker, client_id=client_id, redirect_uri=redirect_uri)
+        if mode == "redirect":
+            return RedirectResponse(url=res["authorize_url"], status_code=302)
+        return res
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get("/broker/oauth/callback")
+def api_broker_oauth_callback(request: Request):
+    from src.brokers.oauth_gateway import (
+        exchange_broker_code,
+        save_client_broker_session,
+        verify_oauth_state,
+    )
+
+    params = dict(request.query_params)
+    state = params.get("state", "")
+    code_or_token = (
+        params.get("auth_code")
+        or params.get("request_token")
+        or (params.get("code") if params.get("code") not in {"200", "308"} else None)
+        or params.get("token")
+        or params.get("code")
+        or ""
+    )
+    try:
+        decoded = verify_oauth_state(state)
+        client_id = str(decoded["sub"])
+        broker = params.get("broker") or str(decoded["broker"])
+        if not code_or_token:
+            raise ValueError("Missing broker authorization token or code.")
+        origin = f"{request.url.scheme}://{request.url.netloc}"
+        redirect_uri = f"{origin}/api/v1/pipeline/broker/oauth/callback"
+        token_data = exchange_broker_code(
+            broker=broker,
+            code_or_token=code_or_token,
+            redirect_uri=redirect_uri,
+            extra_params=params,
+        )
+        init_db()
+        save_client_broker_session(
+            client_id=client_id,
+            broker=token_data["broker"],
+            account_id=token_data["account_id"],
+            access_token=token_data["access_token"],
+            expires_at=token_data["expires_at"],
+            metadata=token_data.get("metadata"),
+        )
+        return RedirectResponse(url=f"/app?broker_connected={token_data['broker']}", status_code=302)
+    except Exception as exc:
+        logger.warning("[BROKER-OAUTH] Callback failed: %s", exc)
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get("/broker/status")
+def api_broker_connection_status(
+    broker: str | None = Query(default=None),
+    claims: dict[str, Any] = Depends(require_client_auth),
+) -> dict[str, Any]:
+    from src.brokers.oauth_gateway import get_active_broker_credentials
+
+    init_db()
+    creds = get_active_broker_credentials(str(claims["sub"]), broker=broker)
+    if not creds:
+        return {"connected": False, "broker": broker}
+    return {
+        "connected": True,
+        "broker": creds["broker"],
+        "account_id": creds["account_id"],
+        "expires_at": creds["expires_at"],
+    }
+
+
+@router.get("/broker/holdings")
+def api_broker_live_holdings(
+    broker: str | None = Query(default=None),
+    claims: dict[str, Any] = Depends(require_client_auth),
+) -> dict[str, Any]:
+    from src.brokers.execution_adapter import fetch_broker_holdings
+    from src.brokers.oauth_gateway import get_active_broker_credentials
+    from src.db.models import IborHolding
+    from src.db.session import session_scope
+
+    init_db()
+    client_id = str(claims["sub"])
+    creds = get_active_broker_credentials(client_id, broker=broker)
+    if not creds:
+        raise HTTPException(status_code=404, detail="No active broker OAuth session found. Connect broker first.")
+    try:
+        holdings = fetch_broker_holdings(creds["broker"], creds)
+        with session_scope() as session:
+            for row in holdings:
+                existing = (
+                    session.query(IborHolding)
+                    .filter_by(client_id=client_id, ticker=row["ticker"])
+                    .one_or_none()
+                )
+                if existing:
+                    existing.settled_qty = row["quantity"]
+                    existing.avg_cost = row["avg_cost"]
+                else:
+                    session.add(
+                        IborHolding(
+                            client_id=client_id,
+                            ticker=row["ticker"],
+                            settled_qty=row["quantity"],
+                            avg_cost=row["avg_cost"],
+                        )
+                    )
+        return {"broker": creds["broker"], "count": len(holdings), "holdings": holdings}
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
