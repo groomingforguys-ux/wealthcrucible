@@ -9,6 +9,7 @@ import {
   UserCheck,
 } from "lucide-react";
 import { gsap, registerGsap, SplitText } from "@/lib/gsap";
+import { SikkaLogo } from "@/components/SikkaLogo";
 
 interface CustodyPillar {
   title: string;
@@ -282,31 +283,7 @@ export default function CalculatorAndFaq() {
         <div className="mt-20 border-t border-white/10 pt-12">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
-              <svg
-                width="26"
-                height="26"
-                viewBox="0 0 28 28"
-                fill="none"
-                aria-hidden="true"
-                className="shrink-0"
-              >
-                <rect
-                  x="2"
-                  y="2"
-                  width="24"
-                  height="24"
-                  rx="7"
-                  stroke="#DFF264"
-                  strokeWidth="1.75"
-                />
-                <path
-                  d="M9 19L19 9M12 9H19V16"
-                  stroke="#FFFFFF"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              <SikkaLogo size={28} showWordmark={false} darkSurface />
               <div>
                 <p className="font-display text-lg font-bold tracking-[-0.02em] text-white">
                   SikkaWealth

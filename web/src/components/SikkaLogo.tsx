@@ -8,9 +8,10 @@ interface SikkaLogoProps {
 }
 
 /**
- * Bespoke SikkaWealth Emblem:
- * An octagonal minted coin seal framing an interlocking crucible-diamond & S-mint
- * facet—symbolizing sovereign coin craft and precision portfolio balance.
+ * Primary SikkaWealth Emblem:
+ * A double-ringed minted coin seal framing an Ashtadala (8-fold) sacred-geometry
+ * construction grid, centered with an architectural S-monogram and a luminous
+ * lime-chartreuse spine curve.
  */
 export function SikkaLogo({
   size = 28,
@@ -18,9 +19,9 @@ export function SikkaLogo({
   darkSurface = false,
   className = "",
 }: SikkaLogoProps) {
-  const outerFill = darkSurface ? "#B8E970" : "#182418";
-  const innerStroke = darkSurface ? "#182418" : "#B8E970";
-  const goldAccent = "#C58B4B";
+  const strokeColor = darkSurface ? "#F5FCEB" : "#182418";
+  const sFill = darkSurface ? "#182418" : "#FFFFFF";
+  const limeSpine = darkSurface ? "#DFF264" : "#9CD434";
   const textColor = darkSurface ? "text-[#F5FCEB]" : "text-[#16230F]";
 
   return (
@@ -28,37 +29,64 @@ export function SikkaLogo({
       <svg
         width={size}
         height={size}
-        viewBox="0 0 36 36"
+        viewBox="0 0 200 200"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
         className="shrink-0"
       >
-        {/* Minted Octagonal Coin Seal */}
-        <path
-          d="M12.5 2.5H23.5L33.5 12.5V23.5L23.5 33.5H12.5L2.5 23.5V12.5L12.5 2.5Z"
-          fill={outerFill}
+        {/* Outer Minted Coin Seal */}
+        <circle
+          cx="100"
+          cy="100"
+          r="90"
+          stroke={strokeColor}
+          strokeWidth="4.8"
         />
-        {/* Inner Precision Coin Rim */}
-        <path
-          d="M13.6 5.2H22.4L30.8 13.6V22.4L22.4 30.8H13.6L5.2 22.4V13.6L13.6 5.2Z"
-          stroke={goldAccent}
-          strokeOpacity="0.65"
-          strokeWidth="1"
+        <circle
+          cx="100"
+          cy="100"
+          r="81.5"
+          stroke={strokeColor}
+          strokeWidth="2.8"
         />
-        {/* Interlocking S-Mint & Balance Facets */}
-        <path
-          d="M22.5 11.8H15.8C13.9 11.8 12.6 13.1 12.6 14.8C12.6 16.5 13.9 17.7 15.8 17.7H20.2C22.1 17.7 23.4 18.9 23.4 20.6C23.4 22.3 22.1 23.6 20.2 23.6H13.5"
-          stroke={innerStroke}
-          strokeWidth="2.35"
+
+        {/* Sacred Geometry & Compass Construction Grid */}
+        <g
+          stroke={strokeColor}
+          strokeWidth="1.8"
+          strokeOpacity="0.72"
           strokeLinecap="round"
           strokeLinejoin="round"
-        />
-        {/* Center Crucible Axis Mint Mark */}
+        >
+          <line x1="100" y1="18.5" x2="100" y2="181.5" />
+          <line x1="18.5" y1="100" x2="181.5" y2="100" />
+          <line x1="42.4" y1="42.4" x2="157.6" y2="157.6" />
+          <line x1="157.6" y1="42.4" x2="42.4" y2="157.6" />
+
+          {/* {8/3} Ashtadala Octagram Star */}
+          <polygon points="100,18.5 157.6,157.6 18.5,100 157.6,42.4 100,181.5 42.4,42.4 181.5,100 42.4,157.6" />
+
+          {/* Inscribed Cardinal Diamond & Axis Square */}
+          <polygon points="100,18.5 181.5,100 100,181.5 18.5,100" />
+          <rect x="42.4" y="42.4" width="115.2" height="115.2" />
+        </g>
+
+        {/* Central Architectural S-Monogram (Double-Line Ribbon) */}
         <path
-          d="M18 8.4V11.2M18 24.4V27.2"
-          stroke={goldAccent}
-          strokeWidth="1.6"
+          d="M 122 68 L 136 56 C 122 38, 74 38, 62 64 C 52 84, 68 98, 96 108 C 114 114, 120 122, 116 132 C 112 142, 90 142, 78 132 L 64 144 C 78 162, 126 162, 138 136 C 148 116, 132 102, 104 92 C 86 86, 80 78, 84 68 C 88 58, 110 58, 122 68 Z"
+          fill={sFill}
+          fillOpacity="0.62"
+          stroke={strokeColor}
+          strokeWidth="4.2"
+          strokeLinejoin="round"
+        />
+
+        {/* Signature Lime-Chartreuse Inner Spine */}
+        <path
+          d="M 78 64 C 66 76, 76 90, 100 100 C 124 110, 134 124, 122 136"
+          stroke={limeSpine}
+          strokeWidth="4"
           strokeLinecap="round"
         />
       </svg>

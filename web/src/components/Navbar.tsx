@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
+import { SikkaLogo } from "@/components/SikkaLogo";
 
 const NAV_LINKS = [
   { label: "3 Baskets", href: "#baskets" },
@@ -18,30 +19,7 @@ export function Navbar() {
           className="inline-flex items-center gap-2.5 text-[#182418] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#182418]/40 rounded-sm"
           aria-label="SikkaWealth Home"
         >
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            aria-hidden="true"
-            className="shrink-0"
-          >
-            <rect
-              x="2.25"
-              y="2.25"
-              width="19.5"
-              height="19.5"
-              rx="5"
-              stroke="#182418"
-              strokeWidth="1.75"
-            />
-            <circle cx="12" cy="12" r="4.5" stroke="#182418" strokeWidth="1.75" />
-            <circle cx="12" cy="12" r="1.5" fill="#182418" />
-          </svg>
-          <span className="font-display text-lg font-bold tracking-[-0.03em] text-[#182418]">
-            SikkaWealth
-          </span>
+          <SikkaLogo size={28} showWordmark />
         </a>
 
         <nav

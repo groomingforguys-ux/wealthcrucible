@@ -9,6 +9,9 @@ export const metadata: Metadata = {
   title: "SikkaWealth — Direct Demat Portfolios & Personalized Rebalancing",
   description:
     "3 auto-rebalanced baskets plus a 1-of-1 personalized rebalancing engine—executed directly in your Demat.",
+  icons: {
+    icon: "/favicon.svg",
+  },
 };
 
 export default function RootLayout({
