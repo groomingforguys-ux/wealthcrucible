@@ -7,6 +7,7 @@ import { Plus } from "lucide-react";
 import * as THREE from "three";
 import { gsap, registerGsap } from "@/lib/gsap";
 import { MagneticButton, NumberTicker } from "@/components/ui/Primitives";
+import { SikkaLogo } from "@/components/SikkaLogo";
 
 interface FaqItem {
   id: string;
@@ -341,7 +342,7 @@ export function GlobeFaqFooter() {
                       onClick={() => toggleFaq(item.id)}
                       aria-expanded={isOpen}
                       aria-controls={`goldsand-faq-${item.id}`}
-                      className="flex w-full items-center justify-between gap-4 text-left rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-deep group"
+                      className="flex w-full items-center justify-between gap-4 text-left rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#182418] group cursor-pointer"
                     >
                       <span className="font-sans text-base md:text-lg font-medium text-[#182418] group-hover:text-[#3B573A] transition-colors">
                         {item.question}
@@ -388,9 +389,9 @@ export function GlobeFaqFooter() {
 
       {/* Section 9 — Signature Closing CTA Banner (No Coin · Conversion + Adviser Slots + Social Proof) */}
       <section className="max-w-5xl mx-auto px-6 pb-24">
-        <div className="bg-[#FFFFFF] border border-[#182418]/[0.08] rounded-[28px] p-8 md:p-14 relative overflow-hidden grid grid-cols-1 md:grid-cols-12 items-center gap-8 shadow-[0_12px_40px_rgba(24,36,24,0.04)]">
+        <div className="bg-[#FFFFFF] border border-[#182418]/10 rounded-[16px] p-8 md:p-14 relative overflow-hidden grid grid-cols-1 md:grid-cols-12 items-center gap-8">
           <div className="md:col-span-7 relative z-10">
-            <h2 className="font-display text-3xl md:text-4xl font-medium tracking-[-0.03em] leading-[1.06] text-[#182418]">
+            <h2 className="font-display text-3xl md:text-4xl font-medium tracking-[-0.03em] leading-[1.06] text-[#182418] text-balance">
               Start compounding with discipline, built around you.
             </h2>
             <p className="font-sans mt-3 text-sm md:text-base text-[#6B756B] max-w-md leading-relaxed">
@@ -401,13 +402,13 @@ export function GlobeFaqFooter() {
                 href="/app"
                 maxPullPx={5}
                 showArrow
-                className="rounded-full bg-[#182418] text-[#DFF264] hover:bg-[#243A24] px-6 min-h-[44px] py-3 text-sm font-medium transition-colors duration-200"
+                className="rounded-full bg-[#182418] text-[#DFF264] hover:bg-[#243A24] active:scale-[0.98] px-6 min-h-[44px] py-3 text-sm font-medium transition-[transform,background-color] duration-150"
               >
                 Review my portfolio
               </MagneticButton>
               <a
                 href="/app"
-                className="rounded-full border border-[#182418]/20 text-[#182418] hover:bg-[#F5FCEB] px-5 min-h-[44px] py-3 text-sm font-medium transition-colors duration-200 inline-flex items-center"
+                className="rounded-full border border-[#182418]/20 text-[#182418] hover:bg-[#F5FCEB] active:scale-[0.98] px-5 min-h-[44px] py-3 text-sm font-medium transition-[transform,background-color] duration-150 inline-flex items-center"
               >
                 Next adviser slots: Tomorrow 12:30, 15:30
               </a>
@@ -415,11 +416,11 @@ export function GlobeFaqFooter() {
           </div>
 
           <div className="md:col-span-5 flex flex-col gap-3">
-            <div className="rounded-[18px] bg-[#F7F7F2] border border-[#182418]/[0.08] p-5">
+            <div className="rounded-[14px] bg-[#F7F7F2] border border-[#182418]/[0.08] p-5">
               <p className="text-[13px] leading-relaxed text-[#182418]">
-                &ldquo;Seeing my CDSL lots alongside Section 112A harvest savings made rebalancing effortless.&rdquo;
+                &ldquo;Seeing my CDSL lots alongside Section 112A harvest savings made rebalancing clear and predictable.&rdquo;
               </p>
-              <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.05em] text-[#6B756B]">
+              <p className="mt-2 text-[12px] font-medium text-[#526052]">
                 Rohan Mehta · VP Engineering, Bengaluru
               </p>
             </div>
@@ -427,7 +428,7 @@ export function GlobeFaqFooter() {
               <p className="text-[13px] leading-relaxed">
                 &ldquo;Zero commissions, direct Demat custody, and clear drift rules—everything stays in my control.&rdquo;
               </p>
-              <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.05em] text-[#B8E970]">
+              <p className="mt-2 text-[12px] font-medium text-[#B8E970]">
                 Ananya Iyer · Founder, Mumbai
               </p>
             </div>
@@ -436,9 +437,10 @@ export function GlobeFaqFooter() {
       </section>
 
       {/* Section 10 — Minimal Editorial Footer With Oversized Wordmark */}
-      <footer className="bg-[#FFFFFF] border-t border-[#182418]/[0.06] pt-16 pb-6 overflow-hidden">
+      <footer className="bg-[#FFFFFF] border-t border-[#182418]/[0.08] pt-16 pb-6 overflow-hidden">
         <div className="max-w-5xl mx-auto px-6 grid grid-cols-1 md:grid-cols-12 gap-10 pb-14">
           <div className="md:col-span-7">
+            <SikkaLogo size={26} showWordmark className="mb-4" />
             <p className="font-sans text-lg font-medium text-[#182418]">
               Disciplined wealth tooling for the next generation.
             </p>

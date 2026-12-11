@@ -34,10 +34,12 @@ ENV PATH=/root/.local/bin:$PATH
 ENV PYTHONUNBUFFERED=1
 ENV PYTHONDONTWRITEBYTECODE=1
 
-# Copy application code, static dashboard, and sample data
-COPY pyproject.toml .
+# Copy application code, static dashboard, Next.js export, and sample data
+COPY pyproject.toml baskets_config.py backtest_engine.py ./
 COPY src/ ./src/
+COPY scripts/ ./scripts/
 COPY static/ ./static/
+COPY web/out/ ./web/out/
 COPY data/ ./data/
 
 # Expose port (AWS ECS / EC2 / App Runner port 8000)

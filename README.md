@@ -115,6 +115,45 @@ uvicorn src.api.app:app --host 0.0.0.0 --port 8000 --reload
 - **Sample Portfolio JSON:** `http://localhost:8000/sample-portfolio`
 - **Simulation Benchmark Data:** `data/simulation_results.json`
 
+### 6. Daily Post-Market Refresh (cron / AWS EventBridge)
+```bash
+python scripts/daily_refresh.py
+```
+A single idempotent orchestrator that runs after the close (recommended
+**18:30 IST**, matching the NSE Bhavcopy publication window):
+
+1. **Ingest** — fetches the market-date NSE Bhavcopy (if not already cached),
+   refreshes stale AMFI NAV parquet caches, then runs `src/ingestion/data_loader.py`
+   to rebuild the unified Parquet cache under `data/processed/unified/`.
+2. **Reports** — runs `scripts/generate_basket_reports.py` to regenerate the three
+   basket reports in `data/output/basket_performance/`. Each report is written to a
+   `.tmp` file and then **atomically renamed**, so the live endpoint
+   `GET /api/v1/baskets/{basket_id}/performance` never reads a half-written file.
+3. **Status** — emits one line of JSON on stdout (also appended to
+   `logs/daily_refresh/status.jsonl`):
+
+```json
+{"timestamp":"2026-12-11T12:00:00Z","rows_loaded":0,"rebalance_alerts":0,"duration_sec":0.0,"status":"ok"}
+```
+
+| Field | Meaning |
+| :--- | :--- |
+| `timestamp` | UTC ISO-8601 timestamp of the summary |
+| `rows_loaded` | Rows in the unified Parquet cache after the refresh |
+| `rebalance_alerts` | Total rebalance events across the three regenerated basket reports |
+| `duration_sec` | Wall-clock duration of the run |
+| `status` | `ok` / `partial` (optional step degraded) / `failed` / `skipped` (lock held) |
+
+Exit code is `1` only when `status` is `failed`. Sample cron entry:
+
+```cron
+30 18 * * * cd /srv/wealthcrucible && python scripts/daily_refresh.py >> logs/daily_refresh/cron.log 2>&1
+```
+
+For AWS EventBridge Scheduler, point the target at the same command (e.g. via
+ECS/Fargate or an EC2 task) with a schedule of `cron(30 18 * * ? *)` and the
+timezone `Asia/Kolkata`.
+
 ---
 
 ## 📊 Key API Endpoints

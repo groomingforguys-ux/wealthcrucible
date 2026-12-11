@@ -65,6 +65,11 @@
   --color-ink-muted: var(--ink-muted);
 }
 
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 84px;
+}
+
 html,
 body {
   overflow-x: clip;
@@ -73,6 +78,41 @@ body {
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
+  caret-color: var(--bg-dark);
+}
+
+::selection {
+  background-color: var(--accent-lemon);
+  color: var(--bg-dark);
+}
+
+::-moz-selection {
+  background-color: var(--accent-lemon);
+  color: var(--bg-dark);
+}
+
+:focus-visible {
+  outline: 2px solid var(--bg-dark);
+  outline-offset: 2px;
+}
+
+/* Refined thin scrollbar matching the Quiet Luxury palette */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--surface-light);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(24, 36, 24, 0.22);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(24, 36, 24, 0.38);
 }
 
 .font-display,

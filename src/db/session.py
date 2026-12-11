@@ -23,7 +23,11 @@ def _engine_kwargs(url: str) -> dict:
         if ":memory:" in url:
             kwargs["poolclass"] = StaticPool
         return kwargs
-    return {"pool_pre_ping": True}
+    # PostgreSQL / asyncpg: fail fast on unreachable host
+    return {
+        "pool_pre_ping": True,
+        "connect_args": {"connect_timeout": 5},
+    }
 
 
 def get_engine() -> Engine:

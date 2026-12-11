@@ -21,7 +21,7 @@ def pytest_configure(config):
 def ops_header_test_override(request):
     """Allow legacy route tests to select staff without weakening runtime auth."""
     module_name = request.module.__name__.rsplit(".", 1)[-1]
-    if module_name not in {"test_crm_telemetry", "test_ops_rebuild"}:
+    if module_name not in {"test_crm_telemetry", "test_ops_rebuild", "test_ibor_ops_pipeline"}:
         yield
         return
 

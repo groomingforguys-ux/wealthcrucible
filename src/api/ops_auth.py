@@ -45,11 +45,59 @@ CANONICAL_OPS_ROLES: frozenset[str] = frozenset({
 })
 
 
+_LOCALHOST_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
+
+
+def _resolve_localhost_dev_staff(request: Request) -> OpsStaff | None:
+    """Allow direct ops console access on localhost when running in development."""
+    settings = get_settings()
+    hostname = (request.url.hostname or "").lower()
+    if settings.app_env != "development" or hostname not in _LOCALHOST_HOSTS:
+        return None
+    try:
+        with session_scope() as session:
+            staff = (
+                session.query(OpsStaff)
+                .filter_by(staff_id="LOCAL_DEV_ADMIN", is_active=True)
+                .one_or_none()
+            )
+            if staff is None:
+                staff = (
+                    session.query(OpsStaff)
+                    .filter_by(role=ROLE_PRINCIPAL_OFFICER, is_active=True)
+                    .first()
+                )
+            if staff is None:
+                staff = OpsStaff(
+                    staff_id="LOCAL_DEV_ADMIN",
+                    name="Local Ops Admin",
+                    email="local-dev@sikkawealth.com",
+                    role=ROLE_PRINCIPAL_OFFICER,
+                    nism_xa_certified=True,
+                    nism_xb_certified=True,
+                    is_active=True,
+                )
+                session.add(staff)
+                session.flush()
+            session.expunge(staff)
+            return staff
+    except Exception:
+        return OpsStaff(
+            staff_id="LOCAL_DEV_ADMIN",
+            name="Local Ops Admin",
+            email="local-dev@sikkawealth.com",
+            role=ROLE_PRINCIPAL_OFFICER,
+            nism_xa_certified=True,
+            nism_xb_certified=True,
+            is_active=True,
+        )
+
+
 def resolve_ops_staff(request: Request) -> OpsStaff | None:
     """Resolve an active staff member from a valid, unrevoked server session."""
     raw_token = request.cookies.get("ops_session")
     if not raw_token:
-        return None
+        return _resolve_localhost_dev_staff(request)
     token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
     now = datetime.utcnow()
     with session_scope() as session:
@@ -63,7 +111,7 @@ def resolve_ops_staff(request: Request) -> OpsStaff | None:
             .one_or_none()
         )
         if auth_session is None:
-            return None
+            return _resolve_localhost_dev_staff(request)
         staff = (
             session.query(OpsStaff)
             .filter_by(staff_id=auth_session.staff_id, is_active=True)

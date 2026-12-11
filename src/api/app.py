@@ -8,13 +8,16 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Any
 
-from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi import FastAPI, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy.exc import OperationalError, DisconnectionError, TimeoutError as SQLTimeoutError, DBAPIError
 
 from src.api.billing_routes import router as billing_router
 from src.api.crucible_routes import router as crucible_router
@@ -23,8 +26,11 @@ from src.api.ops_oidc import router as ops_oidc_router
 from src.api.ops_routes import router as ops_router
 from src.api.ops_work_routes import router as ops_work_router
 from src.api.pipeline_routes import router as pipeline_router
-from src.api.routes import router
+from src.api.routes import HealthResponse, router
+from src.api.sikka_v1_routes import router as sikka_v1_router
 from src.api.webhooks import router as webhooks_router
+from src.portfolio.portfolio_builder import create_portfolio_build_router
+from src.portfolio.rebalancer_engine import create_rebalancer_router
 from src.config import get_settings
 from src.db.session import init_db
 
@@ -35,6 +41,46 @@ logging.basicConfig(
 
 STATIC_DIR = Path(__file__).resolve().parent.parent.parent / "static"
 DATA_DIR = Path(__file__).resolve().parent.parent.parent / "data"
+
+# ── CORS ───────────────────────────────────────────────────────────────────
+DEFAULT_ALLOWED_ORIGINS = [
+    "http://localhost:3000",
+    "https://sikkawealth.com",
+    "https://www.sikkawealth.com",
+]
+
+
+def resolve_allowed_origins() -> list[str]:
+    """
+    Resolve the CORS allow-list.
+
+    Order of precedence:
+      1. ``ALLOWED_ORIGINS`` env var (comma separated), e.g.
+         ``ALLOWED_ORIGINS=https://sikkawealth.com,https://app.sikkawealth.com``
+      2. Sensible defaults (local dev + production domains).
+    The legacy ``CORS_ALLOWED_ORIGINS`` setting is merged in when present.
+    """
+    raw = os.getenv("ALLOWED_ORIGINS", "")
+    origins = [origin.strip().rstrip("/") for origin in raw.split(",") if origin.strip()]
+    if not origins:
+        origins = list(DEFAULT_ALLOWED_ORIGINS)
+    for origin in get_settings().cors_allowed_origins:
+        cleaned = origin.strip().rstrip("/")
+        if cleaned and cleaned not in origins:
+            origins.append(cleaned)
+    return origins
+
+
+# ── Health ─────────────────────────────────────────────────────────────────
+BASKET_PERFORMANCE_DIR = Path(__file__).resolve().parents[2] / "data" / "output" / "basket_performance"
+BASKET_PERFORMANCE_FILES = (
+    "aggressive_performance.json",
+    "balanced_performance.json",
+    "conservative_performance.json",
+)
+
+# Daily refresh status log
+DAILY_REFRESH_STATUS_LOG = Path(__file__).resolve().parents[2] / "logs" / "daily_refresh" / "status.jsonl"
 
 
 @asynccontextmanager
@@ -55,7 +101,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=get_settings().cors_allowed_origins,
+    allow_origins=resolve_allowed_origins(),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -103,14 +149,145 @@ def get_favicon():
         return FileResponse(svg_fav, media_type="image/svg+xml")
     raise HTTPException(status_code=404, detail="Favicon not found")
 
+# ── DB Connection Exception Handler ─────────────────────────────────────────
+@app.exception_handler(OperationalError)
+@app.exception_handler(DisconnectionError)
+@app.exception_handler(SQLTimeoutError)
+@app.exception_handler(DBAPIError)
+async def db_connection_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+    """
+    Handle database connection/timeout errors with 503 Service Unavailable.
+    Returns a consistent error response without exposing internal details.
+    """
+    # Only handle actual connection/timeout errors, not other DBAPI errors
+    if isinstance(exc, DBAPIError) and not isinstance(exc, (OperationalError, DisconnectionError, SQLTimeoutError)):
+        raise exc
+    
+    return JSONResponse(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        content={
+            "detail": "Database temporarily unreachable",
+            "code": "DB_UNAVAILABLE",
+        },
+    )
+
+
 app.include_router(router)
 app.include_router(crucible_router)
+app.include_router(sikka_v1_router)
 app.include_router(billing_router)
 app.include_router(pipeline_router)
 app.include_router(webhooks_router)
 app.include_router(ops_router)
 app.include_router(ops_work_router)
 app.include_router(ops_oidc_router)
+app.include_router(create_portfolio_build_router())
+app.include_router(create_rebalancer_router())
+
+
+@app.get("/api/v1/health")
+def get_health() -> dict[str, Any]:
+    """
+    Lightweight deployment health probe.
+
+    Reports whether the three pre-generated basket performance reports are
+    present on disk, so the frontend can rely on the performance endpoints.
+    """
+    baskets_ready = all(
+        (BASKET_PERFORMANCE_DIR / filename).exists()
+        for filename in BASKET_PERFORMANCE_FILES
+    )
+    return {
+        "status": "ok",
+        "baskets_ready": baskets_ready,
+    }
+
+
+@app.get("/api/v1/health/details")
+def get_health_details() -> HealthResponse:
+    """Service health and LLM routing configuration."""
+    settings = get_settings()
+    return HealthResponse(
+        status="healthy",
+        service="WealthCrucible Institutional Quant & Agent Engine",
+        primary_model=settings.llm_primary_model,
+        secondary_model=settings.llm_secondary_model,
+        triage_model=settings.llm_triage_model,
+        zero_math_invariant=True,
+    )
+
+
+@app.get("/api/v1/ops/refresh-status")
+def get_refresh_status() -> dict[str, Any]:
+    """
+    Lightweight endpoint returning the latest daily refresh status.
+    Reads the last line from logs/daily_refresh/status.jsonl.
+    """
+    if not DAILY_REFRESH_STATUS_LOG.exists():
+        return {
+            "status": "no_log",
+            "message": "Daily refresh status log not found",
+            "last_run": None,
+            "stage": None,
+            "details": None,
+        }
+    
+    try:
+        with open(DAILY_REFRESH_STATUS_LOG, "r", encoding="utf-8") as f:
+            lines = f.readlines()
+        
+        if not lines:
+            return {
+                "status": "empty_log",
+                "message": "Status log exists but is empty",
+                "last_run": None,
+                "stage": None,
+                "details": None,
+            }
+        
+        # Get the last non-empty line
+        last_line = None
+        for line in reversed(lines):
+            line = line.strip()
+            if line:
+                last_line = line
+                break
+        
+        if not last_line:
+            return {
+                "status": "empty_log",
+                "message": "Status log exists but contains no valid entries",
+                "last_run": None,
+                "stage": None,
+                "details": None,
+            }
+        
+        import json
+        entry = json.loads(last_line)
+        
+        return {
+            "status": "ok",
+            "last_run": entry.get("timestamp") or entry.get("ts") or entry.get("time"),
+            "stage": entry.get("stage") or entry.get("step"),
+            "details": entry.get("details") or entry.get("message") or entry.get("data"),
+            "raw": entry,
+        }
+    except json.JSONDecodeError:
+        return {
+            "status": "parse_error",
+            "message": "Failed to parse last log entry as JSON",
+            "last_run": None,
+            "stage": None,
+            "details": None,
+        }
+    except Exception as exc:
+        return {
+            "status": "error",
+            "message": f"Failed to read refresh status: {exc}",
+            "last_run": None,
+            "stage": None,
+            "details": None,
+        }
 
 
 @app.get("/")

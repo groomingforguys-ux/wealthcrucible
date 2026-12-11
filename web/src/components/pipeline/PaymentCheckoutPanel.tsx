@@ -205,14 +205,14 @@ export default function PaymentCheckoutPanel({
               key={opt}
               type="button"
               onClick={() => setCycle(opt)}
-              className={`rounded-xl border p-4 text-left transition-all cursor-pointer active:scale-[0.98] ${
+              className={`rounded-xl border p-4 text-left transition-[transform,background-color,border-color] cursor-pointer active:scale-[0.98] ${
                 active
                   ? "border-[#192811] bg-[#F5FCEB] ring-1 ring-[#192811]"
                   : "border-[#16230F]/15 bg-[#FFFFFF] hover:bg-[#F7F7F2]"
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-[0.06em] text-[#5B6B54]">
+                <span className="text-[13px] font-semibold text-[#5B6B54]">
                   {opt === "ANNUAL" ? "Annual Plan" : "Quarterly Plan"}
                 </span>
                 {active && <CheckCircle2 className="w-4 h-4 text-[#166534]" />}
@@ -242,6 +242,7 @@ export default function PaymentCheckoutPanel({
               value={phone}
               onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
               placeholder="10-digit mobile number"
+              aria-label="10-digit mobile number"
               className="flex-1 min-h-[42px] rounded-lg border border-[#16230F]/20 bg-white px-3 text-sm text-[#16230F] tabular-nums"
             />
             {!otpSent ? (
@@ -262,6 +263,7 @@ export default function PaymentCheckoutPanel({
                   value={otp}
                   onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
                   placeholder="Enter OTP"
+                  aria-label="One-time password"
                   className="w-32 min-h-[42px] rounded-lg border border-[#16230F]/20 bg-white px-3 text-sm text-[#16230F] tabular-nums"
                 />
                 <button

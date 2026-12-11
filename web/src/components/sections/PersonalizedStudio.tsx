@@ -299,12 +299,12 @@ export default function PersonalizedStudio() {
         {stage === "wizard" && (
           <div className="mt-10 max-w-2xl mx-auto rounded-2xl border border-ink/10 bg-surface-white p-6 sm:p-8 shadow-sm space-y-6">
             <div className="flex items-center justify-between gap-4">
-              <span className="text-xs font-semibold uppercase tracking-[0.08em] text-olive-accent">
+              <span className="text-[13px] font-semibold text-olive-accent">
                 Question {step} of 7
               </span>
               <div className="flex-1 h-2 rounded-full bg-surface-tint overflow-hidden">
                 <div
-                  className="h-full bg-forest-deep transition-all duration-300"
+                  className="h-full bg-forest-deep transition-[width] duration-300"
                   style={{ width: `${(step / 7) * 100}%` }}
                 />
               </div>

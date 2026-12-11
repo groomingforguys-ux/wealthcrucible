@@ -6,6 +6,7 @@ import HeroSection from "@/components/sections/HeroSection";
 import PillarGridAndComparison from "@/components/sections/PillarGridAndComparison";
 import WealthSimulatorAndTrust from "@/components/sections/WealthSimulatorAndTrust";
 import PersonalizedStudio from "@/components/sections/PersonalizedStudio";
+import BasketPerformance from "@/components/sections/BasketPerformance";
 import { registerGsap, ScrollTrigger } from "@/lib/gsap";
 
 export default function HomePage() {
@@ -35,6 +36,7 @@ export default function HomePage() {
       <PillarGridAndComparison />
       <WealthSimulatorAndTrust />
       <PersonalizedStudio />
+      <BasketPerformance />
       <GlobeFaqFooter />
     </main>
   );

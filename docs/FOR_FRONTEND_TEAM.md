@@ -18,12 +18,37 @@ uvicorn src.api.app:app --host 0.0.0.0 --port 8000 --reload
 - **Live Interactive API Documentation (Swagger UI):** `http://localhost:8000/docs`
 - **Alternative ReDoc Documentation:** `http://localhost:8000/redoc`
 
+### Environment Variables
+
+**Backend (`src/api/app.py`)**
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `ALLOWED_ORIGINS` | `http://localhost:3000,https://sikkawealth.com,https://www.sikkawealth.com` | Comma-separated CORS allow-list. Set this on the AWS task/instance to the real frontend origins. |
+
+**Frontend (`web/`)**
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:8000` | Origin of the FastAPI backend used by the Next.js bundle. Set it at build time on AWS (e.g. `https://sikkawealth.com`). See `web/.env.example`. |
+
 ---
 
 ## 2. API Endpoints & Data Contracts
 
 ### A. Health & System Status
 - **Endpoint:** `GET /api/v1/health`
+- **Response:**
+```json
+{
+  "status": "ok",
+  "baskets_ready": true
+}
+```
+- `baskets_ready` is `true` when all three pre-generated basket performance
+  reports exist under `data/output/basket_performance/`.
+
+- **Endpoint:** `GET /api/v1/health/details`
 - **Response:**
 ```json
 {
@@ -35,6 +60,21 @@ uvicorn src.api.app:app --host 0.0.0.0 --port 8000 --reload
   "zero_math_invariant": true
 }
 ```
+
+### A2. Basket Performance Reports (Pre-Generated)
+- **Endpoint:** `GET /api/v1/baskets/{basket_id}/performance`
+- `basket_id` ∈ `aggressive` | `balanced` | `conservative` (case-insensitive).
+- The response is the pre-generated JSON document under
+  `data/output/basket_performance/` — the endpoint does **not** run a live
+  backtest. Payload includes `equity_curve`, `drawdown_series`, `rebalance_log`,
+  `summary_metrics`, `windows` and `methodology_note`.
+
+**Freshness:** these documents are regenerated after market close by
+`python scripts/daily_refresh.py` (see §4). Each report is written to a `.tmp`
+file and then atomically renamed, so this endpoint never returns a partially
+written document — it always returns either the previous or the new complete
+report. Poll `generated_at` in the payload if you need to display a "data as
+of" stamp.
 
 ### B. Sample Model Portfolios (For Web Embedding)
 - **Endpoint:** `GET /sample-portfolio`
@@ -123,3 +163,40 @@ When a rebalance is triggered, the backend emits `broker_payload` containing lim
 2. User taps **"Authorize & Execute"**:
    - Call the broker gateway (e.g., Smallcase Gateway SDK, DhanHQ `/orders/basket`, or Angel One SmartAPI batch orders).
    - If broker token is expired, trigger OAuth re-auth modal.
+
+---
+
+## 4. Daily Data Refresh (Ops)
+
+The backend serves **pre-generated** basket performance reports. They are
+refreshed after market close by a single idempotent script:
+
+```bash
+python scripts/daily_refresh.py
+```
+
+| Step | What happens |
+| :--- | :--- |
+| Ingest | Fetches the market-date NSE Bhavcopy (if not cached), refreshes stale AMFI NAV parquet caches, then runs `src/ingestion/data_loader.py` to rebuild the unified Parquet cache (`data/processed/unified/`). |
+| Reports | Runs `scripts/generate_basket_reports.py` to regenerate the three reports in `data/output/basket_performance/` — each written `.tmp` then atomically renamed. |
+| Status | Emits one line of JSON on stdout (appended to `logs/daily_refresh/status.jsonl`). |
+
+Status line contract:
+
+```json
+{"timestamp":"2026-12-11T11:12:44Z","rows_loaded":80600,"rebalance_alerts":30,"duration_sec":14.59,"status":"ok"}
+```
+
+| Field | Meaning |
+| :--- | :--- |
+| `timestamp` | UTC ISO-8601 timestamp of the summary |
+| `rows_loaded` | Rows in the unified Parquet cache after the refresh |
+| `rebalance_alerts` | Total rebalance events across the three regenerated basket reports |
+| `duration_sec` | Wall-clock duration of the run |
+| `status` | `ok` / `partial` (optional step degraded) / `failed` / `skipped` (lock held by a concurrent run) |
+
+Exit code is `1` only when `status` is `failed`. Schedule it via cron
+(`30 18 * * *`, Asia/Kolkata) or an AWS EventBridge Scheduler target.
+
+**Frontend impact:** none. The API contract is unchanged and the refresh is
+atomic, so the UI never sees a partially updated report.

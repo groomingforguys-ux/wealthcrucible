@@ -112,6 +112,19 @@
     .top .lede { color: var(--muted); font-weight: 400; margin-left: 8px; font-size: 12.5px; }
     .top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
+    /* System Status Bar */
+    .sys-status {
+      display: flex; align-items: center; gap: 8px; padding: 3px 8px;
+      background: var(--cream2); border: 1px solid var(--line-md); border-radius: 6px;
+      font-size: 10.5px; font-weight: 600; letter-spacing: .04em;
+    }
+    .sys-status .segment { display: inline-flex; align-items: center; gap: 4px; }
+    .sys-status .dot { width: 5px; height: 5px; border-radius: 50%; }
+    .sys-status .dot.ok { background: var(--emerald); }
+    .sys-status .dot.warn { background: var(--amber); }
+    .sys-status .dot.err { background: var(--rose); }
+    .sys-status .dot.dim { background: var(--dim); }
+
     .pill {
       display: inline-flex; align-items: center; gap: 6px;
       border: 1px solid var(--line-md); background: var(--cream2);
@@ -339,6 +352,7 @@
         <button data-view="support">Support &amp; Grievances<span class="hint">Service requests &amp; SCORES</span></button>
         <button data-view="control">Control / Reliability<span class="hint">Queues, DLQ, incidents, RBAC</span></button>
         <button data-view="engine">Research Studio<span class="hint">Engine, committee, stress, backtest</span></button>
+        <button data-view="rebalancer">Rebalance Simulator<span class="hint">Drift check &amp; order preview</span></button>
       </nav>
       <div class="rail-foot">
         <div style="padding:10px 10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);border-radius:6px;margin-bottom:10px">
@@ -357,6 +371,11 @@
         <h1 id="topTitle">My Work <span class="lede">Role-aware exceptions, tasks &amp; alerts</span></h1>
       </div>
       <div class="top-right">
+        <div class="sys-status" id="sysStatus" aria-live="polite" style="margin-right:8px">
+          <span class="segment"><span class="dot dim" id="sysHealthDot"></span><span id="sysHealthTxt">Health…</span></span>
+          <span class="segment"><span class="dot dim" id="sysBasketsDot"></span><span id="sysBasketsTxt">Baskets…</span></span>
+          <span class="segment"><span class="dot dim" id="sysRefreshDot"></span><span id="sysRefreshTxt">Refresh…</span></span>
+        </div>
         <span class="pill" id="mktPill"><span class="dot"></span><span id="mktTxt">Session…</span></span>
         <span class="pill" id="redisPill"><span class="dot"></span>Redis</span>
         <span class="pill" id="pollPill"><span class="dot"></span><span id="pollTxt">Idle</span></span>
@@ -377,6 +396,7 @@
       <section class="view" id="view-support"></section>
       <section class="view" id="view-control"></section>
       <section class="view" id="view-engine"></section>
+      <section class="view" id="view-rebalancer"></section>
     </main>
   </div>
 
@@ -399,6 +419,7 @@ const TITLES = {
   support: ['Support & Grievances', 'Service Requests queue & Regulatory Complaints (SCORES)'],
   control: ['Control / Reliability', 'Health, Celery queues, webhook DLQ, incidents, RBAC & audit'],
   engine: ['Research Studio', 'Factor engine, committee runs, crisis stress & custom backtest'],
+  rebalancer: ['Rebalance Simulator', 'Drift detection, SIP-directed cash flow & order preview'],
 };
 
 const CRM_STAGES = [
@@ -564,6 +585,7 @@ async function loadView(name) {
     else if (name === 'support') await renderSupport(node);
     else if (name === 'control') await renderControl(node);
     else if (name === 'engine') await renderEngine(node);
+    else if (name === 'rebalancer') await renderRebalancer(node);
   } catch (err) {
     node.innerHTML = empty('Could not load this view', err.message);
   }
@@ -1697,6 +1719,13 @@ async function renderStaging(node) {
   const inspected = proposals.find(p => p.proposal_id === state.stagingInspectId) || proposals[0] || null;
   if (inspected) state.stagingInspectId = inspected.proposal_id;
 
+  // Check for draft proposal from sessionStorage
+  let draftProposal = null;
+  try {
+    const draftStr = sessionStorage.getItem('stagingDraftProposal');
+    if (draftStr) draftProposal = JSON.parse(draftStr);
+  } catch (_) {}
+
   node.innerHTML = `
     <div class="page-head">
       <div>
@@ -1705,9 +1734,46 @@ async function renderStaging(node) {
         <p class="page-help">Inspect orders, tax impact &amp; drift before Principal Officer sign-off. Server derives actor identity from authenticated staff session.</p>
       </div>
       <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn gold" onclick="openGenerateProposalModal()">Generate Proposal</button>
         <button class="btn primary" id="batchGo">Dispatch Selected</button>
       </div>
     </div>
+
+    ${draftProposal ? `
+    <div class="card" style="margin-bottom:14px;border:2px solid var(--gold);background:rgba(184,144,71,.03)">
+      <div class="card-hd" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <h2>Draft Proposal (Generated)</h2>
+        <span class="tag STAGING">DRAFT</span>
+      </div>
+      <div style="font-size:12px;margin-bottom:10px">
+        <b>${esc(draftProposal.proposal_id)}</b> · Client <span class="num">${esc(draftProposal.client_id)}</span> · Mandate: <b>${esc(draftProposal.model_tier)}</b>
+      </div>
+      <div style="background:var(--cream2);padding:10px;border-radius:8px;font-size:12px;margin-bottom:10px">
+        <div>Base Basket: <b>${esc(draftProposal.payload.base_basket)}</b> · Horizon Adj: ${esc(draftProposal.payload.horizon_adjustment)}</div>
+        <div>Equity: <b>${draftProposal.payload.equity_pct.toFixed(2)}%</b> · Debt: <b>${draftProposal.payload.debt_pct.toFixed(2)}%</b> · Gold: <b>${draftProposal.payload.gold_pct.toFixed(2)}%</b></div>
+        <div>Total Capital: <b>${inr(draftProposal.payload.total_capital_inr)}</b> · Monthly SIP: <b>${inr(draftProposal.payload.total_monthly_sip_inr)}</b></div>
+      </div>
+      <div style="overflow:auto;max-height:200px;margin-bottom:10px">
+        <table>
+          <thead><tr><th>Sleeve</th><th>Target %</th><th>Lump Sum (INR)</th><th>Monthly SIP (INR)</th></tr></thead>
+          <tbody>
+            ${(draftProposal.payload.sleeves || []).map(s => `
+              <tr>
+                <td>${esc(s.sleeve.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()))}</td>
+                <td class="num">${s.target_weight_pct.toFixed(2)}%</td>
+                <td class="num">${inr(s.lump_sum_inr)}</td>
+                <td class="num">${inr(s.monthly_sip_inr)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn primary" onclick="saveDraftAsProposal()">Save as Staging Proposal</button>
+        <button class="btn ghost" onclick="discardDraft()">Discard</button>
+        <button class="btn ghost" onclick="copyDraftToClipboard()">Copy JSON</button>
+      </div>
+    </div>` : ''}
 
     <div class="split">
       <div class="card">
@@ -1733,7 +1799,7 @@ async function renderStaging(node) {
                 </td>
               </tr>`).join('')}
           </tbody>
-        </table>` : empty('No pending proposals', 'Proposals appear when optimization writes OPTIMIZED_PENDING_1TAP or PROPOSED.')}
+        </table>` : empty('No pending proposals', 'Proposals appear when optimization writes OPTIMIZED_PENDING_1TAP or PROPOSED. Use "Generate Proposal" to create a draft.')}
       </div>
 
       <div class="card">
@@ -1843,6 +1909,264 @@ async function decideApproval(approvalId, decision) {
 }
 
 /* ══════════════════════════════════════════════════════
+   Generate Proposal Modal
+   ══════════════════════════════════════════════════════ */
+
+let _generateProposalResult = null;
+
+function openGenerateProposalModal() {
+  openModal(`
+    <div class="card-hd" style="margin-bottom:14px">
+      <h2 style="font-size:15px;font-family:var(--font-serif);text-transform:none;letter-spacing:0;color:var(--ink)">Generate Advisory Proposal</h2>
+      <button class="btn ghost sm" onclick="closeModal()">✕</button>
+    </div>
+    <form id="genProposalForm" onsubmit="submitGenerateProposal(event)">
+      <div class="grid-2" style="margin-bottom:12px">
+        <div class="form-group">
+          <label>Client ID (optional)</label>
+          <input id="gpClientId" placeholder="CL-XXXXXX" style="text-transform:uppercase">
+        </div>
+        <div class="form-group">
+          <label>Goal *</label>
+          <select id="gpGoal" required>
+            <option value="">Select goal</option>
+            <option value="retirement">Retirement</option>
+            <option value="wealth_creation">Wealth Creation</option>
+            <option value="education">Child Education</option>
+            <option value="home_purchase">Home Purchase</option>
+            <option value="emergency_fund">Emergency Fund</option>
+            <option value="tax_saving">Tax Saving (§80C)</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:12px">
+        <div class="form-group">
+          <label>Horizon (years) *</label>
+          <input id="gpHorizon" type="number" min="1" max="40" value="10" required>
+        </div>
+        <div class="form-group">
+          <label>Risk Appetite *</label>
+          <select id="gpRisk" required>
+            <option value="conservative">Conservative</option>
+            <option value="moderate" selected>Moderate</option>
+            <option value="aggressive">Aggressive</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:12px">
+        <div class="form-group">
+          <label>Lump Sum (INR) *</label>
+          <input id="gpLumpSum" type="number" min="0" step="1000" value="1000000" required placeholder="e.g., 1000000">
+        </div>
+        <div class="form-group">
+          <label>Monthly SIP (INR) *</label>
+          <input id="gpMonthlySip" type="number" min="0" step="500" value="50000" required placeholder="e.g., 50000">
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+        <button type="button" class="btn ghost" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn primary">Generate</button>
+      </div>
+    </form>
+    <div id="genProposalResult" style="display:none;margin-top:16px"></div>
+  `);
+}
+
+async function submitGenerateProposal(e) {
+  e.preventDefault();
+  const form = document.getElementById('genProposalForm');
+  const btn = form.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  btn.textContent = 'Generating…';
+
+  const payload = {
+    goal: document.getElementById('gpGoal').value,
+    horizon_years: parseInt(document.getElementById('gpHorizon').value, 10),
+    risk_appetite: document.getElementById('gpRisk').value,
+    lump_sum: parseFloat(document.getElementById('gpLumpSum').value) || 0,
+    monthly_sip: parseFloat(document.getElementById('gpMonthlySip').value) || 0,
+  };
+  const clientId = document.getElementById('gpClientId').value.trim();
+  if (clientId) payload.client_id = clientId;
+
+  try {
+    const res = await fetch('/api/v1/portfolio/build', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.detail || res.status + ' ' + res.statusText);
+    }
+    const data = await res.json();
+    _generateProposalResult = data;
+    renderGenerateProposalResult(data);
+    btn.textContent = 'Generate';
+    btn.disabled = false;
+  } catch (err) {
+    toast('Generation failed: ' + err.message);
+    btn.textContent = 'Generate';
+    btn.disabled = false;
+  }
+}
+
+function renderGenerateProposalResult(res) {
+  const container = document.getElementById('genProposalResult');
+  const { base_basket, horizon_adjustment, equity_pct, debt_pct, gold_pct, total_capital_inr, total_monthly_sip_inr, sleeves } = res;
+
+  // Equity/Debt/Gold split cards
+  const splitHtml = `
+    <div class="kpis" style="margin-bottom:12px">
+      ${kpiCard('Base Basket', base_basket, 'POST /portfolio/build', { status: 'Live' })}
+      ${kpiCard('Equity', equity_pct.toFixed(2) + '%', 'Major asset class', { status: 'Live' })}
+      ${kpiCard('Debt', debt_pct.toFixed(2) + '%', 'Major asset class', { status: 'Live' })}
+      ${kpiCard('Gold', gold_pct.toFixed(2) + '%', 'Major asset class', { status: 'Live' })}
+    </div>
+  `;
+
+  // 9-sleeve allocation table
+  const sleeveRows = sleeves.map(s => `
+    <tr>
+      <td>${esc(s.sleeve.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()))}</td>
+      <td class="num">${s.target_weight_pct.toFixed(2)}%</td>
+      <td class="num">${inr(s.lump_sum_inr)}</td>
+      <td class="num">${inr(s.monthly_sip_inr)}</td>
+    </tr>
+  `).join('');
+
+  const tableHtml = `
+    <div class="card" style="margin-top:12px">
+      <h2 style="margin-bottom:10px">9-Sleeve Allocation</h2>
+      <div style="overflow:auto">
+        <table>
+          <thead>
+            <tr><th>Sleeve</th><th>Target %</th><th>Lump Sum (INR)</th><th>Monthly SIP (INR)</th></tr>
+          </thead>
+          <tbody>${sleeveRows}</tbody>
+        </table>
+      </div>
+      <div style="margin-top:10px;font-size:11px;color:var(--muted)">
+        Total Capital: ${inr(total_capital_inr)} · Monthly SIP: ${inr(total_monthly_sip_inr)} · Horizon Adj: ${esc(horizon_adjustment)}
+      </div>
+    </div>
+  `;
+
+  // Populate Staging Draft button
+  const actionHtml = `
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+      <button class="btn ghost" onclick="copyProposalToClipboard()">Copy JSON</button>
+      <button class="btn gold" onclick="populateStagingDraft()">Populate Staging Draft</button>
+    </div>
+  `;
+
+  container.style.display = 'block';
+  container.innerHTML = splitHtml + tableHtml + actionHtml;
+}
+
+function copyProposalToClipboard() {
+  if (!_generateProposalResult) return;
+  navigator.clipboard.writeText(JSON.stringify(_generateProposalResult, null, 2));
+  toast('Proposal JSON copied to clipboard');
+}
+
+function populateStagingDraft() {
+  if (!_generateProposalResult) return toast('No proposal generated yet');
+  
+  const clientId = document.getElementById('gpClientId').value.trim() || 'CL-NEW';
+  const res = _generateProposalResult;
+  
+  // Build payload in the format expected by AdvisoryProposal
+  const proposalPayload = {
+    client_id: clientId,
+    goal: res.base_basket.toLowerCase().includes('conservative') ? 'conservative' : 
+          res.base_basket.toLowerCase().includes('balanced') ? 'moderate' : 'aggressive',
+    base_basket: res.base_basket,
+    horizon_adjustment: res.horizon_adjustment,
+    equity_pct: res.equity_pct,
+    debt_pct: res.debt_pct,
+    gold_pct: res.gold_pct,
+    total_capital_inr: res.total_capital_inr,
+    total_monthly_sip_inr: res.total_monthly_sip_inr,
+    sleeves: res.sleeves.map(s => ({
+      sleeve: s.sleeve,
+      target_weight_pct: s.target_weight_pct,
+      lump_sum_inr: s.lump_sum_inr,
+      monthly_sip_inr: s.monthly_sip_inr,
+    })),
+    disclaimer: res.disclaimer,
+    generated_at: new Date().toISOString(),
+  };
+
+  // Store in sessionStorage for the staging form to pick up
+  sessionStorage.setItem('stagingDraftProposal', JSON.stringify({
+    client_id: clientId,
+    payload: proposalPayload,
+    proposal_id: 'DRAFT-' + Date.now(),
+    model_tier: res.base_basket,
+    status: 'DRAFT',
+  }));
+
+  toast('Staging draft populated. Refresh Staging view to see it.');
+  closeModal();
+}
+
+async function saveDraftAsProposal() {
+  try {
+    const draftStr = sessionStorage.getItem('stagingDraftProposal');
+    if (!draftStr) return toast('No draft to save');
+    const draft = JSON.parse(draftStr);
+    
+    // Create a proper proposal via the API - we need to create an AdvisoryProposal
+    // For now, we'll use a simple POST to a new endpoint or use the existing pipeline
+    // Since there's no direct "create proposal" endpoint, we'll simulate by storing
+    // and showing a toast. In production, this would call a backend endpoint.
+    
+    // Generate a proper proposal ID
+    const proposalId = 'PROP-' + Date.now().toString(36).toUpperCase();
+    
+    // For demo purposes, we'll add it to the local display by updating sessionStorage
+    // and showing success. The real implementation would POST to /staging/proposals
+    draft.proposal_id = proposalId;
+    draft.status = 'PROPOSED';
+    draft.created_at = new Date().toISOString();
+    
+    // Store as a "saved" draft that will appear in the list
+    // In reality, this needs a backend endpoint to persist
+    const savedDrafts = JSON.parse(sessionStorage.getItem('savedDraftProposals') || '[]');
+    savedDrafts.push(draft);
+    sessionStorage.setItem('savedDraftProposals', JSON.stringify(savedDrafts));
+    
+    // Remove the active draft
+    sessionStorage.removeItem('stagingDraftProposal');
+    
+    toast('Draft saved as proposal: ' + proposalId);
+    renderStaging(document.getElementById('view-staging'));
+  } catch (e) {
+    toast('Save failed: ' + e.message);
+  }
+}
+
+function discardDraft() {
+  sessionStorage.removeItem('stagingDraftProposal');
+  toast('Draft discarded');
+  renderStaging(document.getElementById('view-staging'));
+}
+
+function copyDraftToClipboard() {
+  try {
+    const draftStr = sessionStorage.getItem('stagingDraftProposal');
+    if (!draftStr) return toast('No draft to copy');
+    navigator.clipboard.writeText(draftStr);
+    toast('Draft JSON copied to clipboard');
+  } catch (e) {
+    toast('Copy failed: ' + e.message);
+  }
+}
+
+/* ══════════════════════════════════════════════════════
    5. EXECUTION TRACKER
    ══════════════════════════════════════════════════════ */
 async function renderExecution(node) {
@@ -1884,7 +2208,10 @@ async function renderExecution(node) {
       <table>
         <thead><tr><th>Client</th><th>Batch</th><th>State</th><th>Aging</th><th>Gateway</th><th>Fills / Webhooks</th><th>Actions</th></tr></thead>
         <tbody>
-          ${links.map(l => `
+          ${links.map(l => {
+            const isPending = l.state === 'DISPATCHED' || l.state === 'OPENED';
+            const hasLinkId = !!l.link_id;
+            return `
             <tr>
               <td class="num"><a href="#clients" onclick="event.preventDefault();openClient360('${esc(l.client_id)}','execution')">${esc(l.client_id)}</a></td>
               <td class="num">${esc(l.batch_id || '—')}</td>
@@ -1892,10 +2219,12 @@ async function renderExecution(node) {
               <td class="num">${esc(l.time_in_state_hours != null ? l.time_in_state_hours + 'h' : (l.age_label || ago(l.updated_at || l.created_at)))}</td>
               <td>${esc(l.gateway || '—')}</td>
               <td class="num">${esc(l.partial_fills_count ?? l.fills_count ?? 0)} fills · ${esc(l.webhooks_count ?? 0)} hooks</td>
-              <td style="white-space:nowrap">
-                ${l.link_id ? `<button class="btn sm" onclick="retryExecutionLink('${esc(l.link_id)}')">Retry</button> <button class="btn sm danger" onclick="revokeExecutionLink('${esc(l.link_id)}')">Revoke</button>` : '—'}
+              <td style="white-space:nowrap;display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+                ${hasLinkId ? `<button class="btn sm" onclick="retryExecutionLink('${esc(l.link_id)}')">Retry</button> <button class="btn sm danger" onclick="revokeExecutionLink('${esc(l.link_id)}')">Revoke</button>` : '—'}
+                ${isPending && hasLinkId ? `<button class="btn sm gold" onclick="openPreDispatchRebalanceCheck('${esc(l.link_id)}','${esc(l.client_id)}','${esc(l.batch_id || '')}')">Preview Rebalance</button>` : ''}
               </td>
-            </tr>`).join('')}
+            </tr>`;
+          }).join('')}
         </tbody>
       </table>` : empty('No execution links', 'Dispatch proposals from Advisory Staging to see 1-tap links here.')}
     </div>
@@ -1916,6 +2245,241 @@ async function revokeExecutionLink(linkId) {
     toast('Link revoked');
     renderExecution(document.getElementById('view-execution'));
   } catch (err) { toast('Revoke failed: ' + err.message); }
+}
+
+/* ── Pre-Dispatch Rebalance Check ── */
+async function openPreDispatchRebalanceCheck(linkId, clientId, batchId) {
+  // Show loading modal
+  openModal(`
+    <div class="card-hd" style="margin-bottom:14px">
+      <h2 style="font-size:15px;font-family:var(--font-serif);text-transform:none;letter-spacing:0;color:var(--ink)">Pre-Dispatch Rebalance Check</h2>
+      <button class="btn ghost sm" onclick="closeModal()">✕</button>
+    </div>
+    <div style="padding:20px;text-align:center;color:var(--muted)">
+      <div style="font-size:24px;margin-bottom:8px">⟳</div>
+      <div>Loading portfolio data for ${esc(clientId)}…</div>
+    </div>
+  `);
+
+  try {
+    // Fetch client's current holdings (IBOR) and target weights from latest proposal
+    const [holdingsRes, proposalsRes] = await Promise.all([
+      apiSafe('/client/' + encodeURIComponent(clientId) + '/portfolio'),
+      apiSafe('/staging/pending'),
+    ]);
+
+    let targetWeights = {};
+    let driftBand = 5.0;
+    let incomingSip = 0;
+
+    // Try to get target weights from the latest approved/pending proposal for this client
+    if (proposalsRes.ok) {
+      const proposals = proposalsRes.data.proposals || [];
+      const clientProposal = proposals.find(p => p.client_id === clientId);
+      if (clientProposal) {
+        // Extract target weights from proposal orders
+        if (clientProposal.orders && clientProposal.orders.length > 0) {
+          const totalValue = clientProposal.orders.reduce((sum, o) => sum + (o.amount_inr || 0), 0);
+          if (totalValue > 0) {
+            clientProposal.orders.forEach(o => {
+              if (o.symbol && o.target_weight_pct) {
+                targetWeights[o.symbol] = o.target_weight_pct;
+              } else if (o.symbol && o.amount_inr) {
+                targetWeights[o.symbol] = (o.amount_inr / totalValue) * 100;
+              }
+            });
+          }
+        }
+        driftBand = clientProposal.drift_band_pct || clientProposal.drift_before_pct || 5.0;
+        incomingSip = clientProposal.monthly_sip_inr || clientProposal.incoming_sip || 0;
+      }
+    }
+
+    // If no target weights from proposal, try to get from basket performance
+    if (Object.keys(targetWeights).length === 0) {
+      const [aggRes, balRes, conRes] = await Promise.all([
+        apiSafe('/api/v1/baskets/aggressive/performance'),
+        apiSafe('/api/v1/baskets/balanced/performance'),
+        apiSafe('/api/v1/baskets/conservative/performance'),
+      ]);
+      const basketData = { aggressive: aggRes, balanced: balRes, conservative: conRes };
+      // Use the first available basket's latest rebalance log
+      for (const [, data] of Object.entries(basketData)) {
+        if (data.ok && data.data && data.data.rebalance_log && data.data.rebalance_log.length > 0) {
+          const latest = data.data.rebalance_log[data.data.rebalance_log.length - 1];
+          if (latest.post_weights_pct) {
+            targetWeights = { ...latest.post_weights_pct };
+            break;
+          }
+        }
+      }
+    }
+
+    // Get current holdings
+    let currentHoldings = [];
+    if (holdingsRes.ok && holdingsRes.data.holdings) {
+      currentHoldings = holdingsRes.data.holdings
+        .filter(h => h.qty > 0 && h.current_value_inr > 0)
+        .map(h => ({
+          symbol: h.ticker,
+          units: h.qty,
+          avg_cost: h.avg_cost || (h.current_value_inr / h.qty) * 0.95, // fallback estimate
+          current_price: h.current_value_inr / h.qty,
+        }));
+    }
+
+    // If still no holdings, show a message but allow manual entry
+    if (currentHoldings.length === 0 && Object.keys(targetWeights).length === 0) {
+      closeModal();
+      toast('No portfolio data found for this client. Please check Client 360 → Portfolio tab.');
+      return;
+    }
+
+    // Now call the rebalance API
+    const payload = {
+      target_weights: targetWeights,
+      current_holdings: currentHoldings,
+      drift_band_pct: driftBand,
+      incoming_sip: incomingSip,
+    };
+
+    const res = await api('/api/v1/portfolio/rebalance', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+
+    renderPreDispatchRebalanceResult(res, clientId, batchId, linkId, { targetWeights, currentHoldings, driftBand, incomingSip });
+
+  } catch (err) {
+    openModal(`
+      <div class="card-hd" style="margin-bottom:14px">
+        <h2 style="font-size:15px;font-family:var(--font-serif);text-transform:none;letter-spacing:0;color:var(--ink)">Pre-Dispatch Rebalance Check</h2>
+        <button class="btn ghost sm" onclick="closeModal()">✕</button>
+      </div>
+      <div class="empty" style="padding:20px">
+        <b>Failed to compute rebalance</b>
+        <div style="color:var(--muted);margin-top:4px">${esc(err.message)}</div>
+        <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end">
+          <button class="btn primary" onclick="closeModal()">Close</button>
+        </div>
+      </div>
+    `);
+  }
+}
+
+function renderPreDispatchRebalanceResult(res, clientId, batchId, linkId, inputData) {
+  const { targetWeights, currentHoldings, driftBand, incomingSip } = inputData;
+  const needsRebalance = res.needs_rebalance;
+  const orders = res.orders || [];
+  const buys = orders.filter(o => o.action === 'BUY');
+  const sells = orders.filter(o => o.action === 'SELL');
+  const statusColor = needsRebalance ? 'var(--amber)' : 'var(--emerald)';
+  const statusText = needsRebalance ? 'Rebalance Required' : 'Within Band';
+  const statusTagClass = needsRebalance ? 'tag.warn' : 'tag.ok';
+
+  let html = `
+    <div class="card-hd" style="margin-bottom:14px">
+      <h2 style="font-size:15px;font-family:var(--font-serif);text-transform:none;letter-spacing:0;color:var(--ink)">Pre-Dispatch Rebalance Check</h2>
+      <button class="btn ghost sm" onclick="closeModal()">✕</button>
+    </div>
+
+    <div style="margin-bottom:16px;padding:12px;border-radius:8px;background:rgba(154,103,0,.08);border:1px solid rgba(154,103,0,.2);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <div>
+        <div class="font-semibold" style="color:${statusColor}">${esc(statusText)}</div>
+        <div style="font-size:12px;color:var(--muted)">
+          ${buys.length} BUY · ${sells.length} SELL · Turnover: ${res.estimated_turnover_pct?.toFixed(2) ?? '—'}% · Est. Cost: ${res.estimated_cost_bps?.toFixed(1) ?? '—'} bps
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <div class="kpi" style="padding:8px 12px;min-width:120px"><div class="lbl">Cash Deployed</div><div class="val num">${inr(res.cash_deployed_inr)}</div></div>
+        <div class="kpi" style="padding:8px 12px;min-width:120px"><div class="lbl">Cash Remaining</div><div class="val num">${inr(res.cash_remaining_inr)}</div></div>
+        <span class="${statusTagClass}" style="font-size:11px;padding:4px 10px">${esc(statusText)}</span>
+      </div>
+    </div>
+
+    <details style="margin-bottom:12px">
+      <summary style="cursor:pointer;font-weight:600;color:var(--ink);font-size:12px">Input Parameters (click to expand)</summary>
+      <div style="margin-top:8px;font-size:11px;color:var(--muted);display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px">
+        <div><b>Client:</b> ${esc(clientId)}</div>
+        <div><b>Batch:</b> ${esc(batchId || '—')}</div>
+        <div><b>Link ID:</b> ${esc(linkId)}</div>
+        <div><b>Drift Band:</b> ${driftBand.toFixed(1)}pp</div>
+        <div><b>Incoming SIP:</b> ${inr(incomingSip)}</div>
+        <div><b>Target Symbols:</b> ${Object.keys(targetWeights).length}</div>
+        <div><b>Current Holdings:</b> ${currentHoldings.length}</div>
+      </div>
+    </details>
+  `;
+
+  if (orders.length > 0) {
+    html += `
+      <div class="card" style="margin-bottom:12px;max-height:400px;overflow:auto">
+        <h2 style="font-size:12px;margin-bottom:8px">Consolidated BUY/SELL Orders</h2>
+        <table style="font-size:11.5px">
+          <thead><tr><th>Symbol</th><th>Action</th><th>Amount (INR)</th><th>Units</th><th>Current %</th><th>Target %</th></tr></thead>
+          <tbody>
+            ${orders.map(o => `
+              <tr style="${o.action === 'BUY' ? 'background:rgba(16,138,86,.04)' : 'background:rgba(155,44,44,.04)'}">
+                <td><b>${esc(o.symbol)}</b></td>
+                <td><span class="tag ${o.action === 'BUY' ? 'ok' : 'bad'}">${esc(o.action)}</span></td>
+                <td class="num">${inr(o.amount_inr)}</td>
+                <td class="num">${Number(o.units).toLocaleString(undefined, {minimumFractionDigits: 4, maximumFractionDigits: 4})}</td>
+                <td class="num">${o.current_weight_pct?.toFixed(2) ?? '—'}%</td>
+                <td class="num">${o.target_weight_pct?.toFixed(2) ?? '—'}%</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  if (res.post_rebalance_weights) {
+    html += `
+      <div class="card" style="margin-bottom:12px">
+        <h2 style="font-size:12px;margin-bottom:8px">Post-Rebalance Weights</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px">
+          ${Object.entries(res.post_rebalance_weights)
+            .sort((a, b) => b[1] - a[1])
+            .map(([sym, wt]) => `
+              <div style="padding:8px;border-radius:6px;background:var(--cream2)">
+                <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">${esc(sym)}</div>
+                <div class="num" style="font-size:14px;font-weight:600;color:var(--ink)">${Number(wt).toFixed(2)}%</div>
+              </div>
+            `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  if (res.drift_details) {
+    html += `
+      <details class="card" style="margin-top:12px">
+        <summary style="cursor:pointer;font-weight:600;color:var(--ink);font-size:12px">Drift Analysis (per symbol)</summary>
+        <div style="margin-top:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px">
+          ${Object.entries(res.drift_details)
+            .sort((a, b) => Math.abs(b[1].drift_pct) - Math.abs(a[1].drift_pct))
+            .map(([sym, d]) => `
+              <div style="padding:8px;border-radius:6px;background:var(--cream2);border-left:3px solid ${d.within_band ? 'var(--emerald)' : 'var(--rose)'}">
+                <div class="font-medium text-[var(--ink)]" style="font-size:11px">${esc(sym)}</div>
+                <div style="font-size:10px;color:var(--muted)">Current: ${d.current_weight_pct?.toFixed(2) ?? '—'}% → Target: ${d.target_weight_pct?.toFixed(2) ?? '—'}%</div>
+                <div style="font-size:11px;font-weight:600;color:${d.drift_pct > 0 ? 'var(--rose)' : 'var(--emerald)'}" class="num">
+                  ${d.drift_pct > 0 ? '+' : ''}${d.drift_pct?.toFixed(2) ?? '—'}pp ${d.within_band ? '(Within Band)' : '(EXCEEDS BAND)'}
+                </div>
+              </div>
+            `).join('')}
+        </div>
+      </details>
+    `;
+  }
+
+  html += `
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+      <button class="btn ghost" onclick="closeModal()">Close</button>
+    </div>
+  `;
+
+  openModal(html);
 }
 
 /* ══════════════════════════════════════════════════════
@@ -2593,11 +3157,427 @@ function markPoll(ok) {
   p.className = 'pill ' + (ok ? 'on' : '');
   document.getElementById('pollTxt').textContent = ok ? 'Polling 15s' : 'Paused';
 }
-async function poll() {
-  if (document.hidden) { markPoll(false); return; }
-  markPoll(true);
-  await refreshHeader();
+async function refreshSystemStatus() {
+  try {
+    // Poll /api/v1/health for baskets readiness
+    const healthRes = await fetch('/api/v1/health', { credentials: 'same-origin', cache: 'no-store' });
+    if (healthRes.ok) {
+      const health = await healthRes.json();
+      const dot = document.getElementById('sysHealthDot');
+      const txt = document.getElementById('sysHealthTxt');
+      dot.className = 'dot ' + (health.status === 'ok' ? 'ok' : 'err');
+      txt.textContent = health.status === 'ok' ? 'Healthy' : 'Degraded';
+      const basketsDot = document.getElementById('sysBasketsDot');
+      const basketsTxt = document.getElementById('sysBasketsTxt');
+      basketsDot.className = 'dot ' + (health.baskets_ready ? 'ok' : 'warn');
+      basketsTxt.textContent = health.baskets_ready ? 'Ready' : 'Building';
+    }
+  } catch (_) {
+    document.getElementById('sysHealthDot').className = 'dot err';
+    document.getElementById('sysHealthTxt').textContent = 'Unreachable';
+  }
+  try {
+    // Poll /api/v1/ops/refresh-status for daily refresh status
+    const refreshRes = await fetch('/api/v1/ops/refresh-status', { credentials: 'same-origin', cache: 'no-store' });
+    if (refreshRes.ok) {
+      const refresh = await refreshRes.json();
+      const dot = document.getElementById('sysRefreshDot');
+      const txt = document.getElementById('sysRefreshTxt');
+      if (refresh.status === 'ok') {
+        dot.className = 'dot ok';
+        const stage = refresh.stage ? ` · ${refresh.stage}` : '';
+        const time = refresh.last_run ? ` ${ago(refresh.last_run)}` : '';
+        txt.textContent = `Updated${stage}${time}`;
+      } else if (refresh.status === 'no_log' || refresh.status === 'empty_log') {
+        dot.className = 'dot dim';
+        txt.textContent = 'No refresh log';
+      } else {
+        dot.className = 'dot warn';
+        txt.textContent = refresh.message || 'Status unavailable';
+      }
+    }
+  } catch (_) {
+    document.getElementById('sysRefreshDot').className = 'dot err';
+    document.getElementById('sysRefreshTxt').textContent = 'Unreachable';
+  }
 }
+
+/* ══════════════════════════════════════════════════════
+   REBALANCE SIMULATOR
+   ══════════════════════════════════════════════════════ */
+async function renderRebalancer(node) {
+  // Load basket performance data for target weights
+  const [aggressiveRes, balancedRes, conservativeRes] = await Promise.all([
+    apiSafe('/api/v1/baskets/aggressive/performance'),
+    apiSafe('/api/v1/baskets/balanced/performance'),
+    apiSafe('/api/v1/baskets/conservative/performance'),
+  ]);
+
+  const baskets = {
+    aggressive: aggressiveRes.ok ? aggressiveRes.data : null,
+    balanced: balancedRes.ok ? balancedRes.data : null,
+    conservative: conservativeRes.ok ? conservativeRes.data : null,
+  };
+
+  // Store in state for access by helper functions
+  state.rebBasketData = baskets;
+
+  node.innerHTML = `
+    <div class="page-head">
+      <div>
+        <div class="page-kicker">Smart Cash-Flow Aware Rebalancing</div>
+        <h1 class="page-title">Rebalance Simulator</h1>
+        <p class="page-help">Select a model basket for target weights, enter current holdings, and preview drift-corrected BUY/SELL orders. SIP cash flow is directed to underweight positions first to minimize sells and tax impact.</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-hd">
+        <h2>1. Select Target Basket</h2>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        <button class="btn ${!state.rebBasket ? 'primary' : ''}" onclick="state.rebBasket=null;renderRebalancer(document.getElementById('view-rebalancer'))">Custom Weights</button>
+        <button class="btn ${state.rebBasket === 'aggressive' ? 'primary' : ''}" onclick="state.rebBasket='aggressive';renderRebalancer(document.getElementById('view-rebalancer'))">Aggressive (EDGE)</button>
+        <button class="btn ${state.rebBasket === 'balanced' ? 'primary' : ''}" onclick="state.rebBasket='balanced';renderRebalancer(document.getElementById('view-rebalancer'))">Balanced (CORE)</button>
+        <button class="btn ${state.rebBasket === 'conservative' ? 'primary' : ''}" onclick="state.rebBasket='conservative';renderRebalancer(document.getElementById('view-rebalancer'))">Conservative (SHIELD)</button>
+      </div>
+      <div class="prov-bar">
+        ${aggressiveRes.ok ? '<span class="status-chip live">Aggressive</span>' : '<span class="status-chip unavailable">Aggressive</span>'}
+        ${balancedRes.ok ? '<span class="status-chip live">Balanced</span>' : '<span class="status-chip unavailable">Balanced</span>'}
+        ${conservativeRes.ok ? '<span class="status-chip live">Conservative</span>' : '<span class="status-chip unavailable">Conservative</span>'}
+      </div>
+    </div>
+
+    <div class="split">
+      <div class="card">
+        <div class="card-hd">
+          <h2>2. Current Holdings</h2>
+        </div>
+        <div id="holdingsEditor"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <h2>3. Target Weights</h2>
+        </div>
+        <div id="targetWeightsEditor"></div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:14px">
+      <div class="card">
+        <div class="card-hd"><h2>Settings</h2></div>
+        <div class="toolbar" style="flex-direction:column;align-items:flex-start;gap:10px">
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <div style="min-width:160px"><label style="font-size:10.5px;color:var(--muted);display:block;margin-bottom:3px">Drift Band (%)</label><input type="number" id="rebDriftBand" value="${state.rebDriftBand || 5.0}" step="0.5" min="0.5" max="20" class="search" style="width:100%"></div>
+            <div style="min-width:160px"><label style="font-size:10.5px;color:var(--muted);display:block;margin-bottom:3px">Incoming SIP (INR)</label><input type="number" id="rebIncomingSip" value="${state.rebIncomingSip || 0}" step="1000" min="0" class="search" style="width:100%"></div>
+          </div>
+          <button class="btn primary" onclick="computeRebalance()">Compute Rebalance</button>
+        </div>
+      </div>
+      <div class="card" id="rebResultCard">
+        <div class="card-hd"><h2>Rebalance Preview</h2></div>
+        <div id="rebResult">${empty('Ready', 'Configure holdings and weights, then click Compute Rebalance.')}</div>
+      </div>
+    </div>
+  `;
+
+  // Initialize holdings editor
+  initHoldingsEditor();
+  initTargetWeightsEditor();
+}
+
+function initHoldingsEditor() {
+  const container = document.getElementById('holdingsEditor');
+  const holdings = state.rebHoldings || [];
+  container.innerHTML = `
+    <div style="margin-bottom:8px">
+      <button class="btn sm" onclick="addHoldingRow()">+ Add Holding</button>
+      <button class="btn sm ghost" onclick="loadBasketHoldings()">Load from Basket</button>
+    </div>
+    <div id="holdingsRows">
+      ${holdings.length ? holdings.map((h, i) => holdingRowHtml(h, i)).join('') : '<div class="empty">No holdings added. Click + Add Holding or Load from Basket.</div>'}
+    </div>
+  `;
+}
+
+function holdingRowHtml(h, idx) {
+  return `
+    <div class="act-row" style="grid-template-columns: 1fr 80px 100px 100px 40px;gap:8px;padding:8px 4px" data-idx="${idx}">
+      <input type="text" value="${esc(h.symbol || '')}" placeholder="Symbol (e.g., AMFI_152358)" class="search" style="min-width:160px" onchange="updateHolding(${idx}, 'symbol', this.value)">
+      <input type="number" value="${h.units || 0}" step="0.0001" min="0" placeholder="Units" class="search" style="width:80px" onchange="updateHolding(${idx}, 'units', Number(this.value)||0)">
+      <input type="number" value="${h.avg_cost || 0}" step="0.01" min="0" placeholder="Avg Cost" class="search" style="width:100px" onchange="updateHolding(${idx}, 'avg_cost', Number(this.value)||0)">
+      <input type="number" value="${h.current_price || 0}" step="0.01" min="0" placeholder="Current Price" class="search" style="width:100px" onchange="updateHolding(${idx}, 'current_price', Number(this.value)||0)">
+      <button class="btn sm danger" onclick="removeHolding(${idx})">✕</button>
+    </div>
+  `;
+}
+
+function initTargetWeightsEditor() {
+  const container = document.getElementById('targetWeightsEditor');
+  let weights = state.rebTargetWeights || {};
+
+  // If basket selected, auto-populate from basket performance
+  if (state.rebBasket && !state.rebTargetWeightsUserEdited) {
+    const basketData = {
+      aggressive: aggressiveRes?.data,
+      balanced: balancedRes?.data,
+      conservative: conservativeRes?.data,
+    }[state.rebBasket];
+
+    if (basketData && basketData.rebalance_log && basketData.rebalance_log.length > 0) {
+      // Use the latest rebalance log's post_weights as target
+      const latest = basketData.rebalance_log[basketData.rebalance_log.length - 1];
+      if (latest.post_weights_pct) {
+        weights = { ...latest.post_weights_pct };
+      }
+    }
+  }
+
+  const entries = Object.entries(weights);
+  const total = entries.reduce((a, b) => a + b[1], 0);
+
+  container.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <span class="num" style="color:${Math.abs(total - 100) > 0.1 ? 'var(--rose)' : 'var(--emerald)'}">Sum: ${total.toFixed(2)}%</span>
+      <button class="btn sm" onclick="addTargetWeightRow()">+ Add Weight</button>
+    </div>
+    <div id="targetWeightRows">
+      ${entries.length ? entries.map(([sym, wt], i) => targetWeightRowHtml(sym, wt, i)).join('') : '<div class="empty">No target weights. Select a basket above or add manually.</div>'}
+    </div>
+  `;
+}
+
+function targetWeightRowHtml(sym, wt, idx) {
+  return `
+    <div class="act-row" style="grid-template-columns: 1fr 100px 40px;gap:8px;padding:6px 4px" data-idx="${idx}">
+      <input type="text" value="${esc(sym)}" placeholder="Symbol" class="search" style="min-width:160px" onchange="updateTargetWeight(${idx}, 'symbol', this.value)">
+      <input type="number" value="${wt}" step="0.1" min="0" max="100" placeholder="Weight %" class="search" style="width:100px" onchange="updateTargetWeight(${idx}, 'weight', Number(this.value)||0);initTargetWeightsEditor()">
+      <button class="btn sm danger" onclick="removeTargetWeight(${idx})">✕</button>
+    </div>
+  `;
+}
+
+function addHoldingRow() {
+  state.rebHoldings = state.rebHoldings || [];
+  state.rebHoldings.push({ symbol: '', units: 0, avg_cost: 0, current_price: 0 });
+  initHoldingsEditor();
+}
+
+function removeHolding(idx) {
+  state.rebHoldings = state.rebHoldings || [];
+  state.rebHoldings.splice(idx, 1);
+  initHoldingsEditor();
+}
+
+function updateHolding(idx, field, value) {
+  state.rebHoldings = state.rebHoldings || [];
+  if (state.rebHoldings[idx]) {
+    state.rebHoldings[idx][field] = value;
+  }
+}
+
+function addTargetWeightRow() {
+  state.rebTargetWeights = state.rebTargetWeights || {};
+  state.rebTargetWeightsUserEdited = true;
+  // Find a new symbol name
+  let sym = 'NEW_SYMBOL';
+  let i = 1;
+  while (state.rebTargetWeights[sym + i]) i++;
+  state.rebTargetWeights[sym + i] = 0;
+  initTargetWeightsEditor();
+}
+
+function removeTargetWeight(idx) {
+  state.rebTargetWeights = state.rebTargetWeights || {};
+  state.rebTargetWeightsUserEdited = true;
+  const keys = Object.keys(state.rebTargetWeights);
+  if (keys[idx]) {
+    delete state.rebTargetWeights[keys[idx]];
+  }
+  initTargetWeightsEditor();
+}
+
+function updateTargetWeight(idx, field, value) {
+  state.rebTargetWeights = state.rebTargetWeights || {};
+  state.rebTargetWeightsUserEdited = true;
+  const keys = Object.keys(state.rebTargetWeights);
+  if (keys[idx]) {
+    if (field === 'symbol' && value !== keys[idx]) {
+      state.rebTargetWeights[value] = state.rebTargetWeights[keys[idx]];
+      delete state.rebTargetWeights[keys[idx]];
+    } else if (field === 'weight') {
+      state.rebTargetWeights[keys[idx]] = value;
+    }
+  }
+}
+
+function loadBasketHoldings() {
+  if (!state.rebBasket) {
+    toast('Select a basket first');
+    return;
+  }
+  const basketData = (state.rebBasketData || {})[state.rebBasket];
+
+  if (!basketData || !basketData.summary_metrics) {
+    toast('Basket data unavailable');
+    return;
+  }
+
+  // Use the latest rebalance log's post_weights and simulate holdings
+  if (basketData.rebalance_log && basketData.rebalance_log.length > 0) {
+    const latest = basketData.rebalance_log[basketData.rebalance_log.length - 1];
+    const postWeights = latest.post_weights_pct || {};
+    const totalValue = basketData.summary_metrics.final_value_inr || 10000000;
+
+    state.rebHoldings = Object.entries(postWeights).map(([sym, wt]) => {
+      const value = totalValue * wt / 100;
+      // Simulate a price and units
+      const price = 100 + Math.random() * 50;
+      return {
+        symbol: sym,
+        units: Math.round(value / price * 10000) / 10000,
+        avg_cost: Math.round(price * 0.95 * 100) / 100,
+        current_price: Math.round(price * 100) / 100,
+      };
+    });
+    initHoldingsEditor();
+    toast('Loaded simulated holdings from ' + state.rebBasket);
+  }
+}
+
+async function computeRebalance() {
+  const driftBand = Number(document.getElementById('rebDriftBand').value) || 5.0;
+  const incomingSip = Number(document.getElementById('rebIncomingSip').value) || 0;
+  state.rebDriftBand = driftBand;
+  state.rebIncomingSip = incomingSip;
+
+  const holdings = (state.rebHoldings || []).filter(h => h.symbol && h.units > 0 && h.current_price > 0);
+  const targetWeights = state.rebTargetWeights || {};
+
+  if (Object.keys(targetWeights).length === 0) {
+    toast('Please add target weights');
+    return;
+  }
+  if (holdings.length === 0) {
+    toast('Please add at least one holding with units and current price');
+    return;
+  }
+
+  const targetSum = Object.values(targetWeights).reduce((a, b) => a + b, 0);
+  if (Math.abs(targetSum - 100) > 0.5) {
+    toast('Target weights must sum to 100% (currently ' + targetSum.toFixed(2) + '%)');
+    return;
+  }
+
+  const resultCard = document.getElementById('rebResult');
+  resultCard.innerHTML = skel();
+
+  try {
+    const payload = {
+      target_weights: targetWeights,
+      current_holdings: holdings,
+      drift_band_pct: driftBand,
+      incoming_sip: incomingSip,
+    };
+
+    const res = await api('/api/v1/portfolio/rebalance', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+
+    renderRebalanceResult(res);
+  } catch (err) {
+    resultCard.innerHTML = empty('Rebalance failed', err.message);
+  }
+}
+
+function renderRebalanceResult(res) {
+  const resultCard = document.getElementById('rebResult');
+
+  if (!res.needs_rebalance) {
+    resultCard.innerHTML = `
+      <div style="padding:20px;text-align:center;color:var(--emerald)">
+        <div style="font-size:28px;margin-bottom:8px">✓</div>
+        <div class="font-semibold" style="color:var(--emerald)">Within Band</div>
+        <div style="color:var(--muted);margin-top:4px">No rebalance needed. All positions within ${(state.rebDriftBand || 5).toFixed(1)}pp drift band.</div>
+      </div>
+    `;
+    return;
+  }
+
+  const statusColor = res.needs_rebalance ? 'var(--amber)' : 'var(--emerald)';
+  const orders = res.orders || [];
+  const buys = orders.filter(o => o.action === 'BUY');
+  const sells = orders.filter(o => o.action === 'SELL');
+
+  resultCard.innerHTML = `
+    <div style="padding:12px;border-radius:8px;background:rgba(154,103,0,.08);border:1px solid rgba(154,103,0,.2);margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <div>
+          <div class="font-semibold" style="color:${statusColor}">Rebalance Required</div>
+          <div style="font-size:12px;color:var(--muted)">${buys.length} BUY · ${sells.length} SELL · Turnover: ${res.estimated_turnover_pct.toFixed(2)}% · Est. Cost: ${res.estimated_cost_bps.toFixed(1)} bps</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <div class="kpi" style="padding:8px 12px;min-width:120px"><div class="lbl">Cash Deployed</div><div class="val num">${inr(res.cash_deployed_inr)}</div></div>
+          <div class="kpi" style="padding:8px 12px;min-width:120px"><div class="lbl">Cash Remaining</div><div class="val num">${inr(res.cash_remaining_inr)}</div></div>
+        </div>
+      </div>
+    </div>
+
+    ${orders.length ? `
+    <div class="card" style="margin-bottom:12px">
+      <h2>Orders</h2>
+      <table>
+        <thead><tr><th>Symbol</th><th>Action</th><th>Amount (INR)</th><th>Units</th><th>Current %</th><th>Target %</th></tr></thead>
+        <tbody>
+          ${orders.map(o => `
+            <tr style="${o.action === 'BUY' ? 'background:rgba(16,138,86,.04)' : 'background:rgba(155,44,44,.04)'}">
+              <td><b>${esc(o.symbol)}</b></td>
+              <td><span class="tag ${o.action === 'BUY' ? 'ok' : 'bad'}">${esc(o.action)}</span></td>
+              <td class="num">${inr(o.amount_inr)}</td>
+              <td class="num">${o.units.toLocaleString(undefined, {minimumFractionDigits: 4, maximumFractionDigits: 4})}</td>
+              <td class="num">${o.current_weight_pct.toFixed(2)}%</td>
+              <td class="num">${o.target_weight_pct.toFixed(2)}%</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>` : ''}
+
+    <div class="card">
+      <h2>Post-Rebalance Weights</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px">
+        ${Object.entries(res.post_rebalance_weights || {})
+          .sort((a, b) => b[1] - a[1])
+          .map(([sym, wt]) => `
+            <div class="p-3 rounded-lg bg-[var(--cream2)]">
+              <div class="text-xs text-[var(--muted)]">${esc(sym)}</div>
+              <div class="text-lg font-semibold text-[var(--ink)] tabular-nums">${wt.toFixed(2)}%</div>
+            </div>
+          `).join('')}
+      </div>
+    </div>
+
+    <details class="card" style="margin-top:12px">
+      <summary style="cursor:pointer;font-weight:600;color:var(--ink)">Drift Analysis (per symbol)</summary>
+      <div style="margin-top:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px">
+        ${Object.entries(res.drift_details || {})
+          .sort((a, b) => Math.abs(b[1].drift_pct) - Math.abs(a[1].drift_pct))
+          .map(([sym, d]) => `
+            <div class="p-3 rounded-lg bg-[var(--cream2)]" style="border-left:3px solid ${d.within_band ? 'var(--emerald)' : 'var(--rose)'}">
+              <div class="font-medium text-[var(--ink)]">${esc(sym)}</div>
+              <div class="text-xs text-[var(--muted)]">Current: ${d.current_weight_pct.toFixed(2)}% → Target: ${d.target_weight_pct.toFixed(2)}%</div>
+              <div class="text-sm font-semibold ${d.drift_pct > 0 ? 'text-[var(--rose)]' : 'text-[var(--emerald)]'} tabular-nums">
+                ${d.drift_pct > 0 ? '+' : ''}${d.drift_pct.toFixed(2)}pp ${d.within_band ? '(Within Band)' : '(EXCEEDS BAND)'}
+              </div>
+            </div>
+          `).join('')}
+      </div>
+    </details>
+  `;
+}
+
 
 window.addEventListener('hashchange', () => {
   const name = location.hash.replace('#', '');

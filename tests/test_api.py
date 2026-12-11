@@ -23,8 +23,14 @@ def test_root_and_health():
     res_health = client.get("/api/v1/health")
     assert res_health.status_code == 200
     data = res_health.json()
-    assert data["status"] == "healthy"
-    assert data["zero_math_invariant"] is True
+    assert data["status"] == "ok"
+    assert isinstance(data["baskets_ready"], bool)
+
+    res_health_details = client.get("/api/v1/health/details")
+    assert res_health_details.status_code == 200
+    details = res_health_details.json()
+    assert details["status"] == "healthy"
+    assert details["zero_math_invariant"] is True
 
 
 def test_governance_seed_and_query():

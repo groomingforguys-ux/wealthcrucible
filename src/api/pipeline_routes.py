@@ -22,6 +22,7 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, UploadFile
 from fastapi.responses import RedirectResponse
+from sqlalchemy.exc import OperationalError, DisconnectionError, TimeoutError as SQLTimeoutError, DBAPIError
 
 from src.api.auth import (
     CLIENT_COOKIE_NAME,
@@ -63,6 +64,25 @@ from src.db.session import init_db
 
 logger = logging.getLogger(__name__)
 
+
+def _is_db_connection_error(exc: Exception) -> bool:
+    """Check if exception is a database connection/timeout error that should return 503."""
+    if isinstance(exc, (OperationalError, DisconnectionError, SQLTimeoutError)):
+        return True
+    if isinstance(exc, DBAPIError):
+        # Only treat as connection error if it's a subclass of the above
+        return isinstance(exc.orig, (OperationalError, DisconnectionError, SQLTimeoutError))
+    return False
+
+
+def _handle_pipeline_error(exc: Exception, context: str) -> None:
+    """Handle pipeline errors: re-raise DB connection errors, convert others to 400."""
+    logger.error("[PIPELINE] %s failed: %s", context, exc)
+    if _is_db_connection_error(exc):
+        raise
+    raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
 router = APIRouter(prefix="/api/v1/pipeline", tags=["sapt-alpha-pipeline"])
 
 
@@ -96,8 +116,7 @@ def api_verify_otp(req: VerifyOtpRequest, response: Response) -> dict[str, Any]:
         )
         return res
     except Exception as exc:
-        logger.error("[PIPELINE] verify-otp failed: %s", exc)
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+        _handle_pipeline_error(exc, "verify-otp")
 
 
 @router.post("/auth/logout")
@@ -245,8 +264,7 @@ def api_score_mandate(req: ConversationalRiskAnswers) -> dict[str, Any]:
         init_db()
         return score_conversational_mandate(req)
     except Exception as exc:
-        logger.error("[PIPELINE] mandate preview failed: %s", exc)
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+        _handle_pipeline_error(exc, "mandate preview")
 
 
 @router.post("/advisor/chat")
@@ -255,8 +273,7 @@ def api_advisor_chat(req: AdvisorChatRequest) -> dict[str, Any]:
         init_db()
         return advise_conversational_turn(req)
     except Exception as exc:
-        logger.error("[PIPELINE] advisor chat failed: %s", exc)
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+        _handle_pipeline_error(exc, "advisor chat")
 
 
 # =============================================================================
@@ -269,8 +286,7 @@ def api_verify_pan(req: PanKycRequest) -> dict[str, Any]:
         init_db()
         return verify_pan_ckyc(req)
     except Exception as exc:
-        logger.error("[PIPELINE] KYC PAN verification failed: %s", exc)
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+        _handle_pipeline_error(exc, "KYC PAN verification")
 
 
 @router.post("/depository/request-consent")
@@ -278,8 +294,7 @@ def api_depository_request_consent(req: AaConsentRequest) -> dict[str, Any]:
     try:
         return request_depository_consent(req)
     except Exception as exc:
-        logger.error("[PIPELINE] Depository consent request failed: %s", exc)
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+        _handle_pipeline_error(exc, "Depository consent request")
 
 
 @router.post("/depository/verify-consent")
@@ -288,8 +303,7 @@ def api_depository_verify_consent(req: AaVerifyConsentRequest) -> dict[str, Any]
         init_db()
         return verify_depository_consent(req)
     except Exception as exc:
-        logger.error("[PIPELINE] Depository consent verification failed: %s", exc)
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+        _handle_pipeline_error(exc, "Depository consent verification")
 
 
 @router.post("/depository/upload-cas")
@@ -331,8 +345,7 @@ async def api_upload_cas(
                 account.pipeline_phase = "DEMAT_INGESTED"
         return res
     except Exception as exc:
-        logger.error("[PIPELINE] CAS upload failed: %s", exc)
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+        _handle_pipeline_error(exc, "CAS upload")
 
 
 # =============================================================================
@@ -357,8 +370,7 @@ def api_sign_agreement(req: SignAgreementRequest) -> dict[str, Any]:
         init_db()
         return sign_sebi_advisory_contract(req)
     except Exception as exc:
-        logger.error("[PIPELINE] Agreement eSign failed: %s", exc)
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+        _handle_pipeline_error(exc, "Agreement eSign")
 
 
 # =============================================================================
@@ -371,8 +383,7 @@ def api_optimize_portfolio(req: OptimizeMandateRequest) -> dict[str, Any]:
         init_db()
         return synthesize_mip_portfolio(req)
     except Exception as exc:
-        logger.error("[PIPELINE] Portfolio optimization failed: %s", exc)
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+        _handle_pipeline_error(exc, "Portfolio optimization")
 
 
 # =============================================================================
@@ -385,8 +396,7 @@ def api_broker_init(req: BrokerInitRequest) -> dict[str, Any]:
         init_db()
         return init_broker_gateway(req)
     except Exception as exc:
-        logger.error("[PIPELINE] Broker gateway init failed: %s", exc)
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+        _handle_pipeline_error(exc, "Broker gateway init")
 
 
 @router.post("/broker/execute-basket")
@@ -395,8 +405,7 @@ def api_broker_execute(req: BrokerExecuteRequest) -> dict[str, Any]:
         init_db()
         return execute_broker_basket(req)
     except Exception as exc:
-        logger.error("[PIPELINE] Broker execution failed: %s", exc)
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+        _handle_pipeline_error(exc, "Broker execution")
 
 
 # =============================================================================
@@ -408,8 +417,7 @@ def api_drift_check(client_id: str) -> dict[str, Any]:
     try:
         return check_portfolio_drift_status(client_id)
     except Exception as exc:
-        logger.error("[PIPELINE] Drift check failed: %s", exc)
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+        _handle_pipeline_error(exc, "Drift check")
 
 
 # =============================================================================
@@ -422,8 +430,7 @@ def api_compliance_vault(client_id: str) -> dict[str, Any]:
         init_db()
         return get_compliance_audit_vault(client_id)
     except Exception as exc:
-        logger.error("[PIPELINE] Compliance vault retrieval failed: %s", exc)
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+        _handle_pipeline_error(exc, "Compliance vault retrieval")
 
 
 @router.get("/compliance/export-iaasb/{client_id}")
@@ -432,8 +439,7 @@ def api_export_iaasb(client_id: str) -> dict[str, Any]:
         init_db()
         return export_bse_iaasb_package(client_id)
     except Exception as exc:
-        logger.error("[PIPELINE] BSE IAASB export failed: %s", exc)
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+        _handle_pipeline_error(exc, "BSE IAASB export")
 
 
 # =============================================================================
@@ -522,8 +528,7 @@ def api_broker_oauth_callback(request: Request):
         )
         return RedirectResponse(url=f"/app?broker_connected={token_data['broker']}", status_code=302)
     except Exception as exc:
-        logger.warning("[BROKER-OAUTH] Callback failed: %s", exc)
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+        _handle_pipeline_error(exc, "Broker OAuth callback")
 
 
 @router.get("/broker/status")

@@ -124,14 +124,20 @@ export default function BasketPipelineModal({ basketId, onClose }: BasketPipelin
       aria-modal="true"
       aria-label={`${displayTitle} Portfolio Pipeline`}
       data-lenis-prevent
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+      onKeyDown={(e) => {
+        if (e.key === "Escape") onClose();
       }}
-      className="fixed inset-0 z-50 bg-[#16230F]/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-hidden"
+      className="fixed inset-0 z-50 bg-[#16230F]/60 flex items-center justify-center p-4 overflow-hidden"
     >
+      <button
+        type="button"
+        aria-label={`Close ${displayTitle} Portfolio Pipeline`}
+        onClick={onClose}
+        className="fixed inset-0 w-full h-full cursor-default"
+      />
       <div
         data-lenis-prevent
-        className="bg-[#F7F7F2] border border-[#16230F]/15 rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto overscroll-contain p-6 sm:p-8 shadow-2xl space-y-6"
+        className="relative z-10 bg-[#F7F7F2] border border-[#16230F]/15 rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto overscroll-contain p-6 sm:p-8 shadow-2xl space-y-6"
       >
         <div className="flex items-start justify-between gap-4">
           <div>

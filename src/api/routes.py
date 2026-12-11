@@ -77,18 +77,9 @@ class GovernanceSeedRequest(BaseModel):
 # Routes
 # =============================================================================
 
-@router.get("/health", response_model=HealthResponse)
-def get_health() -> HealthResponse:
-    """Service health and LLM routing configuration."""
-    settings = get_settings()
-    return HealthResponse(
-        status="healthy",
-        service="WealthCrucible Institutional Quant & Agent Engine",
-        primary_model=settings.llm_primary_model,
-        secondary_model=settings.llm_secondary_model,
-        triage_model=settings.llm_triage_model,
-        zero_math_invariant=True,
-    )
+# NOTE: the canonical deployment probe lives in `src/api/app.py`
+# (`GET /api/v1/health` -> {"status": "ok", "baskets_ready": bool}).
+# The richer service payload below is served at `GET /api/v1/health/details`.
 
 
 @router.post("/pipeline/rebalance")
@@ -949,6 +940,55 @@ def get_one_basket_backtest(basket: str, refresh: bool = Query(False)) -> dict[s
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=f"Unknown basket {key}") from exc
+
+
+@router.get("/baskets/{basket_id}/performance")
+def get_basket_performance(basket_id: str) -> dict[str, Any]:
+    """
+    Lightweight read-only endpoint returning pre-generated basket performance report.
+    
+    Path parameter:
+      basket_id: One of "aggressive", "balanced", "conservative" (case-insensitive)
+      
+    Returns:
+      JSON with equity_curve, drawdown_series, rebalance_log, summary_metrics, and windows.
+      
+    Note:
+      Reports are generated offline via scripts/generate_basket_reports.py and served from
+      data/output/basket_performance/. This endpoint does not run live backtests.
+    """
+    from pathlib import Path
+    
+    # Map user-friendly names to internal basket IDs
+    BASKET_MAP = {
+        "aggressive": "EDGE",
+        "balanced": "CORE",
+        "conservative": "SHIELD",
+    }
+    
+    basket_key = basket_id.lower().strip()
+    if basket_key not in BASKET_MAP:
+        raise HTTPException(
+            status_code=404, 
+            detail=f"Unknown basket '{basket_id}'. Valid: aggressive, balanced, conservative"
+        )
+    
+    # Load pre-generated report from data/output/basket_performance/
+    report_dir = Path(__file__).resolve().parent.parent.parent / "data" / "output" / "basket_performance"
+    report_file = report_dir / f"{basket_key}_performance.json"
+    
+    if not report_file.exists():
+        raise HTTPException(
+            status_code=404,
+            detail=f"Performance report for '{basket_key}' not found. Run generate_basket_reports.py first."
+        )
+    
+    try:
+        with open(report_file, "r", encoding="utf-8") as f:
+            report = json.load(f)
+        return report
+    except json.JSONDecodeError as exc:
+        raise HTTPException(status_code=500, detail=f"Corrupted report file: {exc}") from exc
 
 
 @router.get("/portfolio/rationales")

@@ -1,0 +1,1655 @@
+{
+  "schema_version": "sikka.methodology_rules.v1",
+  "methodology_version": "1.0",
+  "document_date": "2026-12-10",
+  "internal_only": true,
+  "source_documents": [
+    {
+      "id": "doc_1",
+      "file": "Factor_Methodology_v1_2026-12-10-3d6aefac.pdf",
+      "sha256": "d48793a3203fcbc8ebf8869db9630f9de58a7aab22ea61272e62b0ee3fe9a5d0"
+    },
+    {
+      "id": "doc_2",
+      "file": "Thirteen_Funds_v1_2026-12-10-786865e0.pdf",
+      "sha256": "cd4bd475926f1dd25065e0e15cba5e31843f0055784bf73f8d43cb6639d3e79c"
+    }
+  ],
+  "data_integrity": {
+    "unknown_field_policy": "Use null for undisclosed scheme facts; null never means zero.",
+    "no_fabrication": true,
+    "no_missing_metric_imputation": true,
+    "weights_unit": "percent",
+    "basket_total_weight_pct": 100.0,
+    "separate_25_stock_folio_excluded": true,
+    "appendix_d_internal_only": true,
+    "axis_tax_override": {
+      "fund_id": "axis_income_plus_arbitrage_passive_fof",
+      "treatment": "specified_mutual_fund_at_investor_slab_regardless_of_holding_period",
+      "authoritative_sources": [
+        "Doc 1 Section 10.1",
+        "Doc 2 p. 22"
+      ],
+      "ignored_source": "Doc 2 p. 23 contradictory equity-tax copy"
+    },
+    "desk_factor_reads": "Qualitative only; measured funnel score wins on disagreement."
+  },
+  "funnel_display": {
+    "counts": [
+      1800,
+      650,
+      190,
+      20,
+      13,
+      3
+    ],
+    "labels": [
+      "direct plans",
+      "eligible",
+      "factor profile",
+      "model shortlist",
+      "current deep-review lineup",
+      "baskets"
+    ],
+    "approximate_stages": [
+      1,
+      2,
+      3
+    ],
+    "note": "Gate 5 rule permits 12–14; 13 is the current lineup. Gate 7 approves the three baskets after testing."
+  },
+  "gates": [
+    {
+      "gate": 1,
+      "id": "universe",
+      "question": "What exists?",
+      "rule": {
+        "summary": "Rebuild every open-ended direct-growth plan with a live NAV from raw industry data; collapse duplicate plans and options.",
+        "criteria": [
+          "Every asset manager is in scope.",
+          "Use AMFI daily NAV as scheme identity source and Value Research for descriptive data.",
+          "Record identity, cost, scale, people, holdings, and structure before judgement."
+        ],
+        "parameters": {
+          "plan": "direct",
+          "option": "growth",
+          "live_nav_required": true,
+          "duplicate_plan_option_policy": "collapse_to_direct_growth"
+        }
+      },
+      "output": {
+        "count": 1800,
+        "min_count": null,
+        "max_count": null,
+        "current_count": null,
+        "unit": "funds",
+        "approximate": true,
+        "status": "completed"
+      },
+      "failure_mode_caught": "Starting from a shortlist someone already chose.",
+      "ui": {
+        "label": "Universe",
+        "count_display": "~1,800",
+        "failure_copy": "Starting from a shortlist someone already chose."
+      },
+      "backend": {
+        "rule_id": "gate_1_live_direct_growth_universe",
+        "evaluation_mode": "deterministic",
+        "on_failure": "exclude_and_log",
+        "on_missing_data": "exclude_or_flag_and_log; never impute",
+        "audit_fields": [
+          "scheme",
+          "plan",
+          "option",
+          "isin",
+          "category",
+          "benchmark",
+          "inception",
+          "source_timestamp"
+        ]
+      }
+    },
+    {
+      "gate": 2,
+      "id": "eligibility",
+      "question": "Can this fund be judged on evidence?",
+      "rule": {
+        "summary": "Apply mechanical data, manager, structure, category, and asset-floor rules; log every exclusion and permit reinstatement when the reason disappears.",
+        "criteria": [
+          "At least sixty monthly NAV observations and twenty-four monthly portfolio disclosures.",
+          "At least 90% of net assets disclosed by name; complete TER history and reproducible benchmark.",
+          "Holdings history must pass duplicate/jump audit.",
+          "Current lead manager tenure at least three years and no more than one lead change in three years.",
+          "No relevant pending regulatory action.",
+          "Open-ended direct-growth plan in a benchmarkable permitted category.",
+          "No mandate change in twenty-four months and no merger/reclassification in twelve months.",
+          "Minimum AUM Rs 100 crore.",
+          "Maintain dead-fund register for simulations."
+        ],
+        "parameters": {
+          "min_monthly_nav_observations": 60,
+          "min_monthly_portfolio_disclosures": 24,
+          "min_named_net_assets_pct": 90,
+          "min_lead_manager_tenure_years": 3,
+          "max_lead_manager_changes": 1,
+          "manager_change_window_years": 3,
+          "min_months_since_mandate_change": 24,
+          "min_months_since_merger_or_reclassification": 12,
+          "min_aum_crore": 100,
+          "allowed_categories": [
+            "equity",
+            "hybrid",
+            "multi_asset",
+            "arbitrage",
+            "index",
+            "realty_or_reit_index",
+            "commodity_fof",
+            "invit"
+          ],
+          "excluded_categories": [
+            "sectoral",
+            "thematic",
+            "closed_ended",
+            "directly_purchased_etf",
+            "winding_up",
+            "segregated_portfolio"
+          ],
+          "survivorship_register_required": true,
+          "current_lineup_exceptions_location": "baskets_v1.json funds[].is_five_year_gate_exception; every exception requires deviation-register review"
+        }
+      },
+      "output": {
+        "count": 650,
+        "min_count": null,
+        "max_count": null,
+        "current_count": null,
+        "unit": "funds",
+        "approximate": true,
+        "status": "completed"
+      },
+      "failure_mode_caught": "Judging a fund on three years of data or on a manager who has left.",
+      "ui": {
+        "label": "Eligibility",
+        "count_display": "~650",
+        "failure_copy": "Judging a fund on three years of data or on a manager who has left."
+      },
+      "backend": {
+        "rule_id": "gate_2_mechanical_eligibility",
+        "evaluation_mode": "deterministic",
+        "on_failure": "exclude_with_written_reason_and_reinstatement_review",
+        "on_missing_data": "exclude_or_flag_and_log; never impute",
+        "audit_fields": [
+          "fund_id",
+          "gate",
+          "result",
+          "rule_applied",
+          "reason",
+          "decision_date",
+          "reinstatement_date"
+        ]
+      }
+    },
+    {
+      "gate": 3,
+      "id": "factor_screen",
+      "question": "What does it own, what is it worth, and how has that changed?",
+      "rule": {
+        "summary": "Build five-part holdings-based profiles from the last twenty-four portfolios; score peer-relative, winsorised, sector-neutral valuation and quality, with stability, drift, structure, and coverage.",
+        "criteria": [
+          "Compute valuation, growth, quality, momentum/volatility, and structure profiles.",
+          "Average fund ratios across twelve monthly disclosures.",
+          "Measure factor-score stability over eight quarters.",
+          "Measure market-cap, sector, concentration, active-share, and turnover drift over four quarters.",
+          "Missing data is disclosed, not imputed.",
+          "Hard quality or governance failures cannot be rescued by valuation."
+        ],
+        "parameters": {
+          "portfolio_history_months": 24,
+          "ratio_average_disclosures": 12,
+          "stability_quarters": 8,
+          "drift_quarters": 4,
+          "sector_neutral_families": [
+            "value",
+            "quality"
+          ],
+          "low_volatility_within_sector": true,
+          "winsorization_percentiles": [
+            2.5,
+            97.5
+          ],
+          "hard_quality_governance_fail_closed": true
+        }
+      },
+      "output": {
+        "count": 190,
+        "min_count": null,
+        "max_count": null,
+        "current_count": null,
+        "unit": "funds",
+        "approximate": true,
+        "status": "completed"
+      },
+      "failure_mode_caught": "Ranking funds on return instead of on exposure.",
+      "ui": {
+        "label": "Factor screen",
+        "count_display": "~190",
+        "failure_copy": "Ranking funds on return instead of on exposure."
+      },
+      "backend": {
+        "rule_id": "gate_3_holdings_factor_profile",
+        "evaluation_mode": "deterministic",
+        "on_failure": "exclude_or_hard_fail_and_store_profile",
+        "on_missing_data": "exclude_or_flag_and_log; never impute",
+        "audit_fields": [
+          "fund_id",
+          "factor_profile",
+          "coverage_by_metric",
+          "stability",
+          "drift",
+          "governance_flags",
+          "decision_date"
+        ]
+      }
+    },
+    {
+      "gate": 4,
+      "id": "modelling",
+      "question": "Which of these are most likely to keep doing it?",
+      "rule": {
+        "summary": "Use supervised penalised regression and tree ensembles only to order existing top-quartile candidates, plus clustering for exposure diversity; fall back to composite score and clustering when naive hurdles fail.",
+        "criteria": [
+          "Use only point-in-time features published before the decision date with a forty-day holdings lag.",
+          "Predict forward twelve-month return adjusted for market, size, and value exposure.",
+          "Baseline ridge/lasso/elastic net; then random forest and gradient-boosted trees.",
+          "Purged and embargoed time-series CV and walk-forward evaluation only.",
+          "Report rank IC, decile spread, independent-period count, and all specifications tried.",
+          "Beat lowest-cost peer fund, top-twenty composite, and random eligible draw out of sample.",
+          "Model cannot promote below-top-quartile funds or rescue quality/cost failures.",
+          "Use clustering-only fallback when supervised validation fails."
+        ],
+        "parameters": {
+          "prediction_horizon_months": 12,
+          "holdings_lag_days": 40,
+          "eligible_composite_quantile": "top_quartile",
+          "models": [
+            "ridge",
+            "lasso",
+            "elastic_net",
+            "random_forest",
+            "gradient_boosted_trees"
+          ],
+          "validation": [
+            "purged_time_series_cv",
+            "embargoed_time_series_cv",
+            "walk_forward"
+          ],
+          "naive_hurdles": [
+            "lowest_cost_peer_fund",
+            "top_20_composite_factor_score",
+            "random_eligible_draw"
+          ],
+          "multiple_testing_haircut_required": true,
+          "fallback": "unsupervised_clustering_plus_composite_score",
+          "model_can_override_quality_or_cost": false
+        }
+      },
+      "output": {
+        "count": 20,
+        "min_count": null,
+        "max_count": null,
+        "current_count": null,
+        "unit": "funds",
+        "approximate": false,
+        "status": "completed"
+      },
+      "failure_mode_caught": "Overfitting a ranking to noise.",
+      "ui": {
+        "label": "Modelling",
+        "count_display": "20",
+        "failure_copy": "Overfitting a ranking to noise."
+      },
+      "backend": {
+        "rule_id": "gate_4_validated_shortlisting",
+        "evaluation_mode": "deterministic",
+        "on_failure": "fallback_to_clustering_and_log",
+        "on_missing_data": "exclude_or_flag_and_log; never impute",
+        "audit_fields": [
+          "fund_id",
+          "model_rank",
+          "composite_rank",
+          "cluster",
+          "inclusion_reason",
+          "validation_run_id",
+          "fallback_used",
+          "decision_date"
+        ]
+      }
+    },
+    {
+      "gate": 5,
+      "id": "deep_review",
+      "question": "Is the process real and repeatable?",
+      "rule": {
+        "summary": "Run a fixed category-aware fundamental scorecard with manager access and record why each runner-up was rejected.",
+        "criteria": [
+          "Review mandate/process, portfolio, valuation, cost, capacity, behaviour, people, and manager access.",
+          "Apply category overlays for core equity, small/mid cap, arbitrage, realty/REIT, commodity FoF, InvIT, dividend, and passive funds.",
+          "A serious governance flag removes a name regardless of score.",
+          "Minutes and runner-up rejection reason are mandatory."
+        ],
+        "parameters": {
+          "scorecard_weights_pct": {
+            "mandate_and_process": 20,
+            "portfolio_quality": 20,
+            "valuation": 15,
+            "cost": 10,
+            "capacity_and_liquidity": 10,
+            "behaviour": 10,
+            "people": 10,
+            "access": 5
+          },
+          "verdict_weighted": false,
+          "manager_meeting_required": true,
+          "runner_up_rejection_reason_required": true
+        }
+      },
+      "output": {
+        "count": null,
+        "min_count": 12,
+        "max_count": 14,
+        "current_count": 13,
+        "unit": "funds",
+        "approximate": false,
+        "status": "completed"
+      },
+      "failure_mode_caught": "Buying a good portfolio with no repeatable process behind it.",
+      "ui": {
+        "label": "Deep review",
+        "count_display": "13 current (12–14 rule)",
+        "failure_copy": "Buying a good portfolio with no repeatable process behind it."
+      },
+      "backend": {
+        "rule_id": "gate_5_fixed_fundamental_scorecard",
+        "evaluation_mode": "deterministic",
+        "on_failure": "reject_with_scorecard_and_reason",
+        "on_missing_data": "exclude_or_flag_and_log; never impute",
+        "audit_fields": [
+          "fund_id",
+          "scorecard",
+          "written_case",
+          "runner_up_rejection",
+          "manager_meeting_minutes",
+          "removal_trigger",
+          "review_date"
+        ]
+      }
+    },
+    {
+      "gate": 6,
+      "id": "recommendation",
+      "question": "What role does it play, at what weight?",
+      "rule": {
+        "summary": "Assign a sleeve and weight only after role, incremental exposure, holdings/factor overlap, capacity, and removal-trigger checks.",
+        "criteria": [
+          "Recommend for a slot, not in the abstract.",
+          "Record exposure not already present in the basket.",
+          "Apply weight bands, sector/supersector caps, and pair-overlap cap.",
+          "Write removal conditions before purchase.",
+          "Produce three baskets with nine funds each in the current internal lineup."
+        ],
+        "parameters": {
+          "basket_count": 3,
+          "current_funds_per_basket": 9,
+          "min_weight_pct": 5,
+          "max_weight_pct": 15,
+          "ballast_max_weight_pct": 20,
+          "weight_step_pct": 2.5,
+          "max_pair_overlap_pct": 40
+        }
+      },
+      "output": {
+        "count": 3,
+        "min_count": null,
+        "max_count": null,
+        "current_count": null,
+        "unit": "baskets",
+        "approximate": false,
+        "status": "completed"
+      },
+      "failure_mode_caught": "Duplicating the same exposure three ways.",
+      "ui": {
+        "label": "Recommendation",
+        "count_display": "3",
+        "failure_copy": "Duplicating the same exposure three ways."
+      },
+      "backend": {
+        "rule_id": "gate_6_role_weight_overlap_capacity",
+        "evaluation_mode": "deterministic",
+        "on_failure": "reject_or_resize_and_log",
+        "on_missing_data": "exclude_or_flag_and_log; never impute",
+        "audit_fields": [
+          "basket_id",
+          "fund_id",
+          "sleeve",
+          "weight",
+          "role",
+          "overlap",
+          "capacity",
+          "removal_trigger"
+        ]
+      }
+    },
+    {
+      "gate": 7,
+      "id": "testing",
+      "question": "What happens when the world changes?",
+      "rule": {
+        "summary": "Run backtest, seven historical scenarios, seven stress tests, and a pre-mortem; attach complete results before approval.",
+        "criteria": [
+          "Backtest on point-in-time universe including dead funds.",
+          "Run all seven historical episodes and seven hypothetical shocks.",
+          "Write pre-mortem with early-warning indicators.",
+          "Apply Appendix C checklist and evidence-level labels.",
+          "No basket is approved until all four testing modes are complete."
+        ],
+        "parameters": {
+          "historical_scenario_count": 7,
+          "stress_test_count": 7,
+          "pre_mortem_required": true,
+          "appendix_c_required": true,
+          "all_tests_required_for_approval": true
+        }
+      },
+      "output": {
+        "count": 3,
+        "min_count": null,
+        "max_count": null,
+        "current_count": null,
+        "unit": "approved_baskets",
+        "approximate": false,
+        "status": "approved_only_after_all_tests"
+      },
+      "failure_mode_caught": "A portfolio that only works in the weather it was built in.",
+      "ui": {
+        "label": "Testing",
+        "count_display": "3 after approval",
+        "failure_copy": "A portfolio that only works in the weather it was built in."
+      },
+      "backend": {
+        "rule_id": "gate_7_backtest_scenario_stress_premortem",
+        "evaluation_mode": "deterministic",
+        "on_failure": "withhold_approval",
+        "on_missing_data": "exclude_or_flag_and_log; never impute",
+        "audit_fields": [
+          "basket_id",
+          "test_note_id",
+          "scenario_results",
+          "stress_results",
+          "pre_mortem",
+          "appendix_c",
+          "approval_status",
+          "test_date"
+        ]
+      }
+    }
+  ],
+  "factor_families": [
+    {
+      "id": "value",
+      "purpose": "Measure what the market pays, while avoiding cheap dying businesses.",
+      "sector_neutral": true,
+      "scoring_role": "core_composite_family",
+      "fund_level_aggregation": [
+        "Compute each ratio from disclosed holdings.",
+        "Use weighted harmonic mean P/E on positive earnings only and disclose uncomputable share.",
+        "Average monthly fund-level ratios across the last twelve disclosures.",
+        "Show trailing and forward side by side; forward ratios are opinions and disagreements require review."
+      ],
+      "metrics": [
+        {
+          "id": "price_to_earnings",
+          "definition": "Price divided by current earnings; fund P/E is weighted harmonic mean on positive earnings only.",
+          "data_source": "Consolidated financials and price series",
+          "direction": "lower_is_cheaper",
+          "distortion_treatment": "Cyclical peaks and one-off gains; compare with sector median and three-year average."
+        },
+        {
+          "id": "price_to_book",
+          "definition": "Price divided by accounting net worth.",
+          "data_source": "Consolidated balance sheet and price series",
+          "direction": "lower_is_cheaper",
+          "distortion_treatment": "Asset quality and asset-light distortion; exclude for asset-light sectors and replace with sales or cash flow."
+        },
+        {
+          "id": "price_to_sales",
+          "definition": "Price divided by revenue.",
+          "data_source": "Consolidated financials and price series",
+          "direction": "lower_is_cheaper",
+          "distortion_treatment": "Margin blindness; use only alongside a margin metric."
+        },
+        {
+          "id": "price_to_cash_flow",
+          "definition": "Price divided by operating cash flow.",
+          "data_source": "Cash-flow statement and price series",
+          "direction": "lower_is_cheaper",
+          "distortion_treatment": "Working-capital swings; average over three years."
+        },
+        {
+          "id": "ev_to_ebitda",
+          "definition": "Enterprise value divided by operating profit.",
+          "data_source": "Balance sheet and market data",
+          "direction": "lower_is_cheaper",
+          "distortion_treatment": "Capital intensity and maintenance-capex blindness; sector-relative only."
+        },
+        {
+          "id": "dividend_yield",
+          "definition": "Cash distributions divided by price.",
+          "data_source": "Company disclosures and price series",
+          "direction": "higher_is_cheaper",
+          "distortion_treatment": "Can reflect a justified price fall or unsustainable payout; check earnings cover."
+        }
+      ],
+      "hard_guards": [
+        "Value enters the composite only with acceptable quality and non-negative growth.",
+        "No meaningful P/E is calculated for negative earnings; no imputation."
+      ]
+    },
+    {
+      "id": "growth",
+      "purpose": "Measure durable fundamental compounding, not a single strong year.",
+      "sector_neutral": false,
+      "scoring_role": "core_composite_family",
+      "fund_level_aggregation": [
+        "Aggregate weighted three-year and five-year holding fundamentals.",
+        "Require trend to be flat or improving and report dispersion.",
+        "Separate organic and acquisition-led growth where disclosure allows.",
+        "Flag customer/commodity one-off drivers rather than score them."
+      ],
+      "metrics": [
+        {
+          "id": "revenue_growth",
+          "definition": "Three-year and five-year compound revenue growth and change in growth rate.",
+          "data_source": "Consolidated financials",
+          "direction": "higher_is_better",
+          "distortion_treatment": "Base effects and acquisitions; use three-year base and separate organic growth."
+        },
+        {
+          "id": "volume_growth",
+          "definition": "Unit or volume growth where disclosed.",
+          "data_source": "Company disclosures",
+          "direction": "higher_is_better",
+          "distortion_treatment": "Not universally available; treat as a flag, not an imputed score."
+        },
+        {
+          "id": "ebitda_growth",
+          "definition": "Operating-profit growth and its gap to revenue growth.",
+          "data_source": "Consolidated financials",
+          "direction": "higher_is_better",
+          "distortion_treatment": "Read the gap as margin direction."
+        },
+        {
+          "id": "earnings_growth",
+          "definition": "Three-year and five-year compound profit-after-tax growth with exceptional items stripped and tax rate normalised.",
+          "data_source": "Consolidated financials",
+          "direction": "higher_is_better",
+          "distortion_treatment": "Neutralise base effects and reconcile accounting changes."
+        },
+        {
+          "id": "book_value_growth",
+          "definition": "Net-worth growth excluding revaluation and fresh equity issued at a premium.",
+          "data_source": "Balance sheet",
+          "direction": "higher_is_better",
+          "distortion_treatment": "Remove issuance-led book growth."
+        },
+        {
+          "id": "operating_cash_flow_growth",
+          "definition": "Three-year compound growth in cash from operations.",
+          "data_source": "Cash-flow statement",
+          "direction": "higher_is_better",
+          "distortion_treatment": "Lumpy; read with cash conversion."
+        },
+        {
+          "id": "growth_stability",
+          "definition": "Dispersion of growth over the measurement period.",
+          "data_source": "Consolidated financials",
+          "direction": "lower_dispersion_is_better",
+          "distortion_treatment": "Equal compound rates with unstable paths are not equivalent."
+        }
+      ],
+      "hard_guards": [
+        "Every growth metric is a three-year or five-year statistic.",
+        "Trend must be flat or improving; one-year growth is not a growth characteristic."
+      ]
+    },
+    {
+      "id": "quality",
+      "purpose": "Measure business resilience, cash backing, balance-sheet quality, and governance.",
+      "sector_neutral": true,
+      "scoring_role": "core_composite_family",
+      "fund_level_aggregation": [
+        "Compute weighted quality separately for top ten and full disclosed portfolio.",
+        "Disclose the top-ten/full-portfolio gap.",
+        "Compare ratios within sector; handle banks on capital adequacy and asset quality."
+      ],
+      "metrics": [
+        {
+          "id": "return_on_capital_employed",
+          "definition": "Operating profit divided by capital employed.",
+          "data_source": "Financials",
+          "direction": "higher_is_better",
+          "distortion_treatment": "Capital intensity; sector-relative thresholds."
+        },
+        {
+          "id": "return_on_equity",
+          "definition": "Profit divided by net worth.",
+          "data_source": "Financials",
+          "direction": "higher_is_better",
+          "distortion_treatment": "Always read with debt because leverage manufactures ROE."
+        },
+        {
+          "id": "gross_margin_stability",
+          "definition": "Level and five-year standard deviation of operating/gross margin.",
+          "data_source": "Financials",
+          "direction": "lower_volatility_is_better",
+          "distortion_treatment": "Sector cycles; stability matters more than level."
+        },
+        {
+          "id": "cash_conversion",
+          "definition": "Three-year average operating cash flow divided by operating profit.",
+          "data_source": "Cash-flow statement and P&L",
+          "direction": "higher_is_better",
+          "distortion_treatment": "Below roughly 70% over a cycle is a flag, not automatic disqualification."
+        },
+        {
+          "id": "accruals",
+          "definition": "Profit minus operating cash flow, scaled by assets.",
+          "data_source": "Cash-flow statement and balance sheet",
+          "direction": "lower_is_better",
+          "distortion_treatment": "Persistent positive accruals are a red flag; exclude one-offs where disclosed."
+        },
+        {
+          "id": "leverage",
+          "definition": "Net debt to equity and interest cover.",
+          "data_source": "Balance sheet",
+          "direction": "lower_is_better",
+          "distortion_treatment": "Sector norms; banks handled separately."
+        },
+        {
+          "id": "earnings_volatility",
+          "definition": "Dispersion of profit growth across the cycle.",
+          "data_source": "Financials",
+          "direction": "lower_is_better",
+          "distortion_treatment": "Distinguish steady compounding from volatile high returns."
+        },
+        {
+          "id": "governance_flags",
+          "definition": "Promoter pledging, related-party transactions, auditor changes, and contingent liabilities.",
+          "data_source": "Company and regulatory disclosures",
+          "direction": "flag",
+          "distortion_treatment": "A single serious flag removes a name regardless of score."
+        }
+      ],
+      "hard_guards": [
+        "Serious governance failure is a hard exclusion.",
+        "Value cannot rescue failed quality."
+      ]
+    },
+    {
+      "id": "momentum",
+      "purpose": "Describe recent price trend and crowding without overriding quality or value.",
+      "sector_neutral": false,
+      "scoring_role": "tilt_only",
+      "fund_level_aggregation": [
+        "Compute holding-level volatility-adjusted returns and aggregate by disclosed weight.",
+        "Use to understand entry timing and crowded trades.",
+        "Never allow momentum to override quality or valuation objections."
+      ],
+      "metrics": [
+        {
+          "id": "twelve_month_ex_one_month",
+          "definition": "Price return over twelve months excluding the most recent month, divided by daily-return volatility over the same window.",
+          "data_source": "Adjusted price series",
+          "direction": "higher_is_better",
+          "distortion_treatment": "Short-horizon reversal and crowded unwind; tilt only."
+        },
+        {
+          "id": "six_month",
+          "definition": "Six-month price return divided by daily-return volatility over the same window.",
+          "data_source": "Adjusted price series",
+          "direction": "higher_is_better",
+          "distortion_treatment": "Turnover and reversal risk; tilt only."
+        }
+      ],
+      "hard_guards": [
+        "Momentum is a tilt, not a core holding.",
+        "Poor quality cannot be rescued by recent price performance."
+      ]
+    },
+    {
+      "id": "low_volatility",
+      "purpose": "Describe the return path rather than promise an extra return source.",
+      "sector_neutral": true,
+      "scoring_role": "core_composite_family",
+      "fund_level_aggregation": [
+        "Compute every volatility score within sector before aggregation.",
+        "Aggregate realised volatility, benchmark beta, and downside deviation.",
+        "Review rate-duration and cyclical-rally failure modes."
+      ],
+      "metrics": [
+        {
+          "id": "realised_volatility",
+          "definition": "Annualised standard deviation of daily returns over one and three years.",
+          "data_source": "Adjusted price series",
+          "direction": "lower_is_better",
+          "distortion_treatment": "Sector clustering and rate-duration behaviour; compute within sector."
+        },
+        {
+          "id": "beta",
+          "definition": "Beta to the disclosed benchmark.",
+          "data_source": "Adjusted price series and benchmark",
+          "direction": "lower_is_better",
+          "distortion_treatment": "Benchmark choice must be disclosed."
+        },
+        {
+          "id": "downside_deviation",
+          "definition": "Standard deviation of negative-return days.",
+          "data_source": "Adjusted price series",
+          "direction": "lower_is_better",
+          "distortion_treatment": "Describe downside path; benchmark and window must be disclosed."
+        }
+      ],
+      "hard_guards": [
+        "Do not present low volatility as a guaranteed return premium.",
+        "Do not let the screen become an unrecorded sector bet."
+      ]
+    }
+  ],
+  "composite_scoring": {
+    "peer_group_order": [
+      "category",
+      "market_cap_band_where_category_is_broad"
+    ],
+    "orientation": "Orient every metric so higher is better before standardisation.",
+    "winsorization": {
+      "lower_percentile": 2.5,
+      "upper_percentile": 97.5,
+      "within_peer_group": true
+    },
+    "standardisation": "z_score_within_peer_group_after_winsorization",
+    "sector_neutrality_flags": {
+      "value": true,
+      "growth": false,
+      "quality": true,
+      "momentum": false,
+      "low_volatility": true
+    },
+    "low_volatility_rule": "Compute within sector before aggregation.",
+    "missing_data": "Report uncomputable portfolio share by metric; do not impute sector averages.",
+    "stability_window_quarters": 8,
+    "drift_window_quarters": 4,
+    "holdings_ratio_average_disclosures": 12,
+    "factor_weights_source": "baskets_v1.json baskets[].factor_weights_pct",
+    "fixed_weights": true,
+    "optimizer_may_fit_weights_on_evaluation_history": false,
+    "macro_signals_in_selection_score": false
+  },
+  "garp_hard_filters": {
+    "pe_ratio": {
+      "operator": "<=",
+      "threshold": 50,
+      "earnings_condition": "positive_only"
+    },
+    "peg_ratio": {
+      "operator": "<",
+      "threshold": 2,
+      "growth_definition": "Consistent multi-year earnings growth rate, never a single forecast year."
+    },
+    "value_quality_growth_guard": "Cheapness requires acceptable quality and non-negative growth.",
+    "sole_reason_to_own": false,
+    "limitations": "PEG assumes linear growth and ignores cost of capital; use only as a joint growth/value screen."
+  },
+  "supersector_map": {
+    "supersectors": [
+      {
+        "id": "domestic_financial",
+        "sectors": [
+          "banks",
+          "nbfcs",
+          "insurance",
+          "capital_market_intermediaries",
+          "housing_finance"
+        ],
+        "drivers": "Credit growth, cost of funds, asset quality, policy rates",
+        "behaviour": "Long duration on the domestic cycle, high index weight, correlated with itself"
+      },
+      {
+        "id": "domestic_cyclical",
+        "sectors": [
+          "capital_goods",
+          "cement",
+          "construction",
+          "autos",
+          "power",
+          "real_estate",
+          "defence"
+        ],
+        "drivers": "Government and private capex, order books, commodity input costs",
+        "behaviour": "Sharp swings, early-cycle leadership, high operating leverage"
+      },
+      {
+        "id": "global_and_export_linked",
+        "sectors": [
+          "it_services",
+          "pharmaceuticals",
+          "chemicals",
+          "textiles",
+          "metals"
+        ],
+        "drivers": "Global demand, dollar, commodity prices, US policy",
+        "behaviour": "Diversifies the domestic cycle, exposed to tariffs and currency"
+      },
+      {
+        "id": "domestic_consumption",
+        "sectors": [
+          "fmcg",
+          "retail",
+          "consumer_durables",
+          "telecom",
+          "media"
+        ],
+        "drivers": "Wage growth, rural demand, inflation in inputs",
+        "behaviour": "Slower growth, steadier margins, defensive in a slowdown"
+      },
+      {
+        "id": "commodity_and_energy",
+        "sectors": [
+          "oil_and_gas",
+          "metals_and_mining",
+          "fertiliser",
+          "sugar"
+        ],
+        "drivers": "Global prices, policy on pricing, currency",
+        "behaviour": "Inflation hedge, politically administered, cyclical in a different clock"
+      },
+      {
+        "id": "rate_sensitive_real_assets",
+        "sectors": [
+          "reits",
+          "invits",
+          "utilities_with_regulated_returns"
+        ],
+        "drivers": "Interest rates, distribution yields, gearing",
+        "behaviour": "Behave like long bonds with an equity tail"
+      }
+    ],
+    "classification_rule": "Group sectors by earnings driver; control risk at supersector level.",
+    "multi_mapping_policy": "fail_closed_for_desk_mapping_review; never double-count a holding",
+    "known_ambiguity": "Doc 1 lists metals in global_and_export_linked and metals_and_mining in commodity_and_energy; no precedence is disclosed."
+  },
+  "basket_caps": [
+    {
+      "basket_id": "aggressive",
+      "single_sector_pct": 30,
+      "supersector_pct": 45,
+      "max_pair_overlap_pct": 40
+    },
+    {
+      "basket_id": "balanced",
+      "single_sector_pct": 25,
+      "supersector_pct": 40,
+      "max_pair_overlap_pct": 40
+    },
+    {
+      "basket_id": "conservative",
+      "single_sector_pct": 20,
+      "supersector_pct": 35,
+      "max_pair_overlap_pct": 40
+    }
+  ],
+  "sector_rules": {
+    "benchmark_deviation_explanation_threshold_pct_points": 3,
+    "fund_sector_drift_flag_pct_points": 10,
+    "fund_sector_drift_window_years": 1,
+    "fund_sector_average_quarters": 4,
+    "overlap_measure": "Shared disclosed holdings by weight at fund and sleeve level.",
+    "pair_overlap_breach_action": "The second fund must earn its place on something other than holdings; normally reduce or reject it."
+  },
+  "construction": {
+    "sleeves": [
+      "core_equity",
+      "small_cap_satellite",
+      "ballast",
+      "real_assets",
+      "diversifier",
+      "yield"
+    ],
+    "minimum_fund_weight_pct": 5,
+    "maximum_fund_weight_pct": 15,
+    "weight_step_pct": 2.5,
+    "ballast_single_fund_maximum_weight_pct": 20,
+    "minimum_funds_per_basket": 8,
+    "maximum_funds_per_basket": 9,
+    "direct_plan_growth_only": true,
+    "avoid_duplicate_amc_where_avoidable": true,
+    "removal_trigger_required": true,
+    "separate_25_stock_folio_included": false
+  },
+  "rebalancing": {
+    "mechanism_priority": [
+      {
+        "order": 1,
+        "mechanism": "cash_flow",
+        "rule": "Direct new money and distributions to the sleeves furthest below target before selling."
+      },
+      {
+        "order": 2,
+        "mechanism": "band",
+        "rule": "At the next review, restore any sleeve whose absolute deviation from target exceeds its basket/sleeve band."
+      },
+      {
+        "order": 3,
+        "mechanism": "calendar",
+        "rule": "Full quarterly review and formal annual rebalance even if no band fired."
+      }
+    ],
+    "band_unit": "absolute_percentage_points_from_target",
+    "execution_sequence": [
+      {
+        "order": 1,
+        "id": "harvest_losses_first",
+        "rule": "Review specific loss lots for tax-loss harvesting before realising gains."
+      },
+      {
+        "order": 2,
+        "id": "use_cash",
+        "rule": "Use new money and distributions for underweight sleeves before sales."
+      },
+      {
+        "order": 3,
+        "id": "tax_efficient_lots",
+        "rule": "If sale is necessary, choose specific units to minimise realised gains and prefer long-term over short-term units."
+      },
+      {
+        "order": 4,
+        "id": "equity_switch_guard",
+        "rule": "Never sell equity to buy equity unless a fund-level removal/review trigger fires."
+      },
+      {
+        "order": 5,
+        "id": "frequency_guard",
+        "rule": "Maximum one rebalance per quarter outside stress events."
+      }
+    ],
+    "max_rebalances_per_quarter": 1,
+    "stress_event_exception": true,
+    "stress_exception_condition": "A band has already fired and the action is mechanical.",
+    "fund_level_review_triggers": [
+      {
+        "id": "lead_manager_change",
+        "metric": "lead_manager",
+        "operator": "change",
+        "threshold": null,
+        "unit": null,
+        "window_periods": null,
+        "window_unit": null,
+        "action": "Review regardless of bands; a second change within three years also triggers review.",
+        "automatic_trade": false,
+        "qualifier": null
+      },
+      {
+        "id": "ter_increase",
+        "metric": "expense_ratio_direct_pct",
+        "operator": ">",
+        "threshold": 10,
+        "unit": "pct_year_on_year",
+        "window_periods": 1,
+        "window_unit": "years",
+        "action": "Review and compare with category.",
+        "automatic_trade": false,
+        "qualifier": null
+      },
+      {
+        "id": "assets_double",
+        "metric": "aum_growth_pct",
+        "operator": ">=",
+        "threshold": 100,
+        "unit": "pct",
+        "window_periods": 1,
+        "window_unit": "years",
+        "action": "Review capacity for small-cap or mid-cap fund.",
+        "automatic_trade": false,
+        "qualifier": null
+      },
+      {
+        "id": "style_drift",
+        "metric": "sleeve_style_drift",
+        "operator": "beyond_definition",
+        "threshold": null,
+        "unit": null,
+        "window_periods": null,
+        "window_unit": null,
+        "action": "Review; examples are large-cap fund reaching 40% mid-cap or value fund entering most expensive peer quartile.",
+        "automatic_trade": false,
+        "qualifier": null
+      },
+      {
+        "id": "factor_profile_drift",
+        "metric": "factor_profile_consistency",
+        "operator": "departs",
+        "threshold": null,
+        "unit": null,
+        "window_periods": 4,
+        "window_unit": "quarters",
+        "action": "Review thesis after four consecutive quarters of inconsistency.",
+        "automatic_trade": false,
+        "qualifier": null
+      },
+      {
+        "id": "structure_change",
+        "metric": "merger_mandate_or_fundamental_attributes",
+        "operator": "change",
+        "threshold": null,
+        "unit": null,
+        "window_periods": null,
+        "window_unit": null,
+        "action": "Automatic review and switch proposal through the funnel.",
+        "automatic_trade": false,
+        "qualifier": null
+      },
+      {
+        "id": "market_band_breach",
+        "metric": "sleeve_weight_deviation_pct_points",
+        "operator": "beyond_band",
+        "threshold": null,
+        "unit": "pct_points",
+        "window_periods": null,
+        "window_unit": null,
+        "action": "Treat mechanically as band breach, not discretionary opportunity.",
+        "automatic_trade": false,
+        "qualifier": null
+      }
+    ],
+    "basket_rules": [
+      {
+        "basket_id": "aggressive",
+        "formal_rebalance": "annual",
+        "check": "annual",
+        "cash_flow": "on_each_cash_flow",
+        "equity_band_pct_points": 5,
+        "default_sleeve_band_pct_points": null,
+        "sleeve_overrides_pct_points": {
+          "diversifier": 3
+        },
+        "special_rule": "Do not trim small-cap satellite for good performance alone."
+      },
+      {
+        "basket_id": "balanced",
+        "formal_rebalance": "annual",
+        "check": "quarterly",
+        "cash_flow": "on_each_cash_flow",
+        "equity_band_pct_points": 3,
+        "default_sleeve_band_pct_points": 3,
+        "sleeve_overrides_pct_points": {},
+        "special_rule": "Trim arbitrage ballast into falling equity rather than selling equity."
+      },
+      {
+        "basket_id": "conservative",
+        "formal_rebalance": "annual",
+        "check": "monthly_cash_flow",
+        "cash_flow": "monthly",
+        "equity_band_pct_points": 5,
+        "default_sleeve_band_pct_points": null,
+        "sleeve_overrides_pct_points": {
+          "ballast": 2,
+          "real_assets": 2
+        },
+        "special_rule": "Hard 5-point equity band; review realty and InvIT half-yearly on distribution cover and NAV discount, not price."
+      }
+    ],
+    "prohibited": [
+      "Switching on a market view",
+      "Trimming solely because a winner performed well",
+      "Adding a fund mid-quarter on distributor or news recommendation",
+      "Selling equity into cash from a smart event"
+    ]
+  },
+  "smart_sip": {
+    "base_instalment_invested_every_month": true,
+    "valuation_history_years": 5,
+    "valuation_reference": "Basket holdings valuation percentile against their own history",
+    "allocation_input": "Sleeve deviation from target",
+    "quintile_multipliers": [
+      {
+        "quintile": 1,
+        "label": "cheapest",
+        "min_multiplier": 1.5,
+        "max_multiplier": 2.0,
+        "exact_multiplier": null
+      },
+      {
+        "quintile": 2,
+        "label": "second_cheapest",
+        "min_multiplier": 1.0,
+        "max_multiplier": 1.5,
+        "exact_multiplier": null
+      },
+      {
+        "quintile": 3,
+        "label": "middle",
+        "min_multiplier": 1.0,
+        "max_multiplier": 1.0,
+        "exact_multiplier": 1.0
+      },
+      {
+        "quintile": 4,
+        "label": "second_most_expensive",
+        "min_multiplier": 0.75,
+        "max_multiplier": 0.75,
+        "exact_multiplier": 0.75
+      },
+      {
+        "quintile": 5,
+        "label": "most_expensive",
+        "min_multiplier": 0.5,
+        "max_multiplier": 0.5,
+        "exact_multiplier": 0.5
+      }
+    ],
+    "range_resolution_rule": null,
+    "range_fallback": "If no deterministic within-range parameter has been approved, invest the 1.0x base only, disable the variable component, and notify; never choose a value opportunistically.",
+    "applies_to_new_money_only": true,
+    "never_sells": true,
+    "never_borrows": true,
+    "allocation_order": "Sleeve furthest below target first",
+    "annual_multiplier_cap_inr": null,
+    "annual_cap_rule": "Cap total multiplier-driven investment for the year; client/desk must supply the amount before activation.",
+    "emergency_buffer_guardrail": {
+      "cash_below_agreed_emergency_buffer_multiplier": 1.0,
+      "emergency_buffer_inr": null,
+      "overrides_valuation": true
+    },
+    "variable_component_can_pause_independently": true
+  },
+  "smart_events": {
+    "events": [
+      {
+        "id": "benchmark_drawdown_5",
+        "metric": "benchmark_drawdown_from_peak_pct",
+        "operator": ">=",
+        "threshold": 5,
+        "unit": "pct",
+        "window_periods": null,
+        "window_unit": null,
+        "action": "Notify; no trade.",
+        "automatic_trade": false,
+        "qualifier": null
+      },
+      {
+        "id": "benchmark_drawdown_10",
+        "metric": "benchmark_drawdown_from_peak_pct",
+        "operator": ">=",
+        "threshold": 10,
+        "unit": "pct",
+        "window_periods": null,
+        "window_unit": null,
+        "action": "Top-up tranche 1 if cash is available and basket is below target.",
+        "automatic_trade": false,
+        "qualifier": null
+      },
+      {
+        "id": "benchmark_drawdown_15",
+        "metric": "benchmark_drawdown_from_peak_pct",
+        "operator": ">=",
+        "threshold": 15,
+        "unit": "pct",
+        "window_periods": null,
+        "window_unit": null,
+        "action": "Top-up tranche 2 under pre-agreed client authority.",
+        "automatic_trade": false,
+        "qualifier": null
+      },
+      {
+        "id": "benchmark_drawdown_20",
+        "metric": "benchmark_drawdown_from_peak_pct",
+        "operator": ">=",
+        "threshold": 20,
+        "unit": "pct",
+        "window_periods": null,
+        "window_unit": null,
+        "action": "Top-up tranche 3 and written client note on fundamental changes.",
+        "automatic_trade": false,
+        "qualifier": null
+      },
+      {
+        "id": "single_day_fall_3",
+        "metric": "benchmark_single_day_fall_pct",
+        "operator": ">=",
+        "threshold": 3,
+        "unit": "pct",
+        "window_periods": null,
+        "window_unit": null,
+        "action": "Notify only; one day is not an event.",
+        "automatic_trade": false,
+        "qualifier": null
+      },
+      {
+        "id": "volatility_90th",
+        "metric": "benchmark_volatility_percentile_3y",
+        "operator": ">",
+        "threshold": 90,
+        "unit": "percentile",
+        "window_periods": null,
+        "window_unit": null,
+        "action": "Notify and check ballast sleeve is intact.",
+        "automatic_trade": false,
+        "qualifier": null
+      },
+      {
+        "id": "policy_rate_change",
+        "metric": "policy_rate",
+        "operator": "change",
+        "threshold": null,
+        "unit": null,
+        "window_periods": null,
+        "window_unit": null,
+        "action": "Review real-asset and InvIT sleeves; no automatic trade.",
+        "automatic_trade": false,
+        "qualifier": null
+      },
+      {
+        "id": "held_fund_manager_change",
+        "metric": "held_fund_lead_manager",
+        "operator": "change",
+        "threshold": null,
+        "unit": null,
+        "window_periods": null,
+        "window_unit": null,
+        "action": "Review within five working days; propose switch if process was person-dependent.",
+        "automatic_trade": false,
+        "qualifier": null
+      },
+      {
+        "id": "held_fund_ter_increase",
+        "metric": "expense_ratio_direct_pct",
+        "operator": ">",
+        "threshold": 10,
+        "unit": "pct_year_on_year",
+        "window_periods": 1,
+        "window_unit": "years",
+        "action": "Review and compare with category.",
+        "automatic_trade": false,
+        "qualifier": null
+      },
+      {
+        "id": "held_fund_assets_double",
+        "metric": "aum_growth_pct",
+        "operator": ">=",
+        "threshold": 100,
+        "unit": "pct",
+        "window_periods": 1,
+        "window_unit": "years",
+        "action": "Review capacity and cap further inflows to small-cap or mid-cap fund.",
+        "automatic_trade": false,
+        "qualifier": null
+      },
+      {
+        "id": "held_fund_structure_change",
+        "metric": "mandate_merger_or_fundamental_attributes",
+        "operator": "change",
+        "threshold": null,
+        "unit": null,
+        "window_periods": null,
+        "window_unit": null,
+        "action": "Automatic review and switch proposal through the funnel.",
+        "automatic_trade": false,
+        "qualifier": null
+      },
+      {
+        "id": "large_inflow",
+        "metric": "client_inflow_inr",
+        "operator": ">",
+        "threshold": null,
+        "unit": "inr",
+        "window_periods": null,
+        "window_unit": null,
+        "action": "Deploy through smart top-up rules rather than at once by default.",
+        "automatic_trade": false,
+        "qualifier": "Threshold is the client's agreed annual top-up size; no universal amount is disclosed."
+      }
+    ],
+    "no_forecasting": true,
+    "top_up_requires_available_cash_and_below_target_basket": true,
+    "never_triggers_equity_sale_to_cash": true,
+    "de_risking_owner": "rebalancing_decision_not_event_library",
+    "client_action_authority": "All orders remain subject to the product's non-discretionary client-confirmation contract; event actions are proposals unless a separate valid authority exists."
+  },
+  "smart_top_up": {
+    "allocation_order": "Largest negative sleeve deviation first, then next, until all deviations are inside bands",
+    "amount_rule": "Amount needed to bring sleeve to target, capped by client's stated annual top-up size",
+    "annual_top_up_cap_inr": null,
+    "large_deviation_threshold_pct_points": 5,
+    "large_deviation_operator": ">",
+    "large_deviation_tranches": 3,
+    "large_deviation_tranche_fraction": 0.3333333333333333,
+    "tranche_allocation_rule": "Three equal tranches; calculate as total/3 with residual assigned deterministically to the final tranche.",
+    "deployment_window_days": 90,
+    "at_once_if_client_prefers": true,
+    "small_deviation_action": "Deploy at once",
+    "only_existing_basket_funds": true,
+    "skip_fund_under_review": true,
+    "skip_sleeve_above_band": true,
+    "client_choice_recorded": true
+  },
+  "smart_flow_guardrails": {
+    "no_leverage_derivatives_borrowing_or_margin": true,
+    "log_fields": [
+      "trigger_value",
+      "rule_applied",
+      "amount",
+      "date",
+      "input_lineage"
+    ],
+    "opt_in_required": true,
+    "one_page_explanation_required": true,
+    "client_can_pause_without_conversation": true,
+    "missing_input_default": "do_nothing_and_notify",
+    "features_may_change_basket_composition": false,
+    "composition_change_owner": "quarterly_funnel_review"
+  },
+  "transition": {
+    "inventory_required_before_recommendation": true,
+    "inventory_fields": [
+      "scheme",
+      "plan",
+      "option",
+      "units",
+      "purchase_dates_and_cost",
+      "current_value",
+      "holding_period",
+      "exit_load",
+      "lock_in",
+      "tax_on_sale_today",
+      "running_sips",
+      "systematic_withdrawal_plans",
+      "pledged_units",
+      "nomination",
+      "kyc_status",
+      "joint_or_family_folios"
+    ],
+    "bucket_taxonomy": [
+      {
+        "id": "keep_at_target",
+        "test": "Passes the same eligibility and factor screen as a new fund",
+        "action": "Keep at target weight; no tax event"
+      },
+      {
+        "id": "keep_but_cap",
+        "test": "Passes but is concentrated, expensive, or overlapping",
+        "action": "Hold at capped weight and stop new money"
+      },
+      {
+        "id": "run_down",
+        "test": "Acceptable exposure with poor implementation",
+        "action": "No fresh money; exit on tax-aware schedule"
+      },
+      {
+        "id": "exit",
+        "test": "Fails quality/governance or is a structural mismatch",
+        "action": "Exit, sequenced for tax"
+      },
+      {
+        "id": "outside_model",
+        "test": "Direct equity, insurance products, unlisted, or physical assets",
+        "action": "Refer to relevant framework; do not force into baskets"
+      }
+    ],
+    "legacy_fund_matching_rule": "Keep an eligible legacy fund even if it is outside the current thirteen; do not sell merely to match the model exactly.",
+    "new_money_builds_target_first": true,
+    "harvest_losses_first": true,
+    "spread_gains_across_financial_years": true,
+    "respect_twelve_month_boundary": true,
+    "exit_load_waiting_rule": "Usually wait out a 1% load inside the load period.",
+    "never_break_lock_in": true,
+    "usual_execution_window_days": 90,
+    "execution_window_is_typical_not_hardcoded": true,
+    "tax_budget_inr_required_before_first_sale": true,
+    "progress_metric": "Deviation from target at each tranche",
+    "stop_condition": "Stop when completion tax cost exceeds agreed budget; report remaining deviation.",
+    "client_disclosure": [
+      "What is sold, why, and rupee tax cost",
+      "What is kept and why, including legacy funds",
+      "Final portfolio and expected completion timing",
+      "Stop or extension conditions"
+    ]
+  },
+  "tax_loss_harvesting": {
+    "lot_level": true,
+    "steps": [
+      "Identify specific units below cost",
+      "Check target exposure and choose same-sleeve replacement already in basket or passing funnel",
+      "Preserve factor profile",
+      "Execute both legs same day where possible",
+      "Record realised loss, replacement, and new cost basis",
+      "Report harvested amount and tax saved in rupees at year end"
+    ],
+    "replacement_may_be_same_fund": false,
+    "same_scheme_round_trip_prohibited": true,
+    "economic_reason_required_even_without_tax": true,
+    "harvest_must_pass_funnel": true,
+    "set_off": {
+      "short_term_losses": "Against short-term and long-term capital gains",
+      "long_term_losses": "Only against long-term capital gains"
+    },
+    "carry_forward_years": 8,
+    "timely_filing_required": true,
+    "client_ca_confirmation_required": true,
+    "annual_calendar": [
+      {
+        "period": "April to December",
+        "action": "Build positions, use new money, avoid unnecessary switches"
+      },
+      {
+        "period": "January to March",
+        "action": "Review losses for harvesting and use annual exemption where rebalance was already intended"
+      },
+      {
+        "period": "Before 31 March",
+        "action": "Complete switches waiting on holding period and record set-off position"
+      }
+    ],
+    "individual_tax_liability_computed_by_methodology": false
+  },
+  "testing_rules": {
+    "evidence_levels": [
+      "published_factor_evidence",
+      "point_in_time_rule_simulation",
+      "actual_weight_basket_simulation"
+    ],
+    "levels_1_or_2_may_be_presented_as_basket_or_firm_performance": false,
+    "level_3_requirements": [
+      "actual weights",
+      "named proxies for non-existent funds",
+      "costs",
+      "period",
+      "simulated label"
+    ],
+    "holdings_lag_days": 40,
+    "dead_fund_register_required": true,
+    "all_costs_required": [
+      "expense_ratio",
+      "transaction_costs",
+      "exit_load",
+      "fund_of_funds_underlying_charge"
+    ],
+    "out_of_sample_period_fixed_in_advance": true,
+    "start_end_dates_fixed_before_run": true,
+    "specification_count_recorded": true,
+    "capacity_analysis_required": true,
+    "benchmark_fixed_per_sleeve": true,
+    "newey_west_overlapping_horizon_adjustment": true,
+    "hypothetical_caveat_same_type_size_as_result": true,
+    "required_test_note_fields": [
+      "period",
+      "universe",
+      "weights",
+      "costs",
+      "benchmark",
+      "proxies",
+      "number_of_specifications",
+      "out_of_sample_split",
+      "statistics_and_limitations",
+      "what_test_cannot_show",
+      "date"
+    ]
+  },
+  "public_language": {
+    "future_returns": {
+      "allowed": false,
+      "includes_assumption_based_illustrations": true,
+      "includes_tables_and_charts": true,
+      "validation": "Reject any projected, target, expected, illustrative, guaranteed, or promised future-return statement."
+    },
+    "self_calculated_public_ratings_rankings_or_risk_adjusted_metrics": {
+      "allowed": false,
+      "recognized_verification_agency_required": true,
+      "backtest_may_be_presented_as_rating": false
+    },
+    "historical_performance": {
+      "required_fields": [
+        "source",
+        "as_of_date",
+        "benchmark",
+        "period"
+      ],
+      "all_fields_must_be_adjacent_to_claim": true,
+      "outperformance_requires_comparison_period_and_benchmark_in_same_sentence": true,
+      "mandatory_warning": "Past performance does not indicate future results.",
+      "standard_warning_concept": "Past performance may or may not be sustained."
+    },
+    "backtests": {
+      "default_visibility": "internal_research",
+      "external_compliance_review_required": true,
+      "simulation_disclaimer_required": true,
+      "mandatory_disclaimer": "This is a simulation on historical data, with these assumptions, and it is not the performance of any product.",
+      "required_assumptions": [
+        "period",
+        "universe",
+        "weights",
+        "costs",
+        "benchmark",
+        "proxies",
+        "out_of_sample_split"
+      ],
+      "hypothetical_caveat_same_type_size_as_result": true,
+      "unlabelled_equity_curve_allowed": false
+    },
+    "allowlist": [
+      "We select funds on measured factor exposure and business quality, not on trailing return.",
+      "The method is documented and auditable, and the record of every selection decision is retained.",
+      "This is a simulation on historical data, with these assumptions, and it is not the performance of any product.",
+      "Past performance does not indicate future results."
+    ],
+    "blocklist": [
+      "Our funds have outperformed and will continue to.",
+      "Our proprietary model identifies tomorrow's winners.",
+      "Any projection of returns, in a table or a chart",
+      "A backtest equity curve presented without its assumptions",
+      "Target CAGR",
+      "Expected CAGR",
+      "Guaranteed return",
+      "Risk-free return",
+      "Self-calculated #1 fund or best-fund ranking"
+    ],
+    "case_insensitive_phrase_screen": [
+      "target cagr",
+      "expected cagr",
+      "projected return",
+      "illustrative future return",
+      "will outperform",
+      "tomorrow's winners",
+      "guaranteed return",
+      "risk-free return",
+      "#1 fund",
+      "best fund"
+    ],
+    "advertisement_governance": {
+      "post_issuance_filing_working_days": 3,
+      "prior_clearance_generally_required": false,
+      "celebrity_endorsement_prior_clearance_required": true,
+      "compliance_owner": "firm"
+    },
+    "export_controls": {
+      "appendix_d_public_export_allowed": false,
+      "current_weights_and_lineup_public_export_allowed": false,
+      "default_export_mode": "deny",
+      "required_validator": "Reject internal_only payloads before any public serializer or response."
+    },
+    "validation_error_codes": {
+      "future_return": "SIKKA_PUBLIC_FUTURE_RETURN_BLOCKED",
+      "self_rating": "SIKKA_PUBLIC_SELF_RATING_BLOCKED",
+      "missing_performance_metadata": "SIKKA_PUBLIC_PERFORMANCE_METADATA_REQUIRED",
+      "missing_simulation_disclaimer": "SIKKA_PUBLIC_SIMULATION_DISCLAIMER_REQUIRED",
+      "internal_leak": "SIKKA_PUBLIC_INTERNAL_PAYLOAD_BLOCKED"
+    }
+  },
+  "governance": {
+    "method_owner": "investment_lead",
+    "review_frequency": "annual",
+    "selection_cycle_review": "quarterly",
+    "no_mid_cycle_parameter_change_except_recorded_data_error": true,
+    "old_versions_archived": true,
+    "deviation_register_required": true,
+    "model_max_months_since_validation": 12,
+    "annual_data_audit_required": true
+  },
+  "open_parameters": [
+    {
+      "id": "smart_sip_range_resolution",
+      "issue": "Doc 1 gives ranges for quintiles 1 and 2, not an interpolation or exact multiplier.",
+      "fallback": "Base 1.0x only, variable component off, notify.",
+      "required_resolution": "Desk approves and versions a deterministic range-resolution rule before activation."
+    },
+    {
+      "id": "smart_sip_annual_cap",
+      "issue": "Annual multiplier cap is required but no universal amount is disclosed.",
+      "fallback": "Do not activate variable component without a client-specific cap.",
+      "required_resolution": "Record client annual cap in rupees."
+    },
+    {
+      "id": "client_cash_parameters",
+      "issue": "Emergency buffer and annual top-up size are client-specific.",
+      "fallback": "Multiplier 1.0x below buffer; missing input means no automated variable action and notify.",
+      "required_resolution": "Suitability workflow supplies both values."
+    },
+    {
+      "id": "metals_supersector_mapping",
+      "issue": "Metals appears in two supersector definitions.",
+      "fallback": "Fail closed on multiple mappings; never double-count.",
+      "required_resolution": "Investment lead publishes one versioned sector-to-supersector key."
+    },
+    {
+      "id": "bajaj_five_year_gate",
+      "issue": "Launch date implies insufficient sixty-month NAV history, but the fund is omitted from the supplied exception list.",
+      "fallback": "No exception assumed; flag for desk review and do not fabricate proxy.",
+      "required_resolution": "Desk records exception/deviation decision and proxy if approved."
+    },
+    {
+      "id": "groww_five_year_gate",
+      "issue": "Launch date and NAV history are undisclosed.",
+      "fallback": "Gate status unresolved; no proxy assigned.",
+      "required_resolution": "Verify scheme history from AMFI before gate evaluation."
+    },
+    {
+      "id": "value_metric_count_wording",
+      "issue": "Section 3.2 says five ratios but lists P/E, P/B, P/S, P/CF, EV/EBITDA, and dividend yield.",
+      "fallback": "Retain all six explicitly named metrics.",
+      "required_resolution": "Editorial correction in the next methodology version; no metric is silently dropped."
+    },
+    {
+      "id": "look_through_approximation",
+      "issue": "Published target/look-through figures are approximate and do not always reconcile exactly to sleeve weights using roughly 40% realty equity.",
+      "fallback": "Preserve published approximate values; do not reverse-engineer fund weights.",
+      "required_resolution": "Quant desk publishes a versioned look-through calculation and rounding convention."
+    }
+  ]
+}

@@ -1,0 +1,2522 @@
+{
+  "schema_version": "sikka.baskets.v1",
+  "methodology_version": "1.0",
+  "document_date": "2026-12-10",
+  "weights_as_of": "2026-11-26",
+  "weight_unit": "percent_of_basket",
+  "internal_only": true,
+  "source_documents": [
+    {
+      "id": "doc_1",
+      "file": "Factor_Methodology_v1_2026-12-10-3d6aefac.pdf",
+      "sha256": "d48793a3203fcbc8ebf8869db9630f9de58a7aab22ea61272e62b0ee3fe9a5d0"
+    },
+    {
+      "id": "doc_2",
+      "file": "Thirteen_Funds_v1_2026-12-10-786865e0.pdf",
+      "sha256": "cd4bd475926f1dd25065e0e15cba5e31843f0055784bf73f8d43cb6639d3e79c"
+    }
+  ],
+  "scope": {
+    "included_instruments": "Indian mutual fund direct-growth plans and the listed InvIT used by the three model baskets.",
+    "direct_plans_growth_option_only_for_mutual_funds": true,
+    "separate_25_stock_folio_excluded": true,
+    "separate_25_stock_folio": {
+      "included_in_basket_weights": false,
+      "stock_count": 25,
+      "standalone_equity_weight_pct": 100.0
+    },
+    "required_total_weight_per_basket": 100.0,
+    "weight_representation": "Percent, not decimal fraction; zero means the fund is not in that basket."
+  },
+  "construction_rules": {
+    "minimum_fund_weight_pct": 5.0,
+    "maximum_fund_weight_pct": 15.0,
+    "weight_step_pct": 2.5,
+    "ballast_single_fund_maximum_weight_pct": 20.0,
+    "minimum_funds_per_basket": 8,
+    "maximum_funds_per_basket": 9,
+    "direct_growth_only": true,
+    "avoid_duplicate_amc_where_possible": true,
+    "removal_trigger_required_for_every_fund": true,
+    "look_through_equity_rule": "If look-through equity drifts more than 5 percentage points from target, adjust weights at the next rebalance rather than changing the label."
+  },
+  "baskets": [
+    {
+      "id": "aggressive",
+      "name": "Aggressive",
+      "internal_only": true,
+      "equity_target_pct": 80,
+      "equity_target_is_approximate": true,
+      "look_through_equity_pct": 80,
+      "look_through_equity_is_approximate": true,
+      "look_through_basis": "Realty sleeve treated as roughly 40% equity and 60% REIT; arbitrage is equity for tax but not equity in risk terms.",
+      "look_through_deviation_action_threshold_pct_points": 5,
+      "typical_holding_period_years_min": 10,
+      "typical_holding_period_label": "10 years and longer",
+      "purpose": "Maximum long-run compounding, accepting deep drawdowns.",
+      "drawdown_expectation": {
+        "severity": "severe",
+        "description": "Severe drawdowns should be expected rather than managed away.",
+        "numeric_pct": null
+      },
+      "sleeve_mix_pct": {
+        "core_equity": 47.5,
+        "small_cap_satellite": 27.5,
+        "ballast": 0.0,
+        "real_assets": 15.0,
+        "diversifier": 10.0,
+        "yield": 0.0
+      },
+      "factor_weights_pct": {
+        "value": 20.0,
+        "growth": 30.0,
+        "quality": 30.0,
+        "momentum": 10.0,
+        "low_volatility": 10.0
+      },
+      "fund_count": 9,
+      "fund_weights": {
+        "old_bridge_focused": 15.0,
+        "bajaj_finserv_flexi_cap": 12.5,
+        "abakkus_flexi_cap": 10.0,
+        "parag_parikh_flexi_cap": 10.0,
+        "dsp_small_cap": 10.0,
+        "bandhan_small_cap": 10.0,
+        "groww_small_cap": 7.5,
+        "edelweiss_nifty_reits_and_realty_index": 15.0,
+        "mirae_asset_gold_silver_passive_fof": 10.0
+      },
+      "total_weight": 100.0,
+      "rebalancing": {
+        "formal_rebalance_cadence": "annual",
+        "full_review_cadence": "quarterly",
+        "check_cadence": "annual",
+        "cash_flow_cadence": "on_each_cash_flow",
+        "default_sleeve_band_pct_points": null,
+        "equity_band_pct_points": 5,
+        "equity_band_is_hard": false,
+        "sleeve_band_overrides_pct_points": {
+          "diversifier": 3
+        },
+        "special_rules": [
+          "Small-cap satellite may run within its band and is not trimmed for good performance alone.",
+          "Gold and silver has the tightest band at 3 percentage points."
+        ]
+      },
+      "caps": {
+        "single_sector_pct": 30,
+        "supersector_pct": 45,
+        "max_pair_overlap_pct": 40
+      }
+    },
+    {
+      "id": "balanced",
+      "name": "Balanced",
+      "internal_only": true,
+      "equity_target_pct": 55,
+      "equity_target_is_approximate": true,
+      "look_through_equity_pct": 61,
+      "look_through_equity_is_approximate": true,
+      "look_through_basis": "Realty sleeve treated as roughly 40% equity and 60% REIT; arbitrage is equity for tax but not equity in risk terms.",
+      "look_through_deviation_action_threshold_pct_points": 5,
+      "typical_holding_period_years_min": 7,
+      "typical_holding_period_label": "7 years and longer",
+      "purpose": "Compounding with a smoother path and a real ballast.",
+      "drawdown_expectation": {
+        "severity": "moderate",
+        "description": "Moderate drawdowns, cushioned by ballast and gold.",
+        "numeric_pct": null
+      },
+      "sleeve_mix_pct": {
+        "core_equity": 42.5,
+        "small_cap_satellite": 12.5,
+        "ballast": 20.0,
+        "real_assets": 15.0,
+        "diversifier": 10.0,
+        "yield": 0.0
+      },
+      "factor_weights_pct": {
+        "value": 25.0,
+        "growth": 25.0,
+        "quality": 30.0,
+        "momentum": 10.0,
+        "low_volatility": 10.0
+      },
+      "fund_count": 9,
+      "fund_weights": {
+        "old_bridge_focused": 15.0,
+        "bajaj_finserv_flexi_cap": 10.0,
+        "abakkus_flexi_cap": 10.0,
+        "parag_parikh_flexi_cap": 7.5,
+        "dsp_small_cap": 5.0,
+        "bandhan_small_cap": 7.5,
+        "kotak_arbitrage": 20.0,
+        "edelweiss_nifty_reits_and_realty_index": 15.0,
+        "mirae_asset_gold_silver_passive_fof": 10.0
+      },
+      "total_weight": 100.0,
+      "rebalancing": {
+        "formal_rebalance_cadence": "annual",
+        "full_review_cadence": "quarterly",
+        "check_cadence": "quarterly",
+        "cash_flow_cadence": "on_each_cash_flow",
+        "default_sleeve_band_pct_points": 3,
+        "equity_band_pct_points": 3,
+        "equity_band_is_hard": false,
+        "sleeve_band_overrides_pct_points": {},
+        "special_rules": [
+          "Each sleeve has a 3 percentage-point band.",
+          "Arbitrage ballast is the shock absorber: when equity falls, trim ballast into equity rather than selling equity."
+        ]
+      },
+      "caps": {
+        "single_sector_pct": 25,
+        "supersector_pct": 40,
+        "max_pair_overlap_pct": 40
+      }
+    },
+    {
+      "id": "conservative",
+      "name": "Conservative",
+      "internal_only": true,
+      "equity_target_pct": 35,
+      "equity_target_is_approximate": true,
+      "look_through_equity_pct": 37,
+      "look_through_equity_is_approximate": true,
+      "look_through_basis": "Realty sleeve treated as roughly 40% equity and 60% REIT; arbitrage is equity for tax but not equity in risk terms.",
+      "look_through_deviation_action_threshold_pct_points": 5,
+      "typical_holding_period_years_min": 5,
+      "typical_holding_period_label": "5 years and longer",
+      "purpose": "Capital preservation with a positive real return.",
+      "drawdown_expectation": {
+        "severity": "shallow_relative_to_equity",
+        "description": "Shallow relative to equity, but not immune in a rate shock.",
+        "numeric_pct": null
+      },
+      "sleeve_mix_pct": {
+        "core_equity": 30.0,
+        "small_cap_satellite": 0.0,
+        "ballast": 32.5,
+        "real_assets": 15.0,
+        "diversifier": 15.0,
+        "yield": 7.5
+      },
+      "factor_weights_pct": {
+        "value": 30.0,
+        "growth": 15.0,
+        "quality": 35.0,
+        "momentum": 5.0,
+        "low_volatility": 15.0
+      },
+      "fund_count": 9,
+      "fund_weights": {
+        "old_bridge_focused": 5.0,
+        "bajaj_finserv_flexi_cap": 7.5,
+        "parag_parikh_flexi_cap": 7.5,
+        "icici_prudential_dividend_yield": 10.0,
+        "kotak_arbitrage": 17.5,
+        "axis_income_plus_arbitrage_passive_fof": 15.0,
+        "edelweiss_nifty_reits_and_realty_index": 15.0,
+        "mirae_asset_gold_silver_passive_fof": 15.0,
+        "raajmarg_invit": 7.5
+      },
+      "total_weight": 100.0,
+      "rebalancing": {
+        "formal_rebalance_cadence": "annual",
+        "full_review_cadence": "quarterly",
+        "check_cadence": "monthly_cash_flow",
+        "cash_flow_cadence": "monthly",
+        "default_sleeve_band_pct_points": null,
+        "equity_band_pct_points": 5,
+        "equity_band_is_hard": true,
+        "sleeve_band_overrides_pct_points": {
+          "ballast": 2,
+          "real_assets": 2
+        },
+        "special_rules": [
+          "Monthly cash-flow rebalancing is the default.",
+          "Realty and InvIT sleeves are reviewed half-yearly on distribution cover and discount to net asset value, not on price."
+        ]
+      },
+      "caps": {
+        "single_sector_pct": 20,
+        "supersector_pct": 35,
+        "max_pair_overlap_pct": 40
+      }
+    }
+  ],
+  "funds": [
+    {
+      "id": "old_bridge_focused",
+      "name": "Old Bridge Focused Fund",
+      "amc": "Old Bridge Mutual Fund",
+      "sleeve": "core_equity",
+      "category": "Equity, focused multi-cap, maximum 30 stocks",
+      "benchmark": null,
+      "launch_date": "2024-01-24",
+      "aum_crore": 4523,
+      "expense_ratio_direct_pct": 0.79,
+      "exit_load": null,
+      "managers": [
+        "Tarang Agrawal",
+        "Kenneth Andrade"
+      ],
+      "top_5_holdings": [
+        {
+          "name": "Shriram Finance",
+          "weight_pct": 6.04
+        },
+        {
+          "name": "Aurobindo Pharma",
+          "weight_pct": 5.63
+        },
+        {
+          "name": "Redington",
+          "weight_pct": 5.62
+        },
+        {
+          "name": "ITC",
+          "weight_pct": 5.58
+        },
+        {
+          "name": "Bharti Airtel",
+          "weight_pct": 5.56
+        }
+      ],
+      "weights_by_basket": {
+        "aggressive": 15.0,
+        "balanced": 15.0,
+        "conservative": 5.0
+      },
+      "tax_treatment": {
+        "code": "equity_oriented",
+        "classification": "Equity-oriented mutual fund",
+        "summary": "20% short term up to 12 months; 12.5% long term after 12 months above the annual Rs 1.25 lakh exemption, without indexation.",
+        "investor_slab_rate_applies": false,
+        "holding_period_independent": false,
+        "all_holding_periods_rate_type": "not_applicable",
+        "short_term_rate_type": "fixed",
+        "short_term_rate_pct": 20.0,
+        "short_term_max_months": 12,
+        "long_term_rate_type": "fixed",
+        "long_term_rate_pct": 12.5,
+        "long_term_after_months": 12,
+        "annual_ltcg_exemption_inr": 125000,
+        "indexation": false,
+        "distributions_by_component": false,
+        "acquisition_date_condition": null,
+        "notes": [],
+        "source_pages": [
+          "Doc 1 Section 10.1, p. 23"
+        ],
+        "override_applied": false
+      },
+      "removal_triggers": [
+        {
+          "id": "manager_departure",
+          "metric": "named_manager",
+          "operator": "change",
+          "threshold": null,
+          "unit": null,
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": "Either Tarang Agrawal or Kenneth Andrade leaving.",
+          "action": "remove"
+        },
+        {
+          "id": "focus_loss",
+          "metric": "top_10_weight_pct",
+          "operator": "<",
+          "threshold": 50,
+          "unit": "pct",
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": "Top ten falling below 50% means the fund has stopped being focused.",
+          "action": "remove"
+        },
+        {
+          "id": "ter_ceiling",
+          "metric": "expense_ratio_direct_pct",
+          "operator": ">",
+          "threshold": 1.0,
+          "unit": "pct",
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": null,
+          "action": "remove"
+        }
+      ],
+      "overlap_warnings": [
+        {
+          "type": "shared_top_5_holding",
+          "shared_holdings": [
+            "ITC"
+          ],
+          "other_fund_ids": [
+            "parag_parikh_flexi_cap"
+          ],
+          "note": "Shared disclosed holdings increase look-through concentration; full-portfolio pair overlap must still be measured against the 40% cap."
+        }
+      ],
+      "desk_factor_read": {
+        "value": {
+          "read": "neutral",
+          "rationale": "Multiples are not the organising principle; the portfolio is not cheap by construction."
+        },
+        "growth": {
+          "read": "strong",
+          "rationale": "Holdings chosen for earnings growth across cycles, with cyclical exposure."
+        },
+        "quality": {
+          "read": "neutral",
+          "rationale": "Mixed; the lender and distributor carry different quality profiles."
+        },
+        "momentum": {
+          "read": "neutral",
+          "rationale": "Not a momentum process."
+        },
+        "low_volatility": {
+          "read": "weak",
+          "rationale": "Concentrated, mid-cap heavy, and expected to move more than the index."
+        },
+        "additional": []
+      },
+      "is_five_year_gate_exception": true,
+      "five_year_gate_note": "Deliberate exception: the two-year-old fund fails the sixty-month NAV gate.",
+      "additional_disclosures": {
+        "maximum_stocks": 30
+      }
+    },
+    {
+      "id": "bajaj_finserv_flexi_cap",
+      "name": "Bajaj Finserv Flexi Cap Fund",
+      "amc": "Bajaj Finserv Mutual Fund",
+      "sleeve": "core_equity",
+      "category": "Equity, flexi cap, minimum 65% in equity",
+      "benchmark": null,
+      "launch_date": "2023-08-14",
+      "aum_crore": 8788,
+      "expense_ratio_direct_pct": 0.47,
+      "exit_load": null,
+      "managers": [
+        "Siddharth Chaudhary",
+        "Sorbh Gupta",
+        "Nimesh Chandan"
+      ],
+      "top_5_holdings": [
+        {
+          "name": "ICICI Bank",
+          "weight_pct": 5.64
+        },
+        {
+          "name": "HDFC Bank",
+          "weight_pct": 5.17
+        },
+        {
+          "name": "Reliance Industries",
+          "weight_pct": 4.54
+        },
+        {
+          "name": "Divi's Laboratories",
+          "weight_pct": 3.49
+        },
+        {
+          "name": "Axis Bank",
+          "weight_pct": 3.3
+        }
+      ],
+      "weights_by_basket": {
+        "aggressive": 12.5,
+        "balanced": 10.0,
+        "conservative": 7.5
+      },
+      "tax_treatment": {
+        "code": "equity_oriented",
+        "classification": "Equity-oriented mutual fund",
+        "summary": "20% short term up to 12 months; 12.5% long term after 12 months above the annual Rs 1.25 lakh exemption, without indexation.",
+        "investor_slab_rate_applies": false,
+        "holding_period_independent": false,
+        "all_holding_periods_rate_type": "not_applicable",
+        "short_term_rate_type": "fixed",
+        "short_term_rate_pct": 20.0,
+        "short_term_max_months": 12,
+        "long_term_rate_type": "fixed",
+        "long_term_rate_pct": 12.5,
+        "long_term_after_months": 12,
+        "annual_ltcg_exemption_inr": 125000,
+        "indexation": false,
+        "distributions_by_component": false,
+        "acquisition_date_condition": null,
+        "notes": [],
+        "source_pages": [
+          "Doc 1 Section 10.1, p. 23"
+        ],
+        "override_applied": false
+      },
+      "removal_triggers": [
+        {
+          "id": "pair_overlap",
+          "metric": "pair_portfolio_overlap_pct",
+          "operator": ">",
+          "threshold": 40,
+          "unit": "pct",
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": "Measured overlap with another fund in the same basket.",
+          "action": "remove"
+        },
+        {
+          "id": "manager_departure",
+          "metric": "named_manager",
+          "operator": "change",
+          "threshold": null,
+          "unit": null,
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": "Any of the three named managers leaving.",
+          "action": "remove"
+        },
+        {
+          "id": "ter_ceiling",
+          "metric": "expense_ratio_direct_pct",
+          "operator": ">",
+          "threshold": 0.65,
+          "unit": "pct",
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": null,
+          "action": "remove"
+        },
+        {
+          "id": "narrow_sector_drift",
+          "metric": "sector_style_drift",
+          "operator": "persistent_change",
+          "threshold": null,
+          "unit": null,
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": "Persistent drift into a narrow sector bet not required by the mandate.",
+          "action": "remove"
+        }
+      ],
+      "overlap_warnings": [
+        {
+          "type": "shared_top_5_holding",
+          "shared_holdings": [
+            "ICICI Bank"
+          ],
+          "other_fund_ids": [
+            "abakkus_flexi_cap",
+            "parag_parikh_flexi_cap",
+            "icici_prudential_dividend_yield"
+          ],
+          "note": "Shared disclosed holdings increase look-through concentration; full-portfolio pair overlap must still be measured against the 40% cap."
+        },
+        {
+          "type": "shared_top_5_holding",
+          "shared_holdings": [
+            "HDFC Bank"
+          ],
+          "other_fund_ids": [
+            "abakkus_flexi_cap",
+            "parag_parikh_flexi_cap",
+            "icici_prudential_dividend_yield",
+            "bandhan_small_cap"
+          ],
+          "note": "Shared disclosed holdings increase look-through concentration; full-portfolio pair overlap must still be measured against the 40% cap."
+        },
+        {
+          "type": "shared_top_5_holding",
+          "shared_holdings": [
+            "Reliance Industries"
+          ],
+          "other_fund_ids": [
+            "icici_prudential_dividend_yield"
+          ],
+          "note": "Shared disclosed holdings increase look-through concentration; full-portfolio pair overlap must still be measured against the 40% cap."
+        }
+      ],
+      "desk_factor_read": {
+        "value": {
+          "read": "neutral",
+          "rationale": "Market-like multiples with modest tilts."
+        },
+        "growth": {
+          "read": "neutral",
+          "rationale": "Broad mandate, no growth bias in the holdings."
+        },
+        "quality": {
+          "read": "strong",
+          "rationale": "Financials and large caps with established balance sheets."
+        },
+        "momentum": {
+          "read": "neutral",
+          "rationale": "Not a momentum process."
+        },
+        "low_volatility": {
+          "read": "neutral",
+          "rationale": "Diversified and large-cap led, so the ride is closer to the index."
+        },
+        "additional": []
+      },
+      "is_five_year_gate_exception": false,
+      "five_year_gate_note": "Launch date implies fewer than sixty monthly observations by 10 December 2026, but Doc 2 does not designate an exception; desk resolution required.",
+      "additional_disclosures": {
+        "minimum_equity_pct": 65
+      }
+    },
+    {
+      "id": "abakkus_flexi_cap",
+      "name": "Abakkus Flexi Cap Fund",
+      "amc": "Abakkus Mutual Fund",
+      "sleeve": "core_equity",
+      "category": "Equity, flexi cap, minimum 65% in equity",
+      "benchmark": null,
+      "launch_date": "2025-12-29",
+      "aum_crore": 8159,
+      "expense_ratio_direct_pct": 0.41,
+      "exit_load": null,
+      "managers": [
+        "Sanjay Doshi",
+        "Abhishek Krishnaswami Srinivas"
+      ],
+      "top_5_holdings": [
+        {
+          "name": "ICICI Bank",
+          "weight_pct": 5.31
+        },
+        {
+          "name": "HDFC Bank",
+          "weight_pct": 4.59
+        },
+        {
+          "name": "State Bank of India",
+          "weight_pct": 3.65
+        },
+        {
+          "name": "NTPC",
+          "weight_pct": 3.29
+        },
+        {
+          "name": "Larsen and Toubro",
+          "weight_pct": 2.97
+        }
+      ],
+      "weights_by_basket": {
+        "aggressive": 10.0,
+        "balanced": 10.0,
+        "conservative": 0.0
+      },
+      "tax_treatment": {
+        "code": "equity_oriented",
+        "classification": "Equity-oriented mutual fund",
+        "summary": "20% short term up to 12 months; 12.5% long term after 12 months above the annual Rs 1.25 lakh exemption, without indexation.",
+        "investor_slab_rate_applies": false,
+        "holding_period_independent": false,
+        "all_holding_periods_rate_type": "not_applicable",
+        "short_term_rate_type": "fixed",
+        "short_term_rate_pct": 20.0,
+        "short_term_max_months": 12,
+        "long_term_rate_type": "fixed",
+        "long_term_rate_pct": 12.5,
+        "long_term_after_months": 12,
+        "annual_ltcg_exemption_inr": 125000,
+        "indexation": false,
+        "distributions_by_component": false,
+        "acquisition_date_condition": null,
+        "notes": [],
+        "source_pages": [
+          "Doc 1 Section 10.1, p. 23"
+        ],
+        "override_applied": false
+      },
+      "removal_triggers": [
+        {
+          "id": "capacity_without_process",
+          "metric": "aum_crore",
+          "operator": ">",
+          "threshold": 15000,
+          "unit": "crore",
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": "Applies without a demonstrated small-cap process.",
+          "action": "remove"
+        },
+        {
+          "id": "manager_change",
+          "metric": "named_manager",
+          "operator": "change",
+          "threshold": null,
+          "unit": null,
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": "Any change in the two named managers.",
+          "action": "remove"
+        },
+        {
+          "id": "large_cap_mix_drift",
+          "metric": "large_cap_led_mix_drift",
+          "operator": "drift",
+          "threshold": null,
+          "unit": null,
+          "window_periods": 4,
+          "window_unit": "quarters",
+          "consecutive": true,
+          "qualifier": null,
+          "action": "remove"
+        },
+        {
+          "id": "ter_ceiling",
+          "metric": "expense_ratio_direct_pct",
+          "operator": ">",
+          "threshold": 0.6,
+          "unit": "pct",
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": null,
+          "action": "remove"
+        }
+      ],
+      "overlap_warnings": [
+        {
+          "type": "shared_top_5_holding",
+          "shared_holdings": [
+            "ICICI Bank"
+          ],
+          "other_fund_ids": [
+            "bajaj_finserv_flexi_cap",
+            "parag_parikh_flexi_cap",
+            "icici_prudential_dividend_yield"
+          ],
+          "note": "Shared disclosed holdings increase look-through concentration; full-portfolio pair overlap must still be measured against the 40% cap."
+        },
+        {
+          "type": "shared_top_5_holding",
+          "shared_holdings": [
+            "HDFC Bank"
+          ],
+          "other_fund_ids": [
+            "bajaj_finserv_flexi_cap",
+            "parag_parikh_flexi_cap",
+            "icici_prudential_dividend_yield",
+            "bandhan_small_cap"
+          ],
+          "note": "Shared disclosed holdings increase look-through concentration; full-portfolio pair overlap must still be measured against the 40% cap."
+        },
+        {
+          "type": "shared_top_5_holding",
+          "shared_holdings": [
+            "State Bank of India"
+          ],
+          "other_fund_ids": [
+            "bandhan_small_cap"
+          ],
+          "note": "Shared disclosed holdings increase look-through concentration; full-portfolio pair overlap must still be measured against the 40% cap."
+        }
+      ],
+      "desk_factor_read": {
+        "value": {
+          "read": "neutral",
+          "rationale": "Large-cap financials at market multiples; not a value mandate."
+        },
+        "growth": {
+          "read": "neutral",
+          "rationale": "Domestic capex names carry the growth exposure."
+        },
+        "quality": {
+          "read": "strong",
+          "rationale": "Large, established balance sheets dominate the top five."
+        },
+        "momentum": {
+          "read": "weak",
+          "rationale": "No momentum discipline in the mandate."
+        },
+        "low_volatility": {
+          "read": "neutral",
+          "rationale": "Diversified and large-cap led, which softens the ride."
+        },
+        "additional": []
+      },
+      "is_five_year_gate_exception": true,
+      "five_year_gate_note": "Deliberate exception: launched 29 December 2025 and fails the sixty-month NAV gate.",
+      "additional_disclosures": {}
+    },
+    {
+      "id": "parag_parikh_flexi_cap",
+      "name": "Parag Parikh Flexi Cap Fund",
+      "amc": "PPFAS Mutual Fund",
+      "sleeve": "core_equity",
+      "category": "Equity, flexi cap, minimum 65% in equity",
+      "benchmark": null,
+      "launch_date": "2013-05-24",
+      "aum_crore": 146785,
+      "expense_ratio_direct_pct": 0.52,
+      "exit_load": {
+        "rate_pct": 2.0,
+        "within_days": 365,
+        "text": "2.00% within 365 days"
+      },
+      "managers": [
+        "Rajeev Thakkar",
+        "Rukun Tarachandani",
+        "Mansi Kariya",
+        "Raj Mehta",
+        "Tejas Soman",
+        "Aishwarya Dhar"
+      ],
+      "top_5_holdings": [
+        {
+          "name": "HDFC Bank",
+          "weight_pct": 7.49
+        },
+        {
+          "name": "Power Grid",
+          "weight_pct": 5.63
+        },
+        {
+          "name": "ITC",
+          "weight_pct": 5.49
+        },
+        {
+          "name": "ICICI Bank",
+          "weight_pct": 5.48
+        },
+        {
+          "name": "Coal India",
+          "weight_pct": 4.95
+        }
+      ],
+      "weights_by_basket": {
+        "aggressive": 10.0,
+        "balanced": 7.5,
+        "conservative": 7.5
+      },
+      "tax_treatment": {
+        "code": "equity_oriented",
+        "classification": "Equity-oriented mutual fund",
+        "summary": "20% short term up to 12 months; 12.5% long term after 12 months above the annual Rs 1.25 lakh exemption, without indexation.",
+        "investor_slab_rate_applies": false,
+        "holding_period_independent": false,
+        "all_holding_periods_rate_type": "not_applicable",
+        "short_term_rate_type": "fixed",
+        "short_term_rate_pct": 20.0,
+        "short_term_max_months": 12,
+        "long_term_rate_type": "fixed",
+        "long_term_rate_pct": 12.5,
+        "long_term_after_months": 12,
+        "annual_ltcg_exemption_inr": 125000,
+        "indexation": false,
+        "distributions_by_component": false,
+        "acquisition_date_condition": null,
+        "notes": [],
+        "source_pages": [
+          "Doc 1 Section 10.1, p. 23"
+        ],
+        "override_applied": false
+      },
+      "removal_triggers": [
+        {
+          "id": "team_structure_change",
+          "metric": "investment_team_structure",
+          "operator": "change",
+          "threshold": null,
+          "unit": null,
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": null,
+          "action": "remove"
+        },
+        {
+          "id": "valuation_discipline_change",
+          "metric": "stated_valuation_discipline",
+          "operator": "departure",
+          "threshold": null,
+          "unit": null,
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": null,
+          "action": "remove"
+        },
+        {
+          "id": "ter_ceiling",
+          "metric": "expense_ratio_direct_pct",
+          "operator": ">",
+          "threshold": 0.7,
+          "unit": "pct",
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": null,
+          "action": "remove"
+        },
+        {
+          "id": "overseas_forced_unwind",
+          "metric": "overseas_regulatory_change",
+          "operator": "forced_unwind",
+          "threshold": null,
+          "unit": null,
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": "Applies when an unwind changes the fund's return drivers.",
+          "action": "remove"
+        }
+      ],
+      "overlap_warnings": [
+        {
+          "type": "shared_top_5_holding",
+          "shared_holdings": [
+            "HDFC Bank"
+          ],
+          "other_fund_ids": [
+            "bajaj_finserv_flexi_cap",
+            "abakkus_flexi_cap",
+            "icici_prudential_dividend_yield",
+            "bandhan_small_cap"
+          ],
+          "note": "Shared disclosed holdings increase look-through concentration; full-portfolio pair overlap must still be measured against the 40% cap."
+        },
+        {
+          "type": "shared_top_5_holding",
+          "shared_holdings": [
+            "ITC"
+          ],
+          "other_fund_ids": [
+            "old_bridge_focused"
+          ],
+          "note": "Shared disclosed holdings increase look-through concentration; full-portfolio pair overlap must still be measured against the 40% cap."
+        },
+        {
+          "type": "shared_top_5_holding",
+          "shared_holdings": [
+            "ICICI Bank"
+          ],
+          "other_fund_ids": [
+            "bajaj_finserv_flexi_cap",
+            "abakkus_flexi_cap",
+            "icici_prudential_dividend_yield"
+          ],
+          "note": "Shared disclosed holdings increase look-through concentration; full-portfolio pair overlap must still be measured against the 40% cap."
+        }
+      ],
+      "desk_factor_read": {
+        "value": {
+          "read": "strong",
+          "rationale": "The discipline shows in what the fund refuses to pay."
+        },
+        "growth": {
+          "read": "neutral",
+          "rationale": "Growth comes from cash-flow compounding, not high-growth names."
+        },
+        "quality": {
+          "read": "strong",
+          "rationale": "Cash-generative, low-leverage businesses in the top five."
+        },
+        "momentum": {
+          "read": "weak",
+          "rationale": "Actively indifferent to momentum."
+        },
+        "low_volatility": {
+          "read": "strong",
+          "rationale": "Utility, staple and miner weight plus cash flexibility."
+        },
+        "additional": []
+      },
+      "is_five_year_gate_exception": false,
+      "five_year_gate_note": "No five-year exception recorded in Doc 2.",
+      "additional_disclosures": {}
+    },
+    {
+      "id": "icici_prudential_dividend_yield",
+      "name": "ICICI Prudential Dividend Yield Fund",
+      "amc": "ICICI Prudential Mutual Fund",
+      "sleeve": "core_equity",
+      "category": "Equity, dividend yield mandate",
+      "benchmark": null,
+      "launch_date": "2014-05-16",
+      "aum_crore": 6248,
+      "expense_ratio_direct_pct": 0.57,
+      "exit_load": null,
+      "managers": [
+        "Mittul Kalawadia"
+      ],
+      "top_5_holdings": [
+        {
+          "name": "HDFC Bank",
+          "weight_pct": 7.27
+        },
+        {
+          "name": "ICICI Bank",
+          "weight_pct": 6.92
+        },
+        {
+          "name": "Sun Pharmaceutical",
+          "weight_pct": 5.2
+        },
+        {
+          "name": "Axis Bank",
+          "weight_pct": 4.35
+        },
+        {
+          "name": "Reliance Industries",
+          "weight_pct": 4.26
+        }
+      ],
+      "weights_by_basket": {
+        "aggressive": 0.0,
+        "balanced": 0.0,
+        "conservative": 10.0
+      },
+      "tax_treatment": {
+        "code": "equity_oriented",
+        "classification": "Equity-oriented mutual fund",
+        "summary": "20% short term up to 12 months; 12.5% long term after 12 months above the annual Rs 1.25 lakh exemption, without indexation.",
+        "investor_slab_rate_applies": false,
+        "holding_period_independent": false,
+        "all_holding_periods_rate_type": "not_applicable",
+        "short_term_rate_type": "fixed",
+        "short_term_rate_pct": 20.0,
+        "short_term_max_months": 12,
+        "long_term_rate_type": "fixed",
+        "long_term_rate_pct": 12.5,
+        "long_term_after_months": 12,
+        "annual_ltcg_exemption_inr": 125000,
+        "indexation": false,
+        "distributions_by_component": false,
+        "acquisition_date_condition": null,
+        "notes": [],
+        "source_pages": [
+          "Doc 1 Section 10.1, p. 23"
+        ],
+        "override_applied": false
+      },
+      "removal_triggers": [
+        {
+          "id": "financials_cap",
+          "metric": "financials_weight_pct",
+          "operator": ">",
+          "threshold": 45,
+          "unit": "pct",
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": null,
+          "action": "remove"
+        },
+        {
+          "id": "category_yield_shortfall",
+          "metric": "distribution_yield_vs_category",
+          "operator": "below_category",
+          "threshold": null,
+          "unit": null,
+          "window_periods": 2,
+          "window_unit": "years",
+          "consecutive": true,
+          "qualifier": null,
+          "action": "remove"
+        },
+        {
+          "id": "manager_change",
+          "metric": "named_manager",
+          "operator": "change",
+          "threshold": null,
+          "unit": null,
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": null,
+          "action": "remove"
+        },
+        {
+          "id": "unsustainable_payout",
+          "metric": "payout_sustainability",
+          "operator": "unsustainable",
+          "threshold": null,
+          "unit": null,
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": "Yield produced by unsustainable payouts rather than cash generation.",
+          "action": "remove"
+        }
+      ],
+      "overlap_warnings": [
+        {
+          "type": "shared_top_5_holding",
+          "shared_holdings": [
+            "HDFC Bank"
+          ],
+          "other_fund_ids": [
+            "bajaj_finserv_flexi_cap",
+            "abakkus_flexi_cap",
+            "parag_parikh_flexi_cap",
+            "bandhan_small_cap"
+          ],
+          "note": "Shared disclosed holdings increase look-through concentration; full-portfolio pair overlap must still be measured against the 40% cap."
+        },
+        {
+          "type": "shared_top_5_holding",
+          "shared_holdings": [
+            "ICICI Bank"
+          ],
+          "other_fund_ids": [
+            "bajaj_finserv_flexi_cap",
+            "abakkus_flexi_cap",
+            "parag_parikh_flexi_cap"
+          ],
+          "note": "Shared disclosed holdings increase look-through concentration; full-portfolio pair overlap must still be measured against the 40% cap."
+        },
+        {
+          "type": "shared_top_5_holding",
+          "shared_holdings": [
+            "Axis Bank"
+          ],
+          "other_fund_ids": [
+            "bajaj_finserv_flexi_cap"
+          ],
+          "note": "Shared disclosed holdings increase look-through concentration; full-portfolio pair overlap must still be measured against the 40% cap."
+        }
+      ],
+      "desk_factor_read": {
+        "value": {
+          "read": "strong",
+          "rationale": "Yield is a valuation discipline in practice."
+        },
+        "growth": {
+          "read": "weak",
+          "rationale": "Low-growth, cash-returning businesses by design."
+        },
+        "quality": {
+          "read": "strong",
+          "rationale": "Large banks, pharma and energy with established balance sheets."
+        },
+        "momentum": {
+          "read": "weak",
+          "rationale": "No momentum content."
+        },
+        "low_volatility": {
+          "read": "strong",
+          "rationale": "Yield names are typically the steadier part of the market."
+        },
+        "additional": []
+      },
+      "is_five_year_gate_exception": false,
+      "five_year_gate_note": "No five-year exception recorded in Doc 2.",
+      "additional_disclosures": {}
+    },
+    {
+      "id": "dsp_small_cap",
+      "name": "DSP Small Cap Fund",
+      "amc": "DSP Mutual Fund",
+      "sleeve": "small_cap_satellite",
+      "category": "Equity, small cap, minimum 65% in small caps",
+      "benchmark": "BSE 250 Small Cap Total Return Index",
+      "launch_date": "2013-01-01",
+      "aum_crore": 20252,
+      "expense_ratio_direct_pct": 0.66,
+      "exit_load": null,
+      "managers": [
+        "Vinit Sambre"
+      ],
+      "top_5_holdings": [
+        {
+          "name": "Lumax Auto",
+          "weight_pct": 5.33
+        },
+        {
+          "name": "Thangamayil Jewellery",
+          "weight_pct": 3.15
+        },
+        {
+          "name": "Kirloskar Oil",
+          "weight_pct": 3.12
+        },
+        {
+          "name": "Sansera Engineering",
+          "weight_pct": 2.74
+        },
+        {
+          "name": "Welspun",
+          "weight_pct": 2.69
+        }
+      ],
+      "weights_by_basket": {
+        "aggressive": 10.0,
+        "balanced": 5.0,
+        "conservative": 0.0
+      },
+      "tax_treatment": {
+        "code": "equity_oriented",
+        "classification": "Equity-oriented mutual fund",
+        "summary": "20% short term up to 12 months; 12.5% long term after 12 months above the annual Rs 1.25 lakh exemption, without indexation.",
+        "investor_slab_rate_applies": false,
+        "holding_period_independent": false,
+        "all_holding_periods_rate_type": "not_applicable",
+        "short_term_rate_type": "fixed",
+        "short_term_rate_pct": 20.0,
+        "short_term_max_months": 12,
+        "long_term_rate_type": "fixed",
+        "long_term_rate_pct": 12.5,
+        "long_term_after_months": 12,
+        "annual_ltcg_exemption_inr": 125000,
+        "indexation": false,
+        "distributions_by_component": false,
+        "acquisition_date_condition": null,
+        "notes": [],
+        "source_pages": [
+          "Doc 1 Section 10.1, p. 23"
+        ],
+        "override_applied": false
+      },
+      "removal_triggers": [
+        {
+          "id": "capacity_without_liquidity_plan",
+          "metric": "aum_crore",
+          "operator": ">",
+          "threshold": 30000,
+          "unit": "crore",
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": "Applies without a stated liquidity plan.",
+          "action": "remove"
+        },
+        {
+          "id": "lead_manager_change",
+          "metric": "lead_manager",
+          "operator": "change",
+          "threshold": null,
+          "unit": null,
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": null,
+          "action": "remove"
+        },
+        {
+          "id": "concentration_drift",
+          "metric": "top_10_weight_pct",
+          "operator": ">",
+          "threshold": 40,
+          "unit": "pct",
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": null,
+          "action": "remove"
+        }
+      ],
+      "overlap_warnings": [],
+      "desk_factor_read": {
+        "value": {
+          "read": "neutral",
+          "rationale": "Not a valuation-led process."
+        },
+        "growth": {
+          "read": "strong",
+          "rationale": "Small-cap growth is the mandate."
+        },
+        "quality": {
+          "read": "neutral",
+          "rationale": "Small caps vary widely; the process screens but does not require high return on capital."
+        },
+        "momentum": {
+          "read": "neutral",
+          "rationale": "No momentum discipline."
+        },
+        "low_volatility": {
+          "read": "weak",
+          "rationale": "Small caps are the most volatile sleeve in the book."
+        },
+        "additional": []
+      },
+      "is_five_year_gate_exception": false,
+      "five_year_gate_note": "No five-year exception recorded in Doc 2.",
+      "additional_disclosures": {
+        "portfolio_as_of": "2026-10-31",
+        "small_cap_pct": 80.6,
+        "treps_and_reverse_repo_pct": 12.1,
+        "top_5_overlap_with_other_funds": "none_disclosed"
+      }
+    },
+    {
+      "id": "bandhan_small_cap",
+      "name": "Bandhan Small Cap Fund",
+      "amc": "Bandhan Mutual Fund",
+      "sleeve": "small_cap_satellite",
+      "category": "Equity, small cap, minimum 65% in small caps",
+      "benchmark": null,
+      "launch_date": "2020-02-25",
+      "aum_crore": 35204,
+      "expense_ratio_direct_pct": 0.43,
+      "exit_load": null,
+      "managers": [
+        "Manish Gunwani",
+        "Kirthi Jain"
+      ],
+      "top_5_holdings": [
+        {
+          "name": "Sobha",
+          "weight_pct": 2.62
+        },
+        {
+          "name": "State Bank of India",
+          "weight_pct": 2.31
+        },
+        {
+          "name": "Cholamandalam Financial Holdings",
+          "weight_pct": 2.26
+        },
+        {
+          "name": "REC",
+          "weight_pct": 2.07
+        },
+        {
+          "name": "HDFC Bank",
+          "weight_pct": 1.97
+        }
+      ],
+      "weights_by_basket": {
+        "aggressive": 10.0,
+        "balanced": 7.5,
+        "conservative": 0.0
+      },
+      "tax_treatment": {
+        "code": "equity_oriented",
+        "classification": "Equity-oriented mutual fund",
+        "summary": "20% short term up to 12 months; 12.5% long term after 12 months above the annual Rs 1.25 lakh exemption, without indexation.",
+        "investor_slab_rate_applies": false,
+        "holding_period_independent": false,
+        "all_holding_periods_rate_type": "not_applicable",
+        "short_term_rate_type": "fixed",
+        "short_term_rate_pct": 20.0,
+        "short_term_max_months": 12,
+        "long_term_rate_type": "fixed",
+        "long_term_rate_pct": 12.5,
+        "long_term_after_months": 12,
+        "annual_ltcg_exemption_inr": 125000,
+        "indexation": false,
+        "distributions_by_component": false,
+        "acquisition_date_condition": null,
+        "notes": [],
+        "source_pages": [
+          "Doc 1 Section 10.1, p. 23"
+        ],
+        "override_applied": false
+      },
+      "removal_triggers": [
+        {
+          "id": "small_cap_floor_breach",
+          "metric": "small_cap_weight_pct",
+          "operator": "<",
+          "threshold": 65,
+          "unit": "pct",
+          "window_periods": 2,
+          "window_unit": "quarters",
+          "consecutive": true,
+          "qualifier": null,
+          "action": "remove"
+        },
+        {
+          "id": "aum_ceiling",
+          "metric": "aum_crore",
+          "operator": ">",
+          "threshold": 45000,
+          "unit": "crore",
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": null,
+          "action": "remove"
+        },
+        {
+          "id": "manager_change",
+          "metric": "named_manager",
+          "operator": "change",
+          "threshold": null,
+          "unit": null,
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": "A change of either named manager.",
+          "action": "remove"
+        },
+        {
+          "id": "financials_cap",
+          "metric": "financials_weight_pct",
+          "operator": ">",
+          "threshold": 40,
+          "unit": "pct",
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": null,
+          "action": "remove"
+        }
+      ],
+      "overlap_warnings": [
+        {
+          "type": "shared_top_5_holding",
+          "shared_holdings": [
+            "State Bank of India"
+          ],
+          "other_fund_ids": [
+            "abakkus_flexi_cap"
+          ],
+          "note": "Shared disclosed holdings increase look-through concentration; full-portfolio pair overlap must still be measured against the 40% cap."
+        },
+        {
+          "type": "shared_top_5_holding",
+          "shared_holdings": [
+            "HDFC Bank"
+          ],
+          "other_fund_ids": [
+            "bajaj_finserv_flexi_cap",
+            "abakkus_flexi_cap",
+            "parag_parikh_flexi_cap",
+            "icici_prudential_dividend_yield"
+          ],
+          "note": "Shared disclosed holdings increase look-through concentration; full-portfolio pair overlap must still be measured against the 40% cap."
+        }
+      ],
+      "desk_factor_read": {
+        "value": {
+          "read": "neutral",
+          "rationale": "Mixed; the financial anchors are not cheap by construction."
+        },
+        "growth": {
+          "read": "strong",
+          "rationale": "Small-cap growth with a large-cap anchor."
+        },
+        "quality": {
+          "read": "neutral",
+          "rationale": "Spread across the quality spectrum."
+        },
+        "momentum": {
+          "read": "neutral",
+          "rationale": "No momentum discipline."
+        },
+        "low_volatility": {
+          "read": "weak",
+          "rationale": "Small-cap sleeve, with a modest liquidity cushion."
+        },
+        "additional": []
+      },
+      "is_five_year_gate_exception": false,
+      "five_year_gate_note": "No five-year exception recorded in Doc 2.",
+      "additional_disclosures": {}
+    },
+    {
+      "id": "groww_small_cap",
+      "name": "Groww Small Cap Fund",
+      "amc": "Groww Mutual Fund",
+      "sleeve": "small_cap_satellite",
+      "category": "Equity, small cap",
+      "benchmark": null,
+      "launch_date": null,
+      "aum_crore": 1020,
+      "expense_ratio_direct_pct": 1.02,
+      "exit_load": null,
+      "managers": null,
+      "top_5_holdings": null,
+      "weights_by_basket": {
+        "aggressive": 7.5,
+        "balanced": 0.0,
+        "conservative": 0.0
+      },
+      "tax_treatment": {
+        "code": "equity_oriented",
+        "classification": "Equity-oriented mutual fund",
+        "summary": "20% short term up to 12 months; 12.5% long term after 12 months above the annual Rs 1.25 lakh exemption, without indexation.",
+        "investor_slab_rate_applies": false,
+        "holding_period_independent": false,
+        "all_holding_periods_rate_type": "not_applicable",
+        "short_term_rate_type": "fixed",
+        "short_term_rate_pct": 20.0,
+        "short_term_max_months": 12,
+        "long_term_rate_type": "fixed",
+        "long_term_rate_pct": 12.5,
+        "long_term_after_months": 12,
+        "annual_ltcg_exemption_inr": 125000,
+        "indexation": false,
+        "distributions_by_component": false,
+        "acquisition_date_condition": null,
+        "notes": [],
+        "source_pages": [
+          "Doc 1 Section 10.1, p. 23"
+        ],
+        "override_applied": false
+      },
+      "removal_triggers": [
+        {
+          "id": "ter_ceiling",
+          "metric": "expense_ratio_direct_pct",
+          "operator": ">",
+          "threshold": 1.25,
+          "unit": "pct",
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": null,
+          "action": "remove"
+        },
+        {
+          "id": "capacity_ceiling",
+          "metric": "aum_crore",
+          "operator": ">",
+          "threshold": 5000,
+          "unit": "crore",
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": "Crossing the ceiling removes the capacity argument for inclusion.",
+          "action": "remove"
+        },
+        {
+          "id": "named_manager_change",
+          "metric": "named_manager",
+          "operator": "change",
+          "threshold": null,
+          "unit": null,
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": null,
+          "action": "remove"
+        },
+        {
+          "id": "concentration_drift",
+          "metric": "top_10_weight_pct",
+          "operator": ">",
+          "threshold": 35,
+          "unit": "pct",
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": null,
+          "action": "remove"
+        }
+      ],
+      "overlap_warnings": [],
+      "desk_factor_read": {
+        "value": {
+          "read": "neutral",
+          "rationale": "No valuation discipline in evidence."
+        },
+        "growth": {
+          "read": "strong",
+          "rationale": "Small-cap growth mandate."
+        },
+        "quality": {
+          "read": "weak",
+          "rationale": "Seventy-five holdings across the quality spectrum, with no quality screen stated."
+        },
+        "momentum": {
+          "read": "neutral",
+          "rationale": "No momentum discipline."
+        },
+        "low_volatility": {
+          "read": "weak",
+          "rationale": "The least liquid, most volatile line in the book."
+        },
+        "additional": []
+      },
+      "is_five_year_gate_exception": false,
+      "five_year_gate_note": "Launch date and NAV history are not disclosed; not designated as an exception in the supplied five-fund proxy mandate, so gate status is unresolved.",
+      "additional_disclosures": {
+        "number_of_holdings": 75,
+        "overlap_assessment": "not_computable_from_doc_2_because_top_holdings_are_not_disclosed"
+      }
+    },
+    {
+      "id": "kotak_arbitrage",
+      "name": "Kotak Arbitrage Fund",
+      "amc": "Kotak Mahindra Mutual Fund",
+      "sleeve": "ballast",
+      "category": "Hybrid, arbitrage, at least 65% in equity and equity-related instruments",
+      "benchmark": null,
+      "launch_date": "2013-01-01",
+      "aum_crore": 76415,
+      "expense_ratio_direct_pct": 0.33,
+      "exit_load": null,
+      "managers": [
+        "Hiten Shah"
+      ],
+      "top_5_holdings": null,
+      "weights_by_basket": {
+        "aggressive": 0.0,
+        "balanced": 20.0,
+        "conservative": 17.5
+      },
+      "tax_treatment": {
+        "code": "equity_oriented",
+        "classification": "Equity-oriented arbitrage fund",
+        "summary": "20% short term up to 12 months; 12.5% long term after 12 months above the annual Rs 1.25 lakh exemption, without indexation.",
+        "investor_slab_rate_applies": false,
+        "holding_period_independent": false,
+        "all_holding_periods_rate_type": "not_applicable",
+        "short_term_rate_type": "fixed",
+        "short_term_rate_pct": 20.0,
+        "short_term_max_months": 12,
+        "long_term_rate_type": "fixed",
+        "long_term_rate_pct": 12.5,
+        "long_term_after_months": 12,
+        "annual_ltcg_exemption_inr": 125000,
+        "indexation": false,
+        "distributions_by_component": false,
+        "acquisition_date_condition": null,
+        "notes": [
+          "At least 65% is held in equity and equity arbitrage; risk is debt-like but tax is equity-oriented."
+        ],
+        "source_pages": [
+          "Doc 1 Section 10.1, p. 23"
+        ],
+        "override_applied": false
+      },
+      "removal_triggers": [
+        {
+          "id": "net_yield_shortfall",
+          "metric": "net_yield_vs_short_term_government_bill",
+          "operator": "<",
+          "threshold": 0,
+          "unit": "spread",
+          "window_periods": 2,
+          "window_unit": "quarters",
+          "consecutive": true,
+          "qualifier": null,
+          "action": "remove"
+        },
+        {
+          "id": "ter_increase",
+          "metric": "expense_ratio_direct_pct",
+          "operator": "increase",
+          "threshold": null,
+          "unit": null,
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": null,
+          "action": "remove"
+        },
+        {
+          "id": "arbitrage_tax_change",
+          "metric": "arbitrage_equity_tax_treatment",
+          "operator": "change",
+          "threshold": null,
+          "unit": null,
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": null,
+          "action": "redesign_sleeve"
+        }
+      ],
+      "overlap_warnings": [],
+      "desk_factor_read": {
+        "value": {
+          "read": "not_applicable",
+          "rationale": "The fund does not take equity direction; the underlying book is held against futures."
+        },
+        "growth": {
+          "read": "not_applicable",
+          "rationale": "The fund does not take equity direction; the underlying book is held against futures."
+        },
+        "quality": {
+          "read": "not_applicable",
+          "rationale": "The fund does not take equity direction; the underlying book is held against futures."
+        },
+        "momentum": {
+          "read": "not_applicable",
+          "rationale": "The fund does not take equity direction; the underlying book is held against futures."
+        },
+        "low_volatility": {
+          "read": "strong",
+          "rationale": "The purpose of the sleeve is a return stream with equity taxation and bond-like behaviour."
+        },
+        "additional": []
+      },
+      "is_five_year_gate_exception": false,
+      "five_year_gate_note": "No five-year exception recorded in Doc 2.",
+      "additional_disclosures": {
+        "portfolio_description": "Short-dated debt, money-market schemes, certificates of deposit, and equity/futures pairs; named weights are not disclosed."
+      }
+    },
+    {
+      "id": "axis_income_plus_arbitrage_passive_fof",
+      "name": "Axis Income Plus Arbitrage Passive FoF",
+      "amc": "Axis Mutual Fund",
+      "sleeve": "ballast",
+      "category": "Hybrid fund of funds, passive, investing in debt-oriented schemes and arbitrage schemes",
+      "benchmark": null,
+      "launch_date": "2025-11-12",
+      "aum_crore": 115,
+      "expense_ratio_direct_pct": 0.05,
+      "exit_load": null,
+      "managers": [
+        "Devang Shah",
+        "Aditya Pagaria",
+        "Hardik Satra"
+      ],
+      "top_5_holdings": null,
+      "weights_by_basket": {
+        "aggressive": 0.0,
+        "balanced": 0.0,
+        "conservative": 15.0
+      },
+      "tax_treatment": {
+        "code": "specified_mutual_fund",
+        "classification": "Specified mutual fund; more than 65% in debt and money-market instruments",
+        "summary": "Taxed at the investor's slab rate regardless of holding period.",
+        "investor_slab_rate_applies": true,
+        "holding_period_independent": true,
+        "all_holding_periods_rate_type": "investor_slab",
+        "short_term_rate_type": "not_applicable",
+        "short_term_rate_pct": null,
+        "short_term_max_months": null,
+        "long_term_rate_type": "not_applicable",
+        "long_term_rate_pct": null,
+        "long_term_after_months": null,
+        "annual_ltcg_exemption_inr": null,
+        "indexation": null,
+        "distributions_by_component": false,
+        "acquisition_date_condition": "units_bought_on_or_after_2023-04-01",
+        "notes": [
+          "Doc 2 p. 23 contains contradictory equity-tax copy and is explicitly ignored.",
+          "Suitability depends on the investor's slab rate; client-specific tax advice is out of scope."
+        ],
+        "source_pages": [
+          "Doc 1 Section 10.1, p. 23",
+          "Doc 2 p. 22"
+        ],
+        "override_applied": true
+      },
+      "removal_triggers": [
+        {
+          "id": "aum_floor",
+          "metric": "aum_crore",
+          "operator": "<",
+          "threshold": 50,
+          "unit": "crore",
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": null,
+          "action": "remove"
+        },
+        {
+          "id": "merger_announcement",
+          "metric": "merger",
+          "operator": "announced",
+          "threshold": null,
+          "unit": null,
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": null,
+          "action": "remove"
+        },
+        {
+          "id": "index_maturity_without_successor",
+          "metric": "underlying_index_maturity",
+          "operator": "passed_without_successor",
+          "threshold": null,
+          "unit": null,
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": "The June 2027 index maturity requires a successor index.",
+          "action": "remove"
+        },
+        {
+          "id": "ter_ceiling",
+          "metric": "expense_ratio_direct_pct",
+          "operator": ">",
+          "threshold": 0.2,
+          "unit": "pct",
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": null,
+          "action": "remove"
+        },
+        {
+          "id": "client_tax_suitability",
+          "metric": "investor_slab_after_tax_outcome",
+          "operator": "worse_than_equity_ballast",
+          "threshold": null,
+          "unit": null,
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": null,
+          "action": "remove_from_client_basket"
+        }
+      ],
+      "overlap_warnings": [],
+      "desk_factor_read": {
+        "value": {
+          "read": "not_applicable",
+          "rationale": "The fund takes no equity direction; the arbitrage sleeve only captures spreads."
+        },
+        "growth": {
+          "read": "not_applicable",
+          "rationale": "The fund takes no equity direction; the arbitrage sleeve only captures spreads."
+        },
+        "quality": {
+          "read": "not_applicable",
+          "rationale": "The fund takes no equity direction; the arbitrage sleeve only captures spreads."
+        },
+        "momentum": {
+          "read": "not_applicable",
+          "rationale": "The fund takes no equity direction; the arbitrage sleeve only captures spreads."
+        },
+        "low_volatility": {
+          "read": null,
+          "rationale": null
+        },
+        "additional": [
+          {
+            "factor": "credit_and_duration",
+            "read": "defined",
+            "rationale": "AAA NBFC index with a dated maturity; credit and rate risk are visible in advance."
+          }
+        ]
+      },
+      "is_five_year_gate_exception": true,
+      "five_year_gate_note": "Deliberate proxy-map exception: launched 12 November 2025 and cannot meet the sixty-month NAV gate.",
+      "additional_disclosures": {
+        "largest_holding": {
+          "name": "Axis CRISIL-IBX AAA Bond NBFC, June 2027 Index, direct plan",
+          "weight_pct": 63.3
+        },
+        "underlying_expense_ratio_pct": null,
+        "underlying_index_maturity": "2027-06"
+      }
+    },
+    {
+      "id": "edelweiss_nifty_reits_and_realty_index",
+      "name": "Edelweiss Nifty REITs and Realty Index Fund",
+      "amc": "Edelweiss Mutual Fund",
+      "sleeve": "real_assets",
+      "category": "Equity index fund tracking the Nifty REITs and Realty Total Return Index",
+      "benchmark": "Nifty REITs and Realty Total Return Index",
+      "launch_date": "2026-08-26",
+      "aum_crore": 167,
+      "expense_ratio_direct_pct": 0.3,
+      "exit_load": null,
+      "managers": [
+        "Bharat Lahoti",
+        "Manasi Jalgaonkar"
+      ],
+      "top_5_holdings": null,
+      "weights_by_basket": {
+        "aggressive": 15.0,
+        "balanced": 15.0,
+        "conservative": 15.0
+      },
+      "tax_treatment": {
+        "code": "reit_realty",
+        "classification": "REIT and realty index fund",
+        "summary": "12.5% long term after 12 months above the annual exemption; slab rate at 12 months or less; distributions taxed by component.",
+        "investor_slab_rate_applies": true,
+        "holding_period_independent": false,
+        "all_holding_periods_rate_type": "not_applicable",
+        "short_term_rate_type": "investor_slab",
+        "short_term_rate_pct": null,
+        "short_term_max_months": 12,
+        "long_term_rate_type": "fixed",
+        "long_term_rate_pct": 12.5,
+        "long_term_after_months": 12,
+        "annual_ltcg_exemption_inr": 125000,
+        "indexation": null,
+        "distributions_by_component": true,
+        "acquisition_date_condition": null,
+        "notes": [
+          "Interest distributions are taxed at slab and dividends as dividend income."
+        ],
+        "source_pages": [
+          "Doc 1 Section 10.1, p. 23",
+          "Doc 2 scheme note"
+        ],
+        "override_applied": false
+      },
+      "removal_triggers": [
+        {
+          "id": "aum_floor",
+          "metric": "aum_crore",
+          "operator": "<",
+          "threshold": 100,
+          "unit": "crore",
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": null,
+          "action": "remove"
+        },
+        {
+          "id": "merger_or_closure",
+          "metric": "merger_or_closure",
+          "operator": "announced",
+          "threshold": null,
+          "unit": null,
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": null,
+          "action": "remove"
+        },
+        {
+          "id": "index_methodology_change",
+          "metric": "index_reit_realty_split",
+          "operator": "change",
+          "threshold": null,
+          "unit": null,
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": null,
+          "action": "remove"
+        },
+        {
+          "id": "tracking_error_ceiling",
+          "metric": "tracking_error_annual_pct",
+          "operator": ">",
+          "threshold": 1.5,
+          "unit": "pct",
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": null,
+          "action": "remove"
+        },
+        {
+          "id": "corpus_not_growing",
+          "metric": "aum_growth",
+          "operator": "no_growth",
+          "threshold": null,
+          "unit": null,
+          "window_periods": 2,
+          "window_unit": "quarters",
+          "consecutive": true,
+          "qualifier": null,
+          "action": "fallback_to_direct_reits"
+        }
+      ],
+      "overlap_warnings": [],
+      "desk_factor_read": {
+        "value": {
+          "read": "neutral",
+          "rationale": "Determined by the index, not by a valuation screen."
+        },
+        "growth": {
+          "read": "neutral",
+          "rationale": "Rent and occupancy growth, not earnings compounding."
+        },
+        "quality": {
+          "read": "neutral",
+          "rationale": "Index-weighted; the REITs are asset-backed, the developers are not."
+        },
+        "momentum": {
+          "read": "neutral",
+          "rationale": "No momentum content."
+        },
+        "low_volatility": {
+          "read": "weak",
+          "rationale": "Rate-sensitive, concentrated, and the most bond-like sleeve in the book."
+        },
+        "additional": []
+      },
+      "is_five_year_gate_exception": true,
+      "five_year_gate_note": "Deliberate proxy-map exception: launched 26 August 2026 and cannot meet the sixty-month NAV gate.",
+      "additional_disclosures": {
+        "approximate_reit_pct": 60,
+        "approximate_realty_equity_pct": 40,
+        "underlying_constituent_holdings": null
+      }
+    },
+    {
+      "id": "mirae_asset_gold_silver_passive_fof",
+      "name": "Mirae Asset Gold Silver Passive FoF",
+      "amc": "Mirae Asset Mutual Fund",
+      "sleeve": "diversifier",
+      "category": "Commodity fund of funds, passive",
+      "benchmark": null,
+      "launch_date": "2025-08-29",
+      "aum_crore": 1470,
+      "expense_ratio_direct_pct": 0.09,
+      "exit_load": null,
+      "managers": [
+        "Ritesh Patel"
+      ],
+      "top_5_holdings": [
+        {
+          "name": "Mirae Asset Gold ETF",
+          "weight_pct": 55.44
+        },
+        {
+          "name": "Mirae Asset Silver ETF",
+          "weight_pct": 44.67
+        }
+      ],
+      "weights_by_basket": {
+        "aggressive": 10.0,
+        "balanced": 10.0,
+        "conservative": 15.0
+      },
+      "tax_treatment": {
+        "code": "commodity_fof",
+        "classification": "Gold and silver fund of funds",
+        "summary": "12.5% long term after 12 months; investor slab rate if held for 12 months or less.",
+        "investor_slab_rate_applies": true,
+        "holding_period_independent": false,
+        "all_holding_periods_rate_type": "not_applicable",
+        "short_term_rate_type": "investor_slab",
+        "short_term_rate_pct": null,
+        "short_term_max_months": 12,
+        "long_term_rate_type": "fixed",
+        "long_term_rate_pct": 12.5,
+        "long_term_after_months": 12,
+        "annual_ltcg_exemption_inr": null,
+        "indexation": null,
+        "distributions_by_component": false,
+        "acquisition_date_condition": null,
+        "notes": [
+          "The wrapper and both underlying ETFs create two layers of cost.",
+          "Treatment changed from 1 April 2025 per Doc 1 Section 10.1.",
+          "No annual LTCG exemption amount is stated for this FoF in Doc 1 Section 10.1; the field remains null."
+        ],
+        "source_pages": [
+          "Doc 1 Section 10.1, p. 23",
+          "Doc 2 scheme note"
+        ],
+        "override_applied": false
+      },
+      "removal_triggers": [
+        {
+          "id": "metal_split_change",
+          "metric": "gold_silver_split",
+          "operator": "change",
+          "threshold": null,
+          "unit": null,
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": "Any change away from the stated 55:45 split.",
+          "action": "remove"
+        },
+        {
+          "id": "wrapper_ter_ceiling",
+          "metric": "expense_ratio_direct_pct",
+          "operator": ">",
+          "threshold": 0.2,
+          "unit": "pct",
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": null,
+          "action": "remove"
+        },
+        {
+          "id": "underlying_structural_change",
+          "metric": "underlying_etf_structure",
+          "operator": "change",
+          "threshold": null,
+          "unit": null,
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": "Includes tracking-method change or closure of either underlying ETF.",
+          "action": "remove"
+        },
+        {
+          "id": "diversification_breakdown",
+          "metric": "diversification_correlation",
+          "operator": "breakdown",
+          "threshold": null,
+          "unit": null,
+          "window_periods": 2,
+          "window_unit": "quarters",
+          "consecutive": true,
+          "qualifier": null,
+          "action": "remove"
+        }
+      ],
+      "overlap_warnings": [],
+      "desk_factor_read": {
+        "value": {
+          "read": "not_applicable",
+          "rationale": "No equity exposure."
+        },
+        "growth": {
+          "read": "not_applicable",
+          "rationale": "No equity exposure."
+        },
+        "quality": {
+          "read": "not_applicable",
+          "rationale": "No equity exposure."
+        },
+        "momentum": {
+          "read": "not_applicable",
+          "rationale": "No equity exposure."
+        },
+        "low_volatility": {
+          "read": "not_applicable",
+          "rationale": "No equity exposure."
+        },
+        "additional": [
+          {
+            "factor": "real_rate_and_dollar_sensitivity",
+            "read": "strong_exposure",
+            "rationale": "Returns are driven by real rates, the dollar, and industrial demand for silver."
+          }
+        ]
+      },
+      "is_five_year_gate_exception": true,
+      "five_year_gate_note": "Deliberate proxy-map exception: launched 29 August 2025 and cannot meet the sixty-month NAV gate.",
+      "additional_disclosures": {
+        "stated_gold_silver_split": "55:45",
+        "underlying_expense_ratio_pct": null,
+        "disclosed_underlying_weights_sum_pct": 100.11,
+        "weight_sum_note": "55.44% and 44.67% are reproduced exactly; Doc 2 does not explain the 100.11% total, so no normalisation is applied."
+      }
+    },
+    {
+      "id": "raajmarg_invit",
+      "name": "Raajmarg InvIT",
+      "amc": null,
+      "sleeve": "yield",
+      "category": "Listed infrastructure investment trust, operational toll roads",
+      "benchmark": null,
+      "launch_date": null,
+      "aum_crore": null,
+      "expense_ratio_direct_pct": null,
+      "exit_load": null,
+      "managers": null,
+      "top_5_holdings": null,
+      "weights_by_basket": {
+        "aggressive": 0.0,
+        "balanced": 0.0,
+        "conservative": 7.5
+      },
+      "tax_treatment": {
+        "code": "invit",
+        "classification": "Listed infrastructure investment trust",
+        "summary": "12.5% long term after 12 months above the annual exemption; slab rate at 12 months or less; distributions taxed by component.",
+        "investor_slab_rate_applies": true,
+        "holding_period_independent": false,
+        "all_holding_periods_rate_type": "not_applicable",
+        "short_term_rate_type": "investor_slab",
+        "short_term_rate_pct": null,
+        "short_term_max_months": 12,
+        "long_term_rate_type": "fixed",
+        "long_term_rate_pct": 12.5,
+        "long_term_after_months": 12,
+        "annual_ltcg_exemption_inr": 125000,
+        "indexation": null,
+        "distributions_by_component": true,
+        "acquisition_date_condition": null,
+        "notes": [
+          "Interest is taxed at slab; after-tax yield differs by investor.",
+          "There is no mutual fund expense ratio; trust costs sit inside the trust accounts."
+        ],
+        "source_pages": [
+          "Doc 1 Section 10.1, p. 23",
+          "Doc 2 scheme note"
+        ],
+        "override_applied": false
+      },
+      "removal_triggers": [
+        {
+          "id": "distribution_cover_floor",
+          "metric": "distribution_cover_x",
+          "operator": "<",
+          "threshold": 1.0,
+          "unit": "x",
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": null,
+          "action": "remove"
+        },
+        {
+          "id": "gearing_ceiling",
+          "metric": "gearing",
+          "operator": "above_trust_document_limit",
+          "threshold": null,
+          "unit": null,
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": "The numeric ceiling was not disclosed in Doc 2.",
+          "action": "remove"
+        },
+        {
+          "id": "sponsor_or_manager_change",
+          "metric": "sponsor_or_investment_manager",
+          "operator": "change",
+          "threshold": null,
+          "unit": null,
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": null,
+          "action": "remove"
+        },
+        {
+          "id": "toll_policy_change",
+          "metric": "toll_revision_policy",
+          "operator": "breaks_inflation_link",
+          "threshold": null,
+          "unit": null,
+          "window_periods": null,
+          "window_unit": null,
+          "consecutive": null,
+          "qualifier": null,
+          "action": "remove"
+        }
+      ],
+      "overlap_warnings": [],
+      "desk_factor_read": {
+        "value": {
+          "read": null,
+          "rationale": null
+        },
+        "growth": {
+          "read": null,
+          "rationale": null
+        },
+        "quality": {
+          "read": null,
+          "rationale": null
+        },
+        "momentum": {
+          "read": null,
+          "rationale": null
+        },
+        "low_volatility": {
+          "read": null,
+          "rationale": null
+        },
+        "additional": [
+          {
+            "factor": "cash_flow",
+            "read": "contracted_toll_revenue",
+            "rationale": "Operational roads with a traffic history, not a construction promise."
+          },
+          {
+            "factor": "distribution_cover",
+            "read": "to_be_checked_annually",
+            "rationale": "Distribution cover belongs in the annual review."
+          },
+          {
+            "factor": "inflation_link",
+            "read": "present",
+            "rationale": "Annual toll revision gives the sleeve a real-asset character."
+          },
+          {
+            "factor": "liquidity",
+            "read": "weak",
+            "rationale": "Listed units have thin volume, so position size matters."
+          }
+        ]
+      },
+      "is_five_year_gate_exception": false,
+      "five_year_gate_note": "Not applicable: a listed InvIT rather than a mutual fund NAV scheme; no proxy-map exception is assigned.",
+      "additional_disclosures": {
+        "instrument": "Raajmarg Infrastructure Investment Trust, listed units",
+        "sponsor": "National Highways Authority of India",
+        "asset_value_crore_approx": 10000,
+        "operational_highway_assets": 5,
+        "states": 4,
+        "toll_plazas": 7,
+        "lane_km_minimum": 260,
+        "unit_price_inr": 118.21,
+        "unit_price_date": "2026-12-07",
+        "unit_price_exchange": "NSE"
+      }
+    }
+  ],
+  "backtest_proxy_map": {
+    "old_bridge_focused": {
+      "proxy_index": null,
+      "status": "unassigned",
+      "notes": "Populate with a named focused/multi-cap proxy only after point-in-time availability, factor similarity, costs, and tax treatment are documented."
+    },
+    "abakkus_flexi_cap": {
+      "proxy_index": null,
+      "status": "unassigned",
+      "notes": "Populate with a named flexi-cap proxy; do not splice the manager's other funds or a backfilled index without disclosure."
+    },
+    "axis_income_plus_arbitrage_passive_fof": {
+      "proxy_index": null,
+      "status": "unassigned",
+      "notes": "Proxy must separately represent defined-maturity debt, arbitrage, two cost layers, and specified-mutual-fund slab taxation; no equity-tax proxy is permitted."
+    },
+    "edelweiss_nifty_reits_and_realty_index": {
+      "proxy_index": null,
+      "status": "unassigned",
+      "notes": "Use a point-in-time REIT/realty proxy with the disclosed roughly 60% REIT and 40% realty-equity character; document constituent and distribution history."
+    },
+    "mirae_asset_gold_silver_passive_fof": {
+      "proxy_index": null,
+      "status": "unassigned",
+      "notes": "Proxy must preserve the stated 55:45 gold/silver character, underlying costs, and commodity-FoF tax treatment; do not substitute pure gold silently."
+    }
+  },
+  "appendix_d": {
+    "internal_only": true,
+    "as_of": "2026-11-26",
+    "source": "Doc 1 Appendix D, p. 32; cross-checked to Doc 2 p. 2",
+    "current_basket_lineup": {
+      "aggressive": [
+        "old_bridge_focused",
+        "bajaj_finserv_flexi_cap",
+        "abakkus_flexi_cap",
+        "parag_parikh_flexi_cap",
+        "dsp_small_cap",
+        "bandhan_small_cap",
+        "groww_small_cap",
+        "edelweiss_nifty_reits_and_realty_index",
+        "mirae_asset_gold_silver_passive_fof"
+      ],
+      "balanced": [
+        "old_bridge_focused",
+        "bajaj_finserv_flexi_cap",
+        "abakkus_flexi_cap",
+        "parag_parikh_flexi_cap",
+        "dsp_small_cap",
+        "bandhan_small_cap",
+        "kotak_arbitrage",
+        "edelweiss_nifty_reits_and_realty_index",
+        "mirae_asset_gold_silver_passive_fof"
+      ],
+      "conservative": [
+        "old_bridge_focused",
+        "bajaj_finserv_flexi_cap",
+        "parag_parikh_flexi_cap",
+        "icici_prudential_dividend_yield",
+        "kotak_arbitrage",
+        "axis_income_plus_arbitrage_passive_fof",
+        "edelweiss_nifty_reits_and_realty_index",
+        "mirae_asset_gold_silver_passive_fof",
+        "raajmarg_invit"
+      ]
+    },
+    "current_weights_by_fund": {
+      "old_bridge_focused": {
+        "aggressive": 15.0,
+        "balanced": 15.0,
+        "conservative": 5.0
+      },
+      "bajaj_finserv_flexi_cap": {
+        "aggressive": 12.5,
+        "balanced": 10.0,
+        "conservative": 7.5
+      },
+      "abakkus_flexi_cap": {
+        "aggressive": 10.0,
+        "balanced": 10.0,
+        "conservative": 0.0
+      },
+      "parag_parikh_flexi_cap": {
+        "aggressive": 10.0,
+        "balanced": 7.5,
+        "conservative": 7.5
+      },
+      "icici_prudential_dividend_yield": {
+        "aggressive": 0.0,
+        "balanced": 0.0,
+        "conservative": 10.0
+      },
+      "dsp_small_cap": {
+        "aggressive": 10.0,
+        "balanced": 5.0,
+        "conservative": 0.0
+      },
+      "bandhan_small_cap": {
+        "aggressive": 10.0,
+        "balanced": 7.5,
+        "conservative": 0.0
+      },
+      "groww_small_cap": {
+        "aggressive": 7.5,
+        "balanced": 0.0,
+        "conservative": 0.0
+      },
+      "kotak_arbitrage": {
+        "aggressive": 0.0,
+        "balanced": 20.0,
+        "conservative": 17.5
+      },
+      "axis_income_plus_arbitrage_passive_fof": {
+        "aggressive": 0.0,
+        "balanced": 0.0,
+        "conservative": 15.0
+      },
+      "edelweiss_nifty_reits_and_realty_index": {
+        "aggressive": 15.0,
+        "balanced": 15.0,
+        "conservative": 15.0
+      },
+      "mirae_asset_gold_silver_passive_fof": {
+        "aggressive": 10.0,
+        "balanced": 10.0,
+        "conservative": 15.0
+      },
+      "raajmarg_invit": {
+        "aggressive": 0.0,
+        "balanced": 0.0,
+        "conservative": 7.5
+      }
+    },
+    "total_weight_by_basket": {
+      "aggressive": 100.0,
+      "balanced": 100.0,
+      "conservative": 100.0
+    },
+    "public_export": "forbidden"
+  },
+  "public_export_policy": {
+    "default_deny": true,
+    "appendix_d_allowed": false,
+    "current_weights_and_lineup_allowed": false,
+    "required_export_action": "Exclude Appendix D, basket fund_weights, fund weights_by_basket, and backtest_proxy_map from every external/public export.",
+    "excluded_json_pointers": [
+      "/appendix_d",
+      "/baskets/*/fund_weights",
+      "/funds/*/weights_by_basket",
+      "/backtest_proxy_map"
+    ]
+  },
+  "tax_caveat": "Rates are FY 2026-27 planning inputs, not individual tax advice. Liability depends on slab, residency, other income, and acquisition date; a chartered accountant must confirm client treatment.",
+  "data_gaps_and_ambiguities": [
+    {
+      "id": "benchmarks_not_disclosed",
+      "affected_fund_ids": [
+        "old_bridge_focused",
+        "bajaj_finserv_flexi_cap",
+        "abakkus_flexi_cap",
+        "parag_parikh_flexi_cap",
+        "icici_prudential_dividend_yield",
+        "bandhan_small_cap",
+        "groww_small_cap",
+        "kotak_arbitrage",
+        "axis_income_plus_arbitrage_passive_fof",
+        "mirae_asset_gold_silver_passive_fof",
+        "raajmarg_invit"
+      ],
+      "issue": "Benchmark is not explicitly disclosed in Doc 2; benchmark remains null."
+    },
+    {
+      "id": "exit_loads_not_disclosed",
+      "affected_fund_ids": [
+        "old_bridge_focused",
+        "bajaj_finserv_flexi_cap",
+        "abakkus_flexi_cap",
+        "icici_prudential_dividend_yield",
+        "dsp_small_cap",
+        "bandhan_small_cap",
+        "groww_small_cap",
+        "kotak_arbitrage",
+        "axis_income_plus_arbitrage_passive_fof",
+        "edelweiss_nifty_reits_and_realty_index",
+        "mirae_asset_gold_silver_passive_fof",
+        "raajmarg_invit"
+      ],
+      "issue": "Exit load is not explicitly disclosed in Doc 2; exit_load remains null and must not be interpreted as zero."
+    },
+    {
+      "id": "groww_missing_scheme_fields",
+      "affected_fund_ids": [
+        "groww_small_cap"
+      ],
+      "issue": "Launch date, managers, and named top holdings are not disclosed; all remain null."
+    },
+    {
+      "id": "top_holdings_not_disclosed",
+      "affected_fund_ids": [
+        "groww_small_cap",
+        "kotak_arbitrage",
+        "axis_income_plus_arbitrage_passive_fof",
+        "edelweiss_nifty_reits_and_realty_index",
+        "raajmarg_invit"
+      ],
+      "issue": "A complete or named top-five list is not disclosed; top_5_holdings remains null. Partial disclosures are retained under additional_disclosures."
+    },
+    {
+      "id": "fof_underlying_costs_not_disclosed",
+      "affected_fund_ids": [
+        "axis_income_plus_arbitrage_passive_fof",
+        "mirae_asset_gold_silver_passive_fof"
+      ],
+      "issue": "Underlying expense ratios are not disclosed. They remain null; a Level 3 simulation that needs gross-proxy fee deductions is blocked until point-in-time underlying costs are sourced."
+    },
+    {
+      "id": "commodity_ltcg_exemption_not_stated",
+      "affected_fund_ids": [
+        "mirae_asset_gold_silver_passive_fof"
+      ],
+      "issue": "Doc 1 Section 10.1 states 12.5% long-term treatment after 12 months but does not state an annual exemption for this FoF; annual_ltcg_exemption_inr remains null."
+    },
+    {
+      "id": "bajaj_gate_inconsistency",
+      "affected_fund_ids": [
+        "bajaj_finserv_flexi_cap"
+      ],
+      "issue": "The 14 August 2023 launch implies fewer than sixty monthly NAV observations by 10 December 2026, yet the supplied five-fund exception/proxy list omits this fund. is_five_year_gate_exception is false and the issue is open, not silently waived."
+    },
+    {
+      "id": "groww_gate_unresolved",
+      "affected_fund_ids": [
+        "groww_small_cap"
+      ],
+      "issue": "NAV history cannot be assessed from the disclosed fields; no exception or proxy is invented."
+    },
+    {
+      "id": "mirae_underlying_weight_sum",
+      "affected_fund_ids": [
+        "mirae_asset_gold_silver_passive_fof"
+      ],
+      "issue": "Published underlying weights sum to 100.11%; values are preserved without normalisation and the discrepancy is unresolved."
+    },
+    {
+      "id": "raajmarg_not_a_scheme",
+      "affected_fund_ids": [
+        "raajmarg_invit"
+      ],
+      "issue": "Raajmarg is a listed InvIT. Approximately Rs 10,000 crore is asset value, not scheme AUM; AUM, AMC, launch date, expense ratio, managers, and top-five scheme holdings remain null."
+    },
+    {
+      "id": "desk_reads_not_scores",
+      "affected_fund_ids": [
+        "old_bridge_focused",
+        "bajaj_finserv_flexi_cap",
+        "abakkus_flexi_cap",
+        "parag_parikh_flexi_cap",
+        "icici_prudential_dividend_yield",
+        "dsp_small_cap",
+        "bandhan_small_cap",
+        "groww_small_cap",
+        "kotak_arbitrage",
+        "axis_income_plus_arbitrage_passive_fof",
+        "edelweiss_nifty_reits_and_realty_index",
+        "mirae_asset_gold_silver_passive_fof",
+        "raajmarg_invit"
+      ],
+      "issue": "Desk factor reads are qualitative and never override measured funnel scores."
+    }
+  ]
+}

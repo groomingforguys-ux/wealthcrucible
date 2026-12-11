@@ -153,6 +153,20 @@ export interface UnlockedBasketResponse {
   }>;
 }
 
+/**
+ * Base URL of the FastAPI backend.
+ *
+ * Local development falls back to http://localhost:8000. On AWS set
+ * NEXT_PUBLIC_API_BASE_URL (e.g. https://sikkawealth.com) at build time.
+ */
+export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
+
+/** Join an API path with an optional backend origin (defaults to same-origin relative path). */
+export function apiUrl(path: string, baseUrl?: string): string {
+  const base = (baseUrl ?? "").replace(/\/+$/, "");
+  return `${base}${path}`;
+}
+
 async function apiJson<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, {
     credentials: "include",
@@ -319,5 +333,94 @@ export async function fetchUnlockedBasket(
 ): Promise<UnlockedBasketResponse> {
   return apiJson(`/api/v1/crucible/baskets/${basket}/unlocked?capital_inr=${Math.round(capitalInr)}`, {
     headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+  });
+}
+
+// ─── Portfolio Builder & Rebalancer ────────────────────────────────────────────
+
+export interface PortfolioBuildRequest {
+  goal: string;
+  horizon_years: number;
+  risk_appetite: "conservative" | "moderate" | "aggressive";
+  lump_sum: number;
+  monthly_sip: number;
+}
+
+export interface SleeveAllocation {
+  sleeve: string;
+  target_weight_pct: number;
+  lump_sum_inr: number;
+  monthly_sip_inr: number;
+}
+
+export interface PortfolioBuildResponse {
+  base_basket: "CONSERVATIVE" | "BALANCED" | "AGGRESSIVE";
+  horizon_adjustment: string;
+  equity_pct: number;
+  debt_pct: number;
+  gold_pct: number;
+  total_capital_inr: number;
+  total_monthly_sip_inr: number;
+  sleeves: SleeveAllocation[];
+  disclaimer: string;
+}
+
+export async function buildPortfolio(
+  payload: PortfolioBuildRequest,
+  baseUrl?: string
+): Promise<PortfolioBuildResponse> {
+  return apiJson(apiUrl("/api/v1/portfolio/build", baseUrl), {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export interface HoldingInput {
+  symbol: string;
+  units: number;
+  avg_cost: number;
+  current_price: number;
+}
+
+export interface RebalanceRequest {
+  target_weights: Record<string, number>;
+  current_holdings: HoldingInput[];
+  drift_band_pct: number;
+  incoming_sip: number;
+}
+
+export interface RebalanceOrder {
+  symbol: string;
+  action: "BUY" | "SELL";
+  amount_inr: number;
+  units: number;
+  current_weight_pct: number;
+  target_weight_pct: number;
+}
+
+export interface RebalanceResponse {
+  needs_rebalance: boolean;
+  orders: RebalanceOrder[];
+  post_rebalance_weights: Record<string, number>;
+  total_portfolio_value: number;
+  cash_deployed_inr: number;
+  cash_remaining_inr: number;
+  estimated_turnover_pct: number;
+  estimated_cost_bps: number;
+  drift_details: Record<string, {
+    current_weight_pct: number;
+    target_weight_pct: number;
+    drift_pct: number;
+    within_band: boolean;
+  }>;
+}
+
+export async function computeRebalance(
+  payload: RebalanceRequest,
+  baseUrl?: string
+): Promise<RebalanceResponse> {
+  return apiJson(apiUrl("/api/v1/portfolio/rebalance", baseUrl), {
+    method: "POST",
+    body: JSON.stringify(payload),
   });
 }

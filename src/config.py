@@ -17,8 +17,8 @@ from pydantic_settings import BaseSettings
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
-# Ensure .env is loaded before Settings reads env vars
-load_dotenv(PROJECT_ROOT / ".env", override=True)
+# Ensure .env is loaded before Settings reads env vars (without overriding explicit env vars)
+load_dotenv(PROJECT_ROOT / ".env", override=False)
 
 
 class Settings(BaseSettings):
