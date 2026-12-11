@@ -37,6 +37,7 @@ ENV PYTHONDONTWRITEBYTECODE=1
 # Copy application code, static dashboard, Next.js export, and sample data
 COPY pyproject.toml baskets_config.py backtest_engine.py ./
 COPY src/ ./src/
+COPY specs/ ./specs/
 COPY scripts/ ./scripts/
 COPY static/ ./static/
 COPY web/out/ ./web/out/
