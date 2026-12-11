@@ -1,0 +1,143 @@
+# =============================================================================
+# Sikka Wealth — Production Docker Compose
+# =============================================================================
+# Services:
+#   - api: FastAPI backend (Python 3.11)
+#   - web: Next.js static export via nginx (Node 20)
+#   - nginx: Reverse proxy routing /api/ and /ops/ to api, / to web
+#   - redis: Redis for Celery broker + caching
+#   - celery-worker: Background task worker
+#   - celery-beat: Periodic task scheduler
+#
+# Shared volumes:
+#   - basket_perf_data: data/output/basket_performance/
+#   - daily_refresh_logs: logs/daily_refresh/
+#   - bhavcopy_data: data/raw/bhavcopy/
+# =============================================================================
+
+services:
+  # ---- API Backend ----
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    image: sikka-wealth-api:latest
+    container_name: sikka-wealth-api
+    restart: unless-stopped
+    expose:
+      - "8000"
+    env_file:
+      - .env.prod
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - basket_perf_data:/app/data/output/basket_performance
+      - daily_refresh_logs:/app/logs/daily_refresh
+      - bhavcopy_data:/app/data/raw/bhavcopy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+
+  # ---- Web Frontend (Next.js static export via nginx) ----
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+      args:
+        - NEXT_PUBLIC_API_BASE_URL=${NEXT_PUBLIC_API_BASE_URL}
+    image: sikka-wealth-web:latest
+    container_name: sikka-wealth-web
+    restart: unless-stopped
+    expose:
+      - "80"
+    # No env_file needed - build arg bakes API URL into static assets
+
+  # ---- Nginx Reverse Proxy ----
+  nginx:
+    image: nginx:alpine
+    container_name: sikka-wealth-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"  # For future TLS termination
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - api
+      - web
+
+  # ---- Redis ----
+  redis:
+    image: redis:7-alpine
+    container_name: sikka-wealth-redis
+    restart: unless-stopped
+    expose:
+      - "6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  # ---- Celery Worker ----
+  celery-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    image: sikka-wealth-api:latest
+    container_name: sikka-wealth-worker
+    restart: unless-stopped
+    command: >
+      celery -A src.workers.celery_app worker
+      -Q scheduler,alert,execution,aa,compliance,account,kyc,settlement
+      --loglevel=info --concurrency=2
+    env_file:
+      - .env.prod
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - basket_perf_data:/app/data/output/basket_performance
+      - daily_refresh_logs:/app/logs/daily_refresh
+      - bhavcopy_data:/app/data/raw/bhavcopy
+
+  # ---- Celery Beat (Scheduler) ----
+  celery-beat:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    image: sikka-wealth-api:latest
+    container_name: sikka-wealth-beat
+    restart: unless-stopped
+    command: >
+      celery -A src.workers.celery_app beat
+      --loglevel=info --schedule=/tmp/celerybeat-schedule
+    env_file:
+      - .env.prod
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - basket_perf_data:/app/data/output/basket_performance
+      - daily_refresh_logs:/app/logs/daily_refresh
+      - bhavcopy_data:/app/data/raw/bhavcopy
+
+# ---- Volumes ----
+volumes:
+  redis_data:
+  basket_perf_data:
+  daily_refresh_logs:
+  bhavcopy_data:

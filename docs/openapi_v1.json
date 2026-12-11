@@ -1,0 +1,5904 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "WealthCrucible Institutional Engine API",
+    "description": "Deterministic Quantitative Modeling & Autonomous Multi-Agent Red Teaming for Indian Equities",
+    "version": "0.1.0"
+  },
+  "servers": null,
+  "paths": {
+    "/api/v1/pipeline/rebalance": {
+      "post": {
+        "summary": "Execute Rebalance",
+        "description": "Trigger full rebalance pipeline cycle.\nRegime classification -> Quant ranking -> Agent committee debate ->\nQuote verification -> Convex portfolio optimization -> Integer share allocation.",
+        "operationId": "execute_rebalance_api_v1_pipeline_rebalance_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/src__api__routes__RebalanceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Execute Rebalance Api V1 Pipeline Rebalance Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ai-analysis/{ticker}": {
+      "get": {
+        "summary": "Get Ai Committee Analysis",
+        "description": "Retrieve forensic audit results from the 5-Agent Multi-Agent Committee.\nShows the complete internal reasoning of Bull, Bear, Rebuttal, Forensic Auditor,\nand Portfolio Judge with quote verification status.",
+        "operationId": "get_ai_committee_analysis_api_v1_ai_analysis__ticker__get",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Ticker"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get Ai Committee Analysis Api V1 Ai Analysis  Ticker  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/governance/{ticker}": {
+      "get": {
+        "summary": "Get Governance Report",
+        "description": "Retrieve deterministic corporate governance risk report from knowledge graph.\nEvaluates promoter pledge, busy directors, auditor sanctions, and circular RPT flows.",
+        "operationId": "get_governance_report_api_v1_governance__ticker__get",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Ticker"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GovernanceRiskReport"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/governance/seed": {
+      "post": {
+        "summary": "Seed Governance Entity",
+        "description": "Seed or update knowledge graph with MCA / Exchange filing data.",
+        "operationId": "seed_governance_entity_api_v1_governance_seed_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GovernanceSeedRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Seed Governance Entity Api V1 Governance Seed Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/market-status": {
+      "get": {
+        "summary": "Get Market Status",
+        "description": "Check whether NSE/BSE exchange is open (09:15 to 15:30 IST Mon-Fri).",
+        "operationId": "get_market_status_api_v1_market_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/personalize-client": {
+      "post": {
+        "summary": "Personalize Client Mandate",
+        "description": "Synthesize dual-engine portfolio and fee calculation based on client input.\nComplies with SEBI RA fee and disclosure rules.",
+        "operationId": "personalize_client_mandate_api_v1_personalize_client_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PersonalizeClientRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Personalize Client Mandate Api V1 Personalize Client Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/execute-mandate-simulation": {
+      "post": {
+        "summary": "Execute Mandate Simulation",
+        "description": "Simulate market-hours 1-tap trade execution across linked broker and BSE StAR MF.",
+        "operationId": "execute_mandate_simulation_api_v1_execute_mandate_simulation_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExecuteSimulationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Execute Mandate Simulation Api V1 Execute Mandate Simulation Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/model-portfolio": {
+      "get": {
+        "summary": "Get Model Portfolio",
+        "description": "Returns the current active SEBI RA Quantitative Model Portfolio:\n- Sapt Alpha 8-Stock Conviction Basket (Target weights, CMP, thesis)\n- Mutual Fund Core Allocation Basket (Direct growth plans)\n- Rebalance Schedule & Governance Status\n\nQuery params:\n  mandate: Optional basket filter (SHIELD | CORE | EDGE). If omitted, returns the full composite model.",
+        "operationId": "get_model_portfolio_api_v1_model_portfolio_get",
+        "parameters": [
+          {
+            "name": "mandate",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Basket mandate filter: SHIELD, CORE, EDGE, or default (all)",
+              "title": "Mandate"
+            },
+            "description": "Basket mandate filter: SHIELD, CORE, EDGE, or default (all)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get Model Portfolio Api V1 Model Portfolio Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/model-portfolio/{mandate}": {
+      "get": {
+        "summary": "Get Model Portfolio By Mandate",
+        "description": "Returns the model portfolio filtered to a specific basket mandate.\nPath parameter: mandate = SHIELD | CORE | EDGE",
+        "operationId": "get_model_portfolio_by_mandate_api_v1_model_portfolio__mandate__get",
+        "parameters": [
+          {
+            "name": "mandate",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Mandate"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get Model Portfolio By Mandate Api V1 Model Portfolio  Mandate  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/model-rebalance": {
+      "post": {
+        "summary": "Compute Model Rebalance",
+        "description": "Computes systematic rebalance delta orders against the Sapt Alpha model portfolio.\nCalculates exact share buys/sells to realign portfolio to target conviction weights.",
+        "operationId": "compute_model_rebalance_api_v1_model_rebalance_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelRebalanceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Compute Model Rebalance Api V1 Model Rebalance Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ca-copilot": {
+      "post": {
+        "summary": "Query Ria Copilot",
+        "operationId": "query_ria_copilot_api_v1_ca_copilot_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RIACopilotRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Query Ria Copilot Api V1 Ca Copilot Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ria-copilot": {
+      "post": {
+        "summary": "Query Ria Copilot",
+        "operationId": "query_ria_copilot_api_v1_ria_copilot_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RIACopilotRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Query Ria Copilot Api V1 Ria Copilot Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/backtest": {
+      "get": {
+        "summary": "Get All Basket Backtests",
+        "description": "Verifiable 3M–5Y PIT backtests for SHIELD, CORE, and EDGE.",
+        "operationId": "get_all_basket_backtests_api_v1_backtest_get",
+        "parameters": [
+          {
+            "name": "refresh",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Refresh"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get All Basket Backtests Api V1 Backtest Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/backtest/{basket}": {
+      "get": {
+        "summary": "Get One Basket Backtest",
+        "description": "Point-in-time engine backtest for a published moat basket.\n\nReturns 3M, 6M, 9M, 1Y, 3Y, and 5Y windows. Sub-annual figures are\nperiod returns, not CAGR. Chart hurdles follow asset class.",
+        "operationId": "get_one_basket_backtest_api_v1_backtest__basket__get",
+        "parameters": [
+          {
+            "name": "basket",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Basket"
+            }
+          },
+          {
+            "name": "refresh",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Refresh"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get One Basket Backtest Api V1 Backtest  Basket  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/baskets/{basket_id}/performance": {
+      "get": {
+        "summary": "Get Basket Performance",
+        "description": "Lightweight read-only endpoint returning pre-generated basket performance report.\n\nPath parameter:\n  basket_id: One of \"aggressive\", \"balanced\", \"conservative\" (case-insensitive)\n  \nReturns:\n  JSON with equity_curve, drawdown_series, rebalance_log, summary_metrics, and windows.\n  \nNote:\n  Reports are generated offline via scripts/generate_basket_reports.py and served from\n  data/output/basket_performance/. This endpoint does not run live backtests.",
+        "operationId": "get_basket_performance_api_v1_baskets__basket_id__performance_get",
+        "parameters": [
+          {
+            "name": "basket_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Basket Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get Basket Performance Api V1 Baskets  Basket Id  Performance Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/portfolio/rationales": {
+      "get": {
+        "summary": "Get Portfolio Rationales",
+        "description": "Statutory SEBI RA & RIA due-diligence rationales for model portfolio constituents.\nCompiled from official AMFI factsheets, SIDs, and Q1 FY27 disclosures.",
+        "operationId": "get_portfolio_rationales_api_v1_portfolio_rationales_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Get Portfolio Rationales Api V1 Portfolio Rationales Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/portfolio/rationales/{instrument_id}": {
+      "get": {
+        "summary": "Get Portfolio Rationale By Id",
+        "description": "Look up due diligence rationale by AMFI scheme code or instrument name.",
+        "operationId": "get_portfolio_rationale_by_id_api_v1_portfolio_rationales__instrument_id__get",
+        "parameters": [
+          {
+            "name": "instrument_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Instrument Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get Portfolio Rationale By Id Api V1 Portfolio Rationales  Instrument Id  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/telemetry/event": {
+      "post": {
+        "summary": "Record Telemetry Event",
+        "description": "Public ingest endpoint for client app & landing page telemetry.",
+        "operationId": "record_telemetry_event_api_v1_telemetry_event_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TelemetryEventPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Record Telemetry Event Api V1 Telemetry Event Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/waitlist/join": {
+      "post": {
+        "summary": "Join Charter Waitlist",
+        "description": "Capture a Founding Charter Member waitlist signup into AWS PostgreSQL CRM pipeline.",
+        "operationId": "join_charter_waitlist_api_v1_waitlist_join_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WaitlistJoinPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Join Charter Waitlist Api V1 Waitlist Join Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/crucible/suitability": {
+      "post": {
+        "tags": [
+          "crucible-ria"
+        ],
+        "summary": "Assess Suitability",
+        "operationId": "assess_suitability_api_v1_crucible_suitability_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuitabilityAnswers"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Assess Suitability Api V1 Crucible Suitability Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/crucible/personalize": {
+      "post": {
+        "tags": [
+          "crucible-ria"
+        ],
+        "summary": "Personalize",
+        "operationId": "personalize_api_v1_crucible_personalize_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PersonalizeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Personalize Api V1 Crucible Personalize Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/crucible/tax-harvest": {
+      "post": {
+        "tags": [
+          "crucible-ria"
+        ],
+        "summary": "Harvest Tax",
+        "operationId": "harvest_tax_api_v1_crucible_tax_harvest_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaxHarvestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Harvest Tax Api V1 Crucible Tax Harvest Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/crucible/smart-sip": {
+      "post": {
+        "tags": [
+          "crucible-ria"
+        ],
+        "summary": "Allocate Sip",
+        "operationId": "allocate_sip_api_v1_crucible_smart_sip_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmartSipRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Allocate Sip Api V1 Crucible Smart Sip Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/crucible/rebalance": {
+      "post": {
+        "tags": [
+          "crucible-ria"
+        ],
+        "summary": "Rebalance",
+        "operationId": "rebalance_api_v1_crucible_rebalance_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientRebalanceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Rebalance Api V1 Crucible Rebalance Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/crucible/plan": {
+      "post": {
+        "tags": [
+          "crucible-ria"
+        ],
+        "summary": "Household Plan",
+        "operationId": "household_plan_api_v1_crucible_plan_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HouseholdPlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Household Plan Api V1 Crucible Plan Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/crucible/public-baskets": {
+      "get": {
+        "tags": [
+          "crucible-ria"
+        ],
+        "summary": "List Public Baskets",
+        "description": "IP-redacted curated baskets (sectors, hints, real backtests, capital-specific quote).",
+        "operationId": "list_public_baskets_api_v1_crucible_public_baskets_get",
+        "parameters": [
+          {
+            "name": "capital_inr",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "default": 1500000.0,
+              "title": "Capital Inr"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response List Public Baskets Api V1 Crucible Public Baskets Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/crucible/public-baskets/{basket}": {
+      "get": {
+        "tags": [
+          "crucible-ria"
+        ],
+        "summary": "Detail Public Basket",
+        "operationId": "detail_public_basket_api_v1_crucible_public_baskets__basket__get",
+        "parameters": [
+          {
+            "name": "basket",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Basket"
+            }
+          },
+          {
+            "name": "capital_inr",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "default": 1500000.0,
+              "title": "Capital Inr"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Detail Public Basket Api V1 Crucible Public Baskets  Basket  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/crucible/custom-portfolio/preview": {
+      "post": {
+        "tags": [
+          "crucible-ria"
+        ],
+        "summary": "Preview Custom Ai",
+        "description": "Build 1-of-1 portfolio server-side and return IP-redacted sectors, backtest, and quote.",
+        "operationId": "preview_custom_ai_api_v1_crucible_custom_portfolio_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomPortfolioRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Preview Custom Ai Api V1 Crucible Custom Portfolio Preview Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/crucible/blueprint/{blueprint_id}": {
+      "get": {
+        "tags": [
+          "crucible-ria"
+        ],
+        "summary": "Read Unlocked Blueprint",
+        "description": "Unlock exact holdings, integer share counts, and trades for paid subscribers.",
+        "operationId": "read_unlocked_blueprint_api_v1_crucible_blueprint__blueprint_id__get",
+        "parameters": [
+          {
+            "name": "blueprint_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Blueprint Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Read Unlocked Blueprint Api V1 Crucible Blueprint  Blueprint Id  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/crucible/baskets/{basket}/unlocked": {
+      "get": {
+        "tags": [
+          "crucible-ria"
+        ],
+        "summary": "Read Unlocked Basket",
+        "description": "Unlock exact holdings and share allocations for a curated basket after payment.",
+        "operationId": "read_unlocked_basket_api_v1_crucible_baskets__basket__unlocked_get",
+        "parameters": [
+          {
+            "name": "basket",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Basket"
+            }
+          },
+          {
+            "name": "capital_inr",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "default": 1500000.0,
+              "title": "Capital Inr"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Read Unlocked Basket Api V1 Crucible Baskets  Basket  Unlocked Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/crucible/custom-portfolio": {
+      "post": {
+        "tags": [
+          "crucible-ria"
+        ],
+        "summary": "Create Custom Ai Portfolio",
+        "description": "4th Offering: Build an AI-personalized portfolio with Crucible optimizers & backtest.",
+        "operationId": "create_custom_ai_portfolio_api_v1_crucible_custom_portfolio_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomPortfolioRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Create Custom Ai Portfolio Api V1 Crucible Custom Portfolio Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/crucible/backtest-portfolio": {
+      "post": {
+        "tags": [
+          "crucible-ria"
+        ],
+        "summary": "Run Portfolio Backtest",
+        "description": "Backtest any of the 3 published baskets or a custom weight allocation.",
+        "operationId": "run_portfolio_backtest_api_v1_crucible_backtest_portfolio_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BacktestPortfolioRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Run Portfolio Backtest Api V1 Crucible Backtest Portfolio Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/crucible/goal-rebalance": {
+      "post": {
+        "tags": [
+          "crucible-ria"
+        ],
+        "summary": "Run Goal Rebalance",
+        "description": "Rebalance a portfolio using Crucible's goal-based policies (drift, cash-flow, tax-aware).",
+        "operationId": "run_goal_rebalance_api_v1_crucible_goal_rebalance_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoalRebalanceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Run Goal Rebalance Api V1 Crucible Goal Rebalance Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sikka/baskets": {
+      "get": {
+        "tags": [
+          "sikka-v1"
+        ],
+        "summary": "Get Public Baskets V1",
+        "description": "Return mandate-level V1 baskets without restricted lineups or weights.",
+        "operationId": "get_public_baskets_v1_api_v1_sikka_baskets_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Get Public Baskets V1 Api V1 Sikka Baskets Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sikka/funnel": {
+      "get": {
+        "tags": [
+          "sikka-v1"
+        ],
+        "summary": "Get Public Funnel V1",
+        "description": "Return the canonical seven-gate funnel display.",
+        "operationId": "get_public_funnel_v1_api_v1_sikka_funnel_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Get Public Funnel V1 Api V1 Sikka Funnel Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sikka/gates": {
+      "get": {
+        "tags": [
+          "sikka-v1"
+        ],
+        "summary": "Get Public Gates V1",
+        "description": "Return publication-safe summaries of the seven selection gates.",
+        "operationId": "get_public_gates_v1_api_v1_sikka_gates_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Get Public Gates V1 Api V1 Sikka Gates Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sikka/internal/baskets": {
+      "get": {
+        "tags": [
+          "sikka-v1"
+        ],
+        "summary": "Get Internal Baskets V1",
+        "description": "Return restricted exact lineups and line weights to authenticated staff.",
+        "operationId": "get_internal_baskets_v1_api_v1_sikka_internal_baskets_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Get Internal Baskets V1 Api V1 Sikka Internal Baskets Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sikka/internal/backtest-readiness/{basket_id}": {
+      "get": {
+        "tags": [
+          "sikka-v1"
+        ],
+        "summary": "Get Internal Backtest Readiness V1",
+        "description": "Return evidence readiness and explicit gaps; unsupported metrics are null.",
+        "operationId": "get_internal_backtest_readiness_v1_api_v1_sikka_internal_backtest_readiness__basket_id__get",
+        "parameters": [
+          {
+            "name": "basket_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Basket Id"
+            }
+          },
+          {
+            "name": "start_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Start Date"
+            }
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "End Date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get Internal Backtest Readiness V1 Api V1 Sikka Internal Backtest Readiness  Basket Id  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/billing/quote": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Get Client Quote",
+        "description": "Return ONLY this client's exact Quarterly & Annual payable quote.",
+        "operationId": "get_client_quote_api_v1_billing_quote_get",
+        "parameters": [
+          {
+            "name": "capital_inr",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Allocated capital in INR",
+              "title": "Capital Inr"
+            },
+            "description": "Allocated capital in INR"
+          },
+          {
+            "name": "plan_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "SHIELD",
+                "CORE",
+                "EDGE",
+                "PERSONALIZED"
+              ],
+              "type": "string",
+              "default": "PERSONALIZED",
+              "title": "Plan Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get Client Quote Api V1 Billing Quote Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/billing/orders": {
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Create Payment Order",
+        "operationId": "create_payment_order_api_v1_billing_orders_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePaymentOrderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Create Payment Order Api V1 Billing Orders Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/billing/verify": {
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Verify Payment",
+        "operationId": "verify_payment_api_v1_billing_verify_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyPaymentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Verify Payment Api V1 Billing Verify Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/webhooks/payment": {
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Payment Gateway Webhook",
+        "operationId": "payment_gateway_webhook_api_v1_webhooks_payment_post",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "direct_bank",
+                "razorpay"
+              ],
+              "type": "string",
+              "default": "direct_bank",
+              "title": "Provider"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Payment Gateway Webhook Api V1 Webhooks Payment Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/billing/invoice/{order_or_invoice_id}": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Get Gst Invoice",
+        "description": "Return a CGST/SGST/IGST compliant tax invoice (HTML or JSON) for the authenticated client.",
+        "operationId": "get_gst_invoice_api_v1_billing_invoice__order_or_invoice_id__get",
+        "parameters": [
+          {
+            "name": "order_or_invoice_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Order Or Invoice Id"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "html",
+                "json"
+              ],
+              "type": "string",
+              "default": "html",
+              "title": "Format"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "State"
+            }
+          },
+          {
+            "name": "gstin",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gstin"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pipeline/auth/request-otp": {
+      "post": {
+        "tags": [
+          "sapt-alpha-pipeline"
+        ],
+        "summary": "Api Request Otp",
+        "operationId": "api_request_otp_api_v1_pipeline_auth_request_otp_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestOtpRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Api Request Otp Api V1 Pipeline Auth Request Otp Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pipeline/auth/verify-otp": {
+      "post": {
+        "tags": [
+          "sapt-alpha-pipeline"
+        ],
+        "summary": "Api Verify Otp",
+        "operationId": "api_verify_otp_api_v1_pipeline_auth_verify_otp_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyOtpRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Api Verify Otp Api V1 Pipeline Auth Verify Otp Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pipeline/auth/logout": {
+      "post": {
+        "tags": [
+          "sapt-alpha-pipeline"
+        ],
+        "summary": "Api Logout",
+        "operationId": "api_logout_api_v1_pipeline_auth_logout_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Api Logout Api V1 Pipeline Auth Logout Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pipeline/me": {
+      "get": {
+        "tags": [
+          "sapt-alpha-pipeline"
+        ],
+        "summary": "Api Get Me",
+        "description": "Authenticated client bootstrap for both /app and web landing continuity.",
+        "operationId": "api_get_me_api_v1_pipeline_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Api Get Me Api V1 Pipeline Me Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pipeline/mandate/preview": {
+      "post": {
+        "tags": [
+          "sapt-alpha-pipeline"
+        ],
+        "summary": "Api Score Mandate",
+        "operationId": "api_score_mandate_api_v1_pipeline_mandate_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConversationalRiskAnswers"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Api Score Mandate Api V1 Pipeline Mandate Preview Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pipeline/advisor/chat": {
+      "post": {
+        "tags": [
+          "sapt-alpha-pipeline"
+        ],
+        "summary": "Api Advisor Chat",
+        "operationId": "api_advisor_chat_api_v1_pipeline_advisor_chat_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdvisorChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Api Advisor Chat Api V1 Pipeline Advisor Chat Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pipeline/kyc/verify-pan": {
+      "post": {
+        "tags": [
+          "sapt-alpha-pipeline"
+        ],
+        "summary": "Api Verify Pan",
+        "operationId": "api_verify_pan_api_v1_pipeline_kyc_verify_pan_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PanKycRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Api Verify Pan Api V1 Pipeline Kyc Verify Pan Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pipeline/depository/request-consent": {
+      "post": {
+        "tags": [
+          "sapt-alpha-pipeline"
+        ],
+        "summary": "Api Depository Request Consent",
+        "operationId": "api_depository_request_consent_api_v1_pipeline_depository_request_consent_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AaConsentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Api Depository Request Consent Api V1 Pipeline Depository Request Consent Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pipeline/depository/verify-consent": {
+      "post": {
+        "tags": [
+          "sapt-alpha-pipeline"
+        ],
+        "summary": "Api Depository Verify Consent",
+        "operationId": "api_depository_verify_consent_api_v1_pipeline_depository_verify_consent_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AaVerifyConsentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Api Depository Verify Consent Api V1 Pipeline Depository Verify Consent Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pipeline/depository/upload-cas": {
+      "post": {
+        "tags": [
+          "sapt-alpha-pipeline"
+        ],
+        "summary": "Api Upload Cas",
+        "operationId": "api_upload_cas_api_v1_pipeline_depository_upload_cas_post",
+        "parameters": [
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Client Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_api_upload_cas_api_v1_pipeline_depository_upload_cas_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Api Upload Cas Api V1 Pipeline Depository Upload Cas Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pipeline/agreement/contract": {
+      "get": {
+        "tags": [
+          "sapt-alpha-pipeline"
+        ],
+        "summary": "Api Get Contract",
+        "operationId": "api_get_contract_api_v1_pipeline_agreement_contract_get",
+        "parameters": [
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Client Id"
+            }
+          },
+          {
+            "name": "mandate",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "SAMANVAY",
+              "title": "Mandate"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Api Get Contract Api V1 Pipeline Agreement Contract Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pipeline/agreement/esign": {
+      "post": {
+        "tags": [
+          "sapt-alpha-pipeline"
+        ],
+        "summary": "Api Sign Agreement",
+        "operationId": "api_sign_agreement_api_v1_pipeline_agreement_esign_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignAgreementRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Api Sign Agreement Api V1 Pipeline Agreement Esign Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pipeline/optimization/synthesize": {
+      "post": {
+        "tags": [
+          "sapt-alpha-pipeline"
+        ],
+        "summary": "Api Optimize Portfolio",
+        "operationId": "api_optimize_portfolio_api_v1_pipeline_optimization_synthesize_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OptimizeMandateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Api Optimize Portfolio Api V1 Pipeline Optimization Synthesize Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pipeline/broker/init-session": {
+      "post": {
+        "tags": [
+          "sapt-alpha-pipeline"
+        ],
+        "summary": "Api Broker Init",
+        "operationId": "api_broker_init_api_v1_pipeline_broker_init_session_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BrokerInitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Api Broker Init Api V1 Pipeline Broker Init Session Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pipeline/broker/execute-basket": {
+      "post": {
+        "tags": [
+          "sapt-alpha-pipeline"
+        ],
+        "summary": "Api Broker Execute",
+        "operationId": "api_broker_execute_api_v1_pipeline_broker_execute_basket_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BrokerExecuteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Api Broker Execute Api V1 Pipeline Broker Execute Basket Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pipeline/rebalance/drift-check/{client_id}": {
+      "get": {
+        "tags": [
+          "sapt-alpha-pipeline"
+        ],
+        "summary": "Api Drift Check",
+        "operationId": "api_drift_check_api_v1_pipeline_rebalance_drift_check__client_id__get",
+        "parameters": [
+          {
+            "name": "client_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Client Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Api Drift Check Api V1 Pipeline Rebalance Drift Check  Client Id  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pipeline/compliance/audit-vault/{client_id}": {
+      "get": {
+        "tags": [
+          "sapt-alpha-pipeline"
+        ],
+        "summary": "Api Compliance Vault",
+        "operationId": "api_compliance_vault_api_v1_pipeline_compliance_audit_vault__client_id__get",
+        "parameters": [
+          {
+            "name": "client_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Client Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Api Compliance Vault Api V1 Pipeline Compliance Audit Vault  Client Id  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pipeline/compliance/export-iaasb/{client_id}": {
+      "get": {
+        "tags": [
+          "sapt-alpha-pipeline"
+        ],
+        "summary": "Api Export Iaasb",
+        "operationId": "api_export_iaasb_api_v1_pipeline_compliance_export_iaasb__client_id__get",
+        "parameters": [
+          {
+            "name": "client_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Client Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Api Export Iaasb Api V1 Pipeline Compliance Export Iaasb  Client Id  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pipeline/health": {
+      "get": {
+        "tags": [
+          "sapt-alpha-pipeline"
+        ],
+        "summary": "Pipeline Health",
+        "operationId": "pipeline_health_api_v1_pipeline_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Pipeline Health Api V1 Pipeline Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pipeline/broker/oauth/authorize": {
+      "get": {
+        "tags": [
+          "sapt-alpha-pipeline"
+        ],
+        "summary": "Api Broker Oauth Authorize",
+        "operationId": "api_broker_oauth_authorize_api_v1_pipeline_broker_oauth_authorize_get",
+        "parameters": [
+          {
+            "name": "broker",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "ZERODHA, UPSTOX, FYERS, ANGELONE, DHAN",
+              "title": "Broker"
+            },
+            "description": "ZERODHA, UPSTOX, FYERS, ANGELONE, DHAN"
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "json",
+              "title": "Mode"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pipeline/broker/oauth/callback": {
+      "get": {
+        "tags": [
+          "sapt-alpha-pipeline"
+        ],
+        "summary": "Api Broker Oauth Callback",
+        "operationId": "api_broker_oauth_callback_api_v1_pipeline_broker_oauth_callback_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pipeline/broker/status": {
+      "get": {
+        "tags": [
+          "sapt-alpha-pipeline"
+        ],
+        "summary": "Api Broker Connection Status",
+        "operationId": "api_broker_connection_status_api_v1_pipeline_broker_status_get",
+        "parameters": [
+          {
+            "name": "broker",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Broker"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Api Broker Connection Status Api V1 Pipeline Broker Status Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pipeline/broker/holdings": {
+      "get": {
+        "tags": [
+          "sapt-alpha-pipeline"
+        ],
+        "summary": "Api Broker Live Holdings",
+        "operationId": "api_broker_live_holdings_api_v1_pipeline_broker_holdings_get",
+        "parameters": [
+          {
+            "name": "broker",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Broker"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Api Broker Live Holdings Api V1 Pipeline Broker Holdings Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/webhooks/broker/zerodha/fills": {
+      "post": {
+        "tags": [
+          "webhooks"
+        ],
+        "summary": "Broker Zerodha Fills",
+        "operationId": "broker_zerodha_fills_api_v1_webhooks_broker_zerodha_fills_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Broker Zerodha Fills Api V1 Webhooks Broker Zerodha Fills Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/webhooks/broker/dhan/fills": {
+      "post": {
+        "tags": [
+          "webhooks"
+        ],
+        "summary": "Broker Dhan Fills",
+        "operationId": "broker_dhan_fills_api_v1_webhooks_broker_dhan_fills_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Broker Dhan Fills Api V1 Webhooks Broker Dhan Fills Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/webhooks/broker/angel-one/fills": {
+      "post": {
+        "tags": [
+          "webhooks"
+        ],
+        "summary": "Broker Angel One Fills",
+        "operationId": "broker_angel_one_fills_api_v1_webhooks_broker_angel_one_fills_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Broker Angel One Fills Api V1 Webhooks Broker Angel One Fills Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/webhooks/aa/setu/fi-ready": {
+      "post": {
+        "tags": [
+          "webhooks"
+        ],
+        "summary": "Aa Setu Fi Ready",
+        "operationId": "aa_setu_fi_ready_api_v1_webhooks_aa_setu_fi_ready_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Aa Setu Fi Ready Api V1 Webhooks Aa Setu Fi Ready Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/webhooks/esign/digio/complete": {
+      "post": {
+        "tags": [
+          "webhooks"
+        ],
+        "summary": "Esign Digio Complete",
+        "operationId": "esign_digio_complete_api_v1_webhooks_esign_digio_complete_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Esign Digio Complete Api V1 Webhooks Esign Digio Complete Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/webhooks/ckyc/kra/response": {
+      "post": {
+        "tags": [
+          "webhooks"
+        ],
+        "summary": "Ckyc Kra Response",
+        "operationId": "ckyc_kra_response_api_v1_webhooks_ckyc_kra_response_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Ckyc Kra Response Api V1 Webhooks Ckyc Kra Response Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/webhooks/broker/generic/fill-update": {
+      "post": {
+        "tags": [
+          "webhooks"
+        ],
+        "summary": "Broker Generic Fill Update",
+        "operationId": "broker_generic_fill_update_api_v1_webhooks_broker_generic_fill_update_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Broker Generic Fill Update Api V1 Webhooks Broker Generic Fill Update Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/webhooks/health": {
+      "get": {
+        "tags": [
+          "webhooks"
+        ],
+        "summary": "Webhook Health",
+        "operationId": "webhook_health_api_v1_webhooks_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Webhook Health Api V1 Webhooks Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/portfolio/build": {
+      "post": {
+        "tags": [
+          "portfolio-builder"
+        ],
+        "summary": "Build Portfolio Endpoint",
+        "description": "Build a deterministic portfolio from user profile.\n\nInput:\n{\n    \"goal\": \"retirement\",\n    \"horizon_years\": 10,\n    \"risk_appetite\": \"moderate\",\n    \"lump_sum\": 1000000,\n    \"monthly_sip\": 50000\n}\n\nOutput:\n- base_basket: CONSERVATIVE | BALANCED | AGGRESSIVE\n- equity/debt/gold % after horizon adjustment\n- sleeve-level target weights, lump_sum INR, monthly SIP INR",
+        "operationId": "build_portfolio_endpoint_api_v1_portfolio_build_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortfolioBuildRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortfolioBuildResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/portfolio/rebalance": {
+      "post": {
+        "tags": [
+          "portfolio-rebalancer"
+        ],
+        "summary": "Rebalance Endpoint",
+        "description": "Compute smart cash-flow aware rebalance plan.\n\nInput:\n{\n    \"target_weights\": {\"AMFI_152358\": 15.0, \"AMFI_151895\": 12.5, ...},\n    \"current_holdings\": [\n        {\"symbol\": \"AMFI_152358\", \"units\": 1000, \"avg_cost\": 120.5, \"current_price\": 135.2},\n        ...\n    ],\n    \"drift_band_pct\": 5.0,\n    \"incoming_sip\": 50000\n}\n\nOutput:\n- needs_rebalance: bool\n- orders: [{symbol, action, amount_inr, units, current_weight_pct, target_weight_pct}]\n- post_rebalance_weights: {symbol: weight_pct}\n- total_portfolio_value, cash_deployed_inr, cash_remaining_inr\n- estimated_turnover_pct, estimated_cost_bps\n- drift_details: per-symbol drift analysis",
+        "operationId": "rebalance_endpoint_api_v1_portfolio_rebalance_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/src__portfolio__rebalancer_engine__RebalanceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RebalanceResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "summary": "Get Health",
+        "description": "Lightweight deployment health probe.\n\nReports whether the three pre-generated basket performance reports are\npresent on disk, so the frontend can rely on the performance endpoints.",
+        "operationId": "get_health_api_v1_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Get Health Api V1 Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/health/details": {
+      "get": {
+        "summary": "Get Health Details",
+        "description": "Service health and LLM routing configuration.",
+        "operationId": "get_health_details_api_v1_health_details_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ops/refresh-status": {
+      "get": {
+        "summary": "Get Refresh Status",
+        "description": "Lightweight endpoint returning the latest daily refresh status.\nReads the last line from logs/daily_refresh/status.jsonl.",
+        "operationId": "get_refresh_status_api_v1_ops_refresh_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Get Refresh Status Api V1 Ops Refresh Status Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AaConsentRequest": {
+        "properties": {
+          "client_id": {
+            "type": "string",
+            "title": "Client Id"
+          },
+          "mobile": {
+            "type": "string",
+            "title": "Mobile",
+            "default": "+91 98765 43210"
+          }
+        },
+        "type": "object",
+        "required": [
+          "client_id"
+        ],
+        "title": "AaConsentRequest"
+      },
+      "AaVerifyConsentRequest": {
+        "properties": {
+          "client_id": {
+            "type": "string",
+            "title": "Client Id"
+          },
+          "consent_handle_id": {
+            "type": "string",
+            "title": "Consent Handle Id"
+          },
+          "otp": {
+            "type": "string",
+            "title": "Otp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "client_id",
+          "consent_handle_id",
+          "otp"
+        ],
+        "title": "AaVerifyConsentRequest"
+      },
+      "AdvisorChatRequest": {
+        "properties": {
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "latest": {
+            "type": "string",
+            "title": "Latest",
+            "default": ""
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AdvisorProfile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/ChatTurn"
+            },
+            "type": "array",
+            "title": "Messages"
+          },
+          "use_llm": {
+            "type": "boolean",
+            "title": "Use Llm",
+            "default": true
+          }
+        },
+        "type": "object",
+        "title": "AdvisorChatRequest"
+      },
+      "AdvisorProfile": {
+        "properties": {
+          "deployment_capital": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deployment Capital"
+          },
+          "investment_horizon": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "<1Y",
+                  "1_3Y",
+                  "3_5Y",
+                  "5Y_PLUS"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Investment Horizon"
+          },
+          "income_stability": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "HIGHLY_STABLE",
+                  "MODERATE",
+                  "VARIABLE_FREELANCE",
+                  "RETIRED"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Income Stability",
+            "default": "HIGHLY_STABLE"
+          },
+          "emergency_reserve": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "FULL_6M_PLUS",
+                  "PARTIAL_3M",
+                  "MINIMAL"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emergency Reserve"
+          },
+          "drawdown_reflex": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "PRESERVE_PANIC",
+                  "HOLD_DISCIPLINED",
+                  "AGGRESSIVE_BUY"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drawdown Reflex"
+          },
+          "investment_philosophy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "CAPITAL_SHIELD",
+                  "BALANCED_COMPOUNDING",
+                  "ALPHA_MOMENTUM"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Investment Philosophy"
+          },
+          "broker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Broker"
+          },
+          "tax_harvest": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tax Harvest"
+          },
+          "esop_exclusions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Esop Exclusions"
+          }
+        },
+        "type": "object",
+        "title": "AdvisorProfile"
+      },
+      "AuditorRiskCategory": {
+        "type": "string",
+        "enum": [
+          "CLEAN",
+          "MID_TERM_RESIGNATION",
+          "NFRA_SANCTIONED",
+          "DISQUALIFIED"
+        ],
+        "title": "AuditorRiskCategory"
+      },
+      "BacktestPortfolioRequest": {
+        "properties": {
+          "basket": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "SHIELD",
+                  "CORE",
+                  "EDGE"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basket"
+          },
+          "custom_weights": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Custom Weights"
+          },
+          "initial_capital": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Initial Capital",
+            "default": 1000000.0
+          },
+          "rebalance_interval_days": {
+            "type": "integer",
+            "maximum": 365.0,
+            "minimum": 1.0,
+            "title": "Rebalance Interval Days",
+            "default": 30
+          },
+          "drift_corridor_pct": {
+            "type": "number",
+            "maximum": 25.0,
+            "minimum": 0.5,
+            "title": "Drift Corridor Pct",
+            "default": 4.0
+          },
+          "windows": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "3M",
+                "6M",
+                "9M",
+                "1Y",
+                "3Y",
+                "5Y"
+              ]
+            },
+            "type": "array",
+            "title": "Windows"
+          },
+          "benchmark": {
+            "type": "string",
+            "enum": [
+              "nifty50",
+              "nifty50_tri",
+              "nifty500"
+            ],
+            "title": "Benchmark",
+            "default": "nifty50"
+          }
+        },
+        "type": "object",
+        "title": "BacktestPortfolioRequest"
+      },
+      "Body_api_upload_cas_api_v1_pipeline_depository_upload_cas_post": {
+        "properties": {
+          "file": {
+            "anyOf": [
+              {
+                "type": "string",
+                "contentMediaType": "application/octet-stream"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "title": "Body_api_upload_cas_api_v1_pipeline_depository_upload_cas_post"
+      },
+      "BrokerExecuteRequest": {
+        "properties": {
+          "client_id": {
+            "type": "string",
+            "title": "Client Id"
+          },
+          "session_token": {
+            "type": "string",
+            "title": "Session Token"
+          },
+          "proposal_id": {
+            "type": "string",
+            "title": "Proposal Id"
+          },
+          "broker": {
+            "type": "string",
+            "title": "Broker",
+            "default": "ZERODHA"
+          },
+          "broker_totp": {
+            "type": "string",
+            "title": "Broker Totp",
+            "description": "6-digit Broker TOTP / MPIN"
+          },
+          "client_interactive_confirmation": {
+            "type": "boolean",
+            "title": "Client Interactive Confirmation",
+            "description": "Must be True for SEBI Non-Discretionary RIA compliance"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "title": "Idempotency Key",
+            "description": "Unique client-generated key for safe retry. Prevents duplicate order submissions.",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "client_id",
+          "session_token",
+          "proposal_id",
+          "broker_totp",
+          "client_interactive_confirmation"
+        ],
+        "title": "BrokerExecuteRequest"
+      },
+      "BrokerInitRequest": {
+        "properties": {
+          "client_id": {
+            "type": "string",
+            "title": "Client Id"
+          },
+          "broker": {
+            "type": "string",
+            "enum": [
+              "ZERODHA",
+              "DHAN",
+              "ANGEL_ONE",
+              "GROWW",
+              "UPSTOX"
+            ],
+            "title": "Broker",
+            "default": "ZERODHA"
+          }
+        },
+        "type": "object",
+        "required": [
+          "client_id"
+        ],
+        "title": "BrokerInitRequest"
+      },
+      "ChatTurn": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "advisor",
+              "client"
+            ],
+            "title": "Role"
+          },
+          "content": {
+            "type": "string",
+            "title": "Content"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "content"
+        ],
+        "title": "ChatTurn"
+      },
+      "ClientRebalanceRequest": {
+        "properties": {
+          "client_id": {
+            "type": "string",
+            "title": "Client Id"
+          },
+          "holdings": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Holdings"
+          },
+          "cash_balance": {
+            "type": "number",
+            "title": "Cash Balance",
+            "default": 0.0
+          },
+          "tax_lots": {
+            "items": {
+              "$ref": "#/components/schemas/TaxLotIn"
+            },
+            "type": "array",
+            "title": "Tax Lots"
+          },
+          "force": {
+            "type": "boolean",
+            "title": "Force",
+            "default": false
+          },
+          "client_consent": {
+            "type": "boolean",
+            "title": "Client Consent",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "client_id"
+        ],
+        "title": "ClientRebalanceRequest"
+      },
+      "ConversationalRiskAnswers": {
+        "properties": {
+          "client_id": {
+            "type": "string",
+            "title": "Client Id"
+          },
+          "investment_horizon": {
+            "type": "string",
+            "enum": [
+              "<1Y",
+              "1_3Y",
+              "3_5Y",
+              "5Y_PLUS"
+            ],
+            "title": "Investment Horizon",
+            "default": "3_5Y"
+          },
+          "income_stability": {
+            "type": "string",
+            "enum": [
+              "HIGHLY_STABLE",
+              "MODERATE",
+              "VARIABLE_FREELANCE",
+              "RETIRED"
+            ],
+            "title": "Income Stability",
+            "default": "HIGHLY_STABLE"
+          },
+          "emergency_reserve": {
+            "type": "string",
+            "enum": [
+              "FULL_6M_PLUS",
+              "PARTIAL_3M",
+              "MINIMAL"
+            ],
+            "title": "Emergency Reserve",
+            "default": "FULL_6M_PLUS"
+          },
+          "drawdown_reflex": {
+            "type": "string",
+            "enum": [
+              "PRESERVE_PANIC",
+              "HOLD_DISCIPLINED",
+              "AGGRESSIVE_BUY"
+            ],
+            "title": "Drawdown Reflex",
+            "default": "HOLD_DISCIPLINED"
+          },
+          "investment_philosophy": {
+            "type": "string",
+            "enum": [
+              "CAPITAL_SHIELD",
+              "BALANCED_COMPOUNDING",
+              "ALPHA_MOMENTUM"
+            ],
+            "title": "Investment Philosophy",
+            "default": "BALANCED_COMPOUNDING"
+          },
+          "deployment_capital": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Deployment Capital",
+            "default": 2500000.0
+          },
+          "esop_exclusions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Esop Exclusions"
+          },
+          "sector_exclusions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sector Exclusions"
+          },
+          "client_consent": {
+            "type": "boolean",
+            "title": "Client Consent",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "client_id"
+        ],
+        "title": "ConversationalRiskAnswers"
+      },
+      "CreatePaymentOrderRequest": {
+        "properties": {
+          "plan_type": {
+            "type": "string",
+            "enum": [
+              "SHIELD",
+              "CORE",
+              "EDGE",
+              "PERSONALIZED"
+            ],
+            "title": "Plan Type"
+          },
+          "billing_cycle": {
+            "type": "string",
+            "enum": [
+              "QUARTERLY",
+              "ANNUAL"
+            ],
+            "title": "Billing Cycle"
+          },
+          "capital_inr": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Capital Inr"
+          },
+          "blueprint_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blueprint Id"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "title": "Idempotency Key",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "plan_type",
+          "billing_cycle",
+          "capital_inr"
+        ],
+        "title": "CreatePaymentOrderRequest"
+      },
+      "CustomPortfolioRequest": {
+        "properties": {
+          "capital": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Capital"
+          },
+          "annual_income_tier": {
+            "type": "string",
+            "enum": [
+              "< ₹25 Lakhs",
+              "₹25L – ₹50L",
+              "₹50L – ₹1 Crore",
+              "₹1 Crore+"
+            ],
+            "title": "Annual Income Tier",
+            "default": "₹25L – ₹50L"
+          },
+          "age_band": {
+            "type": "string",
+            "enum": [
+              "UNDER_35",
+              "35_50",
+              "51_60",
+              "OVER_60"
+            ],
+            "title": "Age Band",
+            "default": "35_50"
+          },
+          "emergency_buffer": {
+            "type": "string",
+            "enum": [
+              "YES_6M",
+              "PARTIAL_3M",
+              "MINIMAL"
+            ],
+            "title": "Emergency Buffer",
+            "default": "YES_6M"
+          },
+          "investment_horizon": {
+            "type": "string",
+            "enum": [
+              "1_3Y",
+              "3_7Y",
+              "7Y_PLUS"
+            ],
+            "title": "Investment Horizon",
+            "default": "3_7Y"
+          },
+          "investment_objective": {
+            "type": "string",
+            "enum": [
+              "PRESERVE",
+              "INCOME",
+              "GROWTH",
+              "MAX_GROWTH"
+            ],
+            "title": "Investment Objective",
+            "default": "GROWTH"
+          },
+          "investment_knowledge": {
+            "type": "string",
+            "enum": [
+              "NOVICE",
+              "INTERMEDIATE",
+              "EXPERIENCED"
+            ],
+            "title": "Investment Knowledge",
+            "default": "INTERMEDIATE"
+          },
+          "dependents": {
+            "type": "string",
+            "enum": [
+              "NONE",
+              "SOME",
+              "HIGH"
+            ],
+            "title": "Dependents",
+            "default": "SOME"
+          },
+          "loss_scenario_reflex": {
+            "type": "string",
+            "enum": [
+              "DEFENSIVE",
+              "BALANCED",
+              "AGGRESSIVE"
+            ],
+            "title": "Loss Scenario Reflex",
+            "default": "BALANCED"
+          },
+          "excluded_sectors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Excluded Sectors"
+          },
+          "excluded_tickers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Excluded Tickers"
+          },
+          "tax_regime": {
+            "type": "string",
+            "enum": [
+              "NEW",
+              "OLD"
+            ],
+            "title": "Tax Regime",
+            "default": "NEW"
+          },
+          "broker": {
+            "type": "string",
+            "title": "Broker",
+            "default": "ZERODHA"
+          },
+          "client_consent": {
+            "type": "boolean",
+            "title": "Client Consent",
+            "default": false
+          },
+          "client_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
+          },
+          "goal": {
+            "$ref": "#/components/schemas/RebalanceGoal",
+            "default": "MAINTAIN"
+          },
+          "horizon_years": {
+            "type": "number",
+            "maximum": 40.0,
+            "minimum": 0.5,
+            "title": "Horizon Years",
+            "default": 5.0
+          },
+          "optimizer_override": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OptimizationMethod"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "include_tickers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Include Tickers"
+          },
+          "holdings": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Holdings"
+          },
+          "cash_balance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cash Balance"
+          },
+          "tax_lots": {
+            "items": {
+              "$ref": "#/components/schemas/TaxLotIn"
+            },
+            "type": "array",
+            "title": "Tax Lots"
+          },
+          "ltcg_exemption_used_ytd": {
+            "type": "number",
+            "title": "Ltcg Exemption Used Ytd",
+            "default": 0.0
+          },
+          "prefer_tax_harvest": {
+            "type": "boolean",
+            "title": "Prefer Tax Harvest",
+            "default": true
+          },
+          "run_backtest": {
+            "type": "boolean",
+            "title": "Run Backtest",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "capital"
+        ],
+        "title": "CustomPortfolioRequest"
+      },
+      "ExecuteSimulationRequest": {
+        "properties": {
+          "mandate_id": {
+            "type": "string",
+            "title": "Mandate Id"
+          },
+          "broker": {
+            "type": "string",
+            "title": "Broker",
+            "default": "ZERODHA"
+          },
+          "capital": {
+            "type": "number",
+            "title": "Capital"
+          },
+          "confirmed_by_client": {
+            "type": "boolean",
+            "title": "Confirmed By Client",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "mandate_id",
+          "capital"
+        ],
+        "title": "ExecuteSimulationRequest"
+      },
+      "GoalRebalanceRequest": {
+        "properties": {
+          "client_id": {
+            "type": "string",
+            "title": "Client Id"
+          },
+          "goal": {
+            "$ref": "#/components/schemas/RebalanceGoal",
+            "default": "MAINTAIN"
+          },
+          "horizon_years": {
+            "type": "number",
+            "maximum": 40.0,
+            "minimum": 0.5,
+            "title": "Horizon Years",
+            "default": 5.0
+          },
+          "target_weights": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Target Weights"
+          },
+          "holdings": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Holdings"
+          },
+          "cash_balance": {
+            "type": "number",
+            "title": "Cash Balance",
+            "default": 0.0
+          },
+          "new_deposit_inr": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "New Deposit Inr",
+            "default": 0.0
+          },
+          "tax_lots": {
+            "items": {
+              "$ref": "#/components/schemas/TaxLotIn"
+            },
+            "type": "array",
+            "title": "Tax Lots"
+          },
+          "force": {
+            "type": "boolean",
+            "title": "Force",
+            "default": false
+          },
+          "client_consent": {
+            "type": "boolean",
+            "title": "Client Consent",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "client_id"
+        ],
+        "title": "GoalRebalanceRequest"
+      },
+      "GoogleCredential": {
+        "properties": {
+          "credential": {
+            "type": "string",
+            "maxLength": 8192,
+            "minLength": 1,
+            "title": "Credential"
+          },
+          "nonce": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 32,
+            "title": "Nonce"
+          }
+        },
+        "type": "object",
+        "required": [
+          "credential",
+          "nonce"
+        ],
+        "title": "GoogleCredential"
+      },
+      "GovernanceRiskLevel": {
+        "type": "string",
+        "enum": [
+          "LOW",
+          "MEDIUM",
+          "HIGH",
+          "CRITICAL"
+        ],
+        "title": "GovernanceRiskLevel"
+      },
+      "GovernanceRiskReport": {
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "governance_score": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Governance Score",
+            "description": "0-100 score where 100 is pristine governance and 0 is severe distress/fraud."
+          },
+          "risk_level": {
+            "$ref": "#/components/schemas/GovernanceRiskLevel"
+          },
+          "promoter_pledge_pct": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Promoter Pledge Pct",
+            "description": "Percentage of promoter holding pledged as collateral."
+          },
+          "busy_directors_count": {
+            "type": "integer",
+            "title": "Busy Directors Count",
+            "description": "Number of directors exceeding SEBI LODR board membership limits.",
+            "default": 0
+          },
+          "auditor_risk": {
+            "$ref": "#/components/schemas/AuditorRiskCategory",
+            "description": "Risk category of the current statutory auditor.",
+            "default": "CLEAN"
+          },
+          "circular_rpt_detected": {
+            "type": "boolean",
+            "title": "Circular Rpt Detected",
+            "description": "True if circular related-party transaction loops were detected in the graph.",
+            "default": false
+          },
+          "total_rpt_exposure_cr": {
+            "type": "number",
+            "title": "Total Rpt Exposure Cr",
+            "description": "Total related-party transaction value in Crores INR.",
+            "default": 0.0
+          },
+          "rpt_to_revenue_pct": {
+            "type": "number",
+            "title": "Rpt To Revenue Pct",
+            "description": "Total RPT as percentage of annual revenue.",
+            "default": 0.0
+          },
+          "cross_holding_group_risk": {
+            "type": "number",
+            "title": "Cross Holding Group Risk",
+            "description": "Systemic contagion score from group cross-guarantees (0-1).",
+            "default": 0.0
+          },
+          "flagged_issues": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Flagged Issues",
+            "description": "List of specific statutory or forensic red flags identified."
+          }
+        },
+        "type": "object",
+        "required": [
+          "ticker",
+          "governance_score",
+          "risk_level",
+          "promoter_pledge_pct"
+        ],
+        "title": "GovernanceRiskReport",
+        "description": "Deterministic governance and forensic audit report for a scrip.\nFeeds directly into the Forensic Auditor agent as immutable evidence."
+      },
+      "GovernanceSeedRequest": {
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "sector": {
+            "type": "string",
+            "title": "Sector"
+          },
+          "promoter_holding_pct": {
+            "type": "number",
+            "title": "Promoter Holding Pct"
+          },
+          "promoter_pledge_pct": {
+            "type": "number",
+            "title": "Promoter Pledge Pct"
+          },
+          "annual_revenue_cr": {
+            "type": "number",
+            "title": "Annual Revenue Cr"
+          },
+          "market_cap_cr": {
+            "type": "number",
+            "title": "Market Cap Cr"
+          },
+          "directors": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Directors"
+          },
+          "auditor": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auditor"
+          },
+          "related_party_transactions": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Related Party Transactions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ticker",
+          "name",
+          "sector",
+          "promoter_holding_pct",
+          "promoter_pledge_pct",
+          "annual_revenue_cr",
+          "market_cap_cr"
+        ],
+        "title": "GovernanceSeedRequest"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "service": {
+            "type": "string",
+            "title": "Service"
+          },
+          "primary_model": {
+            "type": "string",
+            "title": "Primary Model"
+          },
+          "secondary_model": {
+            "type": "string",
+            "title": "Secondary Model"
+          },
+          "triage_model": {
+            "type": "string",
+            "title": "Triage Model"
+          },
+          "zero_math_invariant": {
+            "type": "boolean",
+            "title": "Zero Math Invariant",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "service",
+          "primary_model",
+          "secondary_model",
+          "triage_model"
+        ],
+        "title": "HealthResponse"
+      },
+      "HoldingInput": {
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "title": "Symbol",
+            "description": "Instrument symbol (e.g., AMFI_152358, RELIANCE)"
+          },
+          "units": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Units",
+            "description": "Current units/shares held"
+          },
+          "avg_cost": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Avg Cost",
+            "description": "Average cost per unit (INR)"
+          },
+          "current_price": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Current Price",
+            "description": "Current market price per unit (INR)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "symbol",
+          "units",
+          "avg_cost",
+          "current_price"
+        ],
+        "title": "HoldingInput",
+        "description": "Current holding snapshot for a single instrument."
+      },
+      "HouseholdFactbase": {
+        "properties": {
+          "client_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
+          },
+          "age": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 18.0,
+            "title": "Age"
+          },
+          "target_retirement_age": {
+            "type": "integer",
+            "maximum": 80.0,
+            "minimum": 40.0,
+            "title": "Target Retirement Age",
+            "default": 60
+          },
+          "monthly_take_home_income": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Monthly Take Home Income"
+          },
+          "monthly_mandatory_expenses": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Monthly Mandatory Expenses"
+          },
+          "monthly_discretionary_expenses": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Monthly Discretionary Expenses",
+            "default": 0.0
+          },
+          "liquid_emergency_fund": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Liquid Emergency Fund",
+            "default": 0.0
+          },
+          "equity_direct_and_mf": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Equity Direct And Mf",
+            "default": 0.0
+          },
+          "debt_and_fixed_income": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Debt And Fixed Income",
+            "default": 0.0
+          },
+          "gold_and_commodities": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Gold And Commodities",
+            "default": 0.0
+          },
+          "real_estate_net_equity": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Real Estate Net Equity",
+            "default": 0.0
+          },
+          "outstanding_home_loan": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Outstanding Home Loan",
+            "default": 0.0
+          },
+          "home_loan_interest_rate": {
+            "type": "number",
+            "maximum": 0.25,
+            "minimum": 0.0,
+            "title": "Home Loan Interest Rate",
+            "default": 0.0875
+          },
+          "monthly_emi_total": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Monthly Emi Total",
+            "default": 0.0
+          },
+          "existing_term_life_cover": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Existing Term Life Cover",
+            "default": 0.0
+          },
+          "existing_health_cover": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Existing Health Cover",
+            "default": 0.0
+          },
+          "dependents_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Dependents Count",
+            "default": 0
+          },
+          "expected_portfolio_return": {
+            "type": "number",
+            "maximum": 0.2,
+            "minimum": 0.0,
+            "title": "Expected Portfolio Return",
+            "default": 0.1
+          },
+          "inflation_rate": {
+            "type": "number",
+            "maximum": 0.15,
+            "minimum": 0.0,
+            "title": "Inflation Rate",
+            "default": 0.06
+          },
+          "sip_annual_step_up": {
+            "type": "number",
+            "maximum": 0.25,
+            "minimum": 0.0,
+            "title": "Sip Annual Step Up",
+            "default": 0.1
+          },
+          "emergency_months_target": {
+            "type": "integer",
+            "maximum": 12.0,
+            "minimum": 3.0,
+            "title": "Emergency Months Target",
+            "default": 6
+          },
+          "retirement_years": {
+            "type": "integer",
+            "maximum": 45.0,
+            "minimum": 10.0,
+            "title": "Retirement Years",
+            "default": 25
+          },
+          "tax_regime": {
+            "type": "string",
+            "enum": [
+              "NEW",
+              "OLD"
+            ],
+            "title": "Tax Regime",
+            "default": "NEW"
+          }
+        },
+        "type": "object",
+        "required": [
+          "age",
+          "monthly_take_home_income",
+          "monthly_mandatory_expenses"
+        ],
+        "title": "HouseholdFactbase"
+      },
+      "HouseholdPlanRequest": {
+        "properties": {
+          "client_id": {
+            "type": "string",
+            "title": "Client Id"
+          },
+          "factbase": {
+            "$ref": "#/components/schemas/HouseholdFactbase"
+          },
+          "client_consent": {
+            "type": "boolean",
+            "title": "Client Consent",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "client_id",
+          "factbase"
+        ],
+        "title": "HouseholdPlanRequest"
+      },
+      "MarketStatusResponse": {
+        "properties": {
+          "is_open": {
+            "type": "boolean",
+            "title": "Is Open"
+          },
+          "current_time_ist": {
+            "type": "string",
+            "title": "Current Time Ist"
+          },
+          "market_session": {
+            "type": "string",
+            "title": "Market Session"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "next_open": {
+            "type": "string",
+            "title": "Next Open"
+          }
+        },
+        "type": "object",
+        "required": [
+          "is_open",
+          "current_time_ist",
+          "market_session",
+          "message",
+          "next_open"
+        ],
+        "title": "MarketStatusResponse"
+      },
+      "ModelRebalanceRequest": {
+        "properties": {
+          "capital": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Capital",
+            "description": "Total portfolio capital deployment in INR",
+            "default": 2500000.0
+          },
+          "current_holdings": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Current Holdings",
+            "description": "Current share counts per ticker"
+          }
+        },
+        "type": "object",
+        "title": "ModelRebalanceRequest"
+      },
+      "OptimizationMethod": {
+        "type": "string",
+        "enum": [
+          "EQUAL_WEIGHT",
+          "MIN_VARIANCE",
+          "MAX_SHARPE",
+          "RISK_PARITY",
+          "HRP"
+        ],
+        "title": "OptimizationMethod"
+      },
+      "OptimizeMandateRequest": {
+        "properties": {
+          "client_id": {
+            "type": "string",
+            "title": "Client Id"
+          },
+          "mandate_key": {
+            "type": "string",
+            "title": "Mandate Key",
+            "default": "SAMANVAY"
+          },
+          "capital": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Capital",
+            "default": 2500000.0
+          },
+          "broker": {
+            "type": "string",
+            "title": "Broker",
+            "default": "ZERODHA"
+          },
+          "esop_exclusions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Esop Exclusions"
+          },
+          "sector_exclusions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sector Exclusions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "client_id"
+        ],
+        "title": "OptimizeMandateRequest"
+      },
+      "Order": {
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "title": "Symbol"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "BUY",
+              "SELL"
+            ],
+            "title": "Action"
+          },
+          "amount_inr": {
+            "type": "number",
+            "title": "Amount Inr",
+            "description": "Order value in INR"
+          },
+          "units": {
+            "type": "number",
+            "title": "Units",
+            "description": "Number of units/shares to transact"
+          },
+          "current_weight_pct": {
+            "type": "number",
+            "title": "Current Weight Pct",
+            "description": "Weight before rebalance"
+          },
+          "target_weight_pct": {
+            "type": "number",
+            "title": "Target Weight Pct",
+            "description": "Weight after rebalance"
+          }
+        },
+        "type": "object",
+        "required": [
+          "symbol",
+          "action",
+          "amount_inr",
+          "units",
+          "current_weight_pct",
+          "target_weight_pct"
+        ],
+        "title": "Order",
+        "description": "Single rebalance order."
+      },
+      "PanKycRequest": {
+        "properties": {
+          "client_id": {
+            "type": "string",
+            "title": "Client Id"
+          },
+          "pan": {
+            "type": "string",
+            "pattern": "^[A-Z]{5}[0-9]{4}[A-Z]{1}$",
+            "title": "Pan"
+          },
+          "dob": {
+            "type": "string",
+            "title": "Dob",
+            "description": "YYYY-MM-DD"
+          },
+          "expected_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Name",
+            "description": "Optional name for fuzzy matching"
+          }
+        },
+        "type": "object",
+        "required": [
+          "client_id",
+          "pan",
+          "dob"
+        ],
+        "title": "PanKycRequest"
+      },
+      "PersonalizeClientRequest": {
+        "properties": {
+          "capital": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Capital",
+            "description": "Total deployment capital in INR"
+          },
+          "annual_income_tier": {
+            "type": "string",
+            "title": "Annual Income Tier",
+            "default": "< 10L"
+          },
+          "emergency_buffer_months": {
+            "type": "integer",
+            "title": "Emergency Buffer Months",
+            "default": 6
+          },
+          "investment_horizon": {
+            "type": "string",
+            "title": "Investment Horizon",
+            "default": "3-7 Years"
+          },
+          "loss_scenario_reflex": {
+            "type": "string",
+            "title": "Loss Scenario Reflex",
+            "default": "HOLD_STEADY"
+          },
+          "excluded_sectors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Excluded Sectors"
+          },
+          "excluded_tickers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Excluded Tickers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "capital"
+        ],
+        "title": "PersonalizeClientRequest"
+      },
+      "PersonalizeRequest": {
+        "properties": {
+          "capital": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Capital"
+          },
+          "annual_income_tier": {
+            "type": "string",
+            "enum": [
+              "< ₹25 Lakhs",
+              "₹25L – ₹50L",
+              "₹50L – ₹1 Crore",
+              "₹1 Crore+"
+            ],
+            "title": "Annual Income Tier",
+            "default": "₹25L – ₹50L"
+          },
+          "age_band": {
+            "type": "string",
+            "enum": [
+              "UNDER_35",
+              "35_50",
+              "51_60",
+              "OVER_60"
+            ],
+            "title": "Age Band",
+            "default": "35_50"
+          },
+          "emergency_buffer": {
+            "type": "string",
+            "enum": [
+              "YES_6M",
+              "PARTIAL_3M",
+              "MINIMAL"
+            ],
+            "title": "Emergency Buffer",
+            "default": "YES_6M"
+          },
+          "investment_horizon": {
+            "type": "string",
+            "enum": [
+              "1_3Y",
+              "3_7Y",
+              "7Y_PLUS"
+            ],
+            "title": "Investment Horizon",
+            "default": "3_7Y"
+          },
+          "investment_objective": {
+            "type": "string",
+            "enum": [
+              "PRESERVE",
+              "INCOME",
+              "GROWTH",
+              "MAX_GROWTH"
+            ],
+            "title": "Investment Objective",
+            "default": "GROWTH"
+          },
+          "investment_knowledge": {
+            "type": "string",
+            "enum": [
+              "NOVICE",
+              "INTERMEDIATE",
+              "EXPERIENCED"
+            ],
+            "title": "Investment Knowledge",
+            "default": "INTERMEDIATE"
+          },
+          "dependents": {
+            "type": "string",
+            "enum": [
+              "NONE",
+              "SOME",
+              "HIGH"
+            ],
+            "title": "Dependents",
+            "default": "SOME"
+          },
+          "loss_scenario_reflex": {
+            "type": "string",
+            "enum": [
+              "DEFENSIVE",
+              "BALANCED",
+              "AGGRESSIVE"
+            ],
+            "title": "Loss Scenario Reflex",
+            "default": "BALANCED"
+          },
+          "excluded_sectors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Excluded Sectors"
+          },
+          "excluded_tickers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Excluded Tickers"
+          },
+          "tax_regime": {
+            "type": "string",
+            "enum": [
+              "NEW",
+              "OLD"
+            ],
+            "title": "Tax Regime",
+            "default": "NEW"
+          },
+          "broker": {
+            "type": "string",
+            "title": "Broker",
+            "default": "ZERODHA"
+          },
+          "client_consent": {
+            "type": "boolean",
+            "title": "Client Consent",
+            "default": false
+          },
+          "client_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
+          },
+          "holdings": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Holdings"
+          },
+          "cash_balance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cash Balance"
+          },
+          "tax_lots": {
+            "items": {
+              "$ref": "#/components/schemas/TaxLotIn"
+            },
+            "type": "array",
+            "title": "Tax Lots"
+          },
+          "ltcg_exemption_used_ytd": {
+            "type": "number",
+            "title": "Ltcg Exemption Used Ytd",
+            "default": 0.0
+          }
+        },
+        "type": "object",
+        "required": [
+          "capital"
+        ],
+        "title": "PersonalizeRequest"
+      },
+      "PortfolioBuildRequest": {
+        "properties": {
+          "goal": {
+            "type": "string",
+            "title": "Goal",
+            "description": "Investment goal label (e.g., 'retirement', 'wealth_creation')"
+          },
+          "horizon_years": {
+            "type": "integer",
+            "maximum": 40.0,
+            "minimum": 1.0,
+            "title": "Horizon Years",
+            "description": "Investment horizon in years"
+          },
+          "risk_appetite": {
+            "type": "string",
+            "enum": [
+              "conservative",
+              "moderate",
+              "aggressive"
+            ],
+            "title": "Risk Appetite",
+            "description": "Risk appetite category"
+          },
+          "lump_sum": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Lump Sum",
+            "description": "One-time lump sum capital in INR"
+          },
+          "monthly_sip": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Monthly Sip",
+            "description": "Monthly SIP amount in INR"
+          }
+        },
+        "type": "object",
+        "required": [
+          "goal",
+          "horizon_years",
+          "risk_appetite",
+          "lump_sum",
+          "monthly_sip"
+        ],
+        "title": "PortfolioBuildRequest",
+        "description": "User profile input for portfolio construction."
+      },
+      "PortfolioBuildResponse": {
+        "properties": {
+          "base_basket": {
+            "type": "string",
+            "enum": [
+              "CONSERVATIVE",
+              "BALANCED",
+              "AGGRESSIVE"
+            ],
+            "title": "Base Basket"
+          },
+          "horizon_adjustment": {
+            "type": "string",
+            "title": "Horizon Adjustment"
+          },
+          "equity_pct": {
+            "type": "number",
+            "title": "Equity Pct"
+          },
+          "debt_pct": {
+            "type": "number",
+            "title": "Debt Pct"
+          },
+          "gold_pct": {
+            "type": "number",
+            "title": "Gold Pct"
+          },
+          "total_capital_inr": {
+            "type": "number",
+            "title": "Total Capital Inr"
+          },
+          "total_monthly_sip_inr": {
+            "type": "number",
+            "title": "Total Monthly Sip Inr"
+          },
+          "sleeves": {
+            "items": {
+              "$ref": "#/components/schemas/SleeveAllocation"
+            },
+            "type": "array",
+            "title": "Sleeves"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "base_basket",
+          "horizon_adjustment",
+          "equity_pct",
+          "debt_pct",
+          "gold_pct",
+          "total_capital_inr",
+          "total_monthly_sip_inr",
+          "sleeves",
+          "disclaimer"
+        ],
+        "title": "PortfolioBuildResponse",
+        "description": "Complete portfolio build output."
+      },
+      "RIACopilotRequest": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "title": "Query"
+          },
+          "client_context": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Client Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "title": "RIACopilotRequest"
+      },
+      "RebalanceGoal": {
+        "type": "string",
+        "enum": [
+          "MAINTAIN",
+          "PROTECT",
+          "CASH_FLOW",
+          "TAX_AWARE",
+          "GROWTH"
+        ],
+        "title": "RebalanceGoal"
+      },
+      "RebalanceResponse": {
+        "properties": {
+          "needs_rebalance": {
+            "type": "boolean",
+            "title": "Needs Rebalance"
+          },
+          "orders": {
+            "items": {
+              "$ref": "#/components/schemas/Order"
+            },
+            "type": "array",
+            "title": "Orders"
+          },
+          "post_rebalance_weights": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Post Rebalance Weights"
+          },
+          "total_portfolio_value": {
+            "type": "number",
+            "title": "Total Portfolio Value"
+          },
+          "cash_deployed_inr": {
+            "type": "number",
+            "title": "Cash Deployed Inr"
+          },
+          "cash_remaining_inr": {
+            "type": "number",
+            "title": "Cash Remaining Inr"
+          },
+          "estimated_turnover_pct": {
+            "type": "number",
+            "title": "Estimated Turnover Pct"
+          },
+          "estimated_cost_bps": {
+            "type": "number",
+            "title": "Estimated Cost Bps"
+          },
+          "drift_details": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Drift Details"
+          }
+        },
+        "type": "object",
+        "required": [
+          "needs_rebalance",
+          "orders",
+          "post_rebalance_weights",
+          "total_portfolio_value",
+          "cash_deployed_inr",
+          "cash_remaining_inr",
+          "estimated_turnover_pct",
+          "estimated_cost_bps",
+          "drift_details"
+        ],
+        "title": "RebalanceResponse",
+        "description": "Structured rebalance plan output."
+      },
+      "RequestOtpRequest": {
+        "properties": {
+          "phone": {
+            "type": "string",
+            "title": "Phone",
+            "description": "Indian mobile number with or without +91"
+          }
+        },
+        "type": "object",
+        "required": [
+          "phone"
+        ],
+        "title": "RequestOtpRequest"
+      },
+      "SignAgreementRequest": {
+        "properties": {
+          "client_id": {
+            "type": "string",
+            "title": "Client Id"
+          },
+          "aadhaar_last_4": {
+            "type": "string",
+            "maxLength": 4,
+            "minLength": 4,
+            "pattern": "^\\d{4}$",
+            "title": "Aadhaar Last 4"
+          },
+          "aadhaar_otp": {
+            "type": "string",
+            "title": "Aadhaar Otp"
+          },
+          "mandate_key": {
+            "type": "string",
+            "title": "Mandate Key",
+            "default": "SAMANVAY"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "title": "Idempotency Key",
+            "description": "Unique client-generated key for safe retry. Prevents duplicate eSign execution.",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "client_id",
+          "aadhaar_last_4",
+          "aadhaar_otp"
+        ],
+        "title": "SignAgreementRequest"
+      },
+      "SleeveAllocation": {
+        "properties": {
+          "sleeve": {
+            "type": "string",
+            "title": "Sleeve"
+          },
+          "target_weight_pct": {
+            "type": "number",
+            "title": "Target Weight Pct"
+          },
+          "lump_sum_inr": {
+            "type": "number",
+            "title": "Lump Sum Inr"
+          },
+          "monthly_sip_inr": {
+            "type": "number",
+            "title": "Monthly Sip Inr"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sleeve",
+          "target_weight_pct",
+          "lump_sum_inr",
+          "monthly_sip_inr"
+        ],
+        "title": "SleeveAllocation",
+        "description": "Individual sleeve (asset class) allocation."
+      },
+      "SmartSipRequest": {
+        "properties": {
+          "client_id": {
+            "type": "string",
+            "title": "Client Id"
+          },
+          "deposit_amount_inr": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Deposit Amount Inr"
+          },
+          "holdings": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Holdings"
+          },
+          "cash_balance": {
+            "type": "number",
+            "title": "Cash Balance",
+            "default": 0.0
+          },
+          "assigned_basket": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned Basket"
+          },
+          "excluded_sectors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Excluded Sectors"
+          },
+          "excluded_tickers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Excluded Tickers"
+          },
+          "client_consent": {
+            "type": "boolean",
+            "title": "Client Consent",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "client_id",
+          "deposit_amount_inr"
+        ],
+        "title": "SmartSipRequest"
+      },
+      "SuitabilityAnswers": {
+        "properties": {
+          "capital": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Capital"
+          },
+          "annual_income_tier": {
+            "type": "string",
+            "enum": [
+              "< ₹25 Lakhs",
+              "₹25L – ₹50L",
+              "₹50L – ₹1 Crore",
+              "₹1 Crore+"
+            ],
+            "title": "Annual Income Tier",
+            "default": "₹25L – ₹50L"
+          },
+          "age_band": {
+            "type": "string",
+            "enum": [
+              "UNDER_35",
+              "35_50",
+              "51_60",
+              "OVER_60"
+            ],
+            "title": "Age Band",
+            "default": "35_50"
+          },
+          "emergency_buffer": {
+            "type": "string",
+            "enum": [
+              "YES_6M",
+              "PARTIAL_3M",
+              "MINIMAL"
+            ],
+            "title": "Emergency Buffer",
+            "default": "YES_6M"
+          },
+          "investment_horizon": {
+            "type": "string",
+            "enum": [
+              "1_3Y",
+              "3_7Y",
+              "7Y_PLUS"
+            ],
+            "title": "Investment Horizon",
+            "default": "3_7Y"
+          },
+          "investment_objective": {
+            "type": "string",
+            "enum": [
+              "PRESERVE",
+              "INCOME",
+              "GROWTH",
+              "MAX_GROWTH"
+            ],
+            "title": "Investment Objective",
+            "default": "GROWTH"
+          },
+          "investment_knowledge": {
+            "type": "string",
+            "enum": [
+              "NOVICE",
+              "INTERMEDIATE",
+              "EXPERIENCED"
+            ],
+            "title": "Investment Knowledge",
+            "default": "INTERMEDIATE"
+          },
+          "dependents": {
+            "type": "string",
+            "enum": [
+              "NONE",
+              "SOME",
+              "HIGH"
+            ],
+            "title": "Dependents",
+            "default": "SOME"
+          },
+          "loss_scenario_reflex": {
+            "type": "string",
+            "enum": [
+              "DEFENSIVE",
+              "BALANCED",
+              "AGGRESSIVE"
+            ],
+            "title": "Loss Scenario Reflex",
+            "default": "BALANCED"
+          },
+          "excluded_sectors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Excluded Sectors"
+          },
+          "excluded_tickers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Excluded Tickers"
+          },
+          "tax_regime": {
+            "type": "string",
+            "enum": [
+              "NEW",
+              "OLD"
+            ],
+            "title": "Tax Regime",
+            "default": "NEW"
+          },
+          "broker": {
+            "type": "string",
+            "title": "Broker",
+            "default": "ZERODHA"
+          },
+          "client_consent": {
+            "type": "boolean",
+            "title": "Client Consent",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "capital"
+        ],
+        "title": "SuitabilityAnswers"
+      },
+      "TaxHarvestRequest": {
+        "properties": {
+          "client_id": {
+            "type": "string",
+            "title": "Client Id"
+          },
+          "holdings": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Holdings"
+          },
+          "tax_lots": {
+            "items": {
+              "$ref": "#/components/schemas/TaxLotIn"
+            },
+            "type": "array",
+            "title": "Tax Lots"
+          },
+          "ltcg_exemption_used_ytd": {
+            "type": "number",
+            "title": "Ltcg Exemption Used Ytd",
+            "default": 0.0
+          },
+          "client_consent": {
+            "type": "boolean",
+            "title": "Client Consent",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "client_id"
+        ],
+        "title": "TaxHarvestRequest"
+      },
+      "TaxLotIn": {
+        "properties": {
+          "lot_id": {
+            "type": "string",
+            "title": "Lot Id"
+          },
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "quantity": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Quantity"
+          },
+          "purchase_price": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Purchase Price"
+          },
+          "purchase_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Purchase Date"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "TRADE_FILL",
+              "CAS_IMPORT",
+              "MANUAL"
+            ],
+            "title": "Source",
+            "default": "MANUAL"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lot_id",
+          "ticker",
+          "quantity",
+          "purchase_price",
+          "purchase_date"
+        ],
+        "title": "TaxLotIn"
+      },
+      "TelemetryEventPayload": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "title": "Session Id"
+          },
+          "event_type": {
+            "type": "string",
+            "title": "Event Type"
+          },
+          "page_path": {
+            "type": "string",
+            "title": "Page Path",
+            "default": "/"
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metadata"
+          },
+          "client_or_lead_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Or Lead Id"
+          },
+          "ip_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ip Address"
+          },
+          "geo_city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Geo City"
+          },
+          "user_agent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Agent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "session_id",
+          "event_type"
+        ],
+        "title": "TelemetryEventPayload"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "VerifyOtpRequest": {
+        "properties": {
+          "phone": {
+            "type": "string",
+            "title": "Phone"
+          },
+          "otp": {
+            "type": "string",
+            "title": "Otp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "phone",
+          "otp"
+        ],
+        "title": "VerifyOtpRequest"
+      },
+      "VerifyPaymentRequest": {
+        "properties": {
+          "gateway_order_id": {
+            "type": "string",
+            "title": "Gateway Order Id"
+          },
+          "gateway_payment_id": {
+            "type": "string",
+            "title": "Gateway Payment Id"
+          },
+          "gateway_signature": {
+            "type": "string",
+            "title": "Gateway Signature"
+          }
+        },
+        "type": "object",
+        "required": [
+          "gateway_order_id",
+          "gateway_payment_id",
+          "gateway_signature"
+        ],
+        "title": "VerifyPaymentRequest"
+      },
+      "WaitlistJoinPayload": {
+        "properties": {
+          "full_name": {
+            "type": "string",
+            "title": "Full Name"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "contact_consent": {
+            "type": "boolean",
+            "title": "Contact Consent",
+            "default": false
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "portfolio_size_inr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Portfolio Size Inr"
+          },
+          "current_broker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Broker"
+          },
+          "esop_company": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Esop Company"
+          },
+          "risk_preference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Preference"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "source_cta": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Cta"
+          },
+          "page_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Path"
+          },
+          "utm_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utm Source"
+          },
+          "referrer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referrer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "full_name",
+          "email"
+        ],
+        "title": "WaitlistJoinPayload"
+      },
+      "src__api__routes__RebalanceRequest": {
+        "properties": {
+          "universe": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Universe",
+            "description": "Universe list with composite_score, ticker, sector, etc."
+          },
+          "transcripts": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Transcripts",
+            "description": "Mapping of ticker -> raw transcript text."
+          },
+          "macro_snapshot": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Macro Snapshot",
+            "description": "Current macro indicators: india_vix, fii_net_flow_cr, rbi_repo_rate, etc."
+          },
+          "current_holdings": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "additionalProperties": {
+                    "type": "number"
+                  },
+                  "type": "object"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Holdings"
+          },
+          "prices": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prices"
+          },
+          "portfolio_value": {
+            "type": "number",
+            "title": "Portfolio Value",
+            "default": 10000000.0
+          },
+          "dry_run": {
+            "type": "boolean",
+            "title": "Dry Run",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "universe",
+          "macro_snapshot"
+        ],
+        "title": "RebalanceRequest"
+      },
+      "src__portfolio__rebalancer_engine__RebalanceRequest": {
+        "properties": {
+          "target_weights": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Target Weights",
+            "description": "Target weight per symbol as percentage of total portfolio (must sum to 100)"
+          },
+          "current_holdings": {
+            "items": {
+              "$ref": "#/components/schemas/HoldingInput"
+            },
+            "type": "array",
+            "title": "Current Holdings",
+            "description": "Current portfolio holdings with units, avg_cost, current_price"
+          },
+          "drift_band_pct": {
+            "type": "number",
+            "maximum": 50.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Drift Band Pct",
+            "description": "Drift band in percentage points (e.g., 5.0 = 5pp). Rebalance triggered if |current - target| > band"
+          },
+          "incoming_sip": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Incoming Sip",
+            "description": "Incoming SIP/cash flow to deploy (INR). Directed to underweight positions first.",
+            "default": 0.0
+          }
+        },
+        "type": "object",
+        "required": [
+          "target_weights",
+          "current_holdings",
+          "drift_band_pct"
+        ],
+        "title": "RebalanceRequest",
+        "description": "Request payload for rebalance computation."
+      }
+    }
+  },
+  "security": null,
+  "tags": null
+}

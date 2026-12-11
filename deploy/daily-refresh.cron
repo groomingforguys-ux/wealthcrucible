@@ -1,0 +1,27 @@
+# =============================================================================
+# Sikka Wealth — Daily Refresh Cron Entry
+# =============================================================================
+# Schedule: 6:30 PM IST (13:00 UTC) Monday–Friday
+# Runs after NSE Bhavcopy & AMFI NAV publication
+# =============================================================================
+#
+# To install in the API container:
+#   1. Copy this file to /etc/cron.d/daily-refresh (inside container)
+#   2. Ensure cron daemon is running (e.g., via supervisord or separate sidecar)
+#   3. Or add to root crontab: `crontab /etc/cron.d/daily-refresh`
+#
+# Environment:
+#   - Runs inside the API container (same image as `api` service)
+#   - Uses the container's Python venv / installed packages
+#   - Logs append to /app/logs/daily_refresh/cron.log (shared volume)
+#   - DAILY_REFRESH_LOG_DIR=/app/logs/daily_refresh (set in docker-compose)
+#
+# Note: 6:30 PM IST = 13:00 UTC (IST is UTC+5:30 year-round, no DST)
+# =============================================================================
+
+# PATH must include the venv python; assuming /root/.local/bin is in PATH
+PATH=/usr/local/bin:/usr/bin:/bin:/root/.local/bin
+
+# Run daily refresh at 13:00 UTC (18:30 IST) Mon-Fri
+# Output (stdout + stderr) appended to shared volume log
+0 13 * * 1-5 root cd /app && python scripts/daily_refresh.py >> /app/logs/daily_refresh/cron.log 2>&1
