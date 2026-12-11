@@ -1,0 +1,57 @@
+name: Build & Push to ECR
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  AWS_REGION: ap-south-1
+  ECR_REGISTRY: 439865637077.dkr.ecr.ap-south-1.amazonaws.com
+  API_REPO: sikka-wealth-api
+  WEB_REPO: sikka-wealth-web
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Set image tags
+        run: |
+          echo "SHA_TAG=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
+          echo "FULL_TAG=${{ env.ECR_REGISTRY }}/${{ env.API_REPO }}:${{ env.SHA_TAG }}" >> $GITHUB_ENV
+          echo "FULL_TAG_WEB=${{ env.ECR_REGISTRY }}/${{ env.WEB_REPO }}:${{ env.SHA_TAG }}" >> $GITHUB_ENV
+
+      - name: Build & push API image
+        working-directory: .
+        run: |
+          docker build -f Dockerfile.api -t ${{ env.ECR_REGISTRY }}/${{ env.API_REPO }}:latest -t ${{ env.FULL_TAG }} .
+          docker push ${{ env.ECR_REGISTRY }}/${{ env.API_REPO }}:latest
+          docker push ${{ env.FULL_TAG }}
+
+      - name: Build & push Web image
+        working-directory: .
+        run: |
+          docker build -f Dockerfile.web \
+            --build-arg NEXT_PUBLIC_API_BASE_URL=https://sikkawealth.com \
+            -t ${{ env.ECR_REGISTRY }}/${{ env.WEB_REPO }}:latest \
+            -t ${{ env.FULL_TAG_WEB }} .
+          docker push ${{ env.ECR_REGISTRY }}/${{ env.WEB_REPO }}:latest
+          docker push ${{ env.FULL_TAG_WEB }}
