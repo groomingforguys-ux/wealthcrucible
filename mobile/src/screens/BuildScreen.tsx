@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Animated,
   LayoutAnimation,
@@ -23,7 +23,11 @@ import {
   SurfaceCard,
 } from '../components/ui';
 import { useWealth } from '../context/WealthContext';
-import { CURATED_BASKETS } from '../services/wealthApi';
+import {
+  buildSikkaPortfolio,
+  CURATED_BASKETS,
+  type PortfolioBuildResult,
+} from '../services/wealthApi';
 import { CARD_SHADOW, TABULAR_NUMS, TOKENS, TYPOGRAPHY } from '../theme/tokens';
 import {
   BasketSpec,
@@ -79,7 +83,37 @@ export const BuildScreen: React.FC = () => {
   const [esopPickerOpen, setEsopPickerOpen] = useState(false);
   const [pathMonthlySip, setPathMonthlySip] = useState(50000);
   const [pathYears, setPathYears] = useState<5 | 10 | 15>(10);
+  const [liveBuild, setLiveBuild] = useState<PortfolioBuildResult | null>(null);
   const scrollY = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (buildMode !== 'personalized') return;
+    let cancelled = false;
+    const riskAppetite =
+      mandate.drawdownComfort === 'Conservative'
+        ? 'conservative'
+        : mandate.drawdownComfort === 'Growth'
+          ? 'aggressive'
+          : 'moderate';
+    const horizonYears =
+      mandate.horizon === '3–5 Yrs' ? 4 : mandate.horizon === '5–10 Yrs' ? 7 : 12;
+
+    void buildSikkaPortfolio({
+      goal: 'wealth_creation',
+      horizon_years: horizonYears,
+      risk_appetite: riskAppetite,
+      lump_sum: mandate.corpusINR,
+      monthly_sip: pathMonthlySip,
+    }).then((res) => {
+      if (!cancelled && res) {
+        setLiveBuild(res);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [buildMode, mandate.drawdownComfort, mandate.horizon, mandate.corpusINR, pathMonthlySip]);
 
   const riskScore =
     mandate.drawdownComfort === 'Conservative'
@@ -643,29 +677,40 @@ export const BuildScreen: React.FC = () => {
 
               <View style={styles.darkMetricsRow}>
                 <View style={styles.darkMetricBox}>
-                  <Text style={styles.darkMetricValue}>{mandate.equityPct}%</Text>
+                  <Text style={styles.darkMetricValue}>
+                    {liveBuild ? Math.round(liveBuild.equity_pct) : mandate.equityPct}%
+                  </Text>
                   <Text style={styles.darkMetricLabel}>Equity</Text>
                 </View>
                 <View style={styles.darkMetricDivider} />
                 <View style={styles.darkMetricBox}>
-                  <Text style={styles.darkMetricValue}>{mandate.goldPct}%</Text>
+                  <Text style={styles.darkMetricValue}>
+                    {liveBuild ? Math.round(liveBuild.gold_pct) : mandate.goldPct}%
+                  </Text>
                   <Text style={styles.darkMetricLabel}>Gold</Text>
                 </View>
                 <View style={styles.darkMetricDivider} />
                 <View style={styles.darkMetricBox}>
-                  <Text style={styles.darkMetricValue}>{mandate.debtPct}%</Text>
+                  <Text style={styles.darkMetricValue}>
+                    {liveBuild ? Math.round(liveBuild.debt_pct) : mandate.debtPct}%
+                  </Text>
                   <Text style={styles.darkMetricLabel}>Debt</Text>
                 </View>
                 <View style={styles.darkMetricDivider} />
                 <View style={styles.darkMetricBox}>
-                  <Text style={styles.darkMetricValue}>{mandate.stockCount}</Text>
-                  <Text style={styles.darkMetricLabel}>Stocks</Text>
+                  <Text style={styles.darkMetricValue}>
+                    {liveBuild ? liveBuild.sleeves.length : mandate.stockCount}
+                  </Text>
+                  <Text style={styles.darkMetricLabel}>
+                    {liveBuild ? 'Sleeves' : 'Stocks'}
+                  </Text>
                 </View>
               </View>
 
               <Text style={styles.darkFootnote}>
-                Whole-share allocation calibrated for {formatINR(mandate.corpusINR)} at{' '}
-                {mandate.taxSlab} tax slab.
+                {liveBuild
+                  ? `${liveBuild.base_basket} base (${liveBuild.horizon_adjustment}) · calibrated for ${formatINR(mandate.corpusINR)}`
+                  : `Whole-share allocation calibrated for ${formatINR(mandate.corpusINR)} at ${mandate.taxSlab} tax slab.`}
               </Text>
 
               <Pressable

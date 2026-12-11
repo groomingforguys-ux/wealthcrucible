@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   IconArrowRight,
@@ -8,7 +8,14 @@ import {
   StatusPill,
 } from '../components/ui';
 import { useWealth } from '../context/WealthContext';
-import { CURATED_BASKETS } from '../services/wealthApi';
+import {
+  type BasketPerformanceReport,
+  CURATED_BASKETS,
+  fetchBasketPerformance,
+  fetchSikkaV1Baskets,
+  mapBasketIdToPerformanceId,
+  type SikkaV1BasketSummary,
+} from '../services/wealthApi';
 import { TABULAR_NUMS, TOKENS, TYPOGRAPHY } from '../theme/tokens';
 import { formatINR } from '../utils/format';
 import { triggerSuccessHaptic } from '../utils/haptics';
@@ -26,6 +33,31 @@ export const BasketDetailSheet: React.FC = () => {
     () => CURATED_BASKETS.find((b) => b.id === selectedBasketId) ?? null,
     [selectedBasketId]
   );
+
+  const [perfReport, setPerfReport] = useState<BasketPerformanceReport | null>(null);
+  const [v1Spec, setV1Spec] = useState<SikkaV1BasketSummary | null>(null);
+
+  useEffect(() => {
+    if (!selectedBasketId) {
+      setPerfReport(null);
+      setV1Spec(null);
+      return;
+    }
+    let cancelled = false;
+    const perfId = mapBasketIdToPerformanceId(selectedBasketId);
+    void Promise.all([
+      fetchBasketPerformance(perfId),
+      fetchSikkaV1Baskets(),
+    ]).then(([report, baskets]) => {
+      if (cancelled) return;
+      if (report) setPerfReport(report);
+      const match = baskets.find((b) => b.id === perfId) ?? null;
+      if (match) setV1Spec(match);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedBasketId]);
 
   const constituents = useMemo(() => {
     if (!basket) return [];
@@ -84,15 +116,23 @@ export const BasketDetailSheet: React.FC = () => {
       {/* 3-Metric Summary */}
       <View style={styles.metricsRow}>
         <View style={styles.metricTile}>
-          <Text style={styles.metricLabel}>Target Profile</Text>
+          <Text style={styles.metricLabel}>
+            {perfReport ? 'Backtest CAGR' : 'Target Profile'}
+          </Text>
           <Text style={[styles.metricVal, { color: TOKENS.colors.emerald }]}>
-            {basket.targetProfilePct.toFixed(1)}%
+            {perfReport
+              ? `${perfReport.summary_metrics.cagr_pct.toFixed(1)}%`
+              : `${basket.targetProfilePct.toFixed(1)}%`}
           </Text>
         </View>
         <View style={styles.metricTile}>
-          <Text style={styles.metricLabel}>Guardrail</Text>
+          <Text style={styles.metricLabel}>
+            {perfReport ? 'Sharpe / Max DD' : 'Guardrail'}
+          </Text>
           <Text style={styles.metricVal} numberOfLines={1}>
-            {basket.guardrailSummary}
+            {perfReport
+              ? `${perfReport.summary_metrics.sharpe.toFixed(2)} · ${perfReport.summary_metrics.max_drawdown_pct.toFixed(1)}%`
+              : basket.guardrailSummary}
           </Text>
         </View>
       </View>
@@ -127,9 +167,19 @@ export const BasketDetailSheet: React.FC = () => {
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             <Text style={styles.metricLabel}>1Y Return vs Market</Text>
             <Text style={[styles.constTicker, { color: TOKENS.colors.emerald }]}>
-              +{basket.targetProfilePct.toFixed(1)}% vs +14.8% Market (Est.)
+              {perfReport?.windows?.['1Y']
+                ? `+${perfReport.windows['1Y'].return_pct.toFixed(1)}% (1Y) · +${perfReport.windows?.['3Y']?.return_pct.toFixed(1) ?? '—'}% (3Y)`
+                : `+${basket.targetProfilePct.toFixed(1)}% vs +14.8% Market (Est.)`}
             </Text>
           </View>
+          {v1Spec ? (
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+              <Text style={styles.metricLabel}>Sikka V1 Cadence</Text>
+              <Text style={styles.constTicker}>
+                {v1Spec.rebalancing.formal_rebalance_cadence} · {v1Spec.fund_count} funds
+              </Text>
+            </View>
+          ) : null}
         </View>
       </View>
 

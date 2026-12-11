@@ -904,3 +904,155 @@ export async function fetchLiveRebalance(): Promise<RebalanceProposal> {
     return INITIAL_REBALANCE_PROPOSAL;
   }
 }
+
+// ─── Sikka V1 Baskets, Basket Performance, Portfolio Builder & Rebalancer ───
+
+export type SikkaBasketPerformanceId = 'aggressive' | 'balanced' | 'conservative';
+
+export function mapBasketIdToPerformanceId(
+  id: 'SHIELD' | 'CORE' | 'EDGE'
+): SikkaBasketPerformanceId {
+  if (id === 'EDGE') return 'aggressive';
+  if (id === 'SHIELD') return 'conservative';
+  return 'balanced';
+}
+
+export interface BasketPerformanceReport {
+  basket_id: string;
+  basket_name: string;
+  risk_profile: string;
+  generated_at: string;
+  summary_metrics: {
+    cagr_pct: number;
+    max_drawdown_pct: number;
+    sharpe: number;
+    sortino: number;
+    rebalance_count: number;
+    total_return_pct: number;
+    annualized_volatility_pct: number;
+    final_value_inr: number;
+    initial_capital_inr: number;
+  };
+  windows: {
+    '1Y'?: { return_pct: number; max_drawdown_pct: number };
+    '3Y'?: { return_pct: number; max_drawdown_pct: number };
+    '5Y'?: { return_pct: number; max_drawdown_pct: number };
+  };
+}
+
+export async function fetchBasketPerformance(
+  basketId: SikkaBasketPerformanceId
+): Promise<BasketPerformanceReport | null> {
+  try {
+    return await apiFetch<BasketPerformanceReport>(
+      `/api/v1/baskets/${basketId}/performance`
+    );
+  } catch {
+    return null;
+  }
+}
+
+export interface SikkaV1BasketSummary {
+  id: SikkaBasketPerformanceId;
+  name: string;
+  purpose: string;
+  equity_target_pct: number;
+  look_through_equity_pct: number;
+  typical_holding_period_label: string;
+  sleeves: Array<{ id: string; label: string; weight_pct: number }>;
+  rebalancing: {
+    formal_rebalance_cadence: string;
+    default_sleeve_band_pct_points: number | null;
+    equity_band_pct_points: number;
+  };
+  fund_count: number;
+}
+
+export async function fetchSikkaV1Baskets(): Promise<SikkaV1BasketSummary[]> {
+  try {
+    const res = await apiFetch<{ baskets?: SikkaV1BasketSummary[] }>(
+      '/api/v1/sikka/baskets'
+    );
+    return res.baskets || [];
+  } catch {
+    return [];
+  }
+}
+
+export interface PortfolioBuildPayload {
+  goal: string;
+  horizon_years: number;
+  risk_appetite: 'conservative' | 'moderate' | 'aggressive';
+  lump_sum: number;
+  monthly_sip: number;
+}
+
+export interface PortfolioBuildResult {
+  base_basket: 'CONSERVATIVE' | 'BALANCED' | 'AGGRESSIVE';
+  horizon_adjustment: string;
+  equity_pct: number;
+  debt_pct: number;
+  gold_pct: number;
+  total_capital_inr: number;
+  total_monthly_sip_inr: number;
+  sleeves: Array<{
+    sleeve: string;
+    target_weight_pct: number;
+    lump_sum_inr: number;
+    monthly_sip_inr: number;
+  }>;
+  disclaimer: string;
+}
+
+export async function buildSikkaPortfolio(
+  payload: PortfolioBuildPayload
+): Promise<PortfolioBuildResult | null> {
+  try {
+    return await apiFetch<PortfolioBuildResult>('/api/v1/portfolio/build', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    return null;
+  }
+}
+
+export interface SikkaRebalancePayload {
+  target_weights: Record<string, number>;
+  current_holdings: Array<{
+    symbol: string;
+    units: number;
+    avg_cost: number;
+    current_price: number;
+  }>;
+  drift_band_pct: number;
+  incoming_sip: number;
+}
+
+export interface SikkaRebalanceResult {
+  needs_rebalance: boolean;
+  orders: Array<{
+    symbol: string;
+    action: 'BUY' | 'SELL';
+    amount_inr: number;
+    units: number;
+    current_weight_pct: number;
+    target_weight_pct: number;
+  }>;
+  total_portfolio_value: number;
+  estimated_turnover_pct: number;
+  estimated_cost_bps: number;
+}
+
+export async function computeSikkaRebalance(
+  payload: SikkaRebalancePayload
+): Promise<SikkaRebalanceResult | null> {
+  try {
+    return await apiFetch<SikkaRebalanceResult>('/api/v1/portfolio/rebalance', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    return null;
+  }
+}

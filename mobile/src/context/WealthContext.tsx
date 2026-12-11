@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
+  computeSikkaRebalance,
   executeLiveRebalance,
   fetchClientSession,
   fetchGoalRebalance,
@@ -397,7 +398,48 @@ export const WealthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         setLiveRebalanceProposal(goalReb);
         setDataSource('live');
       } else {
-        const liveHoldings = await fetchLiveModelPortfolio();
+        const targetWeights: Record<string, number> = {};
+        const totalTarget = holdings.reduce((s, h) => s + h.targetWeightPct, 0) || 100;
+        holdings.forEach((h) => {
+          targetWeights[h.ticker] = Number((h.targetWeightPct / totalTarget).toFixed(4));
+        });
+        const [liveHoldings, sikkaReb] = await Promise.all([
+          fetchLiveModelPortfolio(),
+          holdings.length > 0
+            ? computeSikkaRebalance({
+                target_weights: targetWeights,
+                current_holdings: holdings.map((h) => ({
+                  symbol: h.ticker,
+                  units: h.shares,
+                  avg_cost: h.avgBuyPrice,
+                  current_price: h.currentPrice,
+                })),
+                drift_band_pct: mandate.driftBandPct,
+                incoming_sip: 0,
+              })
+            : Promise.resolve(null),
+        ]);
+        if (sikkaReb && sikkaReb.orders.length > 0) {
+          setLiveRebalanceProposal({
+            ...INITIAL_REBALANCE_PROPOSAL,
+            broker: activeBroker,
+            trades: sikkaReb.orders.map((o) => {
+              const matched = holdings.find((h) => h.ticker === o.symbol);
+              return {
+                side: o.action,
+                ticker: o.symbol,
+                name: matched?.name || o.symbol,
+                shares: Math.max(1, Math.round(o.units)),
+                priceINR: matched?.currentPrice || (o.units > 0 ? Math.round(o.amount_inr / o.units) : 0),
+                valueINR: Math.round(o.amount_inr),
+                reason:
+                  o.action === 'SELL'
+                    ? `Trimmed from ${o.current_weight_pct.toFixed(1)}% to ${o.target_weight_pct.toFixed(1)}%`
+                    : `Restored from ${o.current_weight_pct.toFixed(1)}% to ${o.target_weight_pct.toFixed(1)}%`,
+              };
+            }),
+          });
+        }
         if (liveHoldings && liveHoldings.length > 0) {
           setDataSource('live');
         }
@@ -407,7 +449,7 @@ export const WealthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     } finally {
       setIsRefreshing(false);
     }
-  }, [hydrateFromBackend, holdings, mandate.horizon, activeBroker, clientId]);
+  }, [hydrateFromBackend, holdings, mandate.horizon, mandate.driftBandPct, activeBroker, clientId]);
 
   const togglePrivacyMode = useCallback(() => {
     setIsPrivacyMode((prev) => !prev);
