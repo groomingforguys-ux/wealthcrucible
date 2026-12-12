@@ -1424,6 +1424,30 @@
         }
       }
     },
+    "/api/v1/sikka/equity-universe": {
+      "get": {
+        "tags": [
+          "sikka-v1"
+        ],
+        "summary": "Get Public Equity Universe V1",
+        "description": "Return public-safe sector and style breakdown of the 25-stock + 3-ETF universe.",
+        "operationId": "get_public_equity_universe_v1_api_v1_sikka_equity_universe_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Get Public Equity Universe V1 Api V1 Sikka Equity Universe Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/sikka/funnel": {
       "get": {
         "tags": [
@@ -2995,6 +3019,74 @@
                   },
                   "type": "object",
                   "title": "Response Webhook Health Api V1 Webhooks Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/waitlist": {
+      "post": {
+        "tags": [
+          "waitlist"
+        ],
+        "summary": "Submit Waitlist Signup",
+        "description": "Capture pre-launch waitlist signups into Postgres with JSONL fallback.",
+        "operationId": "submit_waitlist_signup_api_v1_waitlist_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WaitlistSignupRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Submit Waitlist Signup Api V1 Waitlist Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ops/waitlist": {
+      "get": {
+        "tags": [
+          "waitlist"
+        ],
+        "summary": "Get Ops Waitlist Signups",
+        "description": "Ops-protected endpoint returning total count and recent waitlist signups.",
+        "operationId": "get_ops_waitlist_signups_api_v1_ops_waitlist_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Get Ops Waitlist Signups Api V1 Ops Waitlist Get"
                 }
               }
             }
@@ -5780,6 +5872,60 @@
           "email"
         ],
         "title": "WaitlistJoinPayload"
+      },
+      "WaitlistSignupRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Email"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "interest": {
+            "type": "string",
+            "enum": [
+              "equity",
+              "mutual_funds",
+              "both"
+            ],
+            "title": "Interest",
+            "default": "both"
+          },
+          "utm_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utm Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "email"
+        ],
+        "title": "WaitlistSignupRequest"
       },
       "src__api__routes__RebalanceRequest": {
         "properties": {

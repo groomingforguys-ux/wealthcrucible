@@ -28,6 +28,7 @@ from src.api.ops_work_routes import router as ops_work_router
 from src.api.pipeline_routes import router as pipeline_router
 from src.api.routes import HealthResponse, router
 from src.api.sikka_v1_routes import router as sikka_v1_router
+from src.api.waitlist_routes import router as waitlist_router
 from src.api.webhooks import router as webhooks_router
 from src.portfolio.portfolio_builder import create_portfolio_build_router
 from src.portfolio.rebalancer_engine import create_rebalancer_router
@@ -178,6 +179,7 @@ app.include_router(sikka_v1_router)
 app.include_router(billing_router)
 app.include_router(pipeline_router)
 app.include_router(webhooks_router)
+app.include_router(waitlist_router)
 app.include_router(ops_router)
 app.include_router(ops_work_router)
 app.include_router(ops_oidc_router)

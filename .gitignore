@@ -1,10 +1,11 @@
-# Environment
-.env
-.env.local
-.env.production
+# Environment (ignore local .env* files, but track .env*.example templates)
+.env*
+!.env*.example
 
 # Python
 __pycache__/
+.pytest_cache/
+.ruff_cache/
 *.py[cod]
 *$py.class
 *.egg-info/
@@ -23,10 +24,12 @@ env/
 *.swp
 *.swo
 ~$*
+*.tmp
 
 # Data (raw market data — large files)
 data/raw/
 data/processed/
+data/waitlist/signups.jsonl
 *.parquet
 *.csv
 !data/.gitkeep
