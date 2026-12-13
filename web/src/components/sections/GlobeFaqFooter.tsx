@@ -19,13 +19,13 @@ const FAQ_ITEMS: FaqItem[] = [
     id: "what-is-sikkawealth",
     question: "What is SikkaWealth?",
     answer:
-      "SikkaWealth is a direct Demat portfolio platform for Indian investors. You can invest in 3 curated, auto-rebalanced baskets (Shield, Core, and Edge) or build a 1-of-1 personalized portfolio with custom drift rebalancing—held directly in your own Demat account.",
+      "SikkaWealth is a personalized wealth platform for Indian investors. You can build two tailored portfolios—Stocks + ETFs held directly in your own Demat account, or zero-commission Direct Mutual Funds—with custom drift and tax-aware rebalancing.",
   },
   {
-    id: "how-baskets-work",
-    question: "How do Shield, Core, and Edge work?",
+    id: "how-portfolios-work",
+    question: "How do Stocks + ETFs and Direct Mutual Funds work?",
     answer:
-      "Each basket serves a distinct risk-return mandate backed by historical NSE/BSE Bhavcopy simulations net of Indian taxes and transaction costs: Shield emphasizes low-volatility defensives and fixed-income stability; Core compounds through high-quality large and mid-cap leaders; Edge captures systematic momentum with strict regime guardrails.",
+      "Stocks + ETFs builds a custom portfolio from 25 Indian stocks and 3 ETFs held directly in your Demat, respecting your ESOP exclusions and Sec 112A tax lots. Direct Mutual Funds allocates across 9 zero-commission fund sleeves tailored to your horizon and rebalances through ongoing SIP cash flows and drift checks.",
   },
   {
     id: "personalized-maker",
@@ -394,7 +394,9 @@ export function GlobeFaqFooter() {
               Start compounding with discipline, built around you.
             </h2>
             <p className="font-sans mt-3 text-sm md:text-base text-[#6B756B] max-w-md leading-relaxed">
-              Review your existing holdings, pick from 3 auto-rebalanced baskets, or run tax-loss harvesting and calculators inside the app—held directly in your Demat.
+              Build your personalized Stocks + ETFs or Direct Mutual Funds
+              portfolio, run tax-loss harvesting, and review every rebalance in
+              one place—held directly in your Demat.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <MagneticButton

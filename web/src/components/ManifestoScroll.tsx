@@ -5,17 +5,17 @@ import { useGSAP } from "@gsap/react";
 import { gsap, registerGsap } from "@/lib/gsap";
 
 const BEAT_1_WORDS =
-  "Mutual funds pool you with strangers—charging compounding fees while ignoring your tax lots.".split(
+  "Generic funds charge hidden commissions and ignore your taxes and existing holdings.".split(
     " "
   );
 
 const BEAT_2_WORDS =
-  "Cookie-cutter baskets never adapt to your ESOP concentration, downside limit, or horizon.".split(
+  "Rigid one-size-fits-all templates never adapt when your goals, risk, or income change.".split(
     " "
   );
 
-const BEAT_3_PREFIX = "Direct Demat, whole shares, and a".split(" ");
-const BEAT_3_ACCENT = "1-of-1 engine built around you.".split(" ");
+const BEAT_3_PREFIX = "Two personalized portfolios—".split(" ");
+const BEAT_3_ACCENT = "built around your life.".split(" ");
 
 export function ManifestoScroll() {
   const sectionRef = useRef<HTMLElement>(null);

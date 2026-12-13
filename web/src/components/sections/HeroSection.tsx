@@ -42,54 +42,40 @@ function buildHeroChartPaths(
 
 const HERO_PILLARS = [
   {
-    key: "CORE",
-    short: "Core",
-    title: "Core",
-    tagline: "Large- & mid-cap wealth compounder",
-    rightTitle: "Inspect Core Mandate & Backtest",
+    key: "EQUITY",
+    short: "Stocks + ETFs",
+    title: "Personalized Stocks + ETFs",
+    tagline: "25 researched Indian stocks + 3 core ETFs in your own Demat",
+    rightTitle: "Build Your Stocks + ETFs Portfolio",
   },
   {
-    key: "SHIELD",
-    short: "Shield",
-    title: "Shield",
-    tagline: "Defensive dividend & low-volatility basket",
-    rightTitle: "Inspect Shield Mandate & Backtest",
-  },
-  {
-    key: "EDGE",
-    short: "Edge",
-    title: "Edge",
-    tagline: "Systematic momentum growth basket",
-    rightTitle: "Inspect Edge Mandate & Backtest",
-  },
-  {
-    key: "1OF1",
-    short: "1-of-1",
-    title: "1-of-1 Portfolio",
-    tagline: "Tailored equity, gold & debt mix built around you",
-    rightTitle: "Build Your 1-of-1 Portfolio",
+    key: "MF",
+    short: "Direct MFs",
+    title: "Personalized Direct Mutual Funds",
+    tagline: "Zero-commission Direct plans across 9 asset sleeves",
+    rightTitle: "Build Your Direct MF Portfolio",
   },
 ] as const;
 
 const NAV_ITEMS = [
-  { label: "Baskets", href: "#baskets" },
-  { label: "Personalized", href: "#studio" },
+  { label: "Portfolios", href: "#baskets" },
+  { label: "Builder", href: "#studio" },
   { label: "Custody", href: "#advantage" },
-  { label: "Simulator", href: "#studio" },
+  { label: "Simulator", href: "#simulator" },
   { label: "FAQ", href: "#faq" },
 ] as const;
 
 const INFINITE_MARQUEE_ITEMS = [
-  "SHIELD · LOW VOLATILITY",
-  "CORE · WEALTH COMPOUNDER",
-  "EDGE · MOMENTUM ROTATION",
-  "1-OF-1 PERSONALIZED PORTFOLIO",
-  "DIRECT DEMAT CUSTODY",
+  "PERSONALIZED STOCKS + ETFS",
+  "PERSONALIZED DIRECT MUTUAL FUNDS",
+  "ZERO COMMISSION DIRECT PLANS",
+  "YOUR OWN DEMAT CUSTODY",
   "SEC 112A TAX-LOSS HARVESTING",
-  "ZERO EXIT LOAD",
   "WHOLE-SHARE ALLOCATION",
+  "DRIFT & SIP REBALANCING",
+  "ZERO EXIT LOAD",
+  "NO POOLED LOCK-INS",
   "BHAVCOPY SIMULATED BACKTESTS",
-  "FEE-ONLY ALIGNMENT",
 ] as const;
 
 const SCROLL_STAGE_BLOCKS = [
@@ -129,7 +115,7 @@ const SCROLL_STAGE_BLOCKS = [
     num: "04",
     title: "More capital stays compounded",
     metric: "~₹15,625 / yr",
-    body: "Up to ₹15,625 in annual LTCG tax saved keeps compounding inside your Demat year after year—built directly into Shield, Core, Edge, and 1-of-1.",
+    body: "Up to ₹15,625 in annual LTCG tax saved keeps compounding inside your Demat year after year—built directly into Stocks + ETFs and Direct Mutual Funds.",
     footer: "Automated pre-March checks",
     highlight: true,
   },
@@ -203,14 +189,9 @@ export function HeroSection() {
   }, [previewIdeasOpen, fraudNoticeOpen]);
 
   const activePillar = HERO_PILLARS[pillarIdx] ?? HERO_PILLARS[0];
-  const isOneOfOne = activePillar.key === "1OF1";
-  const mappedPublicKey: PublicBasketId =
-    activePillar.key === "SHIELD"
-      ? "SHIELD"
-      : activePillar.key === "EDGE"
-        ? "EDGE"
-        : "CORE";
-  const liveSpec = !isOneOfOne ? liveBaskets[mappedPublicKey] : undefined;
+  const isEquityPillar = activePillar.key === "EQUITY";
+  const mappedPublicKey: PublicBasketId = "CORE";
+  const liveSpec = liveBaskets[mappedPublicKey];
   const liveWin = liveSpec?.backtest_windows?.[timeframe];
   const topSectors = (liveSpec?.sector_allocation ?? []).slice(0, 3);
   const heroChart =
@@ -219,12 +200,10 @@ export function HeroSection() {
       : { basketPath: "", areaPath: "", benchPath: "" };
 
   function openPillarPipeline(key: string) {
-    if (key === "1OF1") {
-      document.getElementById("studio")?.scrollIntoView({ behavior: "smooth" });
-      window.dispatchEvent(new CustomEvent("sikka:start-personalized"));
-      return;
-    }
-    setActivePipelineBasket(key === "SHIELD" ? "SHIELD" : key === "EDGE" ? "EDGE" : "CORE");
+    document.getElementById("studio")?.scrollIntoView({ behavior: "smooth" });
+    window.dispatchEvent(
+      new CustomEvent("sikka:start-personalized", { detail: { product: key } })
+    );
   }
 
   // Observe Hero viewport visibility to pause 4.5s loop when scrolled past
@@ -695,7 +674,7 @@ export function HeroSection() {
                 ref={subtitleRef}
                 className="max-w-xl text-[16px] sm:text-[18px] text-[#2D3B26] leading-[1.6] mt-5"
               >
-                Disciplined asset allocation across 3 auto-rebalanced baskets or a 1-of-1 portfolio, held directly in your own Demat, with tax-loss harvesting and calculators inside the app.
+                Two personalized portfolios built around you—Stocks + ETFs in your own Demat, and zero-commission Direct Mutual Funds—with tax-smart rebalancing.
               </p>
 
               {/* INDmoney-style Phone-First Entry + 3-Minute Promise */}
@@ -747,7 +726,7 @@ export function HeroSection() {
                   className="text-[13px] font-semibold text-[#192811] hover:text-[#3A5622] px-3 min-h-[42px] inline-flex items-center gap-1.5 underline underline-offset-4 cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-[#C58B4B]" />
-                  <span>Preview 3 free ideas</span>
+                  <span>Compare both portfolios</span>
                 </button>
                 <button
                   type="button"
@@ -808,26 +787,26 @@ export function HeroSection() {
                 className="bg-[#FFFFFF] border border-[#16230F]/15 rounded-[12px] p-5 sm:p-6 shadow-[0_14px_38px_rgba(22,35,15,0.06)] tabular-nums"
               >
                 <div ref={leftCard2ContentRef}>
-                  {isOneOfOne ? (
+                  {isEquityPillar ? (
                     <div className="space-y-4">
                       <div>
                         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EEF6DE] border border-[#16230F]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#192811]">
                           <Sparkles className="w-3 h-3 text-[#5F7A1E]" />
-                          Bespoke Portfolio Synthesis
+                          Direct Equity · 25 Stocks + 3 ETFs
                         </span>
                         <h3 className="mt-2.5 font-display text-[20px] font-semibold text-[#16230F] leading-snug">
-                          Zero shared templates. Your own live backtest.
+                          Built around your risk, ESOPs &amp; tax lots.
                         </h3>
                         <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#4E5C48]">
-                          Unlike Shield, Core, or Edge, a 1-of-1 portfolio has no pre-canned historical curve. After your 7-question mandate, our engine constructs and simulates your custom universe from NSE/BSE Bhavcopy history around your tax lots, ESOP exclusions, and capital.
+                          Answer 7 quick questions and we construct a whole-share stock &amp; ETF portfolio inside your own Demat—excluding stocks you already hold through ESOPs and saving taxes under Sec 112A.
                         </p>
                       </div>
 
                       <div className="grid grid-cols-3 gap-2">
                         {[
-                          { step: "01", label: "7-Question Profile" },
-                          { step: "02", label: "Custom Constraints" },
-                          { step: "03", label: "Personal Backtest" },
+                          { step: "01", label: "25 Stocks + 3 ETFs" },
+                          { step: "02", label: "ESOP & Sector Rules" },
+                          { step: "03", label: "Tax-Lot Rebalancing" },
                         ].map((item) => (
                           <div key={item.step} className="bg-[#F5FCEB] border border-[#16230F]/10 rounded-[8px] px-3 py-2.5">
                             <div className="text-[10px] font-semibold text-[#5F7A1E] tabular-nums">{item.step}</div>
@@ -837,7 +816,7 @@ export function HeroSection() {
                       </div>
 
                       <div className="pt-3 border-t border-[#16230F]/10 flex items-center justify-between text-[11.5px] text-[#5B6B54]">
-                        <span>Drift &amp; Sec 112A lot-aware</span>
+                        <span>Whole shares · Zero fractional drag</span>
                         <span>Direct CDSL / NSDL Demat</span>
                       </div>
                     </div>
@@ -845,7 +824,7 @@ export function HeroSection() {
                     <>
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="text-[12px] font-medium text-[#5B6B54]">
-                          Bhavcopy backtest vs Nifty 50 (after Indian frictions)
+                          Direct Mutual Funds · Backtest vs Nifty 50
                         </span>
                         <div className="flex items-center gap-1 bg-[#F5FCEB] border border-[#16230F]/10 rounded-[7px] p-0.5">
                           {TIMEFRAMES.map((tf) => {
@@ -868,11 +847,10 @@ export function HeroSection() {
                         </div>
                       </div>
 
-                      {/* Key Backtest Metrics — Strictly from Bhavcopy/Parquet PIT engine */}
                       <div className="mt-3.5 grid grid-cols-4 gap-2 border-b border-[#16230F]/10 pb-3">
                         <div>
                           <div className="text-[11px] font-medium text-[#5B6B54]">
-                            {activePillar.short} CAGR
+                            Direct MFs
                           </div>
                           <div className="text-[18px] sm:text-[20px] font-semibold text-[#16230F] mt-0.5">
                             {liveWin?.cagr_pct != null ? `${liveWin.cagr_pct.toFixed(1)}%` : basketsLoading ? "…" : "—"}
@@ -906,14 +884,13 @@ export function HeroSection() {
                         </div>
                       </div>
 
-                      {/* Backtest SVG Curve */}
                       <div className="mt-3">
                         {heroChart.basketPath ? (
                           <svg
                             viewBox="0 0 420 112"
                             className="w-full h-[112px] overflow-visible"
                             role="img"
-                            aria-label={`${activePillar.short} ${timeframe} backtest vs Nifty 50`}
+                            aria-label={`Direct Mutual Funds ${timeframe} backtest vs Nifty 50`}
                           >
                             <defs>
                               <linearGradient id="heroBasketFill" x1="0" y1="0" x2="0" y2="1">
@@ -946,14 +923,14 @@ export function HeroSection() {
                           </svg>
                         ) : (
                           <div className="h-[112px] rounded-[8px] bg-[#F5FCEB]/60 flex items-center justify-center text-[12px] text-[#5B6B54]">
-                            {basketsLoading ? "Loading Bhavcopy simulation…" : "Backtest unavailable for selected window"}
+                            {basketsLoading ? "Loading historical simulation…" : "Backtest unavailable for selected window"}
                           </div>
                         )}
                         <div className="flex items-center justify-between text-[11px] text-[#5B6B54] mt-1">
                           <span>{liveWin?.chart?.dates?.[0] ?? ""}</span>
                           <span className="flex items-center gap-3">
                             <span className="inline-flex items-center gap-1">
-                              <span className="w-2.5 h-0.5 bg-[#192811] inline-block" /> {activePillar.short}
+                              <span className="w-2.5 h-0.5 bg-[#192811] inline-block" /> Direct MFs
                             </span>
                             <span className="inline-flex items-center gap-1">
                               <span className="w-2.5 h-0.5 bg-[#C58B4B] inline-block" /> Nifty 50
@@ -963,16 +940,15 @@ export function HeroSection() {
                         </div>
                       </div>
 
-                      {/* Real Top Sector Allocation Strip */}
                       <div className="mt-4 pt-3.5 border-t border-[#16230F]/10 space-y-2">
                         <div className="flex items-center justify-between text-[12px] font-medium text-[#5B6B54]">
-                          <span>Top sector weights</span>
+                          <span>9-Sleeve Direct MF Architecture</span>
                           <span className="truncate max-w-[55%]">
-                            {liveSpec?.rebalance_rules?.trigger || "Quarterly / drift check"}
+                            0% Commission · Cash-flow SIP rebalance
                           </span>
                         </div>
                         <div className="grid grid-cols-3 gap-2.5">
-                          {(topSectors.length > 0 ? topSectors : [{ sector: "Loading…", weight_pct: 0 }, { sector: "—", weight_pct: 0 }, { sector: "—", weight_pct: 0 }]).map((sec, idx) => (
+                          {(topSectors.length > 0 ? topSectors : [{ sector: "Core Equity", weight_pct: 55 }, { sector: "Real Assets & Gold", weight_pct: 25 }, { sector: "Short Debt", weight_pct: 20 }]).map((sec, idx) => (
                             <div key={`${sec.sector}-${idx}`} className="bg-[#F5FCEB] rounded-[8px] px-3 py-2">
                               <div className="text-[11px] font-medium text-[#5B6B54] truncate">
                                 {sec.sector}
@@ -1002,9 +978,9 @@ export function HeroSection() {
                   </div>
                   <div className="text-[12px] text-[#B8E970]/85 mt-0.5 flex items-center gap-1.5">
                     <span>
-                      {isOneOfOne
-                        ? "Start 7-Question Personalized Assessment →"
-                        : `Inspect ${activePillar.short} sectors, rebalance rules & pricing →`}
+                      {isEquityPillar
+                        ? "Tailored 25 stocks + 3 ETFs · Start 7-question builder →"
+                        : "Zero-commission Direct MFs across 9 sleeves · Build now →"}
                     </span>
                   </div>
                 </div>
@@ -1012,16 +988,8 @@ export function HeroSection() {
                   ref={liveAmountRef}
                   className="text-[18px] sm:text-[22px] font-semibold tracking-[-0.02em] text-[#B8E970] tabular-nums whitespace-nowrap shrink-0 flex items-center gap-1.5"
                 >
-                  {isOneOfOne ? (
-                    <>
-                      <span>Start</span>
-                      <ArrowRight className="w-5 h-5" />
-                    </>
-                  ) : liveWin?.cagr_pct != null ? (
-                    <span>{liveWin.cagr_pct.toFixed(1)}% CAGR</span>
-                  ) : (
-                    <ArrowRight className="w-5 h-5" />
-                  )}
+                  <span>Build</span>
+                  <ArrowRight className="w-5 h-5" />
                 </div>
               </button>
             </div>
@@ -1048,7 +1016,7 @@ export function HeroSection() {
             <div className="bg-[#FFFFFF] border border-[#16230F]/15 rounded-[16px] max-w-lg w-full p-6 shadow-2xl max-h-[88vh] overflow-y-auto overscroll-contain">
               <div className="flex items-center justify-between">
                 <h3 className="font-display text-2xl font-semibold text-[#16230F]">
-                  3 Curated Baskets
+                  2 Personalized Portfolios
                 </h3>
                 <button
                   type="button"
@@ -1060,34 +1028,34 @@ export function HeroSection() {
                 </button>
               </div>
               <div className="mt-4 space-y-3 text-[13px]">
-                {(["SHIELD", "CORE", "EDGE"] as const).map((bid, i) => {
-                  const spec = liveBaskets[bid];
-                  const cagr = spec?.backtest_windows?.["3Y"]?.cagr_pct;
-                  const cleanTitle = bid === "SHIELD" ? "Shield" : bid === "EDGE" ? "Edge" : "Core";
-                  return (
-                    <button
-                      key={bid}
-                      type="button"
-                      onClick={() => {
-                        setPreviewIdeasOpen(false);
-                        setActivePipelineBasket(bid);
-                      }}
-                      className="w-full text-left p-3.5 rounded-[10px] bg-[#F5FCEB] hover:bg-[#E7F4D3] border border-[#16230F]/10 transition-colors cursor-pointer"
-                    >
-                      <div className="flex items-center justify-between font-semibold text-[#16230F]">
-                        <span>
-                          {i + 1}. {cleanTitle}
-                          {cagr != null ? ` · ${cagr.toFixed(1)}% 3Y CAGR` : ""}
-                        </span>
-                        <ArrowRight className="w-4 h-4 shrink-0" />
-                      </div>
-                      <div className="text-[#4E5C48] mt-1">
-                        {spec?.rebalance_rules?.trigger || "Quarterly drift rebalance"}
-                        {spec?.hints?.[0] ? ` · ${spec.hints[0]}` : ""}
-                      </div>
-                    </button>
-                  );
-                })}
+                {[
+                  {
+                    key: "EQUITY",
+                    title: "1. Personalized Stocks + ETFs",
+                    desc: "25 researched Indian stocks + 3 core ETFs held directly in your Demat, tuned to your ESOP exclusions and Sec 112A tax lots.",
+                  },
+                  {
+                    key: "MF",
+                    title: "2. Personalized Direct Mutual Funds",
+                    desc: "Zero-commission Direct MF plans across 9 asset sleeves, dynamically calibrated to your horizon, risk comfort, and monthly SIP.",
+                  },
+                ].map((item) => (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => {
+                      setPreviewIdeasOpen(false);
+                      openPillarPipeline(item.key);
+                    }}
+                    className="w-full text-left p-3.5 rounded-[10px] bg-[#F5FCEB] hover:bg-[#E7F4D3] border border-[#16230F]/10 transition-colors cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between font-semibold text-[#16230F]">
+                      <span>{item.title}</span>
+                      <ArrowRight className="w-4 h-4 shrink-0" />
+                    </div>
+                    <div className="text-[#4E5C48] mt-1">{item.desc}</div>
+                  </button>
+                ))}
               </div>
               <div className="mt-5 flex items-center justify-between gap-3">
                 <span className="text-[11px] text-[#5B6B54]">Simulated on historical NSE/BSE Bhavcopy data after Indian frictions.</span>

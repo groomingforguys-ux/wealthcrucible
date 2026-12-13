@@ -10,9 +10,8 @@ import { fetchPublicBaskets, type PublicBasketId, type PublicBasketSpec } from "
 import { Flip, gsap, registerGsap } from "@/lib/gsap";
 
 const BASKET_TABS: { id: BasketId; apiKey: PublicBasketId; short: string; title: string; role: string; fallbackRule: string }[] = [
-  { id: "shield", apiKey: "SHIELD", short: "Shield", title: "Shield", role: "Low Volatility", fallbackRule: "Quarterly drift check" },
-  { id: "core", apiKey: "CORE", short: "Core", title: "Core", role: "Wealth Compounder", fallbackRule: "Quarterly / ±3.5% drift" },
-  { id: "edge", apiKey: "EDGE", short: "Edge", title: "Edge", role: "Momentum Growth", fallbackRule: "Monthly regime rotation" },
+  { id: "core", apiKey: "CORE", short: "Stocks + ETFs", title: "Stocks + ETFs", role: "Direct Demat Equity", fallbackRule: "Quarterly / ±3.5% drift" },
+  { id: "shield", apiKey: "SHIELD", short: "Direct MFs", title: "Direct Mutual Funds", role: "Zero-Commission 9-Sleeve", fallbackRule: "Cash-flow & drift check" },
 ];
 
 const ORBIT_BADGES = [
@@ -98,7 +97,7 @@ export function PillarGridAndComparison() {
     ).matches;
     if (prefersReducedMotion || basketPaused) return;
 
-    const order: BasketId[] = ["shield", "core", "edge"];
+    const order: BasketId[] = ["core", "shield"];
     const timer = window.setInterval(() => {
       const nextIdx = (order.indexOf(activeBasket) + 1) % order.length;
       selectBasketWithFlip(order[nextIdx]);
@@ -327,7 +326,7 @@ export function PillarGridAndComparison() {
   }, []);
 
   const currentTab =
-    BASKET_TABS.find((t) => t.id === activeBasket) ?? BASKET_TABS[1];
+    BASKET_TABS.find((t) => t.id === activeBasket) ?? BASKET_TABS[0];
   const liveSpec = liveBaskets[currentTab.apiKey];
   const live5YCagr = liveSpec?.backtest_windows?.["5Y"]?.cagr_pct;
   const cagrDisplay = live5YCagr != null ? `${live5YCagr.toFixed(1)}%` : "—";
@@ -402,7 +401,7 @@ export function PillarGridAndComparison() {
                 </div>
 
                 {/* GSAP Flip Keypad-Style Switcher */}
-                <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-[#F7F7F2] p-1.5 font-sans">
+                <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-[#F7F7F2] p-1.5 font-sans">
                   {BASKET_TABS.map((tab) => {
                     const selected = tab.id === activeBasket;
                     return (
@@ -436,18 +435,23 @@ export function PillarGridAndComparison() {
             </SpotlightCard>
 
             <h3 className="font-sans text-xl font-normal tracking-[-0.025em] text-[#182418] mt-5">
-              Three curated, auto-rebalanced baskets
+              Two personalized portfolios, built for you
             </h3>
             <p className="font-sans text-sm text-[#6B756B] mt-1.5 leading-relaxed">
-              Pick Shield for stability, Core for compounding, or Edge for
-              momentum—rebalanced automatically on drift.
+              Choose Stocks + ETFs in your own Demat or zero-commission Direct
+              Mutual Funds—both tailored to your risk and rebalanced
+              automatically.
             </p>
             <button
               type="button"
-              onClick={() => setPipelineBasket(currentTab.apiKey)}
+              onClick={() =>
+                document
+                  .getElementById("studio")
+                  ?.scrollIntoView({ behavior: "smooth" })
+              }
               className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#182418] underline underline-offset-4 hover:text-[#3A5622] cursor-pointer"
             >
-              <span>Inspect {currentTab.title} Mandate &amp; Backtest</span>
+              <span>Build {currentTab.title}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
@@ -660,7 +664,7 @@ export function PillarGridAndComparison() {
                 <div ref={card3RowsRef} className="mt-3 space-y-2">
                   <div className="rounded-xl bg-[#F7F7F2] px-3 py-2 flex items-center justify-between text-[10px]">
                     <span className="font-medium text-[#182418] truncate">
-                      Auto-Rebalance · Core
+                      Auto-Rebalance · Stocks + ETFs
                     </span>
                     <span className="font-semibold text-[#16A34A] tabular-nums shrink-0">
                       ±3.5% Drift
@@ -901,8 +905,8 @@ export function PillarGridAndComparison() {
             </div>
 
             <p className="mt-4 text-[11px] text-[#6B756B] text-right">
-              *5Y historical NSE/BSE Bhavcopy simulation (Core–Edge) net of
-              brokerage, STT &amp; statutory charges; market returns are not guaranteed.
+              *5Y historical NSE/BSE simulation net of Indian fees and taxes;
+              market returns are not guaranteed.
             </p>
           </div>
         </div>

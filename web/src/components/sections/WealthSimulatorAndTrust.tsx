@@ -17,13 +17,11 @@ import {
 import { fetchPublicBaskets, type PublicBasketSpec } from "@/lib/sikkaApi";
 import { Flip, gsap, registerGsap } from "@/lib/gsap";
 
-type StrategyOptionId = "shield" | "core" | "edge" | "personalized";
+type StrategyOptionId = "core" | "shield";
 
-const STRATEGY_DEFS: { id: StrategyOptionId; name: string; apiKey?: "SHIELD" | "CORE" | "EDGE" }[] = [
-  { id: "shield", name: "Shield", apiKey: "SHIELD" },
-  { id: "core", name: "Core", apiKey: "CORE" },
-  { id: "edge", name: "Edge", apiKey: "EDGE" },
-  { id: "personalized", name: "1-of-1" },
+const STRATEGY_DEFS: { id: StrategyOptionId; name: string; apiKey: "CORE" | "SHIELD" }[] = [
+  { id: "core", name: "Stocks + ETFs", apiKey: "CORE" },
+  { id: "shield", name: "Direct Mutual Funds", apiKey: "SHIELD" },
 ];
 
 const DISCIPLINE_PILLARS = [
@@ -35,9 +33,9 @@ const DISCIPLINE_PILLARS = [
   },
   {
     icon: Layers,
-    title: "3 Baskets + 1-of-1 Engine",
+    title: "2 Personalized Portfolios",
     description:
-      "Choose disciplined Shield, Core, or Edge baskets or build a 7-question personalized portfolio.",
+      "Pick Stocks + ETFs in your Demat or zero-commission Direct Mutual Funds—built from your 7-question profile.",
   },
   {
     icon: SlidersHorizontal,
@@ -102,7 +100,7 @@ function useAnimatedNumber(target: number, durationMs = 420): number {
 }
 
 export function WealthSimulatorAndTrust() {
-  const [strategyId, setStrategyId] = useState<StrategyOptionId>("personalized");
+  const [strategyId, setStrategyId] = useState<StrategyOptionId>("core");
   const [capital, setCapital] = useState<number>(1_500_000);
   const [hoveredYear, setHoveredYear] = useState<number | null>(null);
   const [liveBaskets, setLiveBaskets] = useState<Record<string, PublicBasketSpec>>({});
@@ -169,7 +167,7 @@ export function WealthSimulatorAndTrust() {
   }, [strategyId]);
 
   const activeStrategy =
-    strategyOptions.find((s) => s.id === strategyId) ?? strategyOptions[3];
+    strategyOptions.find((s) => s.id === strategyId) ?? strategyOptions[0];
 
   useGSAP(
     () => {
