@@ -423,6 +423,10 @@ export const WealthProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           setLiveRebalanceProposal({
             ...INITIAL_REBALANCE_PROPOSAL,
             broker: activeBroker,
+            needsRebalance: sikkaReb.needs_rebalance,
+            estimatedTurnoverPct: sikkaReb.estimated_turnover_pct,
+            estimatedCostBps: sikkaReb.estimated_cost_bps,
+            productKind: 'mutual_funds',
             trades: sikkaReb.orders.map((o) => {
               const matched = holdings.find((h) => h.ticker === o.symbol);
               return {

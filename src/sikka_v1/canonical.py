@@ -228,14 +228,64 @@ def internal_baskets_payload() -> dict[str, Any]:
     }
 
 
+EQUITY_UNIVERSE_PATH = SPEC_DIR / "equity_universe_v1.json"
+
+
+@lru_cache(maxsize=1)
+def load_equity_universe_v1() -> dict[str, Any]:
+    with EQUITY_UNIVERSE_PATH.open(encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def public_equity_universe_payload() -> dict[str, Any]:
+    """Return mandate-level equity universe metadata without restricted stock tickers."""
+    raw = load_equity_universe_v1()
+    active = [row for row in raw.get("instruments", []) if row.get("active", True)]
+    sector_counts: dict[str, int] = {}
+    style_counts: dict[str, int] = {}
+    etf_count = 0
+    for row in active:
+        sec = str(row.get("sector") or "Equity")
+        sty = str(row.get("risk_style") or "CORE")
+        sector_counts[sec] = sector_counts.get(sec, 0) + 1
+        style_counts[sty] = style_counts.get(sty, 0) + 1
+        if "ETF" in sec.upper():
+            etf_count += 1
+    return {
+        "schema_version": raw.get("schema_version", "sikka.equity_universe.v1"),
+        "methodology_version": raw.get("methodology_version", "1.0"),
+        "document_date": raw.get("document_date"),
+        "public_safe": True,
+        "restricted_lineup_redacted": True,
+        "instrument_counts": {
+            "total_active": len(active),
+            "equities": len(active) - etf_count,
+            "etfs": etf_count,
+        },
+        "sectors": [
+            {"sector": sec, "count": cnt}
+            for sec, cnt in sorted(sector_counts.items())
+        ],
+        "risk_styles": [
+            {"risk_style": sty, "count": cnt}
+            for sty, cnt in sorted(style_counts.items())
+        ],
+        "disclosure_note": PUBLIC_DISCLOSURE_NOTE,
+        "language_note": PUBLIC_LANGUAGE_NOTE,
+    }
+
+
 __all__ = [
     "BASKETS_PATH",
+    "EQUITY_UNIVERSE_PATH",
     "METHODOLOGY_PATH",
     "internal_baskets_payload",
     "load_baskets_v1",
+    "load_equity_universe_v1",
     "load_methodology_v1",
     "public_basket_summary",
     "public_baskets_payload",
+    "public_equity_universe_payload",
     "public_funnel_payload",
     "public_gates_payload",
 ]

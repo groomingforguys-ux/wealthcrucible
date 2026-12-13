@@ -206,6 +206,17 @@ export const RebalanceSheet: React.FC = () => {
             </View>
           ) : null}
           {/* 2x2 Impact Summary Grid */}
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+            <StatusPill
+              label={rebalanceProposal.needsRebalance === false ? 'Within Band' : 'Rebalance Required'}
+              tone={rebalanceProposal.needsRebalance === false ? 'emerald' : 'amber'}
+            />
+            {rebalanceProposal.estimatedTurnoverPct != null || rebalanceProposal.estimatedCostBps != null ? (
+              <Text style={{ fontSize: 12, color: TOKENS.colors.textSecondary, ...TABULAR_NUMS }}>
+                Turnover {rebalanceProposal.estimatedTurnoverPct?.toFixed(1) ?? '—'}% · {rebalanceProposal.estimatedCostBps?.toFixed(1) ?? '—'} bps
+              </Text>
+            ) : null}
+          </View>
           <View style={styles.impactGrid}>
             <View style={styles.impactTile}>
               <Text style={styles.impactLabel}>Drift</Text>

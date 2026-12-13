@@ -24,8 +24,10 @@ import {
 } from '../components/ui';
 import { useWealth } from '../context/WealthContext';
 import {
-  buildSikkaPortfolio,
+  buildCustomAiPortfolio,
+  buildMutualFundPortfolio,
   CURATED_BASKETS,
+  type CustomPortfolioApiResponse,
   type PortfolioBuildResult,
 } from '../services/wealthApi';
 import { CARD_SHADOW, TABULAR_NUMS, TOKENS, TYPOGRAPHY } from '../theme/tokens';
@@ -83,7 +85,9 @@ export const BuildScreen: React.FC = () => {
   const [esopPickerOpen, setEsopPickerOpen] = useState(false);
   const [pathMonthlySip, setPathMonthlySip] = useState(50000);
   const [pathYears, setPathYears] = useState<5 | 10 | 15>(10);
+  const [productMode, setProductMode] = useState<'equity' | 'mutual_funds'>('equity');
   const [liveBuild, setLiveBuild] = useState<PortfolioBuildResult | null>(null);
+  const [liveEquityBuild, setLiveEquityBuild] = useState<CustomPortfolioApiResponse | null>(null);
   const scrollY = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -98,22 +102,36 @@ export const BuildScreen: React.FC = () => {
     const horizonYears =
       mandate.horizon === '3–5 Yrs' ? 4 : mandate.horizon === '5–10 Yrs' ? 7 : 12;
 
-    void buildSikkaPortfolio({
-      goal: 'wealth_creation',
-      horizon_years: horizonYears,
-      risk_appetite: riskAppetite,
-      lump_sum: mandate.corpusINR,
-      monthly_sip: pathMonthlySip,
-    }).then((res) => {
-      if (!cancelled && res) {
-        setLiveBuild(res);
-      }
-    });
+    if (productMode === 'mutual_funds') {
+      void buildMutualFundPortfolio({
+        goal: 'wealth_creation',
+        horizon_years: horizonYears,
+        risk_appetite: riskAppetite,
+        lump_sum: mandate.corpusINR,
+        monthly_sip: pathMonthlySip,
+      }).then((res) => {
+        if (!cancelled && res) {
+          setLiveBuild(res);
+        }
+      });
+    } else {
+      void buildCustomAiPortfolio({
+        capital: mandate.corpusINR,
+        horizonYears,
+        drawdownComfort: mandate.drawdownComfort,
+        goal: 'TAX_AWARE',
+        excludedTickers: mandate.excludedTickers,
+      }).then((res) => {
+        if (!cancelled && res) {
+          setLiveEquityBuild(res);
+        }
+      });
+    }
 
     return () => {
       cancelled = true;
     };
-  }, [buildMode, mandate.drawdownComfort, mandate.horizon, mandate.corpusINR, pathMonthlySip]);
+  }, [buildMode, productMode, mandate.drawdownComfort, mandate.horizon, mandate.corpusINR, mandate.excludedTickers, pathMonthlySip]);
 
   const riskScore =
     mandate.drawdownComfort === 'Conservative'
@@ -380,6 +398,16 @@ export const BuildScreen: React.FC = () => {
           </View>
         ) : buildMode === 'personalized' ? (
           <View style={styles.mandateContainer}>
+            {/* Dual-Product Segmented Toggle: Direct Equity vs Direct Mutual Funds */}
+            <SegmentedControl<'equity' | 'mutual_funds'>
+              options={[
+                { value: 'equity', label: 'Direct Equity' },
+                { value: 'mutual_funds', label: 'Direct Mutual Funds' },
+              ]}
+              value={productMode}
+              onChange={setProductMode}
+            />
+
             {/* Wealthfront-style Risk Score Card */}
             <SurfaceCard variant="elevated" padding={18}>
               <View style={styles.cardHeaderRow}>
@@ -665,12 +693,23 @@ export const BuildScreen: React.FC = () => {
             <SurfaceCard variant="dark" padding={20}>
               <View style={styles.darkHeaderRow}>
                 <View>
-                  <Text style={styles.darkEyebrow}>1-OF-1 MANDATE BLUEPRINT</Text>
-                  <Text style={styles.darkTitle}>Custom Demat Allocation</Text>
+                  <Text style={styles.darkEyebrow}>
+                    {productMode === 'mutual_funds'
+                      ? 'DIRECT MUTUAL FUNDS · 9 SLEEVES'
+                      : '1-OF-1 DIRECT EQUITY BLUEPRINT'}
+                  </Text>
+                  <Text style={styles.darkTitle}>
+                    {productMode === 'mutual_funds'
+                      ? `${liveBuild?.base_basket || 'BALANCED'} Glide-Path Allocation`
+                      : 'Custom Demat Allocation'}
+                  </Text>
                 </View>
                 <View style={styles.darkBadge}>
                   <Text style={styles.darkBadgeText}>
-                    ±{mandate.estimatedDriftBandPct.toFixed(1)}% Drift
+                    ±{(productMode === 'equity' && liveEquityBuild
+                      ? liveEquityBuild.policy.drift_corridor_pct
+                      : mandate.estimatedDriftBandPct
+                    ).toFixed(1)}% Drift
                   </Text>
                 </View>
               </View>
@@ -678,39 +717,75 @@ export const BuildScreen: React.FC = () => {
               <View style={styles.darkMetricsRow}>
                 <View style={styles.darkMetricBox}>
                   <Text style={styles.darkMetricValue}>
-                    {liveBuild ? Math.round(liveBuild.equity_pct) : mandate.equityPct}%
+                    {productMode === 'mutual_funds' && liveBuild
+                      ? Math.round(liveBuild.equity_pct)
+                      : productMode === 'equity' && liveEquityBuild
+                        ? Math.round(liveEquityBuild.allocation.equity_pct)
+                        : mandate.equityPct}%
                   </Text>
                   <Text style={styles.darkMetricLabel}>Equity</Text>
                 </View>
                 <View style={styles.darkMetricDivider} />
                 <View style={styles.darkMetricBox}>
                   <Text style={styles.darkMetricValue}>
-                    {liveBuild ? Math.round(liveBuild.gold_pct) : mandate.goldPct}%
+                    {productMode === 'mutual_funds' && liveBuild
+                      ? Math.round(liveBuild.gold_pct)
+                      : productMode === 'equity' && liveEquityBuild
+                        ? Math.round(liveEquityBuild.allocation.gold_pct)
+                        : mandate.goldPct}%
                   </Text>
                   <Text style={styles.darkMetricLabel}>Gold</Text>
                 </View>
                 <View style={styles.darkMetricDivider} />
                 <View style={styles.darkMetricBox}>
                   <Text style={styles.darkMetricValue}>
-                    {liveBuild ? Math.round(liveBuild.debt_pct) : mandate.debtPct}%
+                    {productMode === 'mutual_funds' && liveBuild
+                      ? Math.round(liveBuild.debt_pct)
+                      : productMode === 'equity' && liveEquityBuild
+                        ? Math.round(liveEquityBuild.allocation.debt_pct)
+                        : mandate.debtPct}%
                   </Text>
                   <Text style={styles.darkMetricLabel}>Debt</Text>
                 </View>
                 <View style={styles.darkMetricDivider} />
                 <View style={styles.darkMetricBox}>
                   <Text style={styles.darkMetricValue}>
-                    {liveBuild ? liveBuild.sleeves.length : mandate.stockCount}
+                    {productMode === 'mutual_funds' && liveBuild
+                      ? liveBuild.sleeves.length
+                      : productMode === 'equity' && liveEquityBuild
+                        ? Object.keys(liveEquityBuild.target_weights || {}).length
+                        : mandate.stockCount}
                   </Text>
                   <Text style={styles.darkMetricLabel}>
-                    {liveBuild ? 'Sleeves' : 'Stocks'}
+                    {productMode === 'mutual_funds' ? 'Sleeves' : 'Stocks'}
                   </Text>
                 </View>
               </View>
 
+              {productMode === 'mutual_funds' && liveBuild?.sleeves?.length ? (
+                <View style={{ marginTop: 12, gap: 6 }}>
+                  {liveBuild.sleeves.slice(0, 9).map((s) => (
+                    <View
+                      key={s.sleeve}
+                      style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}
+                    >
+                      <Text style={{ color: '#D4E2CC', fontSize: 12, flex: 1 }} numberOfLines={1}>
+                        {s.sleeve} ({s.target_weight_pct.toFixed(1)}%)
+                      </Text>
+                      <Text style={{ color: '#B8E970', fontSize: 12, fontWeight: '600', ...TABULAR_NUMS }}>
+                        {formatINR(s.lump_sum_inr, { compact: true })} + {formatINR(s.monthly_sip_inr, { compact: true })}/mo
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+              ) : null}
+
               <Text style={styles.darkFootnote}>
-                {liveBuild
-                  ? `${liveBuild.base_basket} base (${liveBuild.horizon_adjustment}) · calibrated for ${formatINR(mandate.corpusINR)}`
-                  : `Whole-share allocation calibrated for ${formatINR(mandate.corpusINR)} at ${mandate.taxSlab} tax slab.`}
+                {productMode === 'mutual_funds' && liveBuild
+                  ? `${liveBuild.base_basket} base (${liveBuild.horizon_adjustment}) · ${liveBuild.disclaimer}`
+                  : productMode === 'equity' && liveEquityBuild
+                    ? `${liveEquityBuild.policy.optimizer} · ${liveEquityBuild.policy.rationale}`
+                    : `Whole-share allocation calibrated for ${formatINR(mandate.corpusINR)} at ${mandate.taxSlab} tax slab.`}
               </Text>
 
               <Pressable

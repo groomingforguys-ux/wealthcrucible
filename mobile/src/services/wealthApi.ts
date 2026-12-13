@@ -11,8 +11,20 @@ import {
 } from '../types';
 
 export const API_BASE: string =
+  process.env.EXPO_PUBLIC_API_BASE_URL?.replace(/\/+$/, '') ||
   process.env.EXPO_PUBLIC_API_BASE?.replace(/\/+$/, '') ||
-  (Platform.OS === 'web' ? '' : 'http://127.0.0.1:8000');
+  (Platform.OS === 'web' ? '' : 'https://sikkawealth.com');
+
+export class ApiServiceError extends Error {
+  status: number;
+  code?: string;
+  constructor(message: string, status: number, code?: string) {
+    super(message);
+    this.name = 'ApiServiceError';
+    this.status = status;
+    this.code = code;
+  }
+}
 
 const DEFAULT_TIMEOUT_MS = 5000;
 
@@ -43,7 +55,18 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
     });
     if (!res.ok) {
       const errBody = await res.json().catch(() => ({}));
-      throw new Error(errBody.detail || `HTTP ${res.status}`);
+      if (res.status === 503 && errBody?.code === 'DB_UNAVAILABLE') {
+        throw new ApiServiceError(
+          'Service temporarily unavailable while reconnecting to the portfolio database.',
+          503,
+          'DB_UNAVAILABLE'
+        );
+      }
+      throw new ApiServiceError(
+        errBody.detail || errBody.message || `HTTP ${res.status}`,
+        res.status,
+        errBody.code
+      );
     }
     return (await res.json()) as T;
   } finally {
@@ -938,6 +961,15 @@ export interface BasketPerformanceReport {
     '3Y'?: { return_pct: number; max_drawdown_pct: number };
     '5Y'?: { return_pct: number; max_drawdown_pct: number };
   };
+  equity_curve?: Array<{ date: string; value: number }>;
+  rebalance_log?: Array<{
+    date?: string;
+    reason?: string;
+    turnover_pct?: number;
+    trades_count?: number;
+  }>;
+  methodology_note?: string;
+  disclaimer?: string;
 }
 
 export async function fetchBasketPerformance(
@@ -1056,3 +1088,7 @@ export async function computeSikkaRebalance(
     return null;
   }
 }
+
+export const fetchSikkaBaskets = fetchSikkaV1Baskets;
+export const buildMutualFundPortfolio = buildSikkaPortfolio;
+export const computeMutualFundRebalance = computeSikkaRebalance;

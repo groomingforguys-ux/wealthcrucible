@@ -14,6 +14,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum
+import json
+from pathlib import Path
 from typing import Literal
 
 from src.portfolio.crucible_allocator import OptimizationMethod
@@ -52,7 +54,7 @@ class PersonalizedPolicy:
 
 
 # Curated Indian equity + defensive ETF universe for the 4th AI Portfolio Maker
-CUSTOM_EQUITY_UNIVERSE: dict[str, dict[str, str]] = {
+_FALLBACK_EQUITY_UNIVERSE: dict[str, dict[str, str]] = {
     # Large-cap Core Quality & Compounders
     "TCS": {"sector": "Information Technology", "style": "QUALITY"},
     "INFY": {"sector": "Information Technology", "style": "QUALITY"},
@@ -60,14 +62,17 @@ CUSTOM_EQUITY_UNIVERSE: dict[str, dict[str, str]] = {
     "HDFCBANK": {"sector": "Financials", "style": "CORE"},
     "ICICIBANK": {"sector": "Financials", "style": "CORE"},
     "KOTAKBANK": {"sector": "Financials", "style": "QUALITY"},
+    "AXISBANK": {"sector": "Financials", "style": "CORE"},
     "BAJFINANCE": {"sector": "Financials", "style": "GROWTH"},
     "RELIANCE": {"sector": "Energy", "style": "CORE"},
     "ITC": {"sector": "FMCG", "style": "DEFENSIVE"},
     "HINDUNILVR": {"sector": "FMCG", "style": "DEFENSIVE"},
+    "ASIANPAINT": {"sector": "Consumer", "style": "QUALITY"},
     "BHARTIARTL": {"sector": "Telecom", "style": "GROWTH"},
     "TITAN": {"sector": "Consumer", "style": "GROWTH"},
     "LT": {"sector": "Capital Goods", "style": "CORE"},
     "SUNPHARMA": {"sector": "Healthcare", "style": "DEFENSIVE"},
+    "MARUTI": {"sector": "Automobile", "style": "CORE"},
     "BAJAJ-AUTO": {"sector": "Automobile", "style": "CORE"},
     "SHRIRAMFIN": {"sector": "Financials", "style": "GROWTH"},
     # High-conviction Satellite / Momentum
@@ -82,6 +87,29 @@ CUSTOM_EQUITY_UNIVERSE: dict[str, dict[str, str]] = {
     "GOLDBEES": {"sector": "Gold ETF", "style": "HEDGE"},
     "LIQUIDBEES": {"sector": "Liquid Debt ETF", "style": "DEFENSIVE"},
 }
+
+
+def _load_equity_universe_from_spec() -> dict[str, dict[str, str]]:
+    spec_path = Path(__file__).resolve().parents[2] / "specs" / "sikka_v1" / "equity_universe_v1.json"
+    try:
+        if spec_path.exists():
+            data = json.loads(spec_path.read_text(encoding="utf-8"))
+            loaded: dict[str, dict[str, str]] = {}
+            for row in data.get("instruments") or []:
+                if row.get("active", True):
+                    loaded[str(row["ticker"]).upper()] = {
+                        "name": str(row.get("name") or row["ticker"]),
+                        "sector": str(row.get("sector") or "Equity"),
+                        "style": str(row.get("risk_style") or "CORE"),
+                    }
+            if loaded:
+                return loaded
+    except Exception:
+        pass
+    return dict(_FALLBACK_EQUITY_UNIVERSE)
+
+
+CUSTOM_EQUITY_UNIVERSE: dict[str, dict[str, str]] = _load_equity_universe_from_spec()
 
 
 def select_personalized_policy(

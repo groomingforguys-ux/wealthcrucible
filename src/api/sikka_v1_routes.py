@@ -10,6 +10,7 @@ from src.db.models import OpsStaff
 from src.sikka_v1.canonical import (
     internal_baskets_payload,
     public_baskets_payload,
+    public_equity_universe_payload,
     public_funnel_payload,
     public_gates_payload,
 )
@@ -22,6 +23,13 @@ def get_public_baskets_v1() -> dict:
     """Return mandate-level V1 baskets without restricted lineups or weights."""
 
     return public_baskets_payload()
+
+
+@router.get("/equity-universe")
+def get_public_equity_universe_v1() -> dict:
+    """Return public-safe sector and style breakdown of the 25-stock + 3-ETF universe."""
+
+    return public_equity_universe_payload()
 
 
 @router.get("/funnel")

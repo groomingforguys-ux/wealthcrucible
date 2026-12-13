@@ -963,9 +963,10 @@ async function renderCRM(node) {
 }
 
 async function renderCRMRequests(node) {
-  const [requestsRes, statsRes] = await Promise.all([
+  const [requestsRes, statsRes, waitlistRes] = await Promise.all([
     apiSafe('/crm/requests?status=' + encodeURIComponent(state.crmBucket || 'OPEN')),
     apiSafe('/crm/stats'),
+    fetch('/api/v1/ops/waitlist', { credentials: 'include' }).then(r => r.ok ? r.json() : null).catch(() => null),
   ]);
   const requests = requestsRes.ok ? (requestsRes.data.requests || []) : [];
   _crmLeadsCache = requests;
@@ -991,6 +992,7 @@ async function renderCRMRequests(node) {
     <div class="kpis">
       ${kpiCard('Total CRM Leads', stats.total_leads ?? '—', 'GET /crm/stats', { status: statsRes.ok ? 'Live' : 'Unavailable' })}
       ${kpiCard('Inbound Requests', requestsRes.ok ? requestsRes.data.count : '—', 'Source: WAITLIST_WEB', { status: requestsRes.ok ? 'Live' : 'Unavailable' })}
+      ${kpiCard('Waitlist Signups', waitlistRes ? waitlistRes.total_count : '—', 'GET /api/v1/ops/waitlist', { status: waitlistRes ? 'Live' : 'Unavailable' })}
     </div>
     <div class="toolbar">
       <div style="display:flex;gap:5px">

@@ -74,6 +74,10 @@ export interface RebalanceProposal {
   taxNote: string;
   broker: BrokerId;
   trades: RebalanceTrade[];
+  needsRebalance?: boolean;
+  estimatedTurnoverPct?: number;
+  estimatedCostBps?: number;
+  productKind?: 'equity' | 'mutual_funds';
 }
 
 export interface BasketSpec {

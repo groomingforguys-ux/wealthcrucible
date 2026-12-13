@@ -165,8 +165,41 @@ def place_broker_basket_orders(
     broker: str,
     creds: dict[str, Any],
     orders: list[dict[str, Any]],
+    *,
+    client_id: str = "",
+    consent_token: str | None = None,
 ) -> list[dict[str, Any]]:
-    """Submit real CNC delivery orders to the client's authenticated broker."""
+    """Submit real CNC delivery orders to the client's authenticated broker,
+    or stage via Crucible MCP when EXECUTION_BACKEND=crucible_mcp.
+    """
+    settings = get_settings()
+    if settings.execution_backend == "crucible_mcp":
+        from src.integrations.crucible_mcp_client import CrucibleMcpClient
+
+        staged = CrucibleMcpClient().stage_india_rebalance(
+            client_id=client_id or creds.get("account_id") or "SIKKA_CLIENT",
+            broker=broker.upper().strip(),
+            orders=orders,
+            consent_token=consent_token,
+        )
+        approval_url = staged.get("approval_url") or staged.get("handoff_url") or ""
+        staged_legs = staged.get("orders") or staged.get("deltas") or orders
+        return [
+            {
+                "trading_symbol": str(o.get("ticker") or o.get("trading_symbol") or "").upper(),
+                "exchange_order_id": str(o.get("order_id") or staged.get("handoff_id") or "CRUCIBLE_STAGED"),
+                "side": str(o.get("action") or o.get("side") or "BUY").upper(),
+                "ordered_qty": int(o.get("shares") or o.get("quantity") or 0),
+                "filled_qty": 0,
+                "ordered_price": round(float(o.get("market_price") or o.get("price") or 0.0), 2),
+                "filled_price": round(float(o.get("market_price") or o.get("price") or 0.0), 2),
+                "status": "STAGED_FOR_APPROVAL",
+                "approval_url": approval_url,
+                "execution_backend": "crucible_mcp",
+            }
+            for o in staged_legs
+        ]
+
     b = broker.upper().strip()
     token = creds.get("access_token", "")
     account_id = creds.get("account_id", "")

@@ -2,7 +2,7 @@
   "basket_id": "aggressive",
   "basket_name": "Aggressive",
   "risk_profile": "Aggressive",
-  "generated_at": "2026-12-11",
+  "generated_at": "2026-12-13",
   "pre_inception_mode": "redistribute",
   "methodology_note": "Pre-inception: weights of funds not yet launched are pro-rata redistributed across other active funds in the same sleeve (or across the basket if the sleeve is empty) until the fund's inception date. On the next scheduled rebalance after inception, the portfolio transitions to target weights including the newly launched fund. This preserves the full requested backtest window while maintaining sleeve-level allocation intent.",
   "inception_transitions": [

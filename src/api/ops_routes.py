@@ -2829,3 +2829,34 @@ def ops_run_custom_backtest(payload: dict[str, Any]) -> dict[str, Any]:
 
     req = BacktestPortfolioRequest(**payload)
     return backtest_any_portfolio(req)
+
+
+@router.get("/market/quote")
+async def ops_get_nse_quote(
+    symbol: str = Query(..., min_length=1, max_length=32),
+) -> dict[str, Any]:
+    """Fetch Ops Terminal equity quote via NSE MCP with 60s Redis/in-memory cache."""
+    from src.integrations.nse_mcp_client import NseMcpClient, NseMcpError
+
+    try:
+        return await NseMcpClient().get_quote(symbol)
+    except NseMcpError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@router.post("/engine/crucible-backtest")
+async def ops_run_crucible_mcp_backtest(payload: dict[str, Any]) -> dict[str, Any]:
+    """Run an ad-hoc backtest via Crucible Remote MCP (`run_backtest`)."""
+    from src.integrations.crucible_mcp_client import CrucibleMcpClient, CrucibleMcpError
+
+    try:
+        return await CrucibleMcpClient().run_backtest_async(
+            market=str(payload.get("market") or "INDIA"),
+            symbols=payload.get("symbols"),
+            weights=payload.get("weights"),
+            start_date=payload.get("start_date"),
+            end_date=payload.get("end_date"),
+            initial_capital=float(payload.get("initial_capital") or 1_000_000.0),
+        )
+    except CrucibleMcpError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc

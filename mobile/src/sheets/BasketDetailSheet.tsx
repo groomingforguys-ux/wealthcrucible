@@ -165,13 +165,21 @@ export const BasketDetailSheet: React.FC = () => {
             <Text style={styles.constTicker}>₹1,00,000 (Whole shares)</Text>
           </View>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Text style={styles.metricLabel}>1Y Return vs Market</Text>
+            <Text style={styles.metricLabel}>1Y / 3Y / 5Y Return</Text>
             <Text style={[styles.constTicker, { color: TOKENS.colors.emerald }]}>
               {perfReport?.windows?.['1Y']
-                ? `+${perfReport.windows['1Y'].return_pct.toFixed(1)}% (1Y) · +${perfReport.windows?.['3Y']?.return_pct.toFixed(1) ?? '—'}% (3Y)`
-                : `+${basket.targetProfilePct.toFixed(1)}% vs +14.8% Market (Est.)`}
+                ? `+${perfReport.windows['1Y'].return_pct.toFixed(1)}% · +${perfReport.windows?.['3Y']?.return_pct.toFixed(1) ?? '—'}% · +${perfReport.windows?.['5Y']?.return_pct.toFixed(1) ?? '—'}%`
+                : `+${basket.targetProfilePct.toFixed(1)}% Target`}
             </Text>
           </View>
+          {perfReport?.summary_metrics ? (
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+              <Text style={styles.metricLabel}>CAGR · Max DD · Sharpe</Text>
+              <Text style={styles.constTicker}>
+                {perfReport.summary_metrics.cagr_pct.toFixed(1)}% · {perfReport.summary_metrics.max_drawdown_pct.toFixed(1)}% · {perfReport.summary_metrics.sharpe.toFixed(2)} ({perfReport.summary_metrics.rebalance_count} rebals)
+              </Text>
+            </View>
+          ) : null}
           {v1Spec ? (
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
               <Text style={styles.metricLabel}>Sikka V1 Cadence</Text>
@@ -182,6 +190,29 @@ export const BasketDetailSheet: React.FC = () => {
           ) : null}
         </View>
       </View>
+
+      {perfReport?.rebalance_log && perfReport.rebalance_log.length > 0 ? (
+        <View style={styles.section}>
+          <Text style={styles.eyebrow}>Recent Rebalance Log</Text>
+          {perfReport.rebalance_log.slice(0, 3).map((entry, idx) => (
+            <View key={`${entry.date || idx}`} style={styles.ruleRow}>
+              <Text style={styles.constTicker}>{entry.date || 'Scheduled'}</Text>
+              <Text style={styles.ruleText}>
+                {entry.reason || 'Drift / cadence check'}
+                {entry.turnover_pct != null ? ` · ${entry.turnover_pct.toFixed(1)}% turnover` : ''}
+              </Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
+
+      {perfReport?.methodology_note || perfReport?.disclaimer ? (
+        <View style={styles.section}>
+          <Text style={styles.footnote}>
+            {perfReport.methodology_note || perfReport.disclaimer}
+          </Text>
+        </View>
+      ) : null}
 
       {/* Rules */}
       <View style={styles.section}>

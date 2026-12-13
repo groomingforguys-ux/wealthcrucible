@@ -164,6 +164,12 @@ class Settings(BaseSettings):
     raw_data_dir: Path = PROJECT_ROOT / "data" / "raw"
     processed_data_dir: Path = PROJECT_ROOT / "data" / "processed"
 
+    # ── External MCP & Execution Backend ─────────────────────────
+    nse_mcp_url: str = ""
+    crucible_mcp_url: str = ""
+    crucible_mcp_api_key: str = ""
+    execution_backend: Literal["local", "crucible_mcp"] = "local"
+
     # ── Ops Console (internal terminal) ──────────────────────────
     # Demo seed rows (CRM leads / telemetry events) are only inserted when
     # explicitly enabled — never auto-seed a production-looking database.
