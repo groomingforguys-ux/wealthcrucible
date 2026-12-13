@@ -1,5 +1,7 @@
 "use client";
 
+import { useId } from "react";
+
 interface SikkaLogoProps {
   size?: number;
   showWordmark?: boolean;
@@ -8,10 +10,9 @@ interface SikkaLogoProps {
 }
 
 /**
- * Primary SikkaWealth Emblem:
- * A double-ringed minted coin seal framing an Ashtadala (8-fold) sacred-geometry
- * construction grid, centered with an architectural S-monogram and a luminous
- * lime-chartreuse spine curve.
+ * SikkaWealth Bespoke Coin-Ribbon Emblem:
+ * Interlocking circular coin arcs in Midnight Forest framing a brushed
+ * Antique Gold S-spine—engineered for optical clarity from 24px to 200px.
  */
 export function SikkaLogo({
   size = 28,
@@ -19,82 +20,71 @@ export function SikkaLogo({
   darkSurface = false,
   className = "",
 }: SikkaLogoProps) {
-  const strokeColor = darkSurface ? "#F5FCEB" : "#182418";
-  const sFill = darkSurface ? "#182418" : "#FFFFFF";
-  const limeSpine = darkSurface ? "#DFF264" : "#9CD434";
-  const textColor = darkSurface ? "text-[#F5FCEB]" : "text-[#16230F]";
+  const gradId = useId().replace(/:/g, "");
+  const primary = darkSurface ? "#F5FCEB" : "#16230F";
+  const primaryText = darkSurface ? "text-[#F5FCEB]" : "text-[#16230F]";
+  const secondaryText = darkSurface ? "text-[#B8E970]/85" : "text-[#4E5C48]";
 
   return (
     <span className={`inline-flex items-center gap-2.5 select-none ${className}`}>
       <svg
         width={size}
         height={size}
-        viewBox="0 0 200 200"
+        viewBox="0 0 64 64"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
         className="shrink-0"
       >
-        {/* Outer Minted Coin Seal */}
-        <circle
-          cx="100"
-          cy="100"
-          r="90"
-          stroke={strokeColor}
-          strokeWidth="4.8"
-        />
-        <circle
-          cx="100"
-          cy="100"
-          r="81.5"
-          stroke={strokeColor}
-          strokeWidth="2.8"
-        />
+        <defs>
+          <linearGradient id={`gold-${gradId}`} x1="14" y1="12" x2="50" y2="52" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#DFAD6B" />
+            <stop offset="50%" stopColor="#C58B4B" />
+            <stop offset="100%" stopColor="#A66D2E" />
+          </linearGradient>
+        </defs>
 
-        {/* Sacred Geometry & Compass Construction Grid */}
-        <g
-          stroke={strokeColor}
-          strokeWidth="1.8"
-          strokeOpacity="0.72"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <line x1="100" y1="18.5" x2="100" y2="181.5" />
-          <line x1="18.5" y1="100" x2="181.5" y2="100" />
-          <line x1="42.4" y1="42.4" x2="157.6" y2="157.6" />
-          <line x1="157.6" y1="42.4" x2="42.4" y2="157.6" />
-
-          {/* {8/3} Ashtadala Octagram Star */}
-          <polygon points="100,18.5 157.6,157.6 18.5,100 157.6,42.4 100,181.5 42.4,42.4 181.5,100 42.4,157.6" />
-
-          {/* Inscribed Cardinal Diamond & Axis Square */}
-          <polygon points="100,18.5 181.5,100 100,181.5 18.5,100" />
-          <rect x="42.4" y="42.4" width="115.2" height="115.2" />
-        </g>
-
-        {/* Central Architectural S-Monogram (Double-Line Ribbon) */}
+        {/* Upper-left & Lower-right Minted Coin Outer Arcs */}
         <path
-          d="M 122 68 L 136 56 C 122 38, 74 38, 62 64 C 52 84, 68 98, 96 108 C 114 114, 120 122, 116 132 C 112 142, 90 142, 78 132 L 64 144 C 78 162, 126 162, 138 136 C 148 116, 132 102, 104 92 C 86 86, 80 78, 84 68 C 88 58, 110 58, 122 68 Z"
-          fill={sFill}
-          fillOpacity="0.62"
-          stroke={strokeColor}
-          strokeWidth="4.2"
-          strokeLinejoin="round"
+          d="M 11.2 44.6 A 26 26 0 0 1 46.8 10.6 L 41.9 16.5 A 18.4 18.4 0 0 0 17.1 39.8 Z"
+          fill={primary}
+        />
+        <path
+          d="M 52.8 19.4 A 26 26 0 0 1 17.2 53.4 L 22.1 47.5 A 18.4 18.4 0 0 0 46.9 24.2 Z"
+          fill={primary}
         />
 
-        {/* Signature Lime-Chartreuse Inner Spine */}
+        {/* Interlocking Inner Structural Ribbon Arms */}
         <path
-          d="M 78 64 C 66 76, 76 90, 100 100 C 124 110, 134 124, 122 136"
-          stroke={limeSpine}
-          strokeWidth="4"
+          d="M 24.5 14.5 C 32.8 11.8 41.8 15.2 46.2 22.8 L 39.6 26.6 C 36.8 21.8 31.1 19.8 26.2 21.8 L 37.8 33.4 L 32.6 38.6 L 19.8 25.8 C 17.4 23.4 18.9 16.3 24.5 14.5 Z"
+          fill={primary}
+        />
+        <path
+          d="M 39.5 49.5 C 31.2 52.2 22.2 48.8 17.8 41.2 L 24.4 37.4 C 27.2 42.2 32.9 44.2 37.8 42.2 L 26.2 30.6 L 31.4 25.4 L 44.2 38.2 C 46.6 40.6 45.1 47.7 39.5 49.5 Z"
+          fill={primary}
+        />
+
+        {/* Brushed Antique Gold Diagonal S-Spine */}
+        <path
+          d="M 18.5 17.8 C 14.6 22.6 15.8 29.2 21.4 32.2 L 42.6 43.2 C 45.6 44.8 46.6 48.2 44.6 50.8 C 48.8 46.2 47.8 39.4 42.2 36.4 L 21.2 25.4 C 18.4 23.9 17.4 20.6 18.5 17.8 Z"
+          fill={`url(#gold-${gradId})`}
+        />
+        <path
+          d="M 20.2 21.2 C 20.2 21.2 28.4 28.8 32 32 C 35.6 35.2 43.8 42.8 43.8 42.8"
+          stroke={`url(#gold-${gradId})`}
+          strokeWidth="5.2"
           strokeLinecap="round"
         />
       </svg>
+
       {showWordmark && (
-        <span
-          className={`font-display font-semibold tracking-[-0.03em] text-[19px] leading-none ${textColor}`}
-        >
-          SikkaWealth
+        <span className="inline-flex items-baseline gap-1 text-[19px] leading-none">
+          <span className={`font-display font-semibold tracking-[-0.03em] ${primaryText}`}>
+            Sikka
+          </span>
+          <span className={`font-sans font-normal tracking-[-0.015em] text-[17.5px] ${secondaryText}`}>
+            Wealth
+          </span>
         </span>
       )}
     </span>
