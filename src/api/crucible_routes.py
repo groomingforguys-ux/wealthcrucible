@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -39,6 +40,16 @@ from src.exceptions import InfeasiblePortfolioError, SuitabilityError
 
 logger = logging.getLogger(__name__)
 
+
+def _try_init_db() -> None:
+    """Initialize DB tables if reachable; fall back cleanly when offline or disabled."""
+    if os.getenv("DISABLE_DB_PERSISTENCE", "").strip().lower() in {"1", "true", "yes"}:
+        return
+    try:
+        init_db()
+    except Exception as exc:
+        logger.warning("[CRUCIBLE] init_db unavailable, using local fallback: %s", exc)
+
 router = APIRouter(prefix="/api/v1/crucible", tags=["crucible-ria"])
 
 
@@ -56,7 +67,7 @@ def assess_suitability(req: SuitabilityAnswers) -> dict[str, Any]:
 @router.post("/personalize")
 def personalize(req: PersonalizeRequest) -> dict[str, Any]:
     try:
-        init_db()
+        _try_init_db()
         return personalize_client(req)
     except SuitabilityError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -70,7 +81,7 @@ def personalize(req: PersonalizeRequest) -> dict[str, Any]:
 @router.post("/tax-harvest")
 def harvest_tax(req: TaxHarvestRequest) -> dict[str, Any]:
     try:
-        init_db()
+        _try_init_db()
         return tax_harvest(req)
     except SuitabilityError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -82,7 +93,7 @@ def harvest_tax(req: TaxHarvestRequest) -> dict[str, Any]:
 @router.post("/smart-sip")
 def allocate_sip(req: SmartSipRequest) -> dict[str, Any]:
     try:
-        init_db()
+        _try_init_db()
         return smart_sip(req)
     except SuitabilityError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -94,7 +105,7 @@ def allocate_sip(req: SmartSipRequest) -> dict[str, Any]:
 @router.post("/rebalance")
 def rebalance(req: ClientRebalanceRequest) -> dict[str, Any]:
     try:
-        init_db()
+        _try_init_db()
         return rebalance_client(req)
     except SuitabilityError as exc:
         msg = str(exc)
@@ -110,7 +121,7 @@ def rebalance(req: ClientRebalanceRequest) -> dict[str, Any]:
 @router.post("/plan")
 def household_plan(req: HouseholdPlanRequest) -> dict[str, Any]:
     try:
-        init_db()
+        _try_init_db()
         return issue_financial_plan(req)
     except SuitabilityError as exc:
         msg = str(exc)
@@ -152,7 +163,7 @@ def preview_custom_ai(
 ) -> dict[str, Any]:
     """Build 1-of-1 portfolio server-side and return IP-redacted sectors, backtest, and quote."""
     try:
-        init_db()
+        _try_init_db()
         client_id = str(claims["sub"]) if claims else None
         return preview_custom_ai_portfolio(req, authenticated_client_id=client_id)
     except SuitabilityError as exc:
@@ -171,7 +182,7 @@ def read_unlocked_blueprint(
 ) -> dict[str, Any]:
     """Unlock exact holdings, integer share counts, and trades for paid subscribers."""
     try:
-        init_db()
+        _try_init_db()
         return get_unlocked_blueprint(blueprint_id=blueprint_id, client_id=str(claims["sub"]))
     except PermissionError as exc:
         raise HTTPException(status_code=402, detail=str(exc)) from exc
@@ -200,7 +211,7 @@ def read_unlocked_basket(
 def create_custom_ai_portfolio(req: CustomPortfolioRequest) -> dict[str, Any]:
     """4th Offering: Build an AI-personalized portfolio with Crucible optimizers & backtest."""
     try:
-        init_db()
+        _try_init_db()
         return build_custom_ai_portfolio(req)
     except SuitabilityError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -227,7 +238,7 @@ def run_portfolio_backtest(req: BacktestPortfolioRequest) -> dict[str, Any]:
 def run_goal_rebalance(req: GoalRebalanceRequest) -> dict[str, Any]:
     """Rebalance a portfolio using Crucible's goal-based policies (drift, cash-flow, tax-aware)."""
     try:
-        init_db()
+        _try_init_db()
         return goal_based_rebalance(req)
     except SuitabilityError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc

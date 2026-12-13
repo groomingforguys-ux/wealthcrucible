@@ -2098,6 +2098,7 @@
       "name": "Raajmarg InvIT",
       "amc": null,
       "sleeve": "yield",
+      "execution_rail": "demat_exchange",
       "category": "Listed infrastructure investment trust, operational toll roads",
       "benchmark": null,
       "launch_date": null,

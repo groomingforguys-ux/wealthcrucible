@@ -74,3 +74,5 @@ mobile/web-build/
 # Web
 web/node_modules/
 web/.next/
+
+data/local_store/

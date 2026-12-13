@@ -80,7 +80,24 @@ def test_custom_portfolio_backtest_with_local_parquet():
     assert len(w1y["equity_curve"]) > 5
 
 
-def test_api_custom_portfolio_backtest_and_goal_rebalance():
+def test_api_custom_portfolio_backtest_and_goal_rebalance(monkeypatch):
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import sessionmaker
+    from sqlalchemy.pool import StaticPool
+    from src.db import session as db_session
+    from src.db.models import Base
+
+    # Use local in-memory SQLite so full end-to-end DB + webhook flow runs deterministically offline
+    mem_engine = create_engine(
+        "sqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    Base.metadata.create_all(mem_engine)
+    mem_factory = sessionmaker(bind=mem_engine, autoflush=False, autocommit=False)
+    monkeypatch.setattr(db_session, "_engine", mem_engine)
+    monkeypatch.setattr(db_session, "SessionLocal", mem_factory)
+
     # 1. Build 4th Custom AI Portfolio
     payload = {
         "client_id": "TEST_CUSTOM_001",
@@ -205,3 +222,59 @@ def test_alert_worker_suppression_and_delivery():
     notified = send_rebalance_alert("C1", 4.5, 2500.0, 450.0, "Drift breach")
     assert notified["status"] == "NOTIFIED"
     assert notified["delivery"] == "LOGGED_ONLY"
+
+
+def test_factor_ranked_selection_and_shrunk_max_sharpe():
+    import numpy as np
+    from src.crucible.custom_portfolio_service import _select_custom_tickers
+    from src.personalization.models import RiskProfile
+    from src.portfolio.crucible_allocator import optimize_max_sharpe
+
+    selected, sector_map = _select_custom_tickers(
+        RiskProfile.BALANCED,
+        excluded_sectors=[],
+        excluded_tickers=["TCS"],
+        include_tickers=[],
+    )
+    assert len(selected) <= 15
+    assert "TCS" not in selected
+    counts = {}
+    for t in selected:
+        sec = sector_map[t]
+        counts[sec] = counts.get(sec, 0) + 1
+    assert max(counts.values()) <= 4
+
+    mu = np.array([0.45, 0.08, 0.12, 0.10, 0.14, 0.09])
+    cov = np.eye(6) * 0.04
+    w = optimize_max_sharpe(mu, cov, min_w=0.04, max_w=0.25)
+    assert abs(float(np.sum(w)) - 1.0) < 1e-6
+    assert float(np.min(w)) >= 0.04 - 1e-6
+    assert float(np.max(w)) <= 0.25 + 1e-6
+
+
+def test_offline_custom_portfolio_db_fallback(monkeypatch):
+    monkeypatch.setenv("DISABLE_DB_PERSISTENCE", "true")
+    resp = client.post(
+        "/api/v1/crucible/custom-portfolio",
+        json={
+            "client_id": "OFFLINE_TEST_001",
+            "age": "35_50",
+            "income": "₹25L – ₹50L",
+            "buffer": "YES_6M",
+            "horizon": "7Y_PLUS",
+            "reflex": "BALANCED",
+            "objective": "GROWTH",
+            "knowledge": "INTERMEDIATE",
+            "dependents": "SOME",
+            "capital": 1_500_000.0,
+            "broker": "ZERODHA",
+            "excluded_sectors": [],
+            "excluded_tickers": ["RELIANCE"],
+            "client_consent": True,
+            "goal": "TAX_AWARE",
+            "horizon_years": 7.0,
+            "run_backtest": True,
+        },
+    )
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["offering"] == "CUSTOM_AI_PORTFOLIO"

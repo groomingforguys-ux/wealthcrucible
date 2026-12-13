@@ -444,11 +444,18 @@ export function PillarGridAndComparison() {
             </p>
             <button
               type="button"
-              onClick={() =>
+              onClick={() => {
+                window.dispatchEvent(
+                  new CustomEvent("sikka:start-personalized", {
+                    detail: {
+                      mode: currentTab.id === "shield" ? "mutual_funds" : "equity",
+                    },
+                  })
+                );
                 document
                   .getElementById("studio")
-                  ?.scrollIntoView({ behavior: "smooth" })
-              }
+                  ?.scrollIntoView({ behavior: "smooth" });
+              }}
               className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#182418] underline underline-offset-4 hover:text-[#3A5622] cursor-pointer"
             >
               <span>Build {currentTab.title}</span>

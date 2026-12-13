@@ -267,6 +267,7 @@ class Fund(StrictModel):
     name: str
     amc: str | None
     sleeve: SleeveId
+    execution_rail: Literal["bse_star_mf", "demat_exchange"] = "bse_star_mf"
     category: str
     benchmark: str | None
     launch_date: date | None

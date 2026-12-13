@@ -25,6 +25,8 @@ class HoldingInput(BaseModel):
     units: float = Field(..., ge=0, description="Current units/shares held")
     avg_cost: float = Field(..., ge=0, description="Average cost per unit (INR)")
     current_price: float = Field(..., gt=0, description="Current market price per unit (INR)")
+    holding_days: int | None = Field(default=None, ge=0, description="Days held for FY 2026-27 LTCG cliff check")
+    sleeve: str | None = Field(default=None, description="Optional canonical sleeve name")
 
 
 class RebalanceRequest(BaseModel):
@@ -58,6 +60,8 @@ class Order(BaseModel):
     units: float = Field(..., description="Number of units/shares to transact")
     current_weight_pct: float = Field(..., description="Weight before rebalance")
     target_weight_pct: float = Field(..., description="Weight after rebalance")
+    tax_lock_deferred: bool = Field(default=False, description="True if mechanical trim deferred inside STCG/slab window")
+    days_to_ltcg: int | None = Field(default=None, description="Remaining days until LTCG threshold")
 
 
 class RebalanceResponse(BaseModel):
@@ -83,6 +87,27 @@ STATUTORY_BPS = 0.5           # 0.5 bps stamp duty on purchases
 TOTAL_COST_BPS = TRANSACTION_COST_BPS + STATUTORY_BPS  # 10.5 bps on BUY, 10 bps on SELL
 
 
+_TWENTY_FOUR_MONTH_TOKENS = (
+    "diversifier",
+    "real_assets",
+    "mirae_asset_gold_silver_passive_fof",
+    "edelweiss_nifty_reits_and_realty_index",
+    "axis_income_plus_arbitrage_passive_fof",
+    "gold",
+    "silver",
+    "reit",
+    "fof",
+)
+
+
+def _ltcg_threshold_days(symbol: str, sleeve: str | None = None) -> int:
+    """FY 2026-27 LTCG holding-period cliff: 730d (24m) for FoF/REIT-Index, 365d (12m) for equity/arbitrage."""
+    key = f"{symbol} {sleeve or ''}".lower()
+    if any(tok in key for tok in _TWENTY_FOUR_MONTH_TOKENS):
+        return 730
+    return 365
+
+
 @dataclass
 class Position:
     """Internal position representation."""
@@ -90,6 +115,8 @@ class Position:
     units: float
     avg_cost: float
     current_price: float
+    holding_days: int | None = None
+    sleeve: str | None = None
     
     @property
     def market_value(self) -> float:
@@ -250,7 +277,9 @@ def generate_rebalance_orders(
                 symbol=p.symbol,
                 units=new_units,
                 avg_cost=p.avg_cost,  # Keep original avg_cost for P&L tracking
-                current_price=p.current_price
+                current_price=p.current_price,
+                holding_days=p.holding_days,
+                sleeve=p.sleeve,
             ))
         else:
             post_sip_positions.append(p)
@@ -309,19 +338,44 @@ def generate_rebalance_orders(
             deficit_inr = (-drift / 100.0) * post_sip_value
             underweight[symbol] = deficit_inr
     
-    # Match sells to buys (simplified: sell from overweight, buy into underweight)
-    total_sell = sum(overweight.values())
+    # Match sells to buys, respecting FY 2026-27 holding-period cliff
+    deferred_sells: dict[str, int] = {}
+    executable_overweight: dict[str, float] = {}
+    for symbol, amount in overweight.items():
+        pos = pos_dict.get(symbol)
+        if pos and pos.holding_days is not None:
+            ltcg_days = _ltcg_threshold_days(symbol, pos.sleeve)
+            if pos.holding_days < ltcg_days:
+                deferred_sells[symbol] = ltcg_days - pos.holding_days
+                continue
+        executable_overweight[symbol] = amount
+
+    total_sell = sum(executable_overweight.values())
     total_buy = sum(underweight.values())
     
-    # Scale buys to match sells (can't buy more than we sell)
+    # Scale buys to match executable sells (can't buy more than we sell)
     if total_sell > 0 and total_buy > 0:
         scale = min(1.0, total_sell / total_buy)
+    elif total_sell == 0 and total_buy > 0:
+        scale = 0.0
     else:
         scale = 1.0
     
-    # Generate SELL orders
+    # Generate SELL orders (or tax-lock-deferred markers)
     orders = []
-    for symbol, amount in overweight.items():
+    for symbol, days_left in deferred_sells.items():
+        orders.append(Order(
+            symbol=symbol,
+            action="SELL",
+            amount_inr=0.0,
+            units=0.0,
+            current_weight_pct=post_sip_weights.get(symbol, 0.0),
+            target_weight_pct=target_weights.get(symbol, 0.0),
+            tax_lock_deferred=True,
+            days_to_ltcg=days_left,
+        ))
+
+    for symbol, amount in executable_overweight.items():
         price = current_prices[symbol]
         units = round(amount / price, 4)
         orders.append(Order(
@@ -436,6 +490,8 @@ def compute_rebalance(request: RebalanceRequest) -> RebalanceResponse:
             units=h.units,
             avg_cost=h.avg_cost,
             current_price=h.current_price,
+            holding_days=h.holding_days,
+            sleeve=h.sleeve,
         )
         for h in request.current_holdings
     ]

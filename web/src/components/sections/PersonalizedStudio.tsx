@@ -14,14 +14,19 @@ import {
 import HairlineRebalancer from "@/components/HairlineRebalancer";
 import PaymentCheckoutPanel from "@/components/pipeline/PaymentCheckoutPanel";
 import {
+  buildPortfolio,
+  computeRebalance,
   fetchUnlockedBlueprint,
   formatINR,
   PersonalizedPreviewResponse,
+  type PortfolioBuildResponse,
   previewPersonalizedPortfolio,
   RebalanceGoal,
+  type RebalanceResponse,
   UnlockedBlueprintResponse,
 } from "@/lib/sikkaApi";
 
+type StudioMode = "equity" | "mutual_funds";
 type Stage = "intro" | "wizard" | "loading" | "preview" | "unlocked";
 
 const GOAL_CARDS: { value: RebalanceGoal; title: string; desc: string }[] = [
@@ -82,8 +87,20 @@ const SECTOR_EXCLUSIONS = ["IT", "FINANCIALS", "AUTO", "METALS"] as const;
 const BROKERS = ["Zerodha", "Dhan", "Angel One", "Upstox", "Other CDSL/NSDL"] as const;
 
 export default function PersonalizedStudio() {
+  const [studioMode, setStudioMode] = useState<StudioMode>("equity");
   const [stage, setStage] = useState<Stage>("intro");
   const [step, setStep] = useState<number>(1);
+
+  // Direct Mutual Funds builder & rebalancer state
+  const [mfGoal, setMfGoal] = useState<string>("wealth_creation");
+  const [mfRisk, setMfRisk] = useState<"conservative" | "moderate" | "aggressive">("moderate");
+  const [mfHorizon, setMfHorizon] = useState<number>(10);
+  const [mfLumpSum, setMfLumpSum] = useState<number>(1_500_000);
+  const [mfMonthlySip, setMfMonthlySip] = useState<number>(50_000);
+  const [mfLoading, setMfLoading] = useState<boolean>(false);
+  const [mfBuild, setMfBuild] = useState<PortfolioBuildResponse | null>(null);
+  const [mfRebalance, setMfRebalance] = useState<RebalanceResponse | null>(null);
+  const [mfError, setMfError] = useState<string | null>(null);
 
   // 7-question MCQ state
   const [goal, setGoal] = useState<RebalanceGoal>("TAX_AWARE");
@@ -108,13 +125,72 @@ export default function PersonalizedStudio() {
 
   // Listen for custom event from Hero / Pillar cards to jump straight into wizard
   useEffect(() => {
-    const handler = () => {
+    const handler = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ mode?: StudioMode }>).detail;
+      if (detail?.mode === "mutual_funds") {
+        setStudioMode("mutual_funds");
+        return;
+      }
+      setStudioMode("equity");
       setStage("wizard");
       setStep(1);
     };
     window.addEventListener("sikka:start-personalized", handler);
     return () => window.removeEventListener("sikka:start-personalized", handler);
   }, []);
+
+  async function runMfBuild() {
+    setMfError(null);
+    setMfRebalance(null);
+    setMfLoading(true);
+    try {
+      const res = await buildPortfolio({
+        goal: mfGoal,
+        horizon_years: mfHorizon,
+        risk_appetite: mfRisk,
+        lump_sum: mfLumpSum,
+        monthly_sip: mfMonthlySip,
+        mf_only: true,
+      });
+      setMfBuild(res);
+    } catch (err) {
+      setMfError(err instanceof Error ? err.message : "Could not build Direct Mutual Funds portfolio.");
+    } finally {
+      setMfLoading(false);
+    }
+  }
+
+  async function runMfRebalancePreview() {
+    if (!mfBuild) return;
+    setMfError(null);
+    setMfLoading(true);
+    try {
+      const targetWeights: Record<string, number> = {};
+      const holdings = mfBuild.sleeves.map((s, idx) => {
+        targetWeights[s.sleeve] = s.target_weight_pct;
+        // Simulate mild drift (+5% on first sleeve, -5% on second) to demonstrate cash-flow rebalance
+        const driftFactor = idx === 0 ? 1.12 : idx === 1 ? 0.85 : 1.0;
+        const val = Math.max(10_000, s.lump_sum_inr * driftFactor);
+        return {
+          symbol: s.sleeve,
+          units: Math.round((val / 100) * 100) / 100,
+          avg_cost: 92,
+          current_price: 100,
+        };
+      });
+      const res = await computeRebalance({
+        target_weights: targetWeights,
+        current_holdings: holdings,
+        drift_band_pct: mfBuild.base_basket === "AGGRESSIVE" ? 5.0 : 3.0,
+        incoming_sip: mfMonthlySip,
+      });
+      setMfRebalance(res);
+    } catch (err) {
+      setMfError(err instanceof Error ? err.message : "Could not compute Mutual Fund rebalance.");
+    } finally {
+      setMfLoading(false);
+    }
+  }
 
   const toggleSector = (sec: string) => {
     setExcludedSectors((prev) =>
@@ -232,17 +308,273 @@ export default function PersonalizedStudio() {
       className="bg-surface-pistachio py-16 md:py-24 px-5 sm:px-8 border-t border-ink/10"
     >
       <div className="max-w-[1120px] mx-auto">
-        <div className="max-w-2xl">
-          <h2 className="font-display text-[clamp(2rem,4vw,3.1rem)] font-medium tracking-[-0.03em] leading-[1.08] text-ink">
-            1-of-1 Portfolio, constructed for your life
-          </h2>
-          <p className="mt-3 text-base text-ink-muted leading-relaxed">
-            Answer 7 quick questions. Our engine solves your custom asset &amp; sector weights, runs a point-in-time Indian market backtest, sets your drift &amp; tax-harvest rules, and unlocks exact execution upon activation.
-          </p>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="max-w-2xl">
+            <h2 className="font-display text-[clamp(2rem,4vw,3.1rem)] font-medium tracking-[-0.03em] leading-[1.08] text-ink">
+              1-of-1 Portfolio, constructed for your life
+            </h2>
+            <p className="mt-3 text-base text-ink-muted leading-relaxed">
+              {studioMode === "equity"
+                ? "Answer 7 quick questions. Our engine solves your custom asset & sector weights, runs a point-in-time Indian market backtest, sets your drift & tax-harvest rules, and unlocks exact execution upon activation."
+                : "Build a zero-commission Direct Mutual Funds allocation across canonical factor-selected sleeves, tailored to your goal, horizon, lump sum, and monthly SIP."}
+            </p>
+          </div>
+
+          {/* 2-Way Product Toggle */}
+          <div
+            role="tablist"
+            aria-label="Personalized portfolio product"
+            className="inline-flex rounded-xl bg-surface-white border border-ink/10 p-1 self-start md:self-auto shrink-0"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={studioMode === "equity"}
+              onClick={() => setStudioMode("equity")}
+              className={`px-4 min-h-[42px] rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                studioMode === "equity"
+                  ? "bg-forest-deep text-surface-pistachio"
+                  : "text-ink-muted hover:text-ink"
+              }`}
+            >
+              Direct Equity (Stocks + ETFs)
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={studioMode === "mutual_funds"}
+              onClick={() => setStudioMode("mutual_funds")}
+              className={`px-4 min-h-[42px] rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                studioMode === "mutual_funds"
+                  ? "bg-forest-deep text-surface-pistachio"
+                  : "text-ink-muted hover:text-ink"
+              }`}
+            >
+              Direct Mutual Funds
+            </button>
+          </div>
         </div>
 
-        {/* STAGE 1: INTRO */}
-        {stage === "intro" && (
+        {/* DIRECT MUTUAL FUNDS MODE */}
+        {studioMode === "mutual_funds" && (
+          <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div className="lg:col-span-5 rounded-2xl border border-ink/10 bg-surface-white p-6 space-y-4">
+              <h3 className="font-display text-2xl font-medium text-ink">
+                Direct Mutual Funds Builder
+              </h3>
+              <p className="text-xs text-ink-muted">
+                Powered by canonical Sikka V1 sleeves (Core Equity, Small-Cap Satellite, Ballast, Real Assets &amp; Diversifier).
+              </p>
+
+              <div className="space-y-3">
+                <div>
+                  <label className="block text-xs font-semibold text-ink mb-1">Goal</label>
+                  <select
+                    value={mfGoal}
+                    onChange={(e) => setMfGoal(e.target.value)}
+                    className="w-full min-h-[42px] rounded-lg border border-ink/15 bg-white px-3 text-sm text-ink"
+                  >
+                    <option value="wealth_creation">Wealth Creation</option>
+                    <option value="retirement">Retirement</option>
+                    <option value="child_education">Child Education</option>
+                    <option value="home_purchase">Home Purchase</option>
+                    <option value="emergency_fund">Capital Preservation</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-ink mb-1">Risk Appetite</label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {(["conservative", "moderate", "aggressive"] as const).map((r) => (
+                      <button
+                        key={r}
+                        type="button"
+                        onClick={() => setMfRisk(r)}
+                        className={`min-h-[40px] rounded-lg border text-xs font-semibold capitalize cursor-pointer ${
+                          mfRisk === r
+                            ? "border-forest-deep bg-forest-deep text-surface-pistachio"
+                            : "border-ink/15 bg-surface-tint text-ink"
+                        }`}
+                      >
+                        {r}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-ink mb-1">
+                    Investment Horizon (Years)
+                  </label>
+                  <select
+                    value={mfHorizon}
+                    onChange={(e) => setMfHorizon(Number(e.target.value))}
+                    className="w-full min-h-[42px] rounded-lg border border-ink/15 bg-white px-3 text-sm text-ink tabular-nums"
+                  >
+                    {[3, 5, 7, 10, 15, 20].map((y) => (
+                      <option key={y} value={y}>
+                        {y} Years
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-ink mb-1">Lump Sum (INR)</label>
+                    <input
+                      type="number"
+                      min={0}
+                      step={50000}
+                      value={mfLumpSum}
+                      onChange={(e) => setMfLumpSum(Math.max(0, Number(e.target.value)))}
+                      className="w-full min-h-[42px] rounded-lg border border-ink/15 bg-white px-3 text-sm text-ink tabular-nums"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-ink mb-1">Monthly SIP (INR)</label>
+                    <input
+                      type="number"
+                      min={0}
+                      step={5000}
+                      value={mfMonthlySip}
+                      onChange={(e) => setMfMonthlySip(Math.max(0, Number(e.target.value)))}
+                      className="w-full min-h-[42px] rounded-lg border border-ink/15 bg-white px-3 text-sm text-ink tabular-nums"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {mfError && (
+                <div className="rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs text-red-700">
+                  {mfError}
+                </div>
+              )}
+
+              <button
+                type="button"
+                disabled={mfLoading}
+                onClick={runMfBuild}
+                className="w-full min-h-[48px] rounded-xl bg-forest-deep text-surface-pistachio text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+              >
+                {mfLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <SlidersHorizontal className="w-4 h-4" />}
+                <span>Construct Direct MF Allocation</span>
+              </button>
+            </div>
+
+            <div className="lg:col-span-7 rounded-2xl border border-ink/10 bg-surface-white p-6 space-y-5">
+              {!mfBuild ? (
+                <div className="h-full min-h-[280px] flex flex-col items-center justify-center text-center px-6">
+                  <p className="font-display text-xl text-ink">
+                    Your Direct Mutual Funds sleeve blueprint appears here
+                  </p>
+                  <p className="mt-2 text-xs text-ink-muted max-w-md leading-relaxed">
+                    Select your goal, risk profile, lump sum, and monthly SIP to generate your canonical sleeve weights and test cash-flow-first drift rebalancing.
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 pb-4">
+                    <div>
+                      <div className="text-[11px] font-semibold uppercase tracking-wider text-olive-accent">
+                        Base Mandate: {mfBuild.base_basket}
+                      </div>
+                      <div className="text-sm text-ink-muted mt-0.5">
+                        {mfBuild.horizon_adjustment}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-4 text-xs tabular-nums">
+                      <div>
+                        <span className="text-ink-muted">Target Equity: </span>
+                        <span className="font-semibold text-ink">{mfBuild.equity_pct.toFixed(1)}%</span>
+                      </div>
+                      {mfBuild.look_through_equity_pct != null && (
+                        <div>
+                          <span className="text-ink-muted">Look-Through: </span>
+                          <span className="font-semibold text-ink">
+                            {mfBuild.look_through_equity_pct.toFixed(1)}%
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="divide-y divide-ink/10">
+                    {mfBuild.sleeves.map((s) => (
+                      <div
+                        key={s.sleeve}
+                        className="py-2.5 flex items-center justify-between gap-4 text-xs sm:text-sm tabular-nums"
+                      >
+                        <div>
+                          <div className="font-semibold text-ink capitalize">
+                            {s.sleeve.replace(/_/g, " ")}
+                          </div>
+                          {s.execution_rail && (
+                            <div className="text-[11px] text-ink-muted">{s.execution_rail}</div>
+                          )}
+                        </div>
+                        <div className="text-right">
+                          <div className="font-semibold text-ink">
+                            {s.target_weight_pct.toFixed(1)}% · {formatINR(s.lump_sum_inr)}
+                          </div>
+                          <div className="text-[11px] text-ink-muted">
+                            SIP {formatINR(s.monthly_sip_inr)}/mo
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                    <button
+                      type="button"
+                      disabled={mfLoading}
+                      onClick={runMfRebalancePreview}
+                      className="min-h-[42px] rounded-xl border border-ink/15 bg-surface-tint px-4 text-xs font-semibold text-ink inline-flex items-center gap-2 cursor-pointer hover:bg-surface-pistachio"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" />
+                      <span>Simulate Drift &amp; Cash-Flow Rebalance</span>
+                    </button>
+                  </div>
+
+                  {mfRebalance && (
+                    <div className="rounded-xl bg-surface-tint border border-ink/10 p-4 space-y-2.5 text-xs tabular-nums">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-semibold text-ink">
+                          Status: {mfRebalance.needs_rebalance ? "Rebalance Required" : "Within Drift Band"}
+                        </span>
+                        <span className="text-ink-muted">
+                          SIP Deployed: {formatINR(mfRebalance.cash_deployed_inr)} · Turnover:{" "}
+                          {mfRebalance.estimated_turnover_pct.toFixed(2)}% · Cost:{" "}
+                          {mfRebalance.estimated_cost_bps.toFixed(1)} bps
+                        </span>
+                      </div>
+                      <div className="space-y-1.5">
+                        {mfRebalance.orders.map((o) => (
+                          <div key={`${o.symbol}-${o.action}`} className="flex items-center justify-between">
+                            <span className="font-medium text-ink capitalize">
+                              {o.action} {o.symbol.replace(/_/g, " ")}
+                            </span>
+                            <span className="text-ink-muted">
+                              {formatINR(o.amount_inr)} ({o.current_weight_pct.toFixed(1)}% → {o.target_weight_pct.toFixed(1)}%)
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  <p className="text-[11px] text-ink-muted leading-relaxed">
+                    {mfBuild.disclaimer}
+                  </p>
+                </>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* DIRECT EQUITY MODE: STAGE 1 INTRO */}
+        {studioMode === "equity" && stage === "intro" && (
           <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-5 rounded-2xl border border-ink/10 bg-surface-white p-6">
               <div className="flex items-center justify-between mb-3">
@@ -296,7 +628,7 @@ export default function PersonalizedStudio() {
         )}
 
         {/* STAGE 2: 7-STEP MCQ WIZARD */}
-        {stage === "wizard" && (
+        {studioMode === "equity" && stage === "wizard" && (
           <div className="mt-10 max-w-2xl mx-auto rounded-2xl border border-ink/10 bg-surface-white p-6 sm:p-8 shadow-sm space-y-6">
             <div className="flex items-center justify-between gap-4">
               <span className="text-[13px] font-semibold text-olive-accent">
@@ -628,7 +960,7 @@ export default function PersonalizedStudio() {
         )}
 
         {/* STAGE 3: SYNTHESIS LOADING */}
-        {stage === "loading" && (
+        {studioMode === "equity" && stage === "loading" && (
           <div className="mt-10 max-w-xl mx-auto rounded-2xl border border-ink/10 bg-surface-white p-8 text-center space-y-5">
             <Loader2 className="w-10 h-10 text-forest-deep animate-spin mx-auto" />
             <div>
@@ -660,7 +992,7 @@ export default function PersonalizedStudio() {
         )}
 
         {/* STAGE 4: IP-REDACTED PERSONALIZED BLUEPRINT + BACKTEST + REBALANCE + PAYMENT */}
-        {stage === "preview" && preview && (
+        {studioMode === "equity" && stage === "preview" && preview && (
           <div className="mt-10 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -844,7 +1176,7 @@ export default function PersonalizedStudio() {
         )}
 
         {/* STAGE 5: UNLOCKED BLUEPRINT */}
-        {stage === "unlocked" && unlocked && (
+        {studioMode === "equity" && stage === "unlocked" && unlocked && (
           <div className="mt-10 rounded-2xl border border-[#166534]/30 bg-surface-white p-6 sm:p-8 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 text-[#166534] font-semibold">

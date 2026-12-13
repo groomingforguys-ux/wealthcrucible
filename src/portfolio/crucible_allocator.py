@@ -139,6 +139,34 @@ def optimize_min_variance(
     return _slsqp_optimize(obj, n, min_w, max_w, current_weights, max_turnover)
 
 
+def _shrink_mu_bayes_stein(mu: np.ndarray, cov: np.ndarray, n_obs: int = 504) -> np.ndarray:
+    """
+    Bayes-Stein / James-Stein shrinkage of sample expected returns toward
+    the cross-sectional grand mean to prevent noisy Max-Sharpe corner solutions.
+    """
+    n = len(mu)
+    if n <= 2:
+        return mu
+    grand_mean = float(np.mean(mu))
+    diff = mu - grand_mean
+    # Regularized inverse covariance for shrinkage intensity
+    diag_var = np.clip(np.diag(cov), 1e-6, None)
+    quad = float(np.sum((diff ** 2) / diag_var))
+    # Shrinkage intensity w in [0.25, 0.85]
+    raw_alpha = (n + 2.0) / max((n + 2.0) + max(n_obs, 20) * quad / 252.0, 1e-6)
+    alpha = float(np.clip(raw_alpha, 0.25, 0.85))
+    return (1.0 - alpha) * mu + alpha * grand_mean
+
+
+def _shrink_cov_diagonal(cov: np.ndarray, shrinkage: float = 0.20) -> np.ndarray:
+    """Convex shrinkage toward diagonal variance matrix (Ledoit-Wolf-style stabilization)."""
+    n = cov.shape[0]
+    if n <= 1:
+        return cov
+    target = np.diag(np.diag(cov))
+    return (1.0 - shrinkage) * cov + shrinkage * target + 1e-6 * np.eye(n, dtype=float)
+
+
 def optimize_max_sharpe(
     mu: np.ndarray,
     cov: np.ndarray,
@@ -153,9 +181,12 @@ def optimize_max_sharpe(
     if n <= 1:
         return np.ones(n, dtype=float)
 
+    reg_cov = _shrink_cov_diagonal(cov, shrinkage=0.20)
+    shrunk_mu = _shrink_mu_bayes_stein(mu, reg_cov)
+
     def obj(w: np.ndarray) -> float:
-        ret = float(w @ mu)
-        vol = float(np.sqrt(max(w.T @ cov @ w, 1e-10)))
+        ret = float(w @ shrunk_mu)
+        vol = float(np.sqrt(max(w.T @ reg_cov @ w, 1e-10)))
         sharpe = (ret - rf) / vol
         pen = 0.0
         if turnover_penalty > 0 and current_weights is not None:

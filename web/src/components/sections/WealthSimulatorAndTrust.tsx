@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
-import { AnimatePresence, motion, MotionConfig } from "motion/react";
+import { MotionConfig } from "motion/react";
 import {
   Landmark,
   Layers,
@@ -10,19 +10,8 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { SpotlightCard } from "@/components/ui/Primitives";
-import {
-  calculateTenYearFeeTaxEdge,
-  formatINR,
-} from "@/data/baskets";
-import { fetchPublicBaskets, type PublicBasketSpec } from "@/lib/sikkaApi";
-import { Flip, gsap, registerGsap } from "@/lib/gsap";
-
-type StrategyOptionId = "core" | "shield";
-
-const STRATEGY_DEFS: { id: StrategyOptionId; name: string; apiKey: "CORE" | "SHIELD" }[] = [
-  { id: "core", name: "Stocks + ETFs", apiKey: "CORE" },
-  { id: "shield", name: "Direct Mutual Funds", apiKey: "SHIELD" },
-];
+import { formatINR } from "@/data/baskets";
+import { gsap, registerGsap } from "@/lib/gsap";
 
 const DISCIPLINE_PILLARS = [
   {
@@ -51,123 +40,9 @@ const DISCIPLINE_PILLARS = [
   },
 ];
 
-function useAnimatedNumber(target: number, durationMs = 420): number {
-  const [displayValue, setDisplayValue] = useState<number>(target);
-  const currentRef = useRef<number>(target);
-
-  useEffect(() => {
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      currentRef.current = target;
-      setDisplayValue(target);
-      return;
-    }
-
-    const startValue = currentRef.current;
-    const delta = target - startValue;
-    if (Math.abs(delta) < 1) {
-      currentRef.current = target;
-      setDisplayValue(target);
-      return;
-    }
-
-    let rafId = 0;
-    const startTime = performance.now();
-
-    const tick = (now: number) => {
-      const elapsed = now - startTime;
-      const progress = Math.min(1, elapsed / durationMs);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      const next = Math.round(startValue + delta * eased);
-      currentRef.current = next;
-      setDisplayValue(next);
-
-      if (progress < 1) {
-        rafId = requestAnimationFrame(tick);
-      } else {
-        currentRef.current = target;
-        setDisplayValue(target);
-      }
-    };
-
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [target, durationMs]);
-
-  return displayValue;
-}
-
 export function WealthSimulatorAndTrust() {
-  const [strategyId, setStrategyId] = useState<StrategyOptionId>("core");
-  const [capital, setCapital] = useState<number>(1_500_000);
-  const [hoveredYear, setHoveredYear] = useState<number | null>(null);
-  const [liveBaskets, setLiveBaskets] = useState<Record<string, PublicBasketSpec>>({});
-
-  useEffect(() => {
-    void fetchPublicBaskets(1_500_000)
-      .then((res) => {
-        const map: Record<string, PublicBasketSpec> = {};
-        for (const b of res.baskets || []) {
-          map[b.basket] = b;
-        }
-        setLiveBaskets(map);
-      })
-      .catch(() => {});
-  }, []);
-
-  const strategyOptions = useMemo(() => {
-    const coreCagr = liveBaskets["CORE"]?.backtest_windows?.["5Y"]?.cagr_pct;
-    const shieldCagr = liveBaskets["SHIELD"]?.backtest_windows?.["5Y"]?.cagr_pct;
-    const blendedCagr =
-      coreCagr != null && shieldCagr != null
-        ? Number(((coreCagr + shieldCagr) / 2).toFixed(1))
-        : undefined;
-    return STRATEGY_DEFS.map((def) => {
-      const liveCagr = def.apiKey
-        ? liveBaskets[def.apiKey]?.backtest_windows?.["5Y"]?.cagr_pct
-        : blendedCagr;
-      const rate = liveCagr ?? 12.0;
-      const label =
-        liveCagr != null
-          ? `${def.name} (${liveCagr.toFixed(1)}% 5Y)`
-          : def.name;
-      return { id: def.id, label, cagr: rate };
-    });
-  }, [liveBaskets]);
-
+  const [capital, setCapital] = useState<number>(1_000_000);
   const trustSectionRef = useRef<HTMLElement>(null);
-  const simPillRef = useRef<HTMLSpanElement>(null);
-  const simFlipStateRef = useRef<Flip.FlipState | null>(null);
-
-  const selectStrategyWithFlip = (nextId: StrategyOptionId) => {
-    if (nextId === strategyId) return;
-    registerGsap();
-    if (
-      simPillRef.current &&
-      typeof window !== "undefined" &&
-      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      simFlipStateRef.current = Flip.getState(simPillRef.current);
-    }
-    setStrategyId(nextId);
-  };
-
-  useLayoutEffect(() => {
-    const state = simFlipStateRef.current;
-    if (!state || !simPillRef.current) return;
-    simFlipStateRef.current = null;
-    Flip.from(state, {
-      targets: simPillRef.current,
-      duration: 0.35,
-      ease: "power3.out",
-      scale: true,
-    });
-  }, [strategyId]);
-
-  const activeStrategy =
-    strategyOptions.find((s) => s.id === strategyId) ?? strategyOptions[0];
 
   useGSAP(
     () => {
@@ -201,43 +76,18 @@ export function WealthSimulatorAndTrust() {
     { scope: trustSectionRef }
   );
 
-  const yearlyBars = useMemo(() => {
-    const rate = activeStrategy.cagr / 100;
-    const years = Array.from({ length: 15 }, (_, idx) => {
-      const year = idx + 1;
-      const total = Math.round(capital * Math.pow(1 + rate, year));
-      const earned = Math.max(0, total - capital);
-      return {
-        year,
-        invested: capital,
-        earned,
-        total,
-      };
-    });
-    const maxTotal = years[years.length - 1]?.total ?? capital;
-    return { years, maxTotal: Math.max(1, maxTotal) };
-  }, [capital, activeStrategy.cagr]);
-
-  const tenYearBar =
-    yearlyBars.years[9] ?? yearlyBars.years[yearlyBars.years.length - 1];
-
-  const animatedProjectedTotal = useAnimatedNumber(tenYearBar.total);
-
-  const feeTaxEdge = useMemo(
-    () => calculateTenYearFeeTaxEdge(capital, activeStrategy.cagr),
-    [capital, activeStrategy.cagr]
-  );
-
+  // Purely deterministic structural fee & tax arithmetic (no assumed future market returns)
+  const regularPlanAnnualFee = Math.round(capital * 0.011); // ~1.10% distributor trail/TER spread
+  const directPlanAnnualFee = Math.round(capital * 0.0041); // ~0.41% direct plan weighted TER
+  const annualTerSpread = regularPlanAnnualFee - directPlanAnnualFee;
+  const sellChurnTaxCost = Math.round(capital * 0.05 * 0.2); // 5% annual sell churn taxed at 20% STCG
+  const sec112aExemptionLimit = 125_000;
   const sliderPct = ((capital - 200_000) / (10_000_000 - 200_000)) * 100;
-  const activeHoverBar =
-    hoveredYear !== null
-      ? yearlyBars.years.find((b) => b.year === hoveredYear) ?? null
-      : null;
 
   return (
     <MotionConfig reducedMotion="user">
       <div className="bg-[#FFFFFF] text-[#182418] overflow-x-clip">
-        {/* Section 5: Interactive Stacked Bar Wealth Simulator */}
+        {/* Section 5: Section 14 Compliant Methodology & Structural Friction Comparison */}
         <section
           id="simulator"
           className="max-w-5xl mx-auto px-6 py-20 overflow-x-clip"
@@ -246,74 +96,34 @@ export function WealthSimulatorAndTrust() {
             spotlightColor="rgba(223, 242, 100, 0.16)"
             className="!bg-[#F7F7F2] !rounded-[32px] p-8 md:p-12 !border-[#182418]/[0.06]"
           >
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
-              {/* Left Column: Projected Value + Controls */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+              {/* Left Column: Structural Cost Arithmetic */}
               <div className="lg:col-span-5">
-                <p className="text-sm font-medium text-[#526052]">
-                  Simulate your wealth
+                <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#526052]">
+                  Structural Friction Audit
+                </p>
+                <h2 className="font-display text-3xl font-medium tracking-[-0.025em] text-[#182418] mt-2">
+                  Arithmetic, not projections.
+                </h2>
+                <p className="text-sm text-[#6B756B] mt-2 leading-relaxed">
+                  Compare known annual expense and tax-friction mechanics on your
+                  capital—with zero assumed future market returns.
                 </p>
 
-                <div className="font-sans text-5xl md:text-6xl font-normal tracking-[-0.03em] text-[#16A34A] tabular-nums mt-2">
-                  {formatINR(animatedProjectedTotal)}
-                </div>
-
-                <p className="text-xs text-[#6B756B] mt-2 tabular-nums">
-                  {formatINR(capital)} invested · 10 years · +
-                  {formatINR(tenYearBar.earned)} compounded
-                </p>
-
-                {/* Strategy / Personalized Pill Switcher */}
-                <div
-                  role="tablist"
-                  aria-label="Simulation strategy"
-                  className="mt-6 flex flex-wrap gap-1.5"
-                >
-                  {strategyOptions.map((option) => {
-                    const isActive = strategyId === option.id;
-                    return (
-                      <button
-                        key={option.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={isActive}
-                        onClick={() => selectStrategyWithFlip(option.id)}
-                        className={`relative px-3.5 min-h-[44px] py-2.5 rounded-full text-xs font-medium transition-colors duration-200 active:scale-[0.98] cursor-pointer tabular-nums inline-flex items-center justify-center ${
-                          isActive
-                            ? "text-white"
-                            : "bg-white/75 text-[#526052] hover:text-[#182418] border border-[#182418]/[0.08]"
-                        }`}
-                      >
-                        {isActive && (
-                          <span
-                            ref={simPillRef}
-                            data-flip-id="sim-strategy-pill"
-                            aria-hidden="true"
-                            className="absolute inset-0 rounded-full bg-[#182418] shadow-sm"
-                          />
-                        )}
-                        <span className="relative z-10 whitespace-nowrap">
-                          {option.label}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Sleek Range Slider Box */}
-                <div className="mt-4 bg-[#EAECE5] rounded-2xl p-4">
-                  <div className="flex items-baseline justify-between gap-3 mb-2.5">
+                <div className="mt-6 bg-[#EAECE5] rounded-2xl p-4">
+                  <div className="flex items-baseline justify-between gap-3 mb-2">
                     <label
                       htmlFor="goldsand-capital-slider"
                       className="text-xs font-medium text-[#526052]"
                     >
-                      Initial portfolio
+                      Reference portfolio capital
                     </label>
                     <span className="font-sans text-base font-medium text-[#182418] tabular-nums">
                       {formatINR(capital)}
                     </span>
                   </div>
 
-                  <div className="py-4">
+                  <div className="py-3">
                     <input
                       id="goldsand-capital-slider"
                       type="range"
@@ -329,144 +139,76 @@ export function WealthSimulatorAndTrust() {
                     />
                   </div>
 
-                  <p className="mt-2.5 text-[11px] font-medium text-[#526052] tabular-nums">
-                    Est. Sec 112A + TER savings:{" "}
-                    <span className="text-[#182418] font-semibold">
-                      {feeTaxEdge.formattedTotalTenYearSavings}
-                    </span>{" "}
-                    over 10 yrs
-                  </p>
+                  <div className="flex items-center justify-between text-[11px] text-[#6B756B] tabular-nums">
+                    <span>₹2L</span>
+                    <span>Annual TER spread saved: {formatINR(annualTerSpread)}/yr</span>
+                    <span>₹1Cr</span>
+                  </div>
                 </div>
               </div>
 
-              {/* Right Column: 15-Year Stacked Bar Chart with Spring Bars & Hover Popover */}
-              <div className="lg:col-span-7">
-                <div
-                  className="h-[280px] relative flex items-end gap-1.5 pt-10"
-                  onMouseLeave={() => setHoveredYear(null)}
-                >
-                  {/* Floating Hover Popover */}
-                  <AnimatePresence>
-                    {activeHoverBar && (
-                      <motion.div
-                        key="sim-popover"
-                        initial={{ opacity: 0, scale: 0.94, y: 4 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.94, y: 4 }}
-                        transition={{
-                          type: "spring",
-                          stiffness: 340,
-                          damping: 26,
-                        }}
-                        className="pointer-events-none absolute top-0 z-20 -translate-x-1/2 rounded-2xl bg-white border border-[#182418]/[0.08] px-3.5 py-2.5 shadow-[0_12px_32px_rgba(24,36,24,0.12)] min-w-[168px]"
-                        style={{
-                          left: `${Math.min(
-                            84,
-                            Math.max(16, ((activeHoverBar.year - 0.5) / 15) * 100)
-                          )}%`,
-                        }}
-                      >
-                        <div className="flex items-center justify-between gap-3 text-[11px] font-medium text-[#6B756B]">
-                          <span>Year {activeHoverBar.year}</span>
-                          <span className="font-semibold text-[#182418] tabular-nums">
-                            {formatINR(activeHoverBar.total)}
-                          </span>
-                        </div>
-                        <div className="mt-1.5 space-y-1 text-[11px] tabular-nums">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-1.5 text-[#526052]">
-                              <span className="h-2 w-2 rounded-full bg-[#16A34A]" />
-                              Earned
-                            </span>
-                            <span className="font-medium text-[#182418]">
-                              {formatINR(activeHoverBar.earned)}
-                            </span>
-                          </div>
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-1.5 text-[#526052]">
-                              <span className="h-2 w-2 rounded-full bg-[#C68B4B]" />
-                              Invested
-                            </span>
-                            <span className="font-medium text-[#182418]">
-                              {formatINR(activeHoverBar.invested)}
-                            </span>
-                          </div>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-
-                  {yearlyBars.years.map((bar) => {
-                    const totalPct = Math.max(
-                      8,
-                      (bar.total / yearlyBars.maxTotal) * 100
-                    );
-                    const investedShare = (bar.invested / bar.total) * 100;
-                    const earnedShare = Math.max(0, 100 - investedShare);
-                    const isDimmed =
-                      hoveredYear !== null && hoveredYear !== bar.year;
-
-                    return (
-                      <button
-                        key={bar.year}
-                        type="button"
-                        aria-label={`Year ${bar.year}: Total ${formatINR(bar.total)}`}
-                        onMouseEnter={() => setHoveredYear(bar.year)}
-                        onFocus={() => setHoveredYear(bar.year)}
-                        onClick={() => setHoveredYear(bar.year)}
-                        className={`group flex-1 h-full flex flex-col justify-end items-stretch cursor-pointer transition-opacity duration-200 focus:outline-none ${
-                          isDimmed ? "opacity-30" : "opacity-100"
-                        }`}
-                      >
-                        <motion.div
-                          initial={false}
-                          animate={{ height: `${totalPct}%` }}
-                          transition={{
-                            type: "spring",
-                            stiffness: 280,
-                            damping: 28,
-                          }}
-                          className="w-full flex flex-col justify-end overflow-hidden rounded-t-md"
-                        >
-                          <motion.div
-                            initial={false}
-                            animate={{ height: `${earnedShare}%` }}
-                            transition={{
-                              type: "spring",
-                              stiffness: 280,
-                              damping: 28,
-                            }}
-                            className="w-full bg-[#16A34A]"
-                          />
-                          <motion.div
-                            initial={false}
-                            animate={{ height: `${investedShare}%` }}
-                            transition={{
-                              type: "spring",
-                              stiffness: 280,
-                              damping: 28,
-                            }}
-                            className="w-full bg-[#C68B4B]"
-                          />
-                        </motion.div>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="mt-2.5 flex items-center justify-between text-[11px] font-medium text-[#6B756B] tabular-nums">
-                  <span>Year 1</span>
-                  <div className="flex items-center gap-4">
-                    <span className="inline-flex items-center gap-1.5">
-                      <span className="h-2 w-2 rounded-full bg-[#C68B4B]" />
-                      Invested principal
+              {/* Right Column: Three Deterministic Structural Comparisons */}
+              <div className="lg:col-span-7 space-y-4">
+                <div className="rounded-2xl bg-white border border-[#182418]/[0.08] p-5">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-sm font-semibold text-[#182418]">
+                      1. Direct Plan vs. Regular Distributor Plan (TER Drag)
                     </span>
-                    <span className="inline-flex items-center gap-1.5">
-                      <span className="h-2 w-2 rounded-full bg-[#16A34A]" />
-                      Compounded growth
+                    <span className="text-xs font-semibold text-[#16A34A] tabular-nums">
+                      -{formatINR(annualTerSpread)}/yr drag
                     </span>
                   </div>
-                  <span>Year 15</span>
+                  <div className="mt-3 grid grid-cols-2 gap-3 text-xs tabular-nums">
+                    <div className="rounded-xl bg-[#F7F7F2] p-3">
+                      <div className="text-[#6B756B]">Regular Plan (~1.10% TER)</div>
+                      <div className="text-base font-semibold text-[#9B4D1A] mt-0.5">
+                        {formatINR(regularPlanAnnualFee)} / yr
+                      </div>
+                    </div>
+                    <div className="rounded-xl bg-[#F5FCEB] p-3">
+                      <div className="text-[#526052]">Direct Growth (~0.41% TER)</div>
+                      <div className="text-base font-semibold text-[#182418] mt-0.5">
+                        {formatINR(directPlanAnnualFee)} / yr
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="rounded-2xl bg-white border border-[#182418]/[0.08] p-5">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-sm font-semibold text-[#182418]">
+                      2. Cash-Flow Smart SIP vs. Sell-Triggered Rebalancing
+                    </span>
+                    <span className="text-xs font-semibold text-[#16A34A] tabular-nums">
+                      ₹0 STCG on cash-flow buys
+                    </span>
+                  </div>
+                  <p className="mt-2 text-xs text-[#6B756B] leading-relaxed tabular-nums">
+                    Directing new SIP inflows to underweight sleeves avoids
+                    unnecessary sells inside 12 months. By contrast, a 5% annual
+                    sell churn realizing short-term equity gains costs{" "}
+                    <span className="font-semibold text-[#182418]">
+                      {formatINR(sellChurnTaxCost)}/yr
+                    </span>{" "}
+                    at the 20% STCG rate, while long-term equity harvesting uses
+                    the{" "}
+                    <span className="font-semibold text-[#182418]">
+                      {formatINR(sec112aExemptionLimit)}/yr
+                    </span>{" "}
+                    Sec 112A exemption.
+                  </p>
+                </div>
+
+                <div className="rounded-2xl bg-white border border-[#182418]/[0.08] p-5">
+                  <div className="text-sm font-semibold text-[#182418]">
+                    3. SEBI RIA Fiduciary &amp; Non-Custodial Guardrails
+                  </div>
+                  <p className="mt-1.5 text-xs text-[#6B756B] leading-relaxed">
+                    Zero distributor commissions, zero lock-ins, and explicit
+                    1-tap 2FA client approval on every trade. Past performance
+                    may or may not be sustained in future; no future returns are
+                    projected or guaranteed.
+                  </p>
                 </div>
               </div>
             </div>

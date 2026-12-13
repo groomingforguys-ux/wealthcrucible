@@ -344,6 +344,7 @@ export interface PortfolioBuildRequest {
   risk_appetite: "conservative" | "moderate" | "aggressive";
   lump_sum: number;
   monthly_sip: number;
+  mf_only?: boolean;
 }
 
 export interface SleeveAllocation {
@@ -351,17 +352,20 @@ export interface SleeveAllocation {
   target_weight_pct: number;
   lump_sum_inr: number;
   monthly_sip_inr: number;
+  execution_rail?: string;
 }
 
 export interface PortfolioBuildResponse {
   base_basket: "CONSERVATIVE" | "BALANCED" | "AGGRESSIVE";
   horizon_adjustment: string;
   equity_pct: number;
+  look_through_equity_pct?: number;
   debt_pct: number;
   gold_pct: number;
   total_capital_inr: number;
   total_monthly_sip_inr: number;
   sleeves: SleeveAllocation[];
+  rail_adjustments?: string[];
   disclaimer: string;
 }
 
@@ -396,6 +400,8 @@ export interface RebalanceOrder {
   units: number;
   current_weight_pct: number;
   target_weight_pct: number;
+  tax_lock_deferred?: boolean;
+  days_to_ltcg?: number;
 }
 
 export interface RebalanceResponse {

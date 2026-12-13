@@ -3100,7 +3100,6 @@
           "portfolio-builder"
         ],
         "summary": "Build Portfolio Endpoint",
-        "description": "Build a deterministic portfolio from user profile.\n\nInput:\n{\n    \"goal\": \"retirement\",\n    \"horizon_years\": 10,\n    \"risk_appetite\": \"moderate\",\n    \"lump_sum\": 1000000,\n    \"monthly_sip\": 50000\n}\n\nOutput:\n- base_basket: CONSERVATIVE | BALANCED | AGGRESSIVE\n- equity/debt/gold % after horizon adjustment\n- sleeve-level target weights, lump_sum INR, monthly SIP INR",
         "operationId": "build_portfolio_endpoint_api_v1_portfolio_build_post",
         "requestBody": {
           "content": {
@@ -4391,6 +4390,31 @@
             "exclusiveMinimum": 0.0,
             "title": "Current Price",
             "description": "Current market price per unit (INR)"
+          },
+          "holding_days": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Holding Days",
+            "description": "Days held for FY 2026-27 LTCG cliff check"
+          },
+          "sleeve": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sleeve",
+            "description": "Optional canonical sleeve name"
           }
         },
         "type": "object",
@@ -4728,6 +4752,24 @@
             "type": "number",
             "title": "Target Weight Pct",
             "description": "Weight after rebalance"
+          },
+          "tax_lock_deferred": {
+            "type": "boolean",
+            "title": "Tax Lock Deferred",
+            "description": "True if mechanical trim deferred inside STCG/slab window",
+            "default": false
+          },
+          "days_to_ltcg": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days To Ltcg",
+            "description": "Remaining days until LTCG threshold"
           }
         },
         "type": "object",
@@ -5034,6 +5076,12 @@
             "minimum": 0.0,
             "title": "Monthly Sip",
             "description": "Monthly SIP amount in INR"
+          },
+          "mf_only": {
+            "type": "boolean",
+            "title": "Mf Only",
+            "description": "Exclude demat_exchange instruments (e.g. InvIT) and redistribute into ballast.",
+            "default": true
           }
         },
         "type": "object",
@@ -5066,6 +5114,17 @@
             "type": "number",
             "title": "Equity Pct"
           },
+          "look_through_equity_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Look Through Equity Pct"
+          },
           "debt_pct": {
             "type": "number",
             "title": "Debt Pct"
@@ -5088,6 +5147,13 @@
             },
             "type": "array",
             "title": "Sleeves"
+          },
+          "rail_adjustments": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Rail Adjustments"
           },
           "disclaimer": {
             "type": "string",
@@ -5272,6 +5338,11 @@
           "monthly_sip_inr": {
             "type": "number",
             "title": "Monthly Sip Inr"
+          },
+          "execution_rail": {
+            "type": "string",
+            "title": "Execution Rail",
+            "default": "bse_star_mf"
           }
         },
         "type": "object",
@@ -5282,7 +5353,7 @@
           "monthly_sip_inr"
         ],
         "title": "SleeveAllocation",
-        "description": "Individual sleeve (asset class) allocation."
+        "description": "Individual sleeve allocation."
       },
       "SmartSipRequest": {
         "properties": {

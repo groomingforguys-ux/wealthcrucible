@@ -9,9 +9,16 @@ point-in-time backtesting.
 
 from __future__ import annotations
 
+import json
 import logging
+import os
 import uuid
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, Literal
+
+import numpy as np
 
 from pydantic import BaseModel, Field
 
@@ -57,6 +64,168 @@ from src.portfolio.rebalance_policies import (
 
 logger = logging.getLogger(__name__)
 
+_LOCAL_STORE_DIR = Path(__file__).resolve().parents[2] / "data" / "local_store"
+
+
+def _db_disabled() -> bool:
+    return os.getenv("DISABLE_DB_PERSISTENCE", "").strip().lower() in {"1", "true", "yes"}
+
+
+def _append_local_jsonl(filename: str, record: dict[str, Any]) -> None:
+    _LOCAL_STORE_DIR.mkdir(parents=True, exist_ok=True)
+    path = _LOCAL_STORE_DIR / filename
+    with path.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(record, default=str) + "\n")
+
+
+def _read_local_jsonl(filename: str) -> list[dict[str, Any]]:
+    path = _LOCAL_STORE_DIR / filename
+    if not path.exists():
+        return []
+    rows: list[dict[str, Any]] = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            rows.append(json.loads(line))
+        except Exception:
+            continue
+    return rows
+
+
+def _safe_persist_assessment(client_id: str, scored: Any, broker: str) -> int | None:
+    if not _db_disabled():
+        try:
+            res = persist_assessment(client_id, scored, broker)
+            if res is not None:
+                return res
+        except Exception as exc:
+            logger.warning("[CRUCIBLE] persist_assessment DB fallback: %s", exc)
+    _append_local_jsonl(
+        "assessments.jsonl",
+        {
+            "client_id": client_id,
+            "risk_profile": scored.risk_profile.value,
+            "broker": broker,
+            "answers": getattr(scored, "answers", {}),
+            "ts": datetime.now(timezone.utc).isoformat(),
+        },
+    )
+    return None
+
+
+def _safe_latest_assessment(client_id: str) -> Any:
+    if not _db_disabled():
+        try:
+            row = latest_assessment(client_id)
+            if row is not None:
+                return row
+        except Exception as exc:
+            logger.warning("[CRUCIBLE] latest_assessment DB fallback: %s", exc)
+    matches = [r for r in _read_local_jsonl("assessments.jsonl") if r.get("client_id") == client_id]
+    if not matches:
+        return None
+    last = matches[-1]
+    return SimpleNamespace(
+        id=None,
+        client_id=client_id,
+        risk_profile=last.get("risk_profile", "BALANCED"),
+        answers=last.get("answers", {}),
+    )
+
+
+def _safe_persist_tax_lots(client_id: str, lots: list[Any]) -> None:
+    if not _db_disabled():
+        try:
+            persist_tax_lots(client_id, lots)
+            return
+        except Exception as exc:
+            logger.warning("[CRUCIBLE] persist_tax_lots DB fallback: %s", exc)
+    _append_local_jsonl(
+        "tax_lots.jsonl",
+        {
+            "client_id": client_id,
+            "lots": [lot.model_dump(mode="json") if hasattr(lot, "model_dump") else dict(lot) for lot in lots],
+            "ts": datetime.now(timezone.utc).isoformat(),
+        },
+    )
+
+
+def _safe_load_tax_lots(client_id: str) -> list[Any]:
+    if not _db_disabled():
+        try:
+            return load_tax_lots(client_id)
+        except Exception as exc:
+            logger.warning("[CRUCIBLE] load_tax_lots DB fallback: %s", exc)
+    return []
+
+
+def _safe_persist_proposal(
+    client_id: str,
+    proposal_id: str,
+    model_tier: str,
+    payload: dict[str, Any],
+    hash_signature: str,
+    assessment_id: int | None,
+    status: str = "PROPOSED",
+) -> None:
+    if not _db_disabled():
+        try:
+            persist_proposal(
+                client_id,
+                proposal_id,
+                model_tier,
+                payload,
+                hash_signature,
+                assessment_id,
+                status=status,
+            )
+            return
+        except Exception as exc:
+            logger.warning("[CRUCIBLE] persist_proposal DB fallback: %s", exc)
+    _append_local_jsonl(
+        "proposals.jsonl",
+        {
+            "client_id": client_id,
+            "proposal_id": proposal_id,
+            "model_tier": model_tier,
+            "status": status,
+            "payload": payload,
+            "hash_signature": hash_signature,
+            "ts": datetime.now(timezone.utc).isoformat(),
+        },
+    )
+
+
+def _safe_load_latest_custom_weights(client_id: str) -> dict[str, float]:
+    if not _db_disabled():
+        try:
+            from src.db.models import AdvisoryProposal
+            from src.db.session import session_scope
+
+            with session_scope() as session:
+                latest_prop = (
+                    session.query(AdvisoryProposal)
+                    .filter_by(client_id=client_id, model_tier="CUSTOM_AI")
+                    .order_by(AdvisoryProposal.created_at.desc())
+                    .first()
+                )
+                if latest_prop and isinstance(latest_prop.payload, dict):
+                    raw_tw = latest_prop.payload.get("target_weights") or {}
+                    return {str(k).upper(): float(v) for k, v in raw_tw.items() if float(v) > 0}
+        except Exception as exc:
+            logger.debug("[CRUCIBLE] Could not load persisted CUSTOM_AI weights from DB: %s", exc)
+
+    matches = [
+        r for r in _read_local_jsonl("proposals.jsonl")
+        if r.get("client_id") == client_id and r.get("model_tier") == "CUSTOM_AI"
+    ]
+    if matches:
+        raw_tw = (matches[-1].get("payload") or {}).get("target_weights") or {}
+        return {str(k).upper(): float(v) for k, v in raw_tw.items() if float(v) > 0}
+    return {}
+
 
 class CustomPortfolioRequest(SuitabilityAnswers):
     client_id: str | None = None
@@ -97,6 +266,48 @@ class GoalRebalanceRequest(BaseModel):
     client_consent: bool = False
 
 
+def _score_equity_candidates(
+    candidates: list[str],
+    risk_profile: RiskProfile,
+) -> dict[str, float]:
+    """
+    Deterministic composite factor score from local NSE Parquet closes:
+      - 12M-ex-1M volatility-adjusted momentum
+      - Inverse realized volatility
+      - Risk-style fit bonus for client's RiskProfile
+    """
+    style_bonus_map: dict[RiskProfile, dict[str, float]] = {
+        RiskProfile.CONSERVATIVE: {"DEFENSIVE": 0.6, "QUALITY": 0.5, "CORE": 0.3, "HEDGE": 0.4},
+        RiskProfile.BALANCED: {"CORE": 0.5, "QUALITY": 0.45, "GROWTH": 0.35, "DEFENSIVE": 0.25},
+        RiskProfile.AGGRESSIVE: {"MOMENTUM": 0.6, "GROWTH": 0.5, "QUALITY": 0.3, "CORE": 0.2},
+    }
+    bonus_table = style_bonus_map.get(risk_profile, {})
+    returns_df = load_returns_dataframe(candidates, lookback_days=275)
+    scores: dict[str, float] = {}
+
+    for t in candidates:
+        meta = CUSTOM_EQUITY_UNIVERSE.get(t, {"style": "CORE"})
+        style_bonus = bonus_table.get(str(meta.get("style", "CORE")).upper(), 0.0)
+        if not returns_df.empty and t in returns_df.columns:
+            ser = returns_df[t].dropna()
+            vol = float(ser.std() * np.sqrt(252.0)) if len(ser) >= 20 else 0.25
+            vol = max(vol, 0.05)
+            # 12M-ex-1M cumulative return
+            if len(ser) >= 230:
+                mom_slice = ser.iloc[-252:-21]
+            elif len(ser) > 21:
+                mom_slice = ser.iloc[:-21]
+            else:
+                mom_slice = ser
+            mom = float((1.0 + mom_slice).prod() - 1.0) if len(mom_slice) > 0 else 0.0
+            mom_z = mom / vol
+            inv_vol = min(5.0, 0.20 / vol)
+            scores[t] = round(0.55 * mom_z + 0.25 * inv_vol + 0.20 * style_bonus, 6)
+        else:
+            scores[t] = round(0.20 * style_bonus, 6)
+    return scores
+
+
 def _select_custom_tickers(
     risk_profile: RiskProfile,
     excluded_sectors: list[str],
@@ -114,6 +325,8 @@ def _select_custom_tickers(
 
     selected: list[str] = []
     sector_map: dict[str, str] = {}
+    sector_counts: dict[str, int] = {}
+    max_per_sector = 4  # <= 30% of 15 holdings
 
     for t in include_tickers:
         tu = t.upper()
@@ -125,7 +338,9 @@ def _select_custom_tickers(
         if tu not in selected:
             selected.append(tu)
             sector_map[tu] = meta["sector"]
+            sector_counts[meta["sector"]] = sector_counts.get(meta["sector"], 0) + 1
 
+    eligible_pool: list[str] = []
     for ticker, meta in CUSTOM_EQUITY_UNIVERSE.items():
         if ticker in excluded_t or ticker in selected:
             continue
@@ -135,10 +350,31 @@ def _select_custom_tickers(
             continue
         if _sector_excluded(meta["sector"], excluded_secs):
             continue
-        selected.append(ticker)
-        sector_map[ticker] = meta["sector"]
+        eligible_pool.append(ticker)
 
-    # Cap to a focused institutional size (up to 15 holdings)
+    scores = _score_equity_candidates(eligible_pool, risk_profile)
+    ranked_pool = sorted(eligible_pool, key=lambda t: (-scores.get(t, 0.0), t))
+
+    deferred: list[str] = []
+    for ticker in ranked_pool:
+        if len(selected) >= 15:
+            break
+        sec = CUSTOM_EQUITY_UNIVERSE[ticker]["sector"]
+        if sector_counts.get(sec, 0) >= max_per_sector:
+            deferred.append(ticker)
+            continue
+        selected.append(ticker)
+        sector_map[ticker] = sec
+        sector_counts[sec] = sector_counts.get(sec, 0) + 1
+
+    # Fill remaining slots only if sector-capped pool had <15 names
+    for ticker in deferred:
+        if len(selected) >= 15:
+            break
+        sec = CUSTOM_EQUITY_UNIVERSE[ticker]["sector"]
+        selected.append(ticker)
+        sector_map[ticker] = sec
+
     return selected[:15], sector_map
 
 
@@ -155,7 +391,7 @@ def build_custom_ai_portfolio(req: CustomPortfolioRequest) -> dict[str, Any]:
 
     client_id = req.client_id or f"CUSTOM_{uuid.uuid4().hex[:12].upper()}"
     scored = score_suitability(req)
-    assessment_id = persist_assessment(client_id, scored, req.broker)
+    assessment_id = _safe_persist_assessment(client_id, scored, req.broker)
 
     appetite_map: dict[RiskProfile, Literal["CONSERVATIVE", "BALANCED", "AGGRESSIVE"]] = {
         RiskProfile.CONSERVATIVE: "CONSERVATIVE",
@@ -233,8 +469,8 @@ def build_custom_ai_portfolio(req: CustomPortfolioRequest) -> dict[str, Any]:
     )
     portfolio_value = max(req.capital, holding_value + cash, 1.0)
 
-    lots = _lots_from(req.tax_lots) or load_tax_lots(client_id)
-    persist_tax_lots(client_id, lots)
+    lots = _lots_from(req.tax_lots) or _safe_load_tax_lots(client_id)
+    _safe_persist_tax_lots(client_id, lots)
 
     client = ClientProfile(
         client_id=client_id,
@@ -281,7 +517,7 @@ def build_custom_ai_portfolio(req: CustomPortfolioRequest) -> dict[str, Any]:
         "drift_corridor_pct": policy.drift_corridor_pct,
         "rebalance_interval_days": policy.rebalance_interval_days,
     }
-    persist_proposal(
+    _safe_persist_proposal(
         client_id,
         proposal.proposal_id,
         "CUSTOM_AI",
@@ -384,7 +620,7 @@ def goal_based_rebalance(req: GoalRebalanceRequest) -> dict[str, Any]:
     if not req.client_consent:
         raise SuitabilityError("Client consent is required before a goal-based rebalance.")
 
-    row = latest_assessment(req.client_id)
+    row = _safe_latest_assessment(req.client_id)
     risk_profile = RiskProfile(row.risk_profile) if row else RiskProfile.BALANCED
     appetite_map: dict[RiskProfile, Literal["CONSERVATIVE", "BALANCED", "AGGRESSIVE"]] = {
         RiskProfile.CONSERVATIVE: "CONSERVATIVE",
@@ -407,27 +643,7 @@ def goal_based_rebalance(req: GoalRebalanceRequest) -> dict[str, Any]:
             for k in weights
         }
     else:
-        persisted_weights: dict[str, float] = {}
-        try:
-            from src.db.models import AdvisoryProposal
-            from src.db.session import session_scope
-
-            with session_scope() as session:
-                latest_prop = (
-                    session.query(AdvisoryProposal)
-                    .filter_by(client_id=req.client_id, model_tier="CUSTOM_AI")
-                    .order_by(AdvisoryProposal.created_at.desc())
-                    .first()
-                )
-                if latest_prop and isinstance(latest_prop.payload, dict):
-                    raw_tw = latest_prop.payload.get("target_weights") or {}
-                    persisted_weights = {
-                        str(k).upper(): float(v)
-                        for k, v in raw_tw.items()
-                        if float(v) > 0
-                    }
-        except Exception as exc:
-            logger.debug("[CRUCIBLE] Could not load persisted CUSTOM_AI weights: %s", exc)
+        persisted_weights = _safe_load_latest_custom_weights(req.client_id)
 
         if persisted_weights:
             tot = sum(persisted_weights.values())
@@ -452,7 +668,7 @@ def goal_based_rebalance(req: GoalRebalanceRequest) -> dict[str, Any]:
     holding_val = sum(qty * prices.get(t, 0.0) for t, qty in holdings.items())
     total_cash = req.cash_balance + req.new_deposit_inr
     portfolio_val = max(holding_val + total_cash, 1.0)
-    lots = _lots_from(req.tax_lots) or load_tax_lots(req.client_id)
+    lots = _lots_from(req.tax_lots) or _safe_load_tax_lots(req.client_id)
 
     client = ClientProfile(
         client_id=req.client_id,
@@ -513,7 +729,7 @@ def goal_based_rebalance(req: GoalRebalanceRequest) -> dict[str, Any]:
         status = "REVIEWED_NO_ACTION"
 
     payload = _proposal_dict(proposal)
-    persist_proposal(
+    _safe_persist_proposal(
         req.client_id,
         proposal.proposal_id,
         "CUSTOM_AI",
@@ -724,22 +940,59 @@ def preview_custom_ai_portfolio(
     ]
 
     now = datetime.now(timezone.utc).replace(tzinfo=None)
-    with session_scope() as session:
-        session.add(
-            CustomBlueprintSnapshot(
-                blueprint_id=blueprint_id,
-                client_id=full["client_id"] if authenticated_client_id else None,
-                plan_type="PERSONALIZED",
-                capital_inr=req.capital,
-                suitability_json=full["suitability"],
-                policy_json=full["policy"],
-                sector_breakdown_json=sector_breakdown,
-                redacted_backtest_json=full.get("backtest"),
-                full_target_weights_json=target_weights,
-                full_proposal_json=full["proposal"],
-                is_unlocked=False,
-                expires_at=now + timedelta(days=7),
+    if not _db_disabled():
+        try:
+            with session_scope() as session:
+                session.add(
+                    CustomBlueprintSnapshot(
+                        blueprint_id=blueprint_id,
+                        client_id=full["client_id"] if authenticated_client_id else None,
+                        plan_type="PERSONALIZED",
+                        capital_inr=req.capital,
+                        suitability_json=full["suitability"],
+                        policy_json=full["policy"],
+                        sector_breakdown_json=sector_breakdown,
+                        redacted_backtest_json=full.get("backtest"),
+                        full_target_weights_json=target_weights,
+                        full_proposal_json=full["proposal"],
+                        is_unlocked=False,
+                        expires_at=now + timedelta(days=7),
+                    )
+                )
+        except Exception as exc:
+            logger.warning("[CRUCIBLE] CustomBlueprintSnapshot DB fallback: %s", exc)
+            _append_local_jsonl(
+                "blueprints.jsonl",
+                {
+                    "blueprint_id": blueprint_id,
+                    "client_id": full["client_id"] if authenticated_client_id else None,
+                    "plan_type": "PERSONALIZED",
+                    "capital_inr": req.capital,
+                    "suitability_json": full["suitability"],
+                    "policy_json": full["policy"],
+                    "sector_breakdown_json": sector_breakdown,
+                    "redacted_backtest_json": full.get("backtest"),
+                    "full_target_weights_json": target_weights,
+                    "full_proposal_json": full["proposal"],
+                    "is_unlocked": False,
+                },
             )
+    else:
+        _append_local_jsonl(
+            "blueprints.jsonl",
+            {
+                "blueprint_id": blueprint_id,
+                "client_id": full["client_id"] if authenticated_client_id else None,
+                "plan_type": "PERSONALIZED",
+                "capital_inr": req.capital,
+                "suitability_json": full["suitability"],
+                "policy_json": full["policy"],
+                "sector_breakdown_json": sector_breakdown,
+                "redacted_backtest_json": full.get("backtest"),
+                "full_target_weights_json": target_weights,
+                "full_proposal_json": full["proposal"],
+                "is_unlocked": False,
+            },
         )
 
     quote = compute_exact_client_quote(capital_inr=req.capital, plan_type="PERSONALIZED")

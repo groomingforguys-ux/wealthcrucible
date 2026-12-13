@@ -84,34 +84,43 @@ class TestHorizonAdjustment:
 
 
 class TestSleeveWeights:
-    """Test sleeve-level weight computation."""
+    """Test canonical 6-sleeve weight computation from baskets_v1.json."""
 
     def test_sleeve_weights_sum_to_100(self):
         """Sleeve weights must normalize to 100%."""
-        sleeves = compute_sleeve_weights(60.0, 35.0, 5.0)
+        sleeves, _, _ = compute_sleeve_weights(61.0, 29.0, 10.0, base_basket="BALANCED")
         total = sum(sleeves.values())
         assert abs(total - 100.0) < 0.01
 
-    def test_equity_sleeves_proportional(self):
-        """Equity sleeves should be proportional to equity allocation."""
-        sleeves = compute_sleeve_weights(60.0, 35.0, 5.0)
-        equity_total = sum(v for k, v in sleeves.items() if k in [
-            "large_cap", "mid_cap", "small_cap", "flexi_cap", "international"
-        ])
-        assert abs(equity_total - 60.0) < 0.1
+    def test_equity_sleeves_present(self):
+        """Canonical equity sleeves should be present and positive."""
+        sleeves, _, _ = compute_sleeve_weights(61.0, 29.0, 10.0, base_basket="BALANCED")
+        assert sleeves["core_equity"] > 0
+        assert sleeves["small_cap_satellite"] > 0
 
-    def test_debt_sleeves_proportional(self):
-        """Debt sleeves should be proportional to debt allocation."""
-        sleeves = compute_sleeve_weights(60.0, 35.0, 5.0)
-        debt_total = sum(v for k, v in sleeves.items() if k in [
-            "short_duration", "corporate_bond", "gilt"
-        ])
-        assert abs(debt_total - 35.0) < 0.1
+    def test_mf_only_excludes_demat_invit_and_redistributes_to_ballast(self):
+        """Under mf_only=True, Conservative yield (Raajmarg InvIT) moves to ballast."""
+        sleeves, adj, rails = compute_sleeve_weights(
+            37.0, 48.0, 15.0, base_basket="CONSERVATIVE", mf_only=True
+        )
+        assert "yield" not in sleeves
+        assert sleeves["ballast"] > 30.0
+        assert any("demat_exchange" in msg for msg in adj)
+        assert all(rails.get(k, "bse_star_mf") == "bse_star_mf" for k in sleeves)
 
-    def test_gold_sleeve_matches(self):
-        """Gold sleeve should match gold allocation."""
-        sleeves = compute_sleeve_weights(60.0, 35.0, 5.0)
-        assert abs(sleeves["gold_etf"] - 5.0) < 0.1
+    def test_mf_only_false_retains_yield_sleeve(self):
+        """Under mf_only=False, Conservative retains yield (demat_exchange)."""
+        sleeves, adj, rails = compute_sleeve_weights(
+            37.0, 48.0, 15.0, base_basket="CONSERVATIVE", mf_only=False
+        )
+        assert sleeves["yield"] > 0
+        assert adj == []
+        assert rails["yield"] == "demat_exchange"
+
+    def test_diversifier_sleeve_matches(self):
+        """Diversifier (gold/silver) sleeve should match gold allocation."""
+        sleeves, _, _ = compute_sleeve_weights(61.0, 29.0, 10.0, base_basket="BALANCED")
+        assert abs(sleeves["diversifier"] - 10.0) < 0.1
 
 
 class TestShortHorizonConservative:
@@ -148,21 +157,49 @@ class TestShortHorizonConservative:
         # All sleeve weights positive
         assert all(s.target_weight_pct > 0 for s in resp.sleeves)
 
-        # Conservative short-horizon should have high debt
-        assert resp.debt_pct > 60.0
+        # Conservative short-horizon should have high debt/ballast (>55% after 15% gold/silver)
+        assert resp.debt_pct > 55.0
 
     def test_short_horizon_conservative_sleeve_counts(self):
-        """Verify expected number of sleeves."""
+        """Verify expected canonical sleeves when mf_only=True."""
         request = PortfolioBuildRequest(
             goal="emergency_fund",
             horizon_years=2,
             risk_appetite="conservative",
             lump_sum=5_00_000,
             monthly_sip=25_000,
+            mf_only=True,
         )
         resp = build_portfolio(request)
-        # 5 equity + 3 debt + 1 gold = 9 sleeves
-        assert len(resp.sleeves) == 9
+        # Canonical Conservative has core_equity, ballast, real_assets, diversifier (yield moved to ballast)
+        assert len(resp.sleeves) == 4
+        assert any("demat_exchange" in msg for msg in resp.rail_adjustments)
+
+
+class TestTaxLockRebalancer:
+    """Verify FY 2026-27 24-month tax-lock deferral on FoF / REIT-Index sleeves."""
+
+    def test_24m_tax_lock_defers_premature_gold_and_reit_sell(self):
+        from src.portfolio.rebalancer_engine import HoldingInput, RebalanceRequest, compute_rebalance
+
+        req = RebalanceRequest(
+            target_weights={"core_equity": 75.0, "diversifier": 10.0, "real_assets": 15.0},
+            current_holdings=[
+                HoldingInput(symbol="core_equity", units=500, avg_cost=100, current_price=100, holding_days=400),
+                HoldingInput(symbol="diversifier", units=250, avg_cost=100, current_price=100, holding_days=200),
+                HoldingInput(symbol="real_assets", units=250, avg_cost=100, current_price=100, holding_days=500),
+            ],
+            drift_band_pct=3.0,
+            incoming_sip=0.0,
+        )
+        res = compute_rebalance(req)
+        assert res.needs_rebalance is True
+        deferred = {o.symbol: o for o in res.orders if o.action == "SELL" and o.tax_lock_deferred}
+        assert "diversifier" in deferred
+        assert deferred["diversifier"].days_to_ltcg == 530
+        assert deferred["diversifier"].amount_inr == 0.0
+        assert "real_assets" in deferred
+        assert deferred["real_assets"].days_to_ltcg == 230
 
 
 class TestMidHorizonBalanced:
@@ -260,9 +297,9 @@ class TestLongHorizonAggressive:
         )
         resp = build_portfolio(request)
 
-        assert resp.equity_pct == 80.0
-        assert resp.debt_pct == 15.0
-        assert resp.gold_pct == 5.0
+        assert resp.equity_pct == BASE_BASKETS["AGGRESSIVE"]["equity"]
+        assert resp.debt_pct == BASE_BASKETS["AGGRESSIVE"]["debt"]
+        assert resp.gold_pct == BASE_BASKETS["AGGRESSIVE"]["gold"]
 
 
 class TestPortfolioBuildRequestValidation:
