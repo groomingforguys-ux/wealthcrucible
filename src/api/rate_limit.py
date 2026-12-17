@@ -27,17 +27,60 @@ _SECURITY_HEADERS: dict[str, str] = {
 
 
 class SlidingWindowRateLimiter:
-    """Thread-safe, bounded per-IP sliding-window rate limiter (requests per 60s)."""
+    """Thread-safe per-IP rate limiter with optional Redis shared backend and bounded in-memory fallback."""
 
     def __init__(self, window_seconds: int = 60, max_keys: int = 10_000) -> None:
         self.window_seconds = window_seconds
         self.max_keys = max(1, max_keys)
         self._lock = threading.Lock()
         self._hits: OrderedDict[tuple[str, str], deque[float]] = OrderedDict()
+        self._redis_client: object | None = None
+        self._redis_init_attempted = False
+
+    def _get_redis(self):
+        use_redis = os.getenv("SIKKA_RATE_LIMIT_USE_REDIS", "").strip().lower()
+        redis_url = (os.getenv("REDIS_URL") or "").strip()
+        if use_redis in {"0", "false", "no"} or not redis_url:
+            return None
+        if use_redis not in {"1", "true", "yes"}:
+            env_name = (os.getenv("APP_ENV") or os.getenv("ENVIRONMENT") or "").strip().lower()
+            if env_name != "production":
+                return None
+        if not self._redis_init_attempted:
+            self._redis_init_attempted = True
+            try:
+                import redis
+
+                self._redis_client = redis.Redis.from_url(
+                    redis_url,
+                    socket_connect_timeout=0.5,
+                    socket_timeout=0.5,
+                    decode_responses=True,
+                )
+            except Exception:
+                self._redis_client = None
+        return self._redis_client
 
     def check(self, client_key: str, bucket: str, limit: int) -> tuple[bool, int]:
         if limit <= 0:
             return False, self.window_seconds
+
+        r = self._get_redis()
+        if r is not None:
+            try:
+                window_slot = int(time.time() // self.window_seconds)
+                rkey = f"sikka:rl:{bucket}:{client_key}:{window_slot}"
+                pipe = r.pipeline()
+                pipe.incr(rkey)
+                pipe.expire(rkey, self.window_seconds + 2)
+                count, _ = pipe.execute()
+                if int(count) > limit:
+                    retry_after = max(1, self.window_seconds - int(time.time() % self.window_seconds))
+                    return False, retry_after
+                return True, 0
+            except Exception:
+                pass  # Seamless fallback to bounded in-memory sliding window
+
         now = time.monotonic()
         cutoff = now - self.window_seconds
         key = (client_key, bucket)

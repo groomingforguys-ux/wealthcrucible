@@ -208,6 +208,103 @@ def _compute_latest_drift_bps(db: Session, client_id: str) -> int | None:
     )
 
 
+def dispatch_pending_notifications(
+    db: Session,
+    limit: int = 100,
+    ses_client: Any | None = None,
+) -> dict[str, int]:
+    """Dispatch PENDING notifications via Expo Push API or AWS SES."""
+    import logging
+    import httpx
+
+    logger = logging.getLogger(__name__)
+    rows = (
+        db.query(ClientNotificationORM)
+        .filter(ClientNotificationORM.status == "PENDING")
+        .order_by(ClientNotificationORM.created_at.asc())
+        .limit(limit)
+        .all()
+    )
+    sent = 0
+    failed = 0
+    skipped = 0
+    now = _utcnow()
+    ses_sender = (
+        os.getenv("SIKKA_SES_SENDER_EMAIL")
+        or os.getenv("SES_SENDER_EMAIL")
+        or ""
+    ).strip()
+
+    for n in rows:
+        payload = n.payload_json or {}
+        if n.channel == "IN_APP":
+            n.status = "SENT"
+            n.sent_at = now
+            sent += 1
+            continue
+
+        if n.channel == "EXPO_PUSH":
+            token = str(payload.get("expo_push_token") or "").strip()
+            if not token:
+                skipped += 1
+                continue
+            try:
+                resp = httpx.post(
+                    "https://exp.host/--/api/v2/push/send",
+                    json={
+                        "to": token,
+                        "title": n.title,
+                        "body": n.body,
+                        "data": {"event_type": n.event_type, "notification_id": n.id},
+                    },
+                    timeout=5.0,
+                )
+                if resp.status_code < 400:
+                    n.status = "SENT"
+                    n.sent_at = now
+                    sent += 1
+                else:
+                    n.status = "FAILED"
+                    failed += 1
+            except Exception as exc:
+                logger.warning("Expo push dispatch failed for %s: %s", n.id, exc)
+                n.status = "FAILED"
+                failed += 1
+            continue
+
+        if n.channel == "EMAIL_SES":
+            recipient = str(payload.get("recipient_email") or "").strip()
+            if not ses_sender or not recipient or "@" not in recipient:
+                skipped += 1
+                continue
+            try:
+                if ses_client is None:
+                    import boto3
+
+                    ses_client = boto3.client("ses", region_name=os.getenv("AWS_REGION", "ap-south-1"))
+                ses_client.send_email(
+                    Source=ses_sender,
+                    Destination={"ToAddresses": [recipient]},
+                    Message={
+                        "Subject": {"Data": n.title, "Charset": "UTF-8"},
+                        "Body": {"Text": {"Data": n.body, "Charset": "UTF-8"}},
+                    },
+                )
+                n.status = "SENT"
+                n.sent_at = now
+                sent += 1
+            except Exception as exc:
+                logger.warning("AWS SES alert dispatch failed for %s: %s", n.id, exc)
+                n.status = "FAILED"
+                failed += 1
+            continue
+
+        skipped += 1
+
+    db.commit()
+    return {"sent": sent, "failed": failed, "skipped": skipped}
+
+
 def evaluate_all_clients_alerts(db: Session, today: date | None = None) -> int:
     clients = db.query(ClientProfileORM).all()
     total = 0

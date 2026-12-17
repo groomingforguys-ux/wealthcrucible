@@ -53,11 +53,53 @@ def initiate_otp_pull(
         raise HTTPException(status_code=400, detail="Valid 10-character PAN (ABCDE1234F) is required.")
 
     mode = os.getenv("SIKKA_EXECUTION_MODE", "DRY_RUN").upper()
+    external_req_id = f"{provider.lower()}-{uuid.uuid4().hex[:10]}"
     if mode != "DRY_RUN":
-        raise HTTPException(
-            status_code=501,
-            detail=f"Live {provider} OTP dispatch requires production aggregator webhook/SDK wiring.",
-        )
+        if provider == "SETU_AA":
+            import httpx
+            from src.config import get_settings
+
+            cfg = get_settings()
+            if not cfg.setu_client_id or not cfg.setu_client_secret:
+                raise HTTPException(status_code=503, detail="Setu AA credentials not configured.")
+            base_url = "https://fiu.setu.co" if cfg.setu_aa_env.lower() == "production" else "https://fiu-uat.setu.co"
+            try:
+                resp = httpx.post(
+                    f"{base_url}/consents",
+                    headers={
+                        "x-client-id": cfg.setu_client_id,
+                        "x-client-secret": cfg.setu_client_secret,
+                        "x-product-instance-id": cfg.setu_product_instance_id,
+                        "Content-Type": "application/json",
+                    },
+                    json={
+                        "Detail": {
+                            "consentStart": _utcnow().strftime("%Y-%m-%dT%H:%M:%S.000Z"),
+                            "consentExpiry": (_utcnow() + timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%S.000Z"),
+                            "Customer": {"id": f"{clean_mobile}@onemoney"},
+                            "FIDataRange": {
+                                "from": (_utcnow() - timedelta(days=365)).strftime("%Y-%m-%dT%H:%M:%S.000Z"),
+                                "to": _utcnow().strftime("%Y-%m-%dT%H:%M:%S.000Z"),
+                            },
+                            "consentMode": "STORE",
+                            "consentTypes": ["SUMMARY", "PROFILE"],
+                            "fetchType": "ONETIME",
+                            "fiTypes": ["MUTUAL_FUNDS", "EQUITIES", "ETF"],
+                        },
+                        "redirectUrl": cfg.setu_redirect_url,
+                    },
+                    timeout=10.0,
+                )
+                resp.raise_for_status()
+                data = resp.json()
+                external_req_id = str(data.get("id") or external_req_id)
+            except Exception as exc:
+                raise HTTPException(status_code=502, detail=f"Setu AA consent creation failed: {exc}") from exc
+        else:
+            raise HTTPException(
+                status_code=501,
+                detail=f"Live {provider} OTP dispatch requires production aggregator credentials.",
+            )
 
     now = _utcnow()
     session = OtpPullSessionORM(
@@ -65,7 +107,7 @@ def initiate_otp_pull(
         provider=provider,
         mobile_hash=_hash_pii(clean_mobile),
         pan_hash=_hash_pii(clean_pan),
-        external_req_id=f"{provider.lower()}-{uuid.uuid4().hex[:10]}",
+        external_req_id=external_req_id,
         attempt_count=0,
         status="OTP_SENT",
         created_at=now,
@@ -110,6 +152,34 @@ def verify_otp_and_fetch_lots(
 
     mode = os.getenv("SIKKA_EXECUTION_MODE", "DRY_RUN").upper()
     if mode != "DRY_RUN":
+        if session.provider == "SETU_AA" and session.external_req_id:
+            import httpx
+            from src.config import get_settings
+
+            cfg = get_settings()
+            base_url = "https://fiu.setu.co" if cfg.setu_aa_env.lower() == "production" else "https://fiu-uat.setu.co"
+            try:
+                resp = httpx.get(
+                    f"{base_url}/consents/{session.external_req_id}",
+                    headers={
+                        "x-client-id": cfg.setu_client_id,
+                        "x-client-secret": cfg.setu_client_secret,
+                        "x-product-instance-id": cfg.setu_product_instance_id,
+                    },
+                    timeout=10.0,
+                )
+                resp.raise_for_status()
+                status_val = str(resp.json().get("status") or "").upper()
+                if status_val != "ACTIVE":
+                    raise HTTPException(status_code=409, detail=f"Setu AA consent status is {status_val}; approve consent first.")
+                session.status = "VERIFIED"
+                db.commit()
+                db.refresh(session)
+                return session, []
+            except HTTPException:
+                raise
+            except Exception as exc:
+                raise HTTPException(status_code=502, detail=f"Setu AA consent check failed: {exc}") from exc
         raise HTTPException(
             status_code=501,
             detail=f"Live {session.provider} OTP verification requires production aggregator credentials.",

@@ -27,7 +27,7 @@ from src.three_baskets.personalization.db_models import (
 )
 from src.three_baskets.personalization.models import ExternalHoldingLot
 from src.three_baskets.personalization.xray import run_portfolio_xray
-from src.three_baskets.retention.alerts import evaluate_all_clients_alerts
+from src.three_baskets.retention.alerts import dispatch_pending_notifications, evaluate_all_clients_alerts
 from src.three_baskets.retention.db_models import ClientBankAccountORM, ClientNotificationORM
 from src.three_baskets.retention.otp_pull import initiate_otp_pull, verify_otp_and_fetch_lots
 
@@ -303,4 +303,14 @@ def ops_evaluate_all_alerts(
     _admin: str = Depends(require_ops_admin),
 ) -> dict[str, Any]:
     count = evaluate_all_clients_alerts(db, today=as_of_date)
-    return {"notifications_created": count}
+    dispatch = dispatch_pending_notifications(db)
+    return {"notifications_created": count, "dispatch": dispatch}
+
+
+@router.post("/ops/dispatch-alerts")
+def ops_dispatch_pending_alerts(
+    limit: int = 100,
+    db: Session = Depends(get_db),
+    _admin: str = Depends(require_ops_admin),
+) -> dict[str, Any]:
+    return dispatch_pending_notifications(db, limit=max(1, min(limit, 500)))
