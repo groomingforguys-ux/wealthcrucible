@@ -279,6 +279,8 @@ def api_risk_profile(
         "client_id": profile.id,
         "risk_score": res.risk_score,
         "risk_tier": res.risk_tier,
+        "recommended_mf_basket": res.recommended_mf_basket,
+        "recommended_equity_sleeves": res.recommended_equity_sleeves,
         "allowed_baskets": res.allowed_baskets,
         "ips_json": res.ips_json,
         "expires_at": res.expires_at.isoformat(),

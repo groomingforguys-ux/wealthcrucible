@@ -171,6 +171,13 @@ function PersonalizeStudioContent() {
           clientJwt
         );
         setRiskResult(res);
+        if (regulatoryMode === "DISTRIBUTOR") {
+          setBasketSlug("mf-wealth-core");
+        } else if (res.recommended_mf_basket && !searchParams.get("basket")) {
+          setBasketSlug(res.recommended_mf_basket);
+        } else if (basketSlug === "mf-wealth-core") {
+          setBasketSlug(res.recommended_mf_basket || "mf-balanced-direct");
+        }
       } catch (err: unknown) {
         setErrorMsg(err instanceof Error ? err.message : "Risk profile failed");
         return;
@@ -179,27 +186,46 @@ function PersonalizeStudioContent() {
       // Anonymous preview mode: compute deterministic Risk & IPS locally without unauthenticated DB write
       const score = Math.max(1, Math.min(100, Math.round(horizonYears * 2.5 + (drawdownTol / 50) * 30 + 13.5 + 15 + 6.25)));
       const tier = score < 40 ? "CONSERVATIVE" : score < 70 ? "BALANCED" : "AGGRESSIVE";
+      const recommendedMf =
+        regulatoryMode === "DISTRIBUTOR"
+          ? "mf-wealth-core"
+          : tier === "CONSERVATIVE"
+            ? "mf-conservative-direct"
+            : tier === "BALANCED"
+              ? "mf-balanced-direct"
+              : "mf-aggressive-direct";
       setRiskResult({
         client_id: "preview-client",
         risk_score: score,
         risk_tier: tier,
-        allowed_baskets: regulatoryMode === "DISTRIBUTOR" ? ["mf-wealth-core"] : ["equity-core", "multi-asset-balanced", "mf-wealth-core-direct"],
+        recommended_mf_basket: recommendedMf,
+        allowed_baskets:
+          regulatoryMode === "DISTRIBUTOR"
+            ? ["mf-wealth-core"]
+            : [
+                "mf-aggressive-direct",
+                "mf-balanced-direct",
+                "mf-conservative-direct",
+                "equity-core",
+                "multi-asset-balanced",
+                "mf-wealth-core-direct",
+              ],
         ips_json: {
           client_name: "Preview Client",
           regulatory_mode: regulatoryMode,
           risk_tier: tier,
           target_volatility_band_pct: tier === "CONSERVATIVE" ? "5% – 9% annualized" : tier === "BALANCED" ? "8% – 13% annualized" : "12% – 20% annualized",
           max_drawdown_expectation_pct: tier === "CONSERVATIVE" ? "-6% to -10%" : tier === "BALANCED" ? "-10% to -16%" : "-15% to -25%",
-          rebalance_cadence: tier === "CONSERVATIVE" ? "SEMI_ANNUAL" : "QUARTERLY",
+          rebalance_cadence: tier === "CONSERVATIVE" ? "MONTHLY" : tier === "BALANCED" ? "QUARTERLY" : "ANNUAL",
           sebi_disclosure: regulatoryMode === "DISTRIBUTOR" ? "AMFI MFD Regular Plan Mandate" : "SEBI RIA/RA Advisory Mandate",
         },
         expires_at: new Date(Date.now() + 365 * 86400000).toISOString(),
       });
-    }
-    if (regulatoryMode === "DISTRIBUTOR") {
-      setBasketSlug("mf-wealth-core");
-    } else if (basketSlug === "mf-wealth-core") {
-      setBasketSlug("mf-wealth-core-direct");
+      if (regulatoryMode === "DISTRIBUTOR") {
+        setBasketSlug("mf-wealth-core");
+      } else if (!searchParams.get("basket") || basketSlug === "mf-wealth-core") {
+        setBasketSlug(recommendedMf);
+      }
     }
     setStep(3);
   }
@@ -721,7 +747,10 @@ function PersonalizeStudioContent() {
                 >
                   {regulatoryMode === "ADVISORY" ? (
                     <>
-                      <option value="equity-core">Sikka Equity Core (RA Model)</option>
+                      <option value="mf-aggressive-direct">Sikka Aggressive MF (Direct — 80% Equity)</option>
+                      <option value="mf-balanced-direct">Sikka Balanced MF (Direct — 55% Equity)</option>
+                      <option value="mf-conservative-direct">Sikka Conservative MF (Direct — 35% Equity)</option>
+                      <option value="equity-core">Sikka Equity Core (Pure Sleeve Blend — Direct Stocks)</option>
                       <option value="multi-asset-balanced">Sikka Multi-Asset (RIA Direct)</option>
                       <option value="mf-wealth-core-direct">Sikka MF Core (Direct)</option>
                     </>

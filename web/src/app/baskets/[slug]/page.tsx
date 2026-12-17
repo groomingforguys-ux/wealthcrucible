@@ -6,6 +6,9 @@ export function generateStaticParams() {
     { slug: "multi-asset-balanced" },
     { slug: "mf-wealth-core" },
     { slug: "mf-wealth-core-direct" },
+    { slug: "mf-aggressive-direct" },
+    { slug: "mf-balanced-direct" },
+    { slug: "mf-conservative-direct" },
   ];
 }
 

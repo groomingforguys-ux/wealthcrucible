@@ -266,7 +266,37 @@ def solve_personalized_overlay(
         final_bps = _normalize_to_10000_bps(raw_weights)
 
     elif basket.category == "EQUITY":
-        # Capital-Adaptive Subset Solver: if capital < full ticket, select subset keeping integer error <= 1.5%
+        # 1. Pure Sleeve Blending for EVERY client (continuous risk_score 1..100)
+        from src.three_baskets.personalization.risk_ips import compute_pure_equity_sleeve_blend
+
+        sleeve_targets = compute_pure_equity_sleeve_blend(risk_score)
+        sleeve_sums: dict[str, float] = {}
+        for c in active_constituents:
+            sleeve_sums[c.sleeve] = sleeve_sums.get(c.sleeve, 0.0) + c.target_weight_bps
+        if len(sleeve_sums) > 1:
+            for c in active_constituents:
+                if c.sleeve in sleeve_targets and sleeve_sums.get(c.sleeve, 0.0) > 0:
+                    raw_weights[c.instrument_id] = sleeve_targets[c.sleeve] * (
+                        c.target_weight_bps / sleeve_sums[c.sleeve]
+                    )
+            notes["equity_sleeve_blend_bps"] = sleeve_targets
+
+        # 2. Automatic Household Employer-Stock Concentration Trim for EVERY client
+        if household and household.employer_tickers:
+            emp_set = {t.upper() for t in household.employer_tickers}
+            trimmed_emp: list[str] = []
+            for c in active_constituents:
+                inst = instruments[c.instrument_id]
+                is_dns = inst.isin.upper() in dns_isins or inst.symbol.upper() in dns_isins
+                if inst.symbol.upper() in emp_set and not is_dns and len(active_constituents) > 3:
+                    raw_weights[c.instrument_id] = raw_weights.get(c.instrument_id, 0.0) * 0.25
+                    trimmed_emp.append(inst.symbol)
+            if trimmed_emp:
+                notes["employer_concentration_trim"] = (
+                    f"Reduced employer ticker(s) {', '.join(trimmed_emp)} by 75% to avoid double concentration"
+                )
+
+        # 3. Capital-Adaptive Subset Solver: if capital < full ticket, select subset keeping integer error <= 1.5%
         min_full_ticket = compute_dynamic_min_ticket_inr(
             active_constituents,
             instruments,
@@ -275,17 +305,15 @@ def solve_personalized_overlay(
         )
         subset_constituents = list(active_constituents)
         if constraints.capital_inr < min_full_ticket and len(active_constituents) > 6:
-            # Sort by lowest share price / highest target weight to fit integer shares within +-1.5% error
-            # Keep at least 6 stocks (or up to 10 that fit)
             ranked = sorted(
                 active_constituents,
-                key=lambda c: (prices.get(c.instrument_id, 1000.0) / max(1, c.target_weight_bps)),
+                key=lambda c: (prices.get(c.instrument_id, 1000.0) / max(1.0, raw_weights.get(c.instrument_id, 1.0))),
             )
             chosen = ranked[:8]
             for k in range(len(ranked), 5, -1):
                 candidate = ranked[:k]
                 cand_bps = _cap_and_normalize_bps(
-                    {c.instrument_id: float(c.target_weight_bps) for c in candidate},
+                    {c.instrument_id: raw_weights[c.instrument_id] for c in candidate},
                     max(constraints.max_single_weight_bps, 1700),
                 )
                 plan_test = solve_initial_investment(
@@ -300,7 +328,7 @@ def solve_personalized_overlay(
                     chosen = candidate
                     break
             subset_constituents = chosen
-            raw_weights = {c.instrument_id: float(c.target_weight_bps) for c in subset_constituents}
+            raw_weights = {c.instrument_id: raw_weights[c.instrument_id] for c in subset_constituents}
             notes["capital_adaptive_subset"] = (
                 f"Adapted {len(active_constituents)} -> {len(subset_constituents)} liquid constituents for ₹{constraints.capital_inr:,.0f} ticket"
             )
@@ -311,7 +339,71 @@ def solve_personalized_overlay(
             final_bps = _cap_and_normalize_bps(raw_weights, constraints.max_single_weight_bps)
 
     else:
-        # RTA_MF: normalize after exclusions
+        # RTA_MF: Automated Layer-2 Personalization Overlay for EVERY client
+        if household:
+            total_hh = (
+                constraints.capital_inr
+                + household.physical_real_estate_inr
+                + household.employer_stock_inr
+                + household.existing_sgb_gold_inr
+                + household.liquid_cash_fd_inr
+            )
+            if total_hh > 0:
+                re_share = household.physical_real_estate_inr / total_hh
+                sgb_share = household.existing_sgb_gold_inr / total_hh
+                ballast_ids = [c.instrument_id for c in active_constituents if c.sleeve in ("BALLAST", "ARBITRAGE")]
+                core_ids = [c.instrument_id for c in active_constituents if c.sleeve in ("CORE_EQUITY", "FLEXI_CAP")]
+                re_ids = [c.instrument_id for c in active_constituents if c.sleeve in ("REAL_ASSETS", "REIT_INVIT")]
+                gold_ids = [c.instrument_id for c in active_constituents if c.sleeve in ("DIVERSIFIER", "GOLD_SILVER")]
+
+                if re_share > 0.30 and re_ids and (core_ids or ballast_ids):
+                    reclaimed = 0.0
+                    for rid in re_ids:
+                        trim = raw_weights[rid] * min(0.50, re_share)
+                        raw_weights[rid] -= trim
+                        reclaimed += trim
+                    targets = ballast_ids or core_ids
+                    for tid in targets:
+                        raw_weights[tid] += reclaimed / len(targets)
+                    notes["mf_household_real_estate_tilt"] = (
+                        f"Trimmed Real Assets/REITs by {reclaimed/100:.1f}% (existing real estate {re_share*100:.0f}% of net worth)"
+                    )
+
+                if sgb_share > 0.10 and gold_ids and (ballast_ids or core_ids):
+                    reclaimed_g = 0.0
+                    for gid in gold_ids:
+                        trim_g = raw_weights[gid] * min(0.50, sgb_share * 1.5)
+                        raw_weights[gid] -= trim_g
+                        reclaimed_g += trim_g
+                    targets_g = ballast_ids or core_ids
+                    for tid in targets_g:
+                        raw_weights[tid] += reclaimed_g / len(targets_g)
+                    notes["mf_household_sgb_tilt"] = (
+                        f"Trimmed Gold/Silver FoF by {reclaimed_g/100:.1f}% (existing SGB/Gold {sgb_share*100:.0f}% of net worth)"
+                    )
+
+        # Glide-Path De-Risking (< 5 years to goal) into Ballast/Arbitrage
+        if constraints.glide_path_target_date:
+            years_left = max(0.0, (constraints.glide_path_target_date - eval_date).days / 365.25)
+            ballast_ids = [c.instrument_id for c in active_constituents if c.sleeve in ("BALLAST", "ARBITRAGE")]
+            eq_ids = [
+                c.instrument_id
+                for c in active_constituents
+                if c.sleeve in ("CORE_EQUITY", "FLEXI_CAP", "SMALL_CAP_SATELLITE", "SMALL_CAP")
+            ]
+            if years_left < 5.0 and ballast_ids and eq_ids:
+                shift_ratio = (5.0 - years_left) / 5.0 * 0.55
+                shifted = 0.0
+                for eid in eq_ids:
+                    delta = raw_weights[eid] * shift_ratio
+                    raw_weights[eid] -= delta
+                    shifted += delta
+                for bid in ballast_ids:
+                    raw_weights[bid] += shifted / len(ballast_ids)
+                notes["mf_glide_path_derisk"] = (
+                    f"Shifted {shifted/100:.1f}% Equity MF -> Arbitrage/Ballast ({years_left:.1f}y to goal)"
+                )
+
         final_bps = _normalize_to_10000_bps(raw_weights)
 
     te_bps = compute_tracking_error_bps(base_map, final_bps, price_series)

@@ -45,7 +45,10 @@ router = APIRouter(prefix="/api/v1/three-baskets", tags=["three-baskets"])
 
 def _ensure_seeded(db: Session) -> None:
     ThreeBasketsBase.metadata.create_all(bind=db.get_bind())
-    if db.query(BasketORM).count() == 0:
+    if (
+        db.query(BasketORM).count() == 0
+        or db.query(BasketORM).filter_by(slug="mf-aggressive-direct").first() is None
+    ):
         seed_three_baskets_catalog(db, seed_prices=True)
 
 

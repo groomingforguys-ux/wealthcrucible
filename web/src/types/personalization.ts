@@ -51,6 +51,8 @@ export interface RiskProfileResponse {
   client_id: string;
   risk_score: number;
   risk_tier: RiskProfile;
+  recommended_mf_basket?: string;
+  recommended_equity_sleeves?: Record<string, number>;
   allowed_baskets: string[];
   ips_json: {
     client_name: string;
