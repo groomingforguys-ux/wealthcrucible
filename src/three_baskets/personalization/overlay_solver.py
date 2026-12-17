@@ -310,11 +310,14 @@ def solve_personalized_overlay(
                 key=lambda c: (prices.get(c.instrument_id, 1000.0) / max(1.0, raw_weights.get(c.instrument_id, 1.0))),
             )
             chosen = ranked[:8]
-            for k in range(len(ranked), 5, -1):
+            chosen_bps: dict[str, int] | None = None
+            best_err = float("inf")
+            for k in range(len(ranked), 4, -1):
                 candidate = ranked[:k]
+                eff_cap = max(constraints.max_single_weight_bps, math.ceil(10000 / k) + 300)
                 cand_bps = _cap_and_normalize_bps(
                     {c.instrument_id: raw_weights[c.instrument_id] for c in candidate},
-                    max(constraints.max_single_weight_bps, 1700),
+                    eff_cap,
                 )
                 plan_test = solve_initial_investment(
                     basket,
@@ -324,8 +327,13 @@ def solve_personalized_overlay(
                     constraints.capital_inr,
                     target_override_bps=cand_bps,
                 )
+                if plan_test.max_weight_error_pct < best_err:
+                    best_err = plan_test.max_weight_error_pct
+                    chosen = candidate
+                    chosen_bps = cand_bps
                 if plan_test.max_weight_error_pct <= 1.5:
                     chosen = candidate
+                    chosen_bps = cand_bps
                     break
             subset_constituents = chosen
             raw_weights = {c.instrument_id: raw_weights[c.instrument_id] for c in subset_constituents}
@@ -333,7 +341,7 @@ def solve_personalized_overlay(
                 f"Adapted {len(active_constituents)} -> {len(subset_constituents)} liquid constituents for ₹{constraints.capital_inr:,.0f} ticket"
             )
             eff_cap = max(constraints.max_single_weight_bps, math.ceil(10000 / len(subset_constituents)) + 300)
-            final_bps = _cap_and_normalize_bps(raw_weights, eff_cap)
+            final_bps = chosen_bps if chosen_bps is not None else _cap_and_normalize_bps(raw_weights, eff_cap)
             active_constituents = subset_constituents
         else:
             final_bps = _cap_and_normalize_bps(raw_weights, constraints.max_single_weight_bps)
