@@ -156,17 +156,70 @@ export async function uploadCasPdf(
   return res.json();
 }
 
+export interface MarketSyncRun {
+  id: string;
+  trigger_type: "SCHEDULED_NSE" | "SCHEDULED_AMFI" | "MANUAL_OPS" | string;
+  scope: "ALL" | "NSE" | "AMFI" | string;
+  status: "SUCCESS" | "PARTIAL" | "FAILED" | "SKIPPED_HOLIDAY" | string;
+  triggered_by: string;
+  as_of_date: string | null;
+  instruments_total: number;
+  instruments_updated: number;
+  bars_written: number;
+  duration_ms: number;
+  source_breakdown: Record<string, number>;
+  errors: string[];
+  started_at: string | null;
+  finished_at: string | null;
+}
+
+export interface OpsMarketSyncStatus {
+  scheduler: {
+    running: boolean;
+    timezone: string;
+    started_at: string | null;
+    last_error: string | null;
+    jobs: Array<{
+      id: string;
+      name: string;
+      schedule_ist: string;
+      next_run_at: string | null;
+    }>;
+  };
+  freshness: {
+    as_of_ist: string;
+    rails: Record<
+      string,
+      { total: number; live_synced: number; stale: number; latest_date: string | null }
+    >;
+    instruments: Array<{
+      instrument_id: string;
+      symbol: string;
+      name: string;
+      isin: string;
+      asset_class: string;
+      execution_rail: string;
+      latest_price: number | null;
+      latest_date: string | null;
+      source: string;
+      stale: boolean;
+    }>;
+  };
+  recent_runs: MarketSyncRun[];
+}
+
+export async function fetchOpsMarketSyncStatus(opsKey?: string): Promise<OpsMarketSyncStatus> {
+  return jsonFetch<OpsMarketSyncStatus>("/api/v1/three-baskets/ops/market-sync-status", {
+    method: "GET",
+    headers: opsKey ? { "X-Sikka-Ops-Key": opsKey } : undefined,
+  });
+}
+
 export async function syncOpsMarketData(
   opsKey?: string,
   scope: "ALL" | "NSE" | "AMFI" = "ALL"
-): Promise<{
-  scope: string;
-  updated_instruments: number;
-  bars_written: number;
-  errors: string[];
-  as_of_date: string;
-}> {
-  return jsonFetch("/api/v1/three-baskets/ops/sync-market-data", {
+): Promise<MarketSyncRun> {
+  return jsonFetch<MarketSyncRun>("/api/v1/three-baskets/ops/sync-market-data", {
     method: "POST",
     headers: opsKey ? { "X-Sikka-Ops-Key": opsKey } : undefined,
     body: JSON.stringify({ scope }),

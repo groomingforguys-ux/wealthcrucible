@@ -104,7 +104,19 @@ async def lifespan(_app: FastAPI):
         init_db()
     except Exception:
         logging.getLogger(__name__).warning("Database init skipped or failed", exc_info=True)
+    try:
+        from src.three_baskets.ingestion.scheduler import start_market_data_scheduler
+
+        start_market_data_scheduler()
+    except Exception:
+        logging.getLogger(__name__).warning("Market data scheduler startup skipped", exc_info=True)
     yield
+    try:
+        from src.three_baskets.ingestion.scheduler import stop_market_data_scheduler
+
+        stop_market_data_scheduler()
+    except Exception:
+        pass
 
 
 app = FastAPI(

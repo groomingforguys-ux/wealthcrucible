@@ -134,3 +134,103 @@ def fetch_nse_equity_quote(symbol: str, *, timeout: float = 8.0) -> float | None
     except Exception:
         return None
     return None
+
+
+def ingest_nse_daily_prices(
+    db: Session,
+    *,
+    target_date: date | None = None,
+) -> dict[str, object]:
+    """Resilient daily sync for all DEMAT_EXCHANGE stocks, ETFs, REITs, and InvITs.
+
+    Tier 1: Official NSE CM Bhavcopy bulk feed via src.ingestion.nse_bhavcopy.download_bhavcopy
+    Tier 2: NSE India live equity quote API fallback for any missing symbols or intraday runs
+    """
+    from datetime import timedelta
+
+    as_of = target_date or date.today()
+    ex_insts = (
+        db.query(InstrumentORM)
+        .filter(InstrumentORM.execution_rail == "DEMAT_EXCHANGE")
+        .all()
+    )
+    if not ex_insts:
+        return {
+            "instruments_total": 0,
+            "instruments_updated": 0,
+            "bars_written": 0,
+            "source_counts": {},
+            "errors": [],
+            "as_of_date": as_of.isoformat(),
+        }
+
+    errors: list[str] = []
+    source_counts: dict[str, int] = {}
+    bars_by_source: dict[str, list[ExchangeDailyBar]] = {
+        "NSE_BHAVCOPY": [],
+        "NSE_LIVE_QUOTE": [],
+    }
+
+    # Tier 1: Official NSE CM Bhavcopy bulk download (try today, then previous 2 weekdays)
+    bhav_by_symbol: dict[str, float] = {}
+    bhav_date = as_of
+    try:
+        from src.ingestion.nse_bhavcopy import download_bhavcopy
+
+        for lookback in range(0, 4):
+            cand_date = as_of - timedelta(days=lookback)
+            if cand_date.weekday() >= 5:
+                continue
+            try:
+                df = download_bhavcopy(cand_date)
+                if df is not None and len(df) > 0:
+                    for row in df.iter_rows(named=True):
+                        sym = str(row.get("ticker") or "").strip().upper()
+                        cls_px = float(row.get("close") or 0.0)
+                        if sym and cls_px > 0:
+                            bhav_by_symbol[sym] = cls_px
+                    if bhav_by_symbol:
+                        bhav_date = cand_date
+                        break
+            except Exception as exc:
+                if lookback == 0:
+                    errors.append(f"NSE Bhavcopy ({cand_date}): {exc}")
+    except Exception as exc:
+        errors.append(f"NSE Bhavcopy loader unavailable: {exc}")
+
+    missing_after_bhav: list[InstrumentORM] = []
+    for inst in ex_insts:
+        sym_key = (inst.symbol or "").strip().upper()
+        px = bhav_by_symbol.get(sym_key)
+        if px and px > 0:
+            bars_by_source["NSE_BHAVCOPY"].append(
+                ExchangeDailyBar(isin=inst.isin, trade_date=bhav_date, raw_close=px)
+            )
+        else:
+            missing_after_bhav.append(inst)
+
+    # Tier 2: NSE Live Quote API fallback for any symbols not in Bhavcopy (e.g., ETFs/REITs/intraday)
+    for inst in missing_after_bhav:
+        live_px = fetch_nse_equity_quote(inst.symbol, timeout=4.0)
+        if live_px and live_px > 0:
+            bars_by_source["NSE_LIVE_QUOTE"].append(
+                ExchangeDailyBar(isin=inst.isin, trade_date=as_of, raw_close=live_px)
+            )
+        else:
+            errors.append(f"{inst.symbol}: unavailable from Bhavcopy and NSE quote API")
+
+    total_written = 0
+    for src_name, bars in bars_by_source.items():
+        if bars:
+            written = upsert_exchange_bars(db, bars, source=src_name)
+            source_counts[src_name] = written
+            total_written += written
+
+    return {
+        "instruments_total": len(ex_insts),
+        "instruments_updated": total_written,
+        "bars_written": total_written,
+        "source_counts": source_counts,
+        "errors": errors,
+        "as_of_date": bhav_date.isoformat(),
+    }

@@ -12,7 +12,12 @@ import {
   simulateThreeBasketRebalance,
   verifyOpsAdminKey,
 } from "@/lib/threeBasketsApi";
-import { fetchPersonalizationOpsQueue, syncOpsMarketData } from "@/lib/personalizationApi";
+import {
+  fetchOpsMarketSyncStatus,
+  fetchPersonalizationOpsQueue,
+  syncOpsMarketData,
+  type OpsMarketSyncStatus,
+} from "@/lib/personalizationApi";
 import type {
   BacktestMetricsResponse,
   RebalanceSimulationResponse,
@@ -44,7 +49,8 @@ export default function OpsBasketsTerminalPage() {
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [opsQueue, setOpsQueue] = useState<Awaited<ReturnType<typeof fetchPersonalizationOpsQueue>> | null>(null);
-  const [syncingMarket, setSyncingMarket] = useState(false);
+  const [marketSyncStatus, setMarketSyncStatus] = useState<OpsMarketSyncStatus | null>(null);
+  const [syncingScope, setSyncingScope] = useState<"ALL" | "NSE" | "AMFI" | null>(null);
 
   const selectedBasket = useMemo(
     () => baskets.find((b) => b.slug === selectedSlug) ?? null,
@@ -94,6 +100,9 @@ export default function OpsBasketsTerminalPage() {
       .catch((err: unknown) => setErrorMsg(err instanceof Error ? err.message : "Failed to load"));
     fetchPersonalizationOpsQueue(opsKey || undefined)
       .then((q) => setOpsQueue(q))
+      .catch(() => {});
+    fetchOpsMarketSyncStatus(opsKey || undefined)
+      .then((s) => setMarketSyncStatus(s))
       .catch(() => {});
   }, [opsAuthorized, opsKey]);
 
@@ -222,18 +231,24 @@ export default function OpsBasketsTerminalPage() {
     }
   }
 
-  async function handleSyncMarketNow() {
+  async function handleSyncMarketNow(scope: "ALL" | "NSE" | "AMFI" = "ALL") {
     if (!opsAuthorized) return;
-    setSyncingMarket(true);
+    setSyncingScope(scope);
     setErrorMsg(null);
     setStatusMsg(null);
     try {
-      const res = await syncOpsMarketData(opsKey || undefined, "AMFI");
-      setStatusMsg(`Market sync (${res.scope}) completed: ${res.bars_written} bars written as of ${res.as_of_date}.`);
+      const res = await syncOpsMarketData(opsKey || undefined, scope);
+      setStatusMsg(
+        `Market sync (${res.scope}) ${res.status}: ${res.instruments_updated}/${res.instruments_total} instruments updated (${res.bars_written} bars in ${res.duration_ms}ms).`
+      );
+      const fresh = await fetchOpsMarketSyncStatus(opsKey || undefined).catch(() => null);
+      if (fresh) setMarketSyncStatus(fresh);
+      const refreshed = await fetchThreeBaskets().catch(() => null);
+      if (refreshed) setBaskets(refreshed);
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : "Market sync failed");
     } finally {
-      setSyncingMarket(false);
+      setSyncingScope(null);
     }
   }
 
@@ -632,24 +647,145 @@ export default function OpsBasketsTerminalPage() {
           </section>
         )}
 
-        {/* Rail Health & Market Sync */}
-        <section className="rounded-2xl border border-[#192811]/12 bg-[#FFFFFF] p-6">
+        {/* Daily Market Data Scheduler & Activity Log */}
+        <section className="space-y-5 rounded-2xl border border-[#192811]/12 bg-[#FFFFFF] p-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h2 className="text-base font-semibold">Rail Health &amp; Daily Market Sync</h2>
+              <div className="flex items-center gap-2">
+                <h2 className="text-base font-semibold">Daily Market Data Scheduler &amp; Sync Activity</h2>
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
+                    marketSyncStatus?.scheduler.running
+                      ? "bg-[#ECFDF5] text-[#065F46]"
+                      : "bg-amber-100 text-amber-800"
+                  }`}
+                >
+                  {marketSyncStatus?.scheduler.running ? "IST Scheduler Active" : "Scheduler Standby"}
+                </span>
+              </div>
               <p className="mt-0.5 text-xs text-[#4E5C48]">
-                Trigger post-market AMFI / NSE data refresh (`SIKKA_EXECUTION_MODE=DRY_RUN`).
+                Automated daily post-market refresh for NSE Stocks/ETFs/REITs/InvITs (18:30 IST) and AMFI Mutual Fund NAVs (23:15 IST).
               </p>
             </div>
-            <button
-              type="button"
-              disabled={syncingMarket}
-              onClick={handleSyncMarketNow}
-              className="rounded-full bg-[#182418] px-4 py-2 text-xs font-semibold text-[#DFF264] transition active:scale-[0.98] disabled:opacity-50"
-            >
-              {syncingMarket ? "Syncing AMFI..." : "Sync AMFI/NSE Now"}
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={syncingScope !== null}
+                onClick={() => handleSyncMarketNow("ALL")}
+                className="rounded-full bg-[#182418] px-4 py-2 text-xs font-semibold text-[#DFF264] transition active:scale-[0.98] disabled:opacity-50"
+              >
+                {syncingScope === "ALL" ? "Syncing All..." : "Sync All (Stocks + MF)"}
+              </button>
+              <button
+                type="button"
+                disabled={syncingScope !== null}
+                onClick={() => handleSyncMarketNow("NSE")}
+                className="rounded-full border border-[#182418]/20 bg-[#F5FCEB] px-3.5 py-2 text-xs font-semibold text-[#182418] transition active:scale-[0.98] disabled:opacity-50"
+              >
+                {syncingScope === "NSE" ? "Syncing NSE..." : "Sync NSE Stocks/ETFs"}
+              </button>
+              <button
+                type="button"
+                disabled={syncingScope !== null}
+                onClick={() => handleSyncMarketNow("AMFI")}
+                className="rounded-full border border-[#182418]/20 bg-[#F5FCEB] px-3.5 py-2 text-xs font-semibold text-[#182418] transition active:scale-[0.98] disabled:opacity-50"
+              >
+                {syncingScope === "AMFI" ? "Syncing AMFI..." : "Sync AMFI MFs"}
+              </button>
+            </div>
           </div>
+
+          {marketSyncStatus && (
+            <>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">
+                {marketSyncStatus.scheduler.jobs.map((job) => (
+                  <div key={job.id} className="rounded-xl border border-[#182418]/10 bg-[#F5FCEB]/60 p-3.5">
+                    <div className="font-semibold text-[#182418]">{job.schedule_ist}</div>
+                    <div className="mt-0.5 text-[11px] text-[#4E5C48]">{job.name}</div>
+                    <div className="mt-1.5 font-mono text-[10px] text-[#6B756B]">
+                      Next: {job.next_run_at ? new Date(job.next_run_at).toLocaleString("en-IN") : "On startup"}
+                    </div>
+                  </div>
+                ))}
+                {(["DEMAT_EXCHANGE", "RTA_MF"] as const).map((rail) => {
+                  const info = marketSyncStatus.freshness.rails[rail];
+                  if (!info) return null;
+                  return (
+                    <div key={rail} className="rounded-xl border border-[#182418]/10 bg-[#F7F7F2] p-3.5">
+                      <div className="text-[11px] font-semibold text-[#6B756B]">
+                        {rail === "DEMAT_EXCHANGE" ? "NSE Stocks / ETFs / REITs" : "AMFI Mutual Funds"}
+                      </div>
+                      <div className="mt-1 text-lg font-semibold tabular-nums text-[#182418]">
+                        {info.live_synced} / {info.total} <span className="text-xs font-normal text-[#4E5C48]">live</span>
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-[#6B756B]">
+                        Latest: {info.latest_date || "—"} · Stale: {info.stale}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="overflow-x-auto rounded-xl border border-[#192811]/10">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-[#F7F7F2] text-[#6B756B]">
+                    <tr>
+                      <th className="px-3 py-2">Run Time</th>
+                      <th className="px-3 py-2">Trigger</th>
+                      <th className="px-3 py-2">Scope</th>
+                      <th className="px-3 py-2">Status</th>
+                      <th className="px-3 py-2 text-right">Updated</th>
+                      <th className="px-3 py-2">Sources</th>
+                      <th className="px-3 py-2 text-right">Duration</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#192811]/8">
+                    {marketSyncStatus.recent_runs.length === 0 ? (
+                      <tr>
+                        <td colSpan={7} className="px-3 py-4 text-center text-[#6B756B]">
+                          No sync runs recorded yet. Trigger a manual sync above or wait for the next IST cron run.
+                        </td>
+                      </tr>
+                    ) : (
+                      marketSyncStatus.recent_runs.slice(0, 10).map((run) => (
+                        <tr key={run.id}>
+                          <td className="px-3 py-2 font-mono text-[11px] text-[#4E5C48]">
+                            {run.started_at ? new Date(run.started_at).toLocaleString("en-IN") : "—"}
+                          </td>
+                          <td className="px-3 py-2 font-medium">{run.trigger_type}</td>
+                          <td className="px-3 py-2">{run.scope}</td>
+                          <td className="px-3 py-2">
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                                run.status === "SUCCESS"
+                                  ? "bg-[#ECFDF5] text-[#065F46]"
+                                  : run.status === "PARTIAL"
+                                    ? "bg-amber-100 text-amber-800"
+                                    : "bg-red-100 text-red-800"
+                              }`}
+                            >
+                              {run.status}
+                            </span>
+                          </td>
+                          <td className="px-3 py-2 text-right tabular-nums">
+                            {run.instruments_updated}/{run.instruments_total}
+                          </td>
+                          <td className="px-3 py-2 font-mono text-[11px] text-[#4E5C48]">
+                            {Object.entries(run.source_breakdown || {})
+                              .map(([k, v]) => `${k}:${v}`)
+                              .join(", ") || "—"}
+                          </td>
+                          <td className="px-3 py-2 text-right tabular-nums text-[#6B756B]">
+                            {run.duration_ms}ms
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
         </section>
       </div>
     </main>

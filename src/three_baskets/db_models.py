@@ -236,3 +236,22 @@ class ExecutionWebhookEventORM(ThreeBasketsBase):
     payload_json = Column(PortableJSON, nullable=False, default=dict)
     signature_verified = Column(Boolean, nullable=False, default=False)
     processed_at = Column(DateTime, nullable=False, default=_utcnow)
+
+
+class MarketSyncRunORM(ThreeBasketsBase):
+    __tablename__ = "market_sync_runs"
+
+    id = Column(String(64), primary_key=True)
+    trigger_type = Column(String(32), nullable=False, index=True)
+    scope = Column(String(16), nullable=False)
+    status = Column(String(24), nullable=False)
+    triggered_by = Column(String(128), nullable=False, default="system")
+    as_of_date = Column(Date, nullable=False)
+    instruments_total = Column(Integer, nullable=False, default=0)
+    instruments_updated = Column(Integer, nullable=False, default=0)
+    bars_written = Column(Integer, nullable=False, default=0)
+    duration_ms = Column(Integer, nullable=False, default=0)
+    source_breakdown_json = Column(PortableJSON, nullable=False, default=dict)
+    errors_json = Column(PortableJSON, nullable=False, default=list)
+    started_at = Column(DateTime, nullable=False, default=_utcnow, index=True)
+    finished_at = Column(DateTime, nullable=True)

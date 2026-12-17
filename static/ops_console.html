@@ -353,6 +353,7 @@
         <button data-view="control">Control / Reliability<span class="hint">Queues, DLQ, incidents, RBAC</span></button>
         <button data-view="engine">Research Studio<span class="hint">Engine, committee, stress, backtest</span></button>
         <button data-view="rebalancer">Rebalance Simulator<span class="hint">Drift check &amp; order preview</span></button>
+        <button data-view="marketdata">Market Data &amp; Sync<span class="hint">Daily NSE stocks + AMFI NAVs</span></button>
       </nav>
       <div class="rail-foot">
         <div style="padding:10px 10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);border-radius:6px;margin-bottom:10px">
@@ -402,6 +403,7 @@
       <section class="view" id="view-control"></section>
       <section class="view" id="view-engine"></section>
       <section class="view" id="view-rebalancer"></section>
+      <section class="view" id="view-marketdata"></section>
     </main>
   </div>
 
@@ -425,6 +427,7 @@ const TITLES = {
   control: ['Control / Reliability', 'Health, Celery queues, webhook DLQ, incidents, RBAC & audit'],
   engine: ['Research Studio', 'Factor engine, committee runs, crisis stress & custom backtest'],
   rebalancer: ['Rebalance Simulator', 'Drift detection, SIP-directed cash flow & order preview'],
+  marketdata: ['Market Data & Sync', 'Automated daily IST scheduler, NSE stocks/ETFs + AMFI MF NAVs & activity log'],
 };
 
 const CRM_STAGES = [
@@ -591,6 +594,7 @@ async function loadView(name) {
     else if (name === 'control') await renderControl(node);
     else if (name === 'engine') await renderEngine(node);
     else if (name === 'rebalancer') await renderRebalancer(node);
+    else if (name === 'marketdata') await renderMarketData(node);
   } catch (err) {
     node.innerHTML = empty('Could not load this view', err.message);
   }
@@ -3582,6 +3586,125 @@ function renderRebalanceResult(res) {
           `).join('')}
       </div>
     </details>
+  `;
+}
+
+async function triggerOpsMarketSync(scope) {
+  const btn = document.getElementById('btnSync_' + scope);
+  if (btn) { btn.disabled = true; btn.textContent = 'Syncing ' + scope + '…'; }
+  try {
+    const r = await fetch('/api/v1/three-baskets/ops/sync-market-data', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ scope }),
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.detail || ('HTTP ' + r.status));
+    toast(`Market sync (${data.scope}) ${data.status}: ${data.instruments_updated}/${data.instruments_total} updated (${data.bars_written} bars in ${data.duration_ms}ms)`);
+    await renderMarketData(document.getElementById('view-marketdata'));
+  } catch (err) {
+    toast('Sync failed: ' + err.message);
+    if (btn) { btn.disabled = false; }
+  }
+}
+
+async function renderMarketData(node) {
+  const r = await fetch('/api/v1/three-baskets/ops/market-sync-status', {
+    credentials: 'same-origin',
+    cache: 'no-store',
+  });
+  if (!r.ok) {
+    const err = await r.json().catch(() => ({}));
+    throw new Error(err.detail || ('HTTP ' + r.status));
+  }
+  const data = await r.json();
+  const sched = data.scheduler || {};
+  const rails = (data.freshness && data.freshness.rails) || {};
+  const nse = rails.DEMAT_EXCHANGE || { total: 0, live_synced: 0, stale: 0, latest_date: '—' };
+  const mf = rails.RTA_MF || { total: 0, live_synced: 0, stale: 0, latest_date: '—' };
+  const runs = data.recent_runs || [];
+  const insts = (data.freshness && data.freshness.instruments) || [];
+
+  node.innerHTML = `
+    <div class="card" style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <div>
+          <h2>Automated Daily Market Data Scheduler <span class="tag ${sched.running ? 'ok' : 'PENDING'}" style="margin-left:6px">${sched.running ? 'IST ACTIVE' : 'STANDBY'}</span></h2>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px">NSE Stocks/ETFs/REITs/InvITs (Bhavcopy + Live Quote fallback at 18:30 IST) · AMFI Mutual Fund NAVs (NAVAll.txt + mfapi.in fallback at 23:15 IST)</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn primary" id="btnSync_ALL" onclick="triggerOpsMarketSync('ALL')">Sync All (Stocks + MF)</button>
+          <button class="btn" id="btnSync_NSE" onclick="triggerOpsMarketSync('NSE')">Sync NSE Stocks/ETFs</button>
+          <button class="btn" id="btnSync_AMFI" onclick="triggerOpsMarketSync('AMFI')">Sync AMFI MFs</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:12px">
+        ${(sched.jobs || []).map(j => `
+          <div style="padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--cream)">
+            <div style="font-weight:600;font-size:12px">${esc(j.schedule_ist)}</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px">${esc(j.name)}</div>
+            <div class="num" style="font-size:10.5px;color:var(--dim);margin-top:4px">Next: ${j.next_run_at ? esc(new Date(j.next_run_at).toLocaleString('en-IN')) : 'On startup'}</div>
+          </div>
+        `).join('')}
+        <div style="padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface)">
+          <div style="font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600">NSE Stocks / ETFs / REITs</div>
+          <div class="num" style="font-size:18px;font-weight:700;margin-top:2px">${nse.live_synced} / ${nse.total} <span style="font-size:11px;font-weight:400;color:var(--muted)">live</span></div>
+          <div style="font-size:11px;color:var(--muted)">Latest: ${esc(nse.latest_date || '—')} · Stale: ${nse.stale}</div>
+        </div>
+        <div style="padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface)">
+          <div style="font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600">AMFI Mutual Funds</div>
+          <div class="num" style="font-size:18px;font-weight:700;margin-top:2px">${mf.live_synced} / ${mf.total} <span style="font-size:11px;font-weight:400;color:var(--muted)">live</span></div>
+          <div style="font-size:11px;color:var(--muted)">Latest: ${esc(mf.latest_date || '—')} · Stale: ${mf.stale}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <h2>Sync Activity Log (Scheduled + Manual Runs)</h2>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Started (IST)</th><th>Trigger</th><th>Scope</th><th>Status</th><th>Updated</th><th>Sources</th><th>Duration</th><th>Triggered By</th></tr></thead>
+          <tbody>
+            ${runs.length === 0 ? '<tr><td colspan="8" style="color:var(--muted);padding:14px 0">No sync runs logged yet. Click Sync All above or wait for the next scheduled IST run.</td></tr>' : runs.map(run => `
+              <tr>
+                <td class="num">${run.started_at ? esc(new Date(run.started_at).toLocaleString('en-IN')) : '—'}</td>
+                <td><b>${esc(run.trigger_type)}</b></td>
+                <td>${esc(run.scope)}</td>
+                <td><span class="tag ${run.status === 'SUCCESS' ? 'ok' : run.status === 'PARTIAL' ? 'PENDING' : 'bad'}">${esc(run.status)}</span></td>
+                <td class="num">${run.instruments_updated}/${run.instruments_total}</td>
+                <td class="num" style="font-size:11px">${esc(Object.entries(run.source_breakdown || {}).map(([k,v]) => k + ':' + v).join(', ') || '—')}</td>
+                <td class="num">${run.duration_ms}ms</td>
+                <td style="color:var(--muted)">${esc(run.triggered_by || '—')}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Instrument Price &amp; NAV Freshness (${insts.length} tracked)</h2>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Symbol</th><th>Instrument</th><th>Rail</th><th>Class</th><th>Latest Price / NAV</th><th>As Of</th><th>Source</th><th>Status</th></tr></thead>
+          <tbody>
+            ${insts.map(i => `
+              <tr>
+                <td><b>${esc(i.symbol)}</b></td>
+                <td>${esc(i.name)}</td>
+                <td><span class="tag info">${esc(i.execution_rail)}</span></td>
+                <td>${esc(i.asset_class)}</td>
+                <td class="num">${i.latest_price != null ? '₹' + Number(i.latest_price).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}</td>
+                <td class="num">${esc(i.latest_date || '—')}</td>
+                <td class="num" style="font-size:11px">${esc(i.source)}</td>
+                <td><span class="tag ${i.stale ? 'PENDING' : 'ok'}">${i.stale ? 'STALE / SEED' : 'LIVE'}</span></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
   `;
 }
 

@@ -450,59 +450,43 @@ def verify_ops_auth(_admin: str = Depends(require_ops_admin)) -> dict[str, Any]:
     return {"authorized": True, "principal": _admin}
 
 
+@router.get("/ops/market-sync-status")
+def get_ops_market_sync_status(
+    _admin: str = Depends(require_ops_admin),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """Live scheduler status, per-rail price freshness, and recent sync run history."""
+    from src.three_baskets.ingestion.scheduler import (
+        get_market_freshness_snapshot,
+        get_market_scheduler_status,
+        list_recent_sync_runs,
+    )
+
+    _ensure_seeded(db)
+    return {
+        "scheduler": get_market_scheduler_status(),
+        "freshness": get_market_freshness_snapshot(db),
+        "recent_runs": list_recent_sync_runs(db, limit=25),
+    }
+
+
 @router.post("/ops/sync-market-data")
 def sync_market_data(
     req: SyncMarketDataRequest,
     _admin: str = Depends(require_ops_admin),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
-    """Trigger daily AMFI NAV and/or NSE exchange TRI market data sync."""
+    """Trigger daily AMFI NAV and/or NSE exchange TRI market data sync and log Ops audit row."""
+    from src.three_baskets.ingestion.scheduler import run_market_data_sync
+
     _ensure_seeded(db)
-    bars_written = 0
-    updated_instruments = 0
-    errors: list[str] = []
-    today = date.today()
-
-    if req.scope in ("ALL", "AMFI"):
-        try:
-            amfi_bars = ingest_amfi_daily_navs(db)
-            bars_written += amfi_bars
-            updated_instruments += amfi_bars
-        except Exception as exc:
-            errors.append(f"AMFI sync error: {exc}")
-
-    if req.scope in ("ALL", "NSE"):
-        ex_insts = (
-            db.query(InstrumentORM)
-            .filter(InstrumentORM.execution_rail == "DEMAT_EXCHANGE")
-            .all()
-        )
-        nse_bars: list[ExchangeDailyBar] = []
-        for inst in ex_insts:
-            try:
-                price = fetch_nse_equity_quote(inst.symbol, timeout=4.0)
-                if price and price > 0:
-                    nse_bars.append(
-                        ExchangeDailyBar(
-                            isin=inst.isin,
-                            trade_date=today,
-                            raw_close=price,
-                        )
-                    )
-            except Exception as exc:
-                errors.append(f"{inst.symbol}: {exc}")
-        if nse_bars:
-            written = upsert_exchange_bars(db, nse_bars, source="NSE_LIVE_SYNC")
-            bars_written += written
-            updated_instruments += written
-
-    return {
-        "scope": req.scope,
-        "updated_instruments": updated_instruments,
-        "bars_written": bars_written,
-        "errors": errors,
-        "as_of_date": today.isoformat(),
-    }
+    return run_market_data_sync(
+        db,
+        scope=req.scope,
+        trigger_type="MANUAL_OPS",
+        triggered_by=_admin,
+        respect_holiday_calendar=False,
+    )
 
 
 @router.post("/{slug}/drafts")
