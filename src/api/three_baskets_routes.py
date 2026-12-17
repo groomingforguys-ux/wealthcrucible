@@ -611,8 +611,45 @@ def publish_basket_version(
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
+    prev_published = (
+        db.query(BasketVersionORM)
+        .filter(
+            BasketVersionORM.basket_id == b.id,
+            BasketVersionORM.status == "PUBLISHED",
+            BasketVersionORM.id != ver.id,
+        )
+        .order_by(BasketVersionORM.version_number.desc())
+        .first()
+    )
+    prev_weights = (
+        {c.instrument_id: c.target_weight_bps for c in prev_published.constituents}
+        if prev_published
+        else {}
+    )
+
     ver.status = "PUBLISHED"
     ver.published_at = datetime.now(UTC).replace(tzinfo=None)
     db.commit()
     db.refresh(ver)
+
+    from src.three_baskets.compliance.service import record_model_change_restrictions
+
+    new_weights = {c.instrument_id: c.target_weight_bps for c in ver.constituents}
+    changes: list[dict[str, str]] = []
+    for inst_id in set(new_weights) | set(prev_weights):
+        if inst_id not in instruments:
+            continue
+        delta = new_weights.get(inst_id, 0) - prev_weights.get(inst_id, 0)
+        if delta != 0 or not prev_weights:
+            changes.append(
+                {
+                    "instrument_id": inst_id,
+                    "symbol": instruments[inst_id].symbol,
+                    "isin": instruments[inst_id].isin,
+                    "action_side": "BUY" if delta >= 0 else "SELL",
+                }
+            )
+    if changes:
+        record_model_change_restrictions(db, ver.id, changes)
+
     return {"version": _serialize_version(ver, instruments, latest_prices)}

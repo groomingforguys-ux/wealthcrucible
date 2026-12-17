@@ -522,6 +522,14 @@ def api_propose_with_consent(
             detail="SEBI compliance gate: KYC, MITC, and client agreement acceptance are required.",
         )
 
+    import os as _os
+    from src.three_baskets.compliance.service import append_audit_ledger, assert_pre_advice_gate
+
+    if _os.getenv("SIKKA_ENFORCE_SEBI_GATE", "false").lower() in {"1", "true", "yes"}:
+        if profile is None:
+            raise HTTPException(status_code=403, detail="SEBI_PRE_ADVICE_GATE_BLOCKED: Client profile required.")
+        assert_pre_advice_gate(db, profile.id)
+
     b, ver = _get_basket_and_active_version(db, req.basket_slug)
     b_model = BasketModel.model_validate(b)
     try:
@@ -562,6 +570,19 @@ def api_propose_with_consent(
         approval_meta=approval_meta,
     )
     db.add(proposal_orm)
+    append_audit_ledger(
+        db,
+        event_type="ADVICE_PROPOSED",
+        client_id=req.client_id,
+        metadata={
+            "proposal_id": prop_id,
+            "basket_slug": req.basket_slug,
+            "basket_version_id": ver.id,
+            "regulatory_mode": req.regulatory_mode,
+            "consent_ip": req.consent_ip,
+            "leg_count": len(req.legs),
+        },
+    )
 
     prop_model = RebalanceProposalModel(
         id=prop_id,
@@ -630,6 +651,14 @@ def api_execute_proposal(
     profile = db.get(ClientProfileORM, portfolio.client_id)
     if profile is not None:
         assert_client_ownership(user, profile.external_user_id)
+
+    import os as _os
+    from src.three_baskets.compliance.service import assert_pre_advice_gate
+
+    if _os.getenv("SIKKA_ENFORCE_SEBI_GATE", "false").lower() in {"1", "true", "yes"}:
+        if profile is None:
+            raise HTTPException(status_code=403, detail="SEBI_PRE_ADVICE_GATE_BLOCKED: Client profile required.")
+        assert_pre_advice_gate(db, profile.id)
     else:
         assert_client_ownership(user, portfolio.client_id)
 

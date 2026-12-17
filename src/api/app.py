@@ -21,6 +21,7 @@ from sqlalchemy.exc import OperationalError, DisconnectionError, TimeoutError as
 
 from src.api.baskets_routes import router as baskets_router
 from src.api.billing_routes import router as billing_router
+from src.api.compliance_routes import router as compliance_router
 from src.api.execution_webhooks import router as execution_webhooks_router
 from src.api.crucible_routes import router as crucible_router
 from src.api.ops_auth import resolve_ops_staff
@@ -192,6 +193,7 @@ app.include_router(crucible_router)
 app.include_router(sikka_v1_router)
 app.include_router(three_baskets_router)
 app.include_router(personalization_router)
+app.include_router(compliance_router)
 app.include_router(execution_webhooks_router)
 app.include_router(billing_router)
 app.include_router(pipeline_router)
