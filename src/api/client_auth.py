@@ -124,7 +124,7 @@ def set_pg_rls_subject(db: Session, sub: str) -> None:
     """Bind Cognito `sub` to Postgres transaction-local RLS setting."""
     bind = db.get_bind()
     if bind is not None and bind.dialect.name == "postgresql":
-        db.execute(text("SET LOCAL app.current_user_sub = :sub"), {"sub": sub})
+        db.execute(text("SELECT set_config('app.current_user_sub', :sub, true)"), {"sub": sub})
 
 
 def get_optional_client_user(
