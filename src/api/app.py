@@ -31,6 +31,7 @@ from src.api.ops_work_routes import router as ops_work_router
 from src.api.personalization_routes import router as personalization_router
 from src.api.pipeline_routes import router as pipeline_router
 from src.api.rate_limit import RateLimitAndSecurityMiddleware
+from src.api.retention_routes import router as retention_router
 from src.api.routes import HealthResponse, router
 from src.api.sikka_v1_routes import router as sikka_v1_router
 from src.api.three_baskets_routes import router as three_baskets_router
@@ -194,6 +195,7 @@ app.include_router(sikka_v1_router)
 app.include_router(three_baskets_router)
 app.include_router(personalization_router)
 app.include_router(compliance_router)
+app.include_router(retention_router)
 app.include_router(execution_webhooks_router)
 app.include_router(billing_router)
 app.include_router(pipeline_router)

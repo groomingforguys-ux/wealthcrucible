@@ -15,6 +15,8 @@ DEFAULT_RATE_LIMITS: dict[str, int] = {
     "/api/v1/personalization/xray/upload-cas": 10,
     "/api/v1/personalization/xray": 30,
     "/api/v1/personalization/solve-target": 40,
+    "/api/v1/retention/otp-pull/initiate": 10,
+    "/api/v1/retention/otp-pull/verify": 20,
 }
 
 _SECURITY_HEADERS: dict[str, str] = {
