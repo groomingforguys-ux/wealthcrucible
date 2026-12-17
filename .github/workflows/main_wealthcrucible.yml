@@ -25,21 +25,34 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run core Ops & CRM tests
+      - name: Run 3-Basket, Personalization & Core Ops tests
         run: |
-          pytest tests/test_ops_models.py tests/test_crm_telemetry.py tests/test_ibor_ops_pipeline.py tests/test_ops_rebuild.py -q
+          pytest tests/test_production_and_rails.py tests/test_personalization_pipeline.py tests/test_three_baskets_engine.py tests/test_sikka_canonical_engine.py tests/test_ops_models.py tests/test_crm_telemetry.py tests/test_ibor_ops_pipeline.py tests/test_ops_rebuild.py -q
 
   deploy-amplify-static:
     runs-on: ubuntu-latest
     needs: test
-    if: ${{ secrets.AWS_ACCESS_KEY_ID != '' && secrets.AWS_SECRET_ACCESS_KEY != '' }}
     permissions:
       contents: read
 
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check AWS secrets availability
+        id: aws_check
+        env:
+          AWS_KEY: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        run: |
+          if [ -n "$AWS_KEY" ] && [ -n "$AWS_SECRET" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping Amplify deploy: AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY not configured."
+          fi
+
       - name: Configure AWS credentials (ap-south-1)
+        if: steps.aws_check.outputs.ready == 'true'
         uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
@@ -47,6 +60,7 @@ jobs:
           aws-region: ap-south-1
 
       - name: Package and deploy static/ to AWS Amplify (d64lq2xspxouy)
+        if: steps.aws_check.outputs.ready == 'true'
         run: |
           python -c "import os, zipfile; z=zipfile.ZipFile('/tmp/static.zip','w',zipfile.ZIP_DEFLATED); [z.write(os.path.join(dp,f), os.path.relpath(os.path.join(dp,f),'static').replace(os.sep,'/')) for dp,_,fs in os.walk('static') for f in fs]; z.close()"
           DEP=$(aws amplify create-deployment --app-id d64lq2xspxouy --branch-name main --output json)

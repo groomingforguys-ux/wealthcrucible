@@ -29,10 +29,16 @@ jobs:
           fi
 
       - name: Trigger Ops Market Data Sync
-        if: ${{ secrets.SIKKA_API_BASE_URL != '' && secrets.SIKKA_OPS_ADMIN_KEY != '' }}
+        env:
+          SIKKA_API_BASE_URL: ${{ secrets.SIKKA_API_BASE_URL }}
+          SIKKA_OPS_ADMIN_KEY: ${{ secrets.SIKKA_OPS_ADMIN_KEY }}
         run: |
+          if [ -z "$SIKKA_API_BASE_URL" ] || [ -z "$SIKKA_OPS_ADMIN_KEY" ]; then
+            echo "Skipping sync: SIKKA_API_BASE_URL or SIKKA_OPS_ADMIN_KEY repository secret is not configured."
+            exit 0
+          fi
           curl --fail --silent --show-error \
-            -X POST "${{ secrets.SIKKA_API_BASE_URL }}/api/v1/three-baskets/ops/sync-market-data" \
+            -X POST "${SIKKA_API_BASE_URL}/api/v1/three-baskets/ops/sync-market-data" \
             -H "Content-Type: application/json" \
-            -H "X-Sikka-Ops-Key: ${{ secrets.SIKKA_OPS_ADMIN_KEY }}" \
+            -H "X-Sikka-Ops-Key: ${SIKKA_OPS_ADMIN_KEY}" \
             -d "{\"scope\": \"${{ steps.scope.outputs.val }}\"}"
