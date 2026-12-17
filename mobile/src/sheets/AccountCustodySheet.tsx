@@ -9,7 +9,7 @@ import {
   View,
 } from 'react-native';
 import { useWealth } from '../context/WealthContext';
-import { upsertMyRailAccount } from '../services/wealthApi';
+import { deleteMyAccount, upsertMyRailAccount } from '../services/wealthApi';
 import { TOKENS } from '../theme/tokens';
 
 export const AccountCustodySheet: React.FC = () => {
@@ -31,6 +31,8 @@ export const AccountCustodySheet: React.FC = () => {
   const [railType, setRailType] = useState<'BSE_STAR_MF' | 'DHAN' | 'ZERODHA'>('BSE_STAR_MF');
   const [railRef, setRailRef] = useState('');
   const [mandateId, setMandateId] = useState('');
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
@@ -133,6 +135,39 @@ export const AccountCustodySheet: React.FC = () => {
                 <Pressable onPress={signOut} style={styles.secondaryBtn}>
                   <Text style={styles.secondaryBtnText}>Sign Out</Text>
                 </Pressable>
+                {!confirmDelete ? (
+                  <Pressable onPress={() => setConfirmDelete(true)} style={styles.secondaryBtn}>
+                    <Text style={[styles.secondaryBtnText, { color: '#991B1B' }]}>Delete Account</Text>
+                  </Pressable>
+                ) : (
+                  <View style={styles.rowBtns}>
+                    <Pressable
+                      disabled={deleting}
+                      onPress={async () => {
+                        setErr(null);
+                        setDeleting(true);
+                        try {
+                          await deleteMyAccount();
+                          await signOut();
+                          setConfirmDelete(false);
+                          setMsg('Account PII anonymized. Statutory SEBI audit logs retained.');
+                        } catch (e: unknown) {
+                          setErr(e instanceof Error ? e.message : 'Account deletion failed');
+                        } finally {
+                          setDeleting(false);
+                        }
+                      }}
+                      style={[styles.secondaryBtn, { backgroundColor: '#FEE2E2', opacity: deleting ? 0.6 : 1 }]}
+                    >
+                      <Text style={[styles.secondaryBtnText, { color: '#991B1B' }]}>
+                        {deleting ? 'Deleting...' : 'Confirm Permanent Delete'}
+                      </Text>
+                    </Pressable>
+                    <Pressable onPress={() => setConfirmDelete(false)} style={styles.secondaryBtn}>
+                      <Text style={styles.secondaryBtnText}>Cancel</Text>
+                    </Pressable>
+                  </View>
+                )}
               </View>
 
               <View style={styles.card}>

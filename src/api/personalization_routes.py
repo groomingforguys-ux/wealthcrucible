@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import os
 import uuid
 from datetime import UTC, date, datetime
 from typing import Any
@@ -1111,4 +1112,75 @@ def api_ops_personalization_queue(
             }
             for w in webhooks
         ],
+    }
+
+
+@router.delete("/me/account")
+def delete_my_account(
+    db: Session = Depends(get_db),
+    user: AuthenticatedClient = Depends(require_client_user),
+) -> dict[str, Any]:
+    """Apple App Store 5.1.1(v) in-app account deletion: anonymize PII while preserving 5-year SEBI audit records."""
+    _ensure_personalization_tables(db)
+    set_pg_rls_subject(db, user.user_id)
+    profile = db.query(ClientProfileORM).filter_by(external_user_id=user.user_id).first()
+    if profile is None:
+        raise HTTPException(status_code=404, detail="Client profile not found.")
+
+    from src.three_baskets.compliance.db_models import HouseholdMemberORM, HouseholdORM
+    from src.three_baskets.compliance.service import append_audit_ledger
+    from src.three_baskets.retention.db_models import ClientBankAccountORM, ClientNotificationORM
+
+    orig_sub = profile.external_user_id
+    deleted_rails = db.query(ClientRailAccountORM).filter_by(client_id=profile.id).delete()
+    deleted_banks = db.query(ClientBankAccountORM).filter_by(client_id=profile.id).delete()
+    deleted_snaps = db.query(ExternalHoldingsSnapshotORM).filter_by(client_id=profile.id).delete()
+    deleted_notifs = db.query(ClientNotificationORM).filter_by(client_id=profile.id).delete()
+
+    for hh in db.query(HouseholdORM).filter_by(primary_client_id=profile.id).all():
+        hh.household_name = "DELETED_HOUSEHOLD"
+    for hm in db.query(HouseholdMemberORM).filter_by(client_id=profile.id).all():
+        hm.full_name = "DELETED_MEMBER"
+        hm.pan_hash = "ANONYMIZED_" + hashlib.sha256(hm.id.encode("utf-8")).hexdigest()[:32]
+
+    profile.full_name = "DELETED_USER"
+    profile.pan_hash = "ANONYMIZED_" + hashlib.sha256(profile.id.encode("utf-8")).hexdigest()[:32]
+    profile.household_context = {}
+    profile.cefcom_mandate_ref = None
+    profile.external_user_id = f"deleted-{profile.id}-{uuid.uuid4().hex[:8]}"
+    profile.kyc_verified = False
+
+    append_audit_ledger(
+        db,
+        event_type="ACCOUNT_DELETED_ANONYMIZED",
+        client_id=profile.id,
+        metadata={
+            "deleted_rail_accounts": deleted_rails,
+            "deleted_bank_accounts": deleted_banks,
+            "deleted_snapshots": deleted_snaps,
+            "deleted_notifications": deleted_notifs,
+            "audit_retention_years": 5,
+        },
+    )
+    db.commit()
+
+    # Best-effort Cognito user deletion when AWS credentials & pool ID are configured
+    pool_id = (os.getenv("COGNITO_USER_POOL_ID") or "").strip()
+    if pool_id and orig_sub and not orig_sub.startswith("deleted-"):
+        try:
+            import boto3
+
+            boto3.client("cognito-idp", region_name=os.getenv("AWS_REGION", "ap-south-1")).admin_delete_user(
+                UserPoolId=pool_id,
+                Username=orig_sub,
+            )
+        except Exception:
+            pass
+
+    return {
+        "status": "ANONYMIZED",
+        "client_id": profile.id,
+        "deleted_rail_accounts": deleted_rails,
+        "deleted_bank_accounts": deleted_banks,
+        "sebi_audit_records_retained": True,
     }

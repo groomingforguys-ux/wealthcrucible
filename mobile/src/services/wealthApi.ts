@@ -312,3 +312,12 @@ export async function upsertMyRailAccount(payload: {
   );
   return data.rail_account;
 }
+
+export async function deleteMyAccount(): Promise<{
+  status: string;
+  sebi_audit_records_retained: boolean;
+}> {
+  return apiFetch('/api/v1/personalization/me/account', {
+    method: 'DELETE',
+  });
+}

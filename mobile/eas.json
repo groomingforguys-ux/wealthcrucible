@@ -1,0 +1,36 @@
+{
+  "cli": {
+    "version": ">= 14.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal"
+    },
+    "preview": {
+      "distribution": "internal",
+      "ios": {
+        "simulator": false
+      },
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://sikkawealth.com",
+        "EXPO_PUBLIC_AWS_REGION": "ap-south-1",
+        "EXPO_PUBLIC_COGNITO_USER_POOL_ID": "ap-south-1_leSkrnLoU",
+        "EXPO_PUBLIC_COGNITO_CLIENT_ID": "39ki85a2c33lc5qufop2f9u5ej"
+      }
+    },
+    "production": {
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://sikkawealth.com",
+        "EXPO_PUBLIC_AWS_REGION": "ap-south-1",
+        "EXPO_PUBLIC_COGNITO_USER_POOL_ID": "ap-south-1_leSkrnLoU",
+        "EXPO_PUBLIC_COGNITO_CLIENT_ID": "39ki85a2c33lc5qufop2f9u5ej"
+      }
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}
