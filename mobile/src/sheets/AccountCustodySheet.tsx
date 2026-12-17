@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
+  Linking,
   Modal,
   Pressable,
   ScrollView,
@@ -9,7 +10,18 @@ import {
   View,
 } from 'react-native';
 import { useWealth } from '../context/WealthContext';
-import { deleteMyAccount, upsertMyRailAccount } from '../services/wealthApi';
+import {
+  addMyBank,
+  type ClientBankAccount,
+  deleteMyAccount,
+  fetchMyBanks,
+  fetchOnboardingStatus,
+  fetchPublicDisclosures,
+  type OnboardingGateStatus,
+  type PublicDisclosuresResponse,
+  requestIpsEmail,
+  upsertMyRailAccount,
+} from '../services/wealthApi';
 import { TOKENS } from '../theme/tokens';
 
 export const AccountCustodySheet: React.FC = () => {
@@ -31,10 +43,30 @@ export const AccountCustodySheet: React.FC = () => {
   const [railType, setRailType] = useState<'BSE_STAR_MF' | 'DHAN' | 'ZERODHA'>('BSE_STAR_MF');
   const [railRef, setRailRef] = useState('');
   const [mandateId, setMandateId] = useState('');
+  const [onboarding, setOnboarding] = useState<OnboardingGateStatus | null>(null);
+  const [sendingIps, setSendingIps] = useState(false);
+  const [banks, setBanks] = useState<ClientBankAccount[]>([]);
+  const [bankHolder, setBankHolder] = useState('');
+  const [bankAcct, setBankAcct] = useState('');
+  const [bankIfsc, setBankIfsc] = useState('');
+  const [bankName, setBankName] = useState('');
+  const [disclosures, setDisclosures] = useState<PublicDisclosuresResponse | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!accountSheetOpen) return;
+    fetchPublicDisclosures().then(setDisclosures).catch(() => null);
+    if (!session) {
+      setOnboarding(null);
+      setBanks([]);
+      return;
+    }
+    fetchOnboardingStatus().then(setOnboarding).catch(() => null);
+    fetchMyBanks().then(setBanks).catch(() => null);
+  }, [accountSheetOpen, session]);
 
   async function handleSignIn() {
     setErr(null);
@@ -89,6 +121,46 @@ export const AccountCustodySheet: React.FC = () => {
       setMsg(`Linked ${railType} account cleanly.`);
     } catch (e: unknown) {
       setErr(e instanceof Error ? e.message : 'Failed to link rail account');
+    }
+  }
+
+  async function handleRequestIps() {
+    setErr(null);
+    setMsg(null);
+    setSendingIps(true);
+    try {
+      const res = await requestIpsEmail(session?.email);
+      const updated = await fetchOnboardingStatus().catch(() => null);
+      if (updated) setOnboarding(updated);
+      setMsg(`IPS PDF generated & recorded (${res.onboarding_status}).`);
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : 'Failed to send IPS PDF');
+    } finally {
+      setSendingIps(false);
+    }
+  }
+
+  async function handleAddBank() {
+    if (!bankHolder.trim() || !bankAcct.trim() || !bankIfsc.trim() || !bankName.trim()) return;
+    setErr(null);
+    setMsg(null);
+    try {
+      await addMyBank({
+        account_holder_name: bankHolder.trim(),
+        account_number: bankAcct.trim(),
+        ifsc: bankIfsc.trim().toUpperCase(),
+        bank_name: bankName.trim(),
+        is_primary: banks.length === 0,
+      });
+      const refreshed = await fetchMyBanks();
+      setBanks(refreshed);
+      setBankHolder('');
+      setBankAcct('');
+      setBankIfsc('');
+      setBankName('');
+      setMsg('Bank account encrypted & linked.');
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : 'Failed to link bank account');
     }
   }
 
@@ -199,14 +271,81 @@ export const AccountCustodySheet: React.FC = () => {
                   <Text style={styles.primaryBtnText}>Link Execution Rail</Text>
                 </Pressable>
               </View>
+
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>SEBI Pre-Advice Gate</Text>
+                <Text style={styles.muted}>
+                  Status: {onboarding?.onboarding_status ?? 'Loading...'} · KRA: {onboarding?.kra_status ?? '—'} · eSign: {onboarding?.esign_status ?? '—'}
+                </Text>
+                <Text style={styles.muted}>
+                  IPS Delivery: {onboarding?.ips_emailed_at ? 'Delivered' : 'Pending'}
+                </Text>
+                <Pressable
+                  disabled={sendingIps}
+                  onPress={handleRequestIps}
+                  style={[styles.secondaryBtn, { opacity: sendingIps ? 0.6 : 1 }]}
+                >
+                  <Text style={styles.secondaryBtnText}>
+                    {sendingIps ? 'Sending IPS PDF...' : 'Email My IPS & Risk Profile PDF'}
+                  </Text>
+                </Pressable>
+              </View>
+
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>Linked Bank Accounts ({banks.length})</Text>
+                {banks.length > 0 ? (
+                  banks.map((b) => (
+                    <Text key={b.id} style={styles.muted}>
+                      • {b.bank_name} {b.account_masked} ({b.ifsc}){b.is_primary ? ' · Primary' : ''}
+                    </Text>
+                  ))
+                ) : (
+                  <Text style={styles.muted}>No bank account linked yet for payouts &amp; mandates.</Text>
+                )}
+                <TextInput value={bankHolder} onChangeText={setBankHolder} placeholder="Account Holder Name" style={styles.input} />
+                <TextInput value={bankAcct} onChangeText={setBankAcct} placeholder="Account Number" keyboardType="numeric" style={styles.input} />
+                <TextInput value={bankIfsc} onChangeText={setBankIfsc} placeholder="IFSC (e.g. HDFC0001234)" autoCapitalize="characters" style={styles.input} />
+                <TextInput value={bankName} onChangeText={setBankName} placeholder="Bank Name (e.g. HDFC Bank)" style={styles.input} />
+                <Pressable onPress={handleAddBank} style={styles.primaryBtn}>
+                  <Text style={styles.primaryBtnText}>Link Bank Account</Text>
+                </Pressable>
+              </View>
             </>
           )}
 
           <View style={styles.card}>
             <Text style={styles.cardTitle}>SEBI Custody &amp; Regulatory Disclosure</Text>
-            <Text style={styles.muted}>
-              Sikka Wealth never holds client funds or securities. Equities &amp; ETFs reside in your own CDSL/NSDL Demat; Mutual Funds reside in your own RTA folios. DISTRIBUTOR (MFD Regular) and ADVISORY (RIA/RA Direct) mandates are strictly isolated.
-            </Text>
+            {disclosures ? (
+              <>
+                <Text style={styles.muted}>
+                  {disclosures.entity_name} · SEBI Reg: {disclosures.sebi_reg_number} · BASL: {disclosures.basl_membership_id}
+                </Text>
+                <Text style={styles.muted}>
+                  Principal Officer: {disclosures.principal_officer_name} ({disclosures.principal_officer_email})
+                </Text>
+                <Text style={styles.muted}>
+                  Grievance Officer: {disclosures.grievance_officer_name} ({disclosures.grievance_officer_email})
+                </Text>
+                <View style={styles.rowBtns}>
+                  <Pressable
+                    onPress={() => void Linking.openURL(disclosures.scores_url || 'https://scores.sebi.gov.in/')}
+                    style={styles.secondaryBtn}
+                  >
+                    <Text style={styles.secondaryBtnText}>SCORES 2.0</Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={() => void Linking.openURL(disclosures.smart_odr_url || 'https://smartodr.in/')}
+                    style={styles.secondaryBtn}
+                  >
+                    <Text style={styles.secondaryBtnText}>SMART ODR</Text>
+                  </Pressable>
+                </View>
+              </>
+            ) : (
+              <Text style={styles.muted}>
+                Sikka Wealth never holds client funds or securities. Equities &amp; ETFs reside in your own CDSL/NSDL Demat; Mutual Funds reside in your own RTA folios. DISTRIBUTOR (MFD Regular) and ADVISORY (RIA/RA Direct) mandates are strictly isolated.
+              </Text>
+            )}
           </View>
         </ScrollView>
       </View>

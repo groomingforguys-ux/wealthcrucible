@@ -321,3 +321,183 @@ export async function deleteMyAccount(): Promise<{
     method: 'DELETE',
   });
 }
+
+// --- Phase 2: SEBI IA 2026 Compliance ---
+
+export interface PublicDisclosuresResponse {
+  entity_name: string;
+  sebi_reg_number: string;
+  basl_membership_id: string;
+  principal_officer_name: string;
+  principal_officer_email: string;
+  grievance_officer_name: string;
+  grievance_officer_email: string;
+  scores_url: string;
+  smart_odr_url: string;
+  investor_charter_md: string;
+  last_audit_status: string;
+  monthly_complaints: Array<{
+    month: string;
+    received: number;
+    resolved: number;
+    pending: number;
+  }>;
+}
+
+export interface OnboardingGateStatus {
+  client_id: string;
+  onboarding_status: 'PENDING_KYC' | 'PENDING_ESIGN' | 'PENDING_IPS' | 'READY_FOR_ADVICE';
+  kra_status: string;
+  kra_agency: string | null;
+  esign_status: string;
+  esign_provider: string | null;
+  ips_emailed_at: string | null;
+}
+
+export async function fetchPublicDisclosures(): Promise<PublicDisclosuresResponse> {
+  return apiFetch<PublicDisclosuresResponse>('/api/v1/compliance/disclosures');
+}
+
+export async function fetchOnboardingStatus(): Promise<OnboardingGateStatus> {
+  return apiFetch<OnboardingGateStatus>('/api/v1/compliance/onboarding-status');
+}
+
+export async function requestIpsEmail(recipientEmail?: string): Promise<{
+  client_id: string;
+  onboarding_status: string;
+  ips_pdf_sha256: string;
+  ses_message_id: string | null;
+  ips_emailed_at: string | null;
+}> {
+  return apiFetch('/api/v1/compliance/ips/request', {
+    method: 'POST',
+    body: JSON.stringify({ recipient_email: recipientEmail || null }),
+  });
+}
+
+// --- Phase 3: Retention (OTP Pull, Family X-Ray, Multi-Bank, Timeline, Alerts) ---
+
+export interface ClientBankAccount {
+  id: string;
+  account_holder_name: string;
+  account_masked: string;
+  ifsc: string;
+  bank_name: string;
+  is_primary: boolean;
+  penny_drop_verified: boolean;
+  mandate_ref: string | null;
+}
+
+export interface OrderTimelineItem {
+  proposal_id: string;
+  stage: string;
+  created_at: string | null;
+  orders: Array<{
+    id: string;
+    instrument_id: string;
+    side: string;
+    quantity_or_amount: number;
+    status: string;
+    sequence_order: number;
+  }>;
+}
+
+export interface ClientNotificationItem {
+  id: string;
+  event_type: string;
+  title: string;
+  body: string;
+  status: string;
+  payload: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface FamilyXrayResponse {
+  household_id: string | null;
+  member_client_count: number;
+  total_lots: number;
+  xray: {
+    total_value_inr?: number;
+    regular_plan_value_inr?: number;
+    annual_commission_drag_inr?: number;
+    [key: string]: unknown;
+  };
+}
+
+export async function initiateOtpPull(payload: {
+  mobile: string;
+  pan: string;
+  provider?: 'MF_CENTRAL' | 'SETU_AA';
+}): Promise<{
+  session_id: string;
+  provider: string;
+  status: string;
+  expires_at: string;
+}> {
+  return apiFetch('/api/v1/retention/otp-pull/initiate', {
+    method: 'POST',
+    body: JSON.stringify({ provider: 'MF_CENTRAL', ...payload }),
+  });
+}
+
+export async function verifyOtpPull(payload: {
+  session_id: string;
+  otp: string;
+}): Promise<{
+  session_id: string;
+  provider: string;
+  status: string;
+  lots: Array<Record<string, unknown>>;
+  xray: {
+    total_value_inr?: number;
+    regular_plan_value_inr?: number;
+    annual_commission_drag_inr?: number;
+    [key: string]: unknown;
+  };
+}> {
+  return apiFetch('/api/v1/retention/otp-pull/verify', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function fetchFamilyXray(): Promise<FamilyXrayResponse> {
+  return apiFetch<FamilyXrayResponse>('/api/v1/retention/family-xray');
+}
+
+export async function fetchMyBanks(): Promise<ClientBankAccount[]> {
+  const data = await apiFetch<{ banks: ClientBankAccount[] }>('/api/v1/retention/banks');
+  return data.banks;
+}
+
+export async function addMyBank(payload: {
+  account_holder_name: string;
+  account_number: string;
+  ifsc: string;
+  bank_name: string;
+  is_primary?: boolean;
+  mandate_ref?: string | null;
+}): Promise<{
+  id: string;
+  account_masked: string;
+  ifsc: string;
+  bank_name: string;
+  is_primary: boolean;
+}> {
+  return apiFetch('/api/v1/retention/banks', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function fetchOrderTimeline(): Promise<OrderTimelineItem[]> {
+  const data = await apiFetch<{ timeline: OrderTimelineItem[] }>('/api/v1/retention/orders/timeline');
+  return data.timeline;
+}
+
+export async function fetchMyNotifications(): Promise<ClientNotificationItem[]> {
+  const data = await apiFetch<{ notifications: ClientNotificationItem[] }>(
+    '/api/v1/retention/notifications/me'
+  );
+  return data.notifications;
+}
