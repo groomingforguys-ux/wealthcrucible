@@ -38,10 +38,13 @@ def _verify_triggers_and_rls(engine) -> list[str]:
             "trg_validate_published_basket_weights",
             "trg_prevent_published_version_mutation",
             "trg_enforce_client_regulatory_mode",
+            "trg_advisory_audit_ledger_immutable",
         ]
         for trg in expected_triggers:
             if trg in triggers:
                 results.append(f"[PASS] Trigger present: {trg}")
+            elif trg == "trg_advisory_audit_ledger_immutable":
+                raise RuntimeError(f"Required WORM audit trigger missing: {trg}")
             else:
                 results.append(f"[WARN] Trigger missing (optional/table-specific): {trg}")
 
@@ -50,14 +53,22 @@ def _verify_triggers_and_rls(engine) -> list[str]:
             "risk_assessments",
             "client_rail_accounts",
             "execution_orders",
+            "households",
+            "household_members",
+            "advisory_subscriptions",
+            "fee_invoices",
+            "client_onboarding_gates",
+            "client_bank_accounts",
+            "client_notifications",
         }
+        table_list_sql = ", ".join(f"'{t}'" for t in sorted(expected_rls_tables))
         rls_rows = conn.execute(
             text(
                 "SELECT c.relname, c.relrowsecurity "
                 "FROM pg_class c "
                 "JOIN pg_namespace n ON n.oid = c.relnamespace "
                 "WHERE n.nspname = 'public' AND c.relkind = 'r' "
-                "AND c.relname IN ('client_profiles', 'risk_assessments', 'client_rail_accounts', 'execution_orders')"
+                f"AND c.relname IN ({table_list_sql})"
             )
         ).fetchall()
         found_tables = {tbl for tbl, _ in rls_rows}
@@ -69,6 +80,27 @@ def _verify_triggers_and_rls(engine) -> list[str]:
             if not enabled:
                 raise RuntimeError(f"RLS is NOT enabled on {tbl}!")
             results.append(f"[PASS] RLS enabled: {tbl}")
+
+        policy_tables = {
+            row[0]
+            for row in conn.execute(
+                text("SELECT DISTINCT tablename FROM pg_policies WHERE schemaname = 'public'")
+            ).fetchall()
+        }
+        rls_tables_requiring_policy = {
+            "client_profiles",
+            "households",
+            "household_members",
+            "advisory_subscriptions",
+            "fee_invoices",
+            "client_onboarding_gates",
+            "client_bank_accounts",
+            "client_notifications",
+        }
+        missing_policies = sorted(rls_tables_requiring_policy - policy_tables)
+        if missing_policies:
+            raise RuntimeError(f"RLS enabled without CREATE POLICY on: {missing_policies}")
+        results.append(f"[PASS] RLS policies verified on {len(rls_tables_requiring_policy)} tables.")
 
     return results
 

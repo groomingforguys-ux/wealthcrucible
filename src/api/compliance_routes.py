@@ -86,7 +86,7 @@ class FeeInvoiceCreateRequest(BaseModel):
     household_id: str
     subscription_id: str
     base_fee_inr: float
-    fy_label: str | None = None
+    fy_label: str | None = Field(default=None, pattern=r"^FY\d{4}-\d{2}$")
     cefcom_txn_ref: str | None = None
 
 
@@ -170,7 +170,9 @@ def get_my_onboarding_status(
 
 
 def _assert_attestation_allowed(user: AuthenticatedClient) -> None:
-    mode = os.getenv("SIKKA_COMPLIANCE_ATTESTATION_MODE", "SANDBOX").upper()
+    env_name = (os.getenv("APP_ENV") or os.getenv("ENVIRONMENT") or "").strip().lower()
+    default_mode = "WEBHOOK_ONLY" if env_name == "production" else "SANDBOX"
+    mode = os.getenv("SIKKA_COMPLIANCE_ATTESTATION_MODE", default_mode).strip().upper()
     if mode == "WEBHOOK_ONLY" and not user.is_ops_admin:
         raise HTTPException(
             status_code=403,
@@ -284,22 +286,42 @@ def ops_create_subscription(
     db: Session = Depends(get_db),
     _admin: str = Depends(require_ops_admin),
 ) -> dict[str, Any]:
+    from src.three_baskets.compliance.service import SEBI_MAX_FAMILY_FIXED_FEE_INR
+
     period_days = (req.billing_period_end - req.billing_period_start).days
     if period_days <= 0 or period_days > 366:
         raise HTTPException(
             status_code=400,
             detail="SEBI Fee Rule violation: billing period must be between 1 and 366 days.",
         )
-    if not db.query(HouseholdORM).filter_by(id=req.household_id).first():
+    fee_mode = req.fee_mode.upper()
+    if fee_mode == "FIXED" and (req.annual_fee_inr <= 0 or req.annual_fee_inr > SEBI_MAX_FAMILY_FIXED_FEE_INR):
+        raise HTTPException(
+            status_code=400,
+            detail=f"SEBI Fee Rule violation: annual_fee_inr must be between 1 and {SEBI_MAX_FAMILY_FIXED_FEE_INR:,.0f}.",
+        )
+    if fee_mode == "AUA_PCT" and (req.aua_bps <= 0 or req.aua_bps > 250):
+        raise HTTPException(
+            status_code=400,
+            detail="SEBI Fee Rule violation: aua_bps must be between 1 and 250 (2.5% ceiling).",
+        )
+    hh = db.query(HouseholdORM).filter_by(id=req.household_id).first()
+    if not hh:
         raise HTTPException(status_code=404, detail="Household not found.")
     if not db.query(ClientProfileORM).filter_by(id=req.client_id).first():
         raise HTTPException(status_code=404, detail="Client profile not found.")
+    is_member = (
+        hh.primary_client_id == req.client_id
+        or db.query(HouseholdMemberORM).filter_by(household_id=hh.id, client_id=req.client_id).first() is not None
+    )
+    if not is_member:
+        raise HTTPException(status_code=400, detail="client_id does not belong to the specified household.")
     sub = AdvisorySubscriptionORM(
         id=f"sub-{uuid.uuid4().hex[:12]}",
         household_id=req.household_id,
         client_id=req.client_id,
         plan_name=req.plan_name,
-        fee_mode=req.fee_mode.upper(),
+        fee_mode=fee_mode,
         annual_fee_inr=req.annual_fee_inr,
         aua_bps=req.aua_bps,
         aua_snapshot_inr=req.aua_snapshot_inr,

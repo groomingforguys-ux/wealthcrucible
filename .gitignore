@@ -78,4 +78,6 @@ web/.next/
 data/local_store/
 
 data/*.db
+wealthcrucible.db
+web/tsconfig.tsbuildinfo
 

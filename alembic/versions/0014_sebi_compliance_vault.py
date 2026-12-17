@@ -166,6 +166,113 @@ def upgrade() -> None:
         ):
             op.execute(f"ALTER TABLE {tbl} ENABLE ROW LEVEL SECURITY;")
 
+        # Explicit RLS policies matching 0013's app.current_user_sub pattern
+        # (empty/unset setting permits system/ops jobs; set setting scopes to the owning Cognito sub).
+        op.execute("""
+            DROP POLICY IF EXISTS p_households_owner ON households;
+            CREATE POLICY p_households_owner ON households
+                USING (
+                    current_setting('app.current_user_sub', true) IS NULL
+                    OR current_setting('app.current_user_sub', true) = ''
+                    OR primary_client_id IN (
+                        SELECT id FROM client_profiles
+                        WHERE external_user_id = current_setting('app.current_user_sub', true)
+                    )
+                )
+                WITH CHECK (
+                    current_setting('app.current_user_sub', true) IS NULL
+                    OR current_setting('app.current_user_sub', true) = ''
+                    OR primary_client_id IN (
+                        SELECT id FROM client_profiles
+                        WHERE external_user_id = current_setting('app.current_user_sub', true)
+                    )
+                );
+
+            DROP POLICY IF EXISTS p_household_members_owner ON household_members;
+            CREATE POLICY p_household_members_owner ON household_members
+                USING (
+                    current_setting('app.current_user_sub', true) IS NULL
+                    OR current_setting('app.current_user_sub', true) = ''
+                    OR household_id IN (
+                        SELECT h.id FROM households h
+                        JOIN client_profiles cp ON cp.id = h.primary_client_id
+                        WHERE cp.external_user_id = current_setting('app.current_user_sub', true)
+                    )
+                    OR client_id IN (
+                        SELECT id FROM client_profiles
+                        WHERE external_user_id = current_setting('app.current_user_sub', true)
+                    )
+                )
+                WITH CHECK (
+                    current_setting('app.current_user_sub', true) IS NULL
+                    OR current_setting('app.current_user_sub', true) = ''
+                    OR household_id IN (
+                        SELECT h.id FROM households h
+                        JOIN client_profiles cp ON cp.id = h.primary_client_id
+                        WHERE cp.external_user_id = current_setting('app.current_user_sub', true)
+                    )
+                );
+
+            DROP POLICY IF EXISTS p_advisory_subscriptions_owner ON advisory_subscriptions;
+            CREATE POLICY p_advisory_subscriptions_owner ON advisory_subscriptions
+                USING (
+                    current_setting('app.current_user_sub', true) IS NULL
+                    OR current_setting('app.current_user_sub', true) = ''
+                    OR client_id IN (
+                        SELECT id FROM client_profiles
+                        WHERE external_user_id = current_setting('app.current_user_sub', true)
+                    )
+                )
+                WITH CHECK (
+                    current_setting('app.current_user_sub', true) IS NULL
+                    OR current_setting('app.current_user_sub', true) = ''
+                    OR client_id IN (
+                        SELECT id FROM client_profiles
+                        WHERE external_user_id = current_setting('app.current_user_sub', true)
+                    )
+                );
+
+            DROP POLICY IF EXISTS p_fee_invoices_owner ON fee_invoices;
+            CREATE POLICY p_fee_invoices_owner ON fee_invoices
+                USING (
+                    current_setting('app.current_user_sub', true) IS NULL
+                    OR current_setting('app.current_user_sub', true) = ''
+                    OR household_id IN (
+                        SELECT h.id FROM households h
+                        JOIN client_profiles cp ON cp.id = h.primary_client_id
+                        WHERE cp.external_user_id = current_setting('app.current_user_sub', true)
+                    )
+                )
+                WITH CHECK (
+                    current_setting('app.current_user_sub', true) IS NULL
+                    OR current_setting('app.current_user_sub', true) = ''
+                    OR household_id IN (
+                        SELECT h.id FROM households h
+                        JOIN client_profiles cp ON cp.id = h.primary_client_id
+                        WHERE cp.external_user_id = current_setting('app.current_user_sub', true)
+                    )
+                );
+
+            DROP POLICY IF EXISTS p_client_onboarding_gates_owner ON client_onboarding_gates;
+            CREATE POLICY p_client_onboarding_gates_owner ON client_onboarding_gates
+                USING (
+                    current_setting('app.current_user_sub', true) IS NULL
+                    OR current_setting('app.current_user_sub', true) = ''
+                    OR client_id IN (
+                        SELECT id FROM client_profiles
+                        WHERE external_user_id = current_setting('app.current_user_sub', true)
+                    )
+                )
+                WITH CHECK (
+                    current_setting('app.current_user_sub', true) IS NULL
+                    OR current_setting('app.current_user_sub', true) = ''
+                    OR client_id IN (
+                        SELECT id FROM client_profiles
+                        WHERE external_user_id = current_setting('app.current_user_sub', true)
+                    )
+                );
+        """)
+
         op.execute("""
             CREATE OR REPLACE FUNCTION fn_advisory_audit_ledger_immutable()
             RETURNS TRIGGER AS $$

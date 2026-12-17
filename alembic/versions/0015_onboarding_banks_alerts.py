@@ -68,8 +68,48 @@ def upgrade() -> None:
         op.create_index("ix_otp_pull_sessions_expires_at", "otp_pull_sessions", ["expires_at"])
 
     if op.get_bind().dialect.name == "postgresql":
-        for tbl in ("client_bank_accounts", "client_notifications", "otp_pull_sessions"):
+        for tbl in ("client_bank_accounts", "client_notifications"):
             op.execute(f"ALTER TABLE {tbl} ENABLE ROW LEVEL SECURITY;")
+
+        op.execute("""
+            DROP POLICY IF EXISTS p_client_bank_accounts_owner ON client_bank_accounts;
+            CREATE POLICY p_client_bank_accounts_owner ON client_bank_accounts
+                USING (
+                    current_setting('app.current_user_sub', true) IS NULL
+                    OR current_setting('app.current_user_sub', true) = ''
+                    OR client_id IN (
+                        SELECT id FROM client_profiles
+                        WHERE external_user_id = current_setting('app.current_user_sub', true)
+                    )
+                )
+                WITH CHECK (
+                    current_setting('app.current_user_sub', true) IS NULL
+                    OR current_setting('app.current_user_sub', true) = ''
+                    OR client_id IN (
+                        SELECT id FROM client_profiles
+                        WHERE external_user_id = current_setting('app.current_user_sub', true)
+                    )
+                );
+
+            DROP POLICY IF EXISTS p_client_notifications_owner ON client_notifications;
+            CREATE POLICY p_client_notifications_owner ON client_notifications
+                USING (
+                    current_setting('app.current_user_sub', true) IS NULL
+                    OR current_setting('app.current_user_sub', true) = ''
+                    OR client_id IN (
+                        SELECT id FROM client_profiles
+                        WHERE external_user_id = current_setting('app.current_user_sub', true)
+                    )
+                )
+                WITH CHECK (
+                    current_setting('app.current_user_sub', true) IS NULL
+                    OR current_setting('app.current_user_sub', true) = ''
+                    OR client_id IN (
+                        SELECT id FROM client_profiles
+                        WHERE external_user_id = current_setting('app.current_user_sub', true)
+                    )
+                );
+        """)
 
 
 def downgrade() -> None:

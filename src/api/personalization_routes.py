@@ -523,10 +523,11 @@ def api_propose_with_consent(
             detail="SEBI compliance gate: KYC, MITC, and client agreement acceptance are required.",
         )
 
-    import os as _os
     from src.three_baskets.compliance.service import append_audit_ledger, assert_pre_advice_gate
 
-    if _os.getenv("SIKKA_ENFORCE_SEBI_GATE", "false").lower() in {"1", "true", "yes"}:
+    _env_name = (os.getenv("APP_ENV") or os.getenv("ENVIRONMENT") or "").strip().lower()
+    _gate_default = "true" if _env_name == "production" else "false"
+    if os.getenv("SIKKA_ENFORCE_SEBI_GATE", _gate_default).strip().lower() in {"1", "true", "yes"}:
         if profile is None:
             raise HTTPException(status_code=403, detail="SEBI_PRE_ADVICE_GATE_BLOCKED: Client profile required.")
         assert_pre_advice_gate(db, profile.id)
@@ -652,16 +653,17 @@ def api_execute_proposal(
     profile = db.get(ClientProfileORM, portfolio.client_id)
     if profile is not None:
         assert_client_ownership(user, profile.external_user_id)
+    else:
+        assert_client_ownership(user, portfolio.client_id)
 
-    import os as _os
     from src.three_baskets.compliance.service import assert_pre_advice_gate
 
-    if _os.getenv("SIKKA_ENFORCE_SEBI_GATE", "false").lower() in {"1", "true", "yes"}:
+    _env_name = (os.getenv("APP_ENV") or os.getenv("ENVIRONMENT") or "").strip().lower()
+    _gate_default = "true" if _env_name == "production" else "false"
+    if os.getenv("SIKKA_ENFORCE_SEBI_GATE", _gate_default).strip().lower() in {"1", "true", "yes"}:
         if profile is None:
             raise HTTPException(status_code=403, detail="SEBI_PRE_ADVICE_GATE_BLOCKED: Client profile required.")
         assert_pre_advice_gate(db, profile.id)
-    else:
-        assert_client_ownership(user, portfolio.client_id)
 
     legs = [ProposedLeg(**l) for l in (prop.proposed_legs or [])]
     if not legs:
@@ -1131,15 +1133,27 @@ def delete_my_account(
     from src.three_baskets.compliance.service import append_audit_ledger
     from src.three_baskets.retention.db_models import ClientBankAccountORM, ClientNotificationORM
 
+    import logging
+    from sqlalchemy import or_
+
     orig_sub = profile.external_user_id
+    orig_pan_hash = profile.pan_hash
     deleted_rails = db.query(ClientRailAccountORM).filter_by(client_id=profile.id).delete()
     deleted_banks = db.query(ClientBankAccountORM).filter_by(client_id=profile.id).delete()
     deleted_snaps = db.query(ExternalHoldingsSnapshotORM).filter_by(client_id=profile.id).delete()
     deleted_notifs = db.query(ClientNotificationORM).filter_by(client_id=profile.id).delete()
 
-    for hh in db.query(HouseholdORM).filter_by(primary_client_id=profile.id).all():
+    owned_households = db.query(HouseholdORM).filter_by(primary_client_id=profile.id).all()
+    owned_hh_ids = [hh.id for hh in owned_households]
+    for hh in owned_households:
         hh.household_name = "DELETED_HOUSEHOLD"
-    for hm in db.query(HouseholdMemberORM).filter_by(client_id=profile.id).all():
+
+    member_filters = [HouseholdMemberORM.client_id == profile.id]
+    if owned_hh_ids:
+        member_filters.append(HouseholdMemberORM.household_id.in_(owned_hh_ids))
+    if orig_pan_hash:
+        member_filters.append(HouseholdMemberORM.pan_hash == orig_pan_hash)
+    for hm in db.query(HouseholdMemberORM).filter(or_(*member_filters)).all():
         hm.full_name = "DELETED_MEMBER"
         hm.pan_hash = "ANONYMIZED_" + hashlib.sha256(hm.id.encode("utf-8")).hexdigest()[:32]
 
@@ -1170,12 +1184,16 @@ def delete_my_account(
         try:
             import boto3
 
-            boto3.client("cognito-idp", region_name=os.getenv("AWS_REGION", "ap-south-1")).admin_delete_user(
-                UserPoolId=pool_id,
-                Username=orig_sub,
-            )
-        except Exception:
-            pass
+            idp = boto3.client("cognito-idp", region_name=os.getenv("AWS_REGION", "ap-south-1"))
+            try:
+                idp.admin_delete_user(UserPoolId=pool_id, Username=orig_sub)
+            except Exception:
+                listed = idp.list_users(UserPoolId=pool_id, Filter=f'sub = "{orig_sub}"', Limit=1)
+                users = listed.get("Users") or []
+                if users and users[0].get("Username"):
+                    idp.admin_delete_user(UserPoolId=pool_id, Username=users[0]["Username"])
+        except Exception as exc:
+            logging.getLogger(__name__).warning("Cognito admin_delete_user failed for %s: %s", orig_sub, exc)
 
     return {
         "status": "ANONYMIZED",

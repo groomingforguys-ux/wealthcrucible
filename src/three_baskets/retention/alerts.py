@@ -185,9 +185,33 @@ def evaluate_client_proactive_alerts(
     return created
 
 
+def _compute_latest_drift_bps(db: Session, client_id: str) -> int | None:
+    """Compute max absolute weight drift (in bps) from the client's latest rebalance proposal."""
+    portfolios = db.query(ClientPortfolioORM).filter_by(client_id=client_id).all()
+    if not portfolios:
+        return None
+    p_ids = [p.id for p in portfolios]
+    latest_prop = (
+        db.query(RebalanceProposalORM)
+        .filter(RebalanceProposalORM.portfolio_id.in_(p_ids))
+        .order_by(RebalanceProposalORM.created_at.desc())
+        .first()
+    )
+    if not latest_prop or not latest_prop.current_weights or not latest_prop.target_weights:
+        return None
+    keys = set(latest_prop.current_weights.keys()) | set(latest_prop.target_weights.keys())
+    if not keys:
+        return None
+    return max(
+        abs(int(latest_prop.current_weights.get(k, 0)) - int(latest_prop.target_weights.get(k, 0)))
+        for k in keys
+    )
+
+
 def evaluate_all_clients_alerts(db: Session, today: date | None = None) -> int:
     clients = db.query(ClientProfileORM).all()
     total = 0
     for c in clients:
-        total += len(evaluate_client_proactive_alerts(db, c.id, today=today))
+        drift_bps = _compute_latest_drift_bps(db, c.id)
+        total += len(evaluate_client_proactive_alerts(db, c.id, today=today, drift_bps=drift_bps))
     return total

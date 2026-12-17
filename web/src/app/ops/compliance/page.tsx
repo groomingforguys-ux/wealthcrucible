@@ -20,7 +20,14 @@ export default function OpsCompliancePage() {
   const [opsKey, setOpsKey] = useState("");
   const [unlocked, setUnlocked] = useState(false);
   const [restricted, setRestricted] = useState<RestrictedItem[]>([]);
+  const [entityName, setEntityName] = useState("");
   const [sebiReg, setSebiReg] = useState("");
+  const [baslId, setBaslId] = useState("");
+  const [poName, setPoName] = useState("");
+  const [poEmail, setPoEmail] = useState("");
+  const [goName, setGoName] = useState("");
+  const [goEmail, setGoEmail] = useState("");
+  const [auditStatus, setAuditStatus] = useState("");
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -35,9 +42,12 @@ export default function OpsCompliancePage() {
   async function loadData(key: string) {
     setError(null);
     try {
-      const res = await fetch(`${API_BASE}/api/v1/compliance/ops/restricted-list`, {
-        headers: { "X-Sikka-Ops-Key": key },
-      });
+      const [res, discRes] = await Promise.all([
+        fetch(`${API_BASE}/api/v1/compliance/ops/restricted-list`, {
+          headers: { "X-Sikka-Ops-Key": key },
+        }),
+        fetch(`${API_BASE}/api/v1/compliance/disclosures`),
+      ]);
       if (res.status === 401 || res.status === 403) {
         setUnlocked(false);
         setError("Unauthorized: invalid Ops Admin key.");
@@ -46,6 +56,17 @@ export default function OpsCompliancePage() {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = await res.json();
       setRestricted(json.items || []);
+      if (discRes.ok) {
+        const d = await discRes.json();
+        setEntityName(d.entity_name || "");
+        setSebiReg(d.sebi_reg_number || "");
+        setBaslId(d.basl_membership_id || "");
+        setPoName(d.principal_officer_name || "");
+        setPoEmail(d.principal_officer_email || "");
+        setGoName(d.grievance_officer_name || "");
+        setGoEmail(d.grievance_officer_email || "");
+        setAuditStatus(d.last_audit_status || "");
+      }
       sessionStorage.setItem(STORAGE_KEY, key);
       setUnlocked(true);
     } catch (err) {
@@ -82,19 +103,29 @@ export default function OpsCompliancePage() {
     setStatusMsg(null);
     setError(null);
     try {
+      const payload: Record<string, string> = {};
+      if (entityName.trim()) payload.entity_name = entityName.trim();
+      if (sebiReg.trim()) payload.sebi_reg_number = sebiReg.trim();
+      if (baslId.trim()) payload.basl_membership_id = baslId.trim();
+      if (poName.trim()) payload.principal_officer_name = poName.trim();
+      if (poEmail.trim()) payload.principal_officer_email = poEmail.trim();
+      if (goName.trim()) payload.grievance_officer_name = goName.trim();
+      if (goEmail.trim()) payload.grievance_officer_email = goEmail.trim();
+      if (auditStatus.trim()) payload.last_audit_status = auditStatus.trim();
+
       const res = await fetch(`${API_BASE}/api/v1/compliance/ops/disclosures`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
           "X-Sikka-Ops-Key": opsKey,
         },
-        body: JSON.stringify({ sebi_reg_number: sebiReg }),
+        body: JSON.stringify(payload),
       });
       if (!res.ok) {
         setError(`Update failed (HTTP ${res.status})`);
         return;
       }
-      setStatusMsg(`Updated SEBI Registration Number to ${sebiReg}.`);
+      setStatusMsg(`Updated SEBI regulatory disclosures (${sebiReg || "saved"}).`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to update registration");
     }
@@ -172,22 +203,73 @@ export default function OpsCompliancePage() {
             </section>
 
             <section className="bg-white p-6 rounded-2xl border border-[#0B1D39]/10">
-              <h2 className="text-xl font-serif mb-3">SEBI INA Registration Config</h2>
-              <form onSubmit={(e) => void handleUpdateReg(e)} className="flex gap-3 max-w-lg">
+              <h2 className="text-xl font-serif mb-3">SEBI INA Registration & Officer Config</h2>
+              <form onSubmit={(e) => void handleUpdateReg(e)} className="grid sm:grid-cols-2 gap-3">
+                <input
+                  type="text"
+                  value={entityName}
+                  onChange={(e) => setEntityName(e.target.value)}
+                  placeholder="Registered Entity Name"
+                  className="px-3 py-2 rounded-lg border border-[#0B1D39]/20 text-sm"
+                />
                 <input
                   type="text"
                   value={sebiReg}
                   onChange={(e) => setSebiReg(e.target.value)}
-                  placeholder="INA0000XXXXX"
-                  className="flex-1 px-3 py-2 rounded-lg border border-[#0B1D39]/20 text-sm font-mono"
+                  placeholder="SEBI Reg No (INA0000XXXXX)"
+                  className="px-3 py-2 rounded-lg border border-[#0B1D39]/20 text-sm font-mono"
                   required
                 />
-                <button
-                  type="submit"
-                  className="px-4 py-2 rounded-lg bg-[#0B1D39] text-white text-sm"
-                >
-                  Save Registration
-                </button>
+                <input
+                  type="text"
+                  value={baslId}
+                  onChange={(e) => setBaslId(e.target.value)}
+                  placeholder="BASL Membership ID"
+                  className="px-3 py-2 rounded-lg border border-[#0B1D39]/20 text-sm font-mono"
+                />
+                <input
+                  type="text"
+                  value={auditStatus}
+                  onChange={(e) => setAuditStatus(e.target.value)}
+                  placeholder="Last Annual Audit Status"
+                  className="px-3 py-2 rounded-lg border border-[#0B1D39]/20 text-sm"
+                />
+                <input
+                  type="text"
+                  value={poName}
+                  onChange={(e) => setPoName(e.target.value)}
+                  placeholder="Principal Officer Name"
+                  className="px-3 py-2 rounded-lg border border-[#0B1D39]/20 text-sm"
+                />
+                <input
+                  type="email"
+                  value={poEmail}
+                  onChange={(e) => setPoEmail(e.target.value)}
+                  placeholder="Principal Officer Email"
+                  className="px-3 py-2 rounded-lg border border-[#0B1D39]/20 text-sm"
+                />
+                <input
+                  type="text"
+                  value={goName}
+                  onChange={(e) => setGoName(e.target.value)}
+                  placeholder="Grievance Officer Name"
+                  className="px-3 py-2 rounded-lg border border-[#0B1D39]/20 text-sm"
+                />
+                <input
+                  type="email"
+                  value={goEmail}
+                  onChange={(e) => setGoEmail(e.target.value)}
+                  placeholder="Grievance Officer Email"
+                  className="px-3 py-2 rounded-lg border border-[#0B1D39]/20 text-sm"
+                />
+                <div className="sm:col-span-2 pt-1">
+                  <button
+                    type="submit"
+                    className="px-4 py-2 rounded-lg bg-[#0B1D39] text-white text-sm font-medium"
+                  >
+                    Save Regulatory Disclosures
+                  </button>
+                </div>
               </form>
             </section>
 

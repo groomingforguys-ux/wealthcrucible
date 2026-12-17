@@ -98,9 +98,13 @@ def _extract_client_ip(request: Request) -> str:
     return peer_ip
 
 
-def _apply_security_headers(response: Response) -> Response:
+def _apply_security_headers(response: Response, request: Request | None = None) -> Response:
     for header, value in _SECURITY_HEADERS.items():
         response.headers.setdefault(header, value)
+    if request is not None:
+        proto = (request.headers.get("x-forwarded-proto") or request.url.scheme or "").split(",")[0].strip().lower()
+        if proto == "https":
+            response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
     return response
 
 
@@ -133,7 +137,7 @@ class RateLimitAndSecurityMiddleware(BaseHTTPMiddleware):
                         content={"detail": "Rate limit exceeded. Please retry shortly."},
                         headers={"Retry-After": str(retry_after)},
                     )
-                    return _apply_security_headers(resp)
+                    return _apply_security_headers(resp, request)
 
         response = await call_next(request)
-        return _apply_security_headers(response)
+        return _apply_security_headers(response, request)

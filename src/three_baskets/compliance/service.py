@@ -62,7 +62,11 @@ def _upload_to_s3_worm(
     body_bytes: bytes,
     s3_client: Any | None = None,
 ) -> tuple[str | None, str | None]:
-    bucket = (os.getenv("SIKKA_AUDIT_S3_BUCKET") or "").strip()
+    bucket = (
+        os.getenv("SIKKA_AUDIT_S3_BUCKET")
+        or os.getenv("S3_COMPLIANCE_BUCKET")
+        or ""
+    ).strip()
     if not bucket:
         return None, None
     strict = os.getenv("SIKKA_AUDIT_S3_STRICT", "false").lower() in {"1", "true", "yes"}
@@ -85,7 +89,7 @@ def _upload_to_s3_worm(
     except Exception as exc:
         if strict:
             raise HTTPException(status_code=503, detail=f"Audit S3 WORM upload failed: {exc}") from exc
-        return object_key, None
+        return None, None
 
 
 def append_audit_ledger(
@@ -123,23 +127,10 @@ def append_audit_ledger(
     )
     entry_id = f"aud-{uuid.uuid4().hex[:16]}"
     s3_key = f"audit-ledger/{current_fy_label()}/{seq:08d}_{entry_id}.json"
+    created_at = _utcnow()
 
-    row = AdvisoryAuditLedgerORM(
-        id=entry_id,
-        sequence_no=seq,
-        client_id=client_id,
-        household_id=household_id,
-        event_type=event_type,
-        payload_sha256=payload_hash,
-        prev_entry_sha256=prev_hash,
-        s3_object_key=s3_key,
-        s3_version_id=None,
-        metadata_json=metadata,
-        created_at=_utcnow(),
-    )
-    db.add(row)
-    db.flush()
-
+    # Upload to S3 WORM *before* inserting into advisory_audit_ledger so the DB row
+    # is written in a single INSERT and never triggers the Postgres BEFORE UPDATE WORM guard.
     obj_key, ver_id = _upload_to_s3_worm(
         s3_key,
         json.dumps(
@@ -152,14 +143,28 @@ def append_audit_ledger(
                 "payload_sha256": payload_hash,
                 "prev_entry_sha256": prev_hash,
                 "metadata": metadata,
-                "created_at": row.created_at.isoformat(),
+                "created_at": created_at.isoformat(),
             },
             sort_keys=True,
+            default=str,
         ).encode("utf-8"),
         s3_client=s3_client,
     )
-    row.s3_object_key = obj_key
-    row.s3_version_id = ver_id
+
+    row = AdvisoryAuditLedgerORM(
+        id=entry_id,
+        sequence_no=seq,
+        client_id=client_id,
+        household_id=household_id,
+        event_type=event_type,
+        payload_sha256=payload_hash,
+        prev_entry_sha256=prev_hash,
+        s3_object_key=obj_key,
+        s3_version_id=ver_id,
+        metadata_json=metadata,
+        created_at=created_at,
+    )
+    db.add(row)
     db.flush()
     return row
 
@@ -360,7 +365,11 @@ def create_fee_invoice(
     if base_fee_inr <= 0:
         raise HTTPException(status_code=400, detail="base_fee_inr must be positive.")
 
-    fy = fy_label or current_fy_label()
+    import re as _re
+
+    fy = (fy_label or current_fy_label()).strip()
+    if not _re.match(r"^FY\d{4}-\d{2}$", fy):
+        raise HTTPException(status_code=400, detail="Invalid fy_label format; expected FY2026-27.")
     existing_fy_total = (
         db.query(func.coalesce(func.sum(FeeInvoiceORM.base_fee_inr), 0.0))
         .filter(
