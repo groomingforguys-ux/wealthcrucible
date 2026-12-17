@@ -8,8 +8,11 @@ eSign completion, and CKYC verification results.
 from __future__ import annotations
 
 import hashlib
+import hmac
 import logging
+import os
 import uuid
+from datetime import UTC, datetime
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request
@@ -122,7 +125,36 @@ def _verify_signature(request: Request, secret: str) -> bool:
     if not sig:
         return True
     expected = hashlib.sha256(f"{secret}:{request.url.path}".encode()).hexdigest()
-    return sig == expected
+    return hmac.compare_digest(sig, expected)
+
+
+def _verify_compliance_webhook_hmac(request: Request, raw_body: bytes, secret_env_var: str) -> None:
+    """Verify HMAC-SHA256 webhook signature (fail-closed in production or whenever secret is set)."""
+    secret = (
+        os.getenv(secret_env_var)
+        or os.getenv("SIKKA_WEBHOOK_SECRET")
+        or ""
+    ).strip()
+    env_name = (os.getenv("APP_ENV") or os.getenv("ENVIRONMENT") or "").strip().lower()
+    if not secret:
+        if env_name == "production":
+            raise HTTPException(
+                status_code=503,
+                detail=f"Webhook secret {secret_env_var} / SIKKA_WEBHOOK_SECRET not configured in production.",
+            )
+        return
+
+    provided = (
+        request.headers.get("X-Webhook-Signature")
+        or request.headers.get("X-Digio-Checksum")
+        or request.headers.get("X-KRA-Signature")
+        or ""
+    ).strip()
+    if provided.lower().startswith("sha256="):
+        provided = provided[7:].strip()
+    expected = hmac.new(secret.encode("utf-8"), raw_body, hashlib.sha256).hexdigest()
+    if not provided or not hmac.compare_digest(provided.lower(), expected.lower()):
+        raise HTTPException(status_code=401, detail="Invalid webhook HMAC signature.")
 
 
 @router.post("/broker/zerodha/fills")
@@ -177,44 +209,101 @@ async def aa_setu_fi_ready(request: Request) -> dict[str, Any]:
 
 @router.post("/esign/digio/complete")
 async def esign_digio_complete(request: Request) -> dict[str, Any]:
+    raw_body = await request.body()
+    _verify_compliance_webhook_hmac(request, raw_body, "SIKKA_DIGIO_WEBHOOK_SECRET")
     payload = await request.json()
     _log_webhook("DIGIO", "esign.complete", payload)
 
-    client_id = payload.get("client_id", "")
-    sha256_digest = payload.get("sha256_digest", "")
+    client_id = str(payload.get("client_id") or "").strip()
+    doc_id = str(payload.get("contract_id") or payload.get("document_id") or payload.get("esign_doc_id") or f"DIGIO-{uuid.uuid4().hex[:10]}").strip()
+    provider = str(payload.get("provider") or "DIGIO").strip().upper()
+    sha256_digest = str(payload.get("sha256_digest") or payload.get("agreement_sha256") or "").strip() or hashlib.sha256(
+        f"{client_id}:{doc_id}:esign:complete".encode("utf-8")
+    ).hexdigest()
 
+    onboarding_status: str | None = None
     try:
+        from src.three_baskets.compliance.service import complete_esign_agreement
+        from src.three_baskets.personalization.db_models import ClientProfileORM
+
         with session_scope() as session:
             session.add(ClientAuditLog(
                 client_id=client_id,
                 event_type="AUTH_4_ADVISORY_AGREEMENT_ESIGNED",
-                payload={"contract_id": payload.get("contract_id", ""), "sha256": sha256_digest},
-                hash_signature=sha256_digest or hashlib.sha256(
-                    f"{client_id}:esign:complete".encode()
-                ).hexdigest(),
+                payload={"contract_id": doc_id, "sha256": sha256_digest},
+                hash_signature=sha256_digest,
             ))
+            if client_id:
+                profile = (
+                    session.query(ClientProfileORM).filter_by(id=client_id).first()
+                    or session.query(ClientProfileORM).filter_by(external_user_id=client_id).first()
+                )
+                if profile is not None:
+                    gate = complete_esign_agreement(session, profile.id, provider, doc_id, sha256_digest)
+                    now = datetime.now(UTC).replace(tzinfo=None)
+                    profile.agreement_signed_at = now
+                    profile.mitc_accepted_at = now
+                    session.commit()
+                    onboarding_status = gate.onboarding_status
     except Exception as exc:
         logger.warning("[Webhook] eSign DB save error: %s", exc)
 
-    return {"status": "ACKNOWLEDGED", "client_id": client_id}
+    return {"status": "ACKNOWLEDGED", "client_id": client_id, "onboarding_status": onboarding_status}
 
 
 @router.post("/ckyc/kra/response")
 async def ckyc_kra_response(request: Request) -> dict[str, Any]:
+    raw_body = await request.body()
+    _verify_compliance_webhook_hmac(request, raw_body, "SIKKA_KRA_WEBHOOK_SECRET")
     payload = await request.json()
     _log_webhook("CVL_KRA", "kyc.verified", payload)
 
-    client_id = payload.get("client_id", "")
-    pan = payload.get("pan", "")
+    client_id = str(payload.get("client_id") or "").strip()
+    pan = str(payload.get("pan") or "").strip()
+    kra_status = str(payload.get("status") or "VERIFIED").strip().upper()
+    kra_agency = str(payload.get("kra_agency") or "CVL_KRA").strip().upper()
+    kra_ref = str(payload.get("kra_ref") or payload.get("reference_id") or f"KRA-{uuid.uuid4().hex[:10]}").strip()
 
-    from src.workers.kyc_worker import verify_ckyc_async
-    result = verify_ckyc_async.delay(
-        client_id,
-        pan,
-        payload.get("dob", ""),
-        payload.get("expected_name"),
-    )
-    return {"status": "PROCESSING", "task_id": result.id}
+    onboarding_status: str | None = None
+    if client_id and kra_status in {"VERIFIED", "KYC_REGISTERED", "KYC_VALIDATED", "SUCCESS"}:
+        try:
+            from src.three_baskets.compliance.service import verify_kra_kyc
+            from src.three_baskets.personalization.db_models import ClientProfileORM
+
+            with session_scope() as session:
+                profile = (
+                    session.query(ClientProfileORM).filter_by(id=client_id).first()
+                    or session.query(ClientProfileORM).filter_by(external_user_id=client_id).first()
+                )
+                if profile is not None:
+                    gate = verify_kra_kyc(session, profile.id, kra_agency, kra_ref)
+                    profile.kyc_verified = True
+                    session.commit()
+                    onboarding_status = gate.onboarding_status
+        except Exception as exc:
+            logger.warning("[Webhook] KRA gate update error: %s", exc)
+
+    task_id: str | None = None
+    if pan:
+        try:
+            from src.workers.kyc_worker import verify_ckyc_async
+
+            result = verify_ckyc_async.delay(
+                client_id,
+                pan,
+                payload.get("dob", ""),
+                payload.get("expected_name"),
+            )
+            task_id = getattr(result, "id", None)
+        except Exception as exc:
+            logger.warning("[Webhook] KRA async worker dispatch skipped: %s", exc)
+
+    return {
+        "status": "VERIFIED" if onboarding_status else "PROCESSING",
+        "client_id": client_id,
+        "onboarding_status": onboarding_status,
+        "task_id": task_id,
+    }
 
 
 @router.post("/broker/generic/fill-update")

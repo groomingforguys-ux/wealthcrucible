@@ -175,7 +175,10 @@ export function PreLaunchWaitlistGate() {
             Disclaimer: Sikka Wealth is currently in pre-launch development and does not offer investment advice, portfolio management, or trade execution at this time.
           </p>
           <p>
-            We do not accept client funds. Launch is strictly subject to requisite regulatory registrations and approvals.
+            We do not accept client funds. Launch is strictly subject to requisite regulatory registrations and approvals.{" "}
+            <a href="/disclosures" className="underline text-[#16230F] hover:opacity-80">
+              Mandatory Disclosures &amp; Investor Charter
+            </a>
           </p>
         </div>
       </footer>

@@ -425,6 +425,83 @@ def ops_log_complaint(
     return {"id": row.id, "status": row.status}
 
 
+class OpsUnlockStepRequest(BaseModel):
+    step: Literal["KRA", "ESIGN", "IPS"]
+    provider_or_agency: str = "CVL_KRA"
+    reference_id: str = Field(..., min_length=3)
+    agreement_sha256: str | None = None
+    recipient_email: str | None = None
+
+
+class IpsRequestSelf(BaseModel):
+    recipient_email: str | None = None
+
+
+@router.post("/ips/request")
+def post_request_ips_email(
+    req: IpsRequestSelf,
+    db: Session = Depends(get_db),
+    user: AuthenticatedClient = Depends(require_client_user),
+) -> dict[str, Any]:
+    """Server-side IPS PDF generation & AWS SES email delivery (safe in WEBHOOK_ONLY mode)."""
+    from src.three_baskets.compliance.ips_mailer import deliver_ips_pdf_via_ses
+
+    profile = _resolve_client_profile(db, user)
+    recipient = (req.recipient_email or user.email or "").strip()
+    if not recipient or "@" not in recipient:
+        raise HTTPException(status_code=400, detail="Valid recipient_email is required for IPS delivery.")
+    gate, pdf_sha256, ses_msg_id = deliver_ips_pdf_via_ses(db, profile, recipient)
+    return {
+        "client_id": gate.client_id,
+        "onboarding_status": gate.onboarding_status,
+        "ips_pdf_sha256": pdf_sha256,
+        "ses_message_id": ses_msg_id,
+        "ips_emailed_at": gate.ips_emailed_at.isoformat() if gate.ips_emailed_at else None,
+    }
+
+
+@router.post("/ops/clients/{client_id}/unlock-step")
+def ops_unlock_client_onboarding_step(
+    client_id: str,
+    req: OpsUnlockStepRequest,
+    db: Session = Depends(get_db),
+    _admin: str = Depends(require_ops_admin),
+) -> dict[str, Any]:
+    """Principal Officer / Compliance Ops manual verification unlock for KRA, eSign, or IPS."""
+    import hashlib as _hashlib
+    from src.three_baskets.compliance.ips_mailer import deliver_ips_pdf_via_ses
+
+    profile = db.query(ClientProfileORM).filter_by(id=client_id).first()
+    if not profile:
+        raise HTTPException(status_code=404, detail="Client profile not found.")
+
+    if req.step == "KRA":
+        gate = verify_kra_kyc(db, profile.id, req.provider_or_agency, req.reference_id)
+        profile.kyc_verified = True
+        db.commit()
+    elif req.step == "ESIGN":
+        digest = req.agreement_sha256 or _hashlib.sha256(
+            f"{profile.id}:{req.reference_id}".encode("utf-8")
+        ).hexdigest()
+        gate = complete_esign_agreement(db, profile.id, req.provider_or_agency, req.reference_id, digest)
+        now = _utcnow()
+        profile.agreement_signed_at = now
+        profile.mitc_accepted_at = now
+        db.commit()
+    else:
+        if not req.recipient_email or "@" not in req.recipient_email:
+            raise HTTPException(status_code=400, detail="recipient_email is required for IPS step.")
+        gate, _, _ = deliver_ips_pdf_via_ses(db, profile, req.recipient_email.strip())
+
+    return {
+        "client_id": gate.client_id,
+        "onboarding_status": gate.onboarding_status,
+        "kra_status": gate.kra_status,
+        "esign_status": gate.esign_status,
+        "ips_emailed_at": gate.ips_emailed_at.isoformat() if gate.ips_emailed_at else None,
+    }
+
+
 @router.get("/ops/audit-pack")
 def ops_download_audit_pack(
     fy_label: str | None = None,

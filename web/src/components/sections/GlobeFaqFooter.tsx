@@ -491,6 +491,34 @@ export function GlobeFaqFooter() {
                 </li>
                 <li>
                   <a
+                    href="/disclosures"
+                    className="hover:text-[#182418] transition-colors font-medium text-[#182418]"
+                  >
+                    SEBI Disclosures &amp; Investor Charter
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://scores.sebi.gov.in/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:text-[#182418] transition-colors"
+                  >
+                    SEBI SCORES 2.0
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://smartodr.in/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:text-[#182418] transition-colors"
+                  >
+                    SMART ODR Portal
+                  </a>
+                </li>
+                <li>
+                  <a
                     href="#faq"
                     className="hover:text-[#182418] transition-colors"
                   >

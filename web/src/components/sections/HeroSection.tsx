@@ -64,6 +64,7 @@ const NAV_ITEMS = [
   { label: "Builder", href: "#studio" },
   { label: "Custody", href: "#advantage" },
   { label: "Simulator", href: "#simulator" },
+  { label: "Disclosures", href: "/disclosures" },
   { label: "FAQ", href: "#faq" },
 ] as const;
 
