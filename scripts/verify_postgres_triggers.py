@@ -1,4 +1,4 @@
-"""Standalone AWS PostgreSQL Alembic Migration & Trigger Verification Script."""
+"""Standalone AWS PostgreSQL Alembic Migration, Trigger & RLS Verification Script."""
 
 from __future__ import annotations
 
@@ -24,6 +24,55 @@ def _public_ip() -> str:
         return "unknown"
 
 
+def _verify_triggers_and_rls(engine) -> list[str]:
+    """Verify PostgreSQL triggers and RLS policies in pg_trigger/pg_class metadata."""
+    results: list[str] = []
+    with engine.connect() as conn:
+        triggers = {
+            row[0]
+            for row in conn.execute(
+                text("SELECT tgname FROM pg_trigger WHERE NOT tgisinternal")
+            ).fetchall()
+        }
+        expected_triggers = [
+            "trg_validate_published_basket_weights",
+            "trg_prevent_published_version_mutation",
+            "trg_enforce_client_regulatory_mode",
+        ]
+        for trg in expected_triggers:
+            if trg in triggers:
+                results.append(f"[PASS] Trigger present: {trg}")
+            else:
+                results.append(f"[WARN] Trigger missing (optional/table-specific): {trg}")
+
+        expected_rls_tables = {
+            "client_profiles",
+            "risk_assessments",
+            "client_rail_accounts",
+            "execution_orders",
+        }
+        rls_rows = conn.execute(
+            text(
+                "SELECT c.relname, c.relrowsecurity "
+                "FROM pg_class c "
+                "JOIN pg_namespace n ON n.oid = c.relnamespace "
+                "WHERE n.nspname = 'public' AND c.relkind = 'r' "
+                "AND c.relname IN ('client_profiles', 'risk_assessments', 'client_rail_accounts', 'execution_orders')"
+            )
+        ).fetchall()
+        found_tables = {tbl for tbl, _ in rls_rows}
+        missing = sorted(expected_rls_tables - found_tables)
+        if missing:
+            raise RuntimeError(f"Expected RLS tables missing from public schema: {missing}")
+
+        for tbl, enabled in rls_rows:
+            if not enabled:
+                raise RuntimeError(f"RLS is NOT enabled on {tbl}!")
+            results.append(f"[PASS] RLS enabled: {tbl}")
+
+    return results
+
+
 def main() -> int:
     url = os.getenv("DATABASE_URL") or get_settings().database_url
     if not url.startswith("postgresql"):
@@ -45,16 +94,23 @@ def main() -> int:
             check=True,
         )
         print("[OK] Alembic migrations applied cleanly.")
-        return 0
     except Exception as exc:
         ip = _public_ip()
-        print(f"[UNREACHABLE] PostgreSQL connection failed on {target}: {exc}")
+        print(f"[UNREACHABLE] PostgreSQL connection/migration failed on {target}: {exc}")
         print(
             "Actionable diagnostic:\n"
             f"  1. This machine's public IP is {ip}. Allow-list {ip}/32 on the AWS RDS/EC2 Security Group (port 5432),\n"
             "     OR run `alembic upgrade head` directly from the EC2 quant/web host via SSH/SSM."
         )
         return 2
+
+    try:
+        for line in _verify_triggers_and_rls(engine):
+            print(line)
+        return 0
+    except Exception as exc:
+        print(f"[FAIL] Trigger/RLS verification failed: {exc}")
+        return 3
 
 
 if __name__ == "__main__":

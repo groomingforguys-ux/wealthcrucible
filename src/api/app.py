@@ -29,6 +29,7 @@ from src.api.ops_routes import router as ops_router
 from src.api.ops_work_routes import router as ops_work_router
 from src.api.personalization_routes import router as personalization_router
 from src.api.pipeline_routes import router as pipeline_router
+from src.api.rate_limit import RateLimitAndSecurityMiddleware
 from src.api.routes import HealthResponse, router
 from src.api.sikka_v1_routes import router as sikka_v1_router
 from src.api.three_baskets_routes import router as three_baskets_router
@@ -111,6 +112,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+app.add_middleware(RateLimitAndSecurityMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=resolve_allowed_origins(),

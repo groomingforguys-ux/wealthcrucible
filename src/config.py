@@ -15,10 +15,13 @@ from dotenv import load_dotenv
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings
 
+from src.utils.secrets_loader import load_aws_secrets_into_env
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 # Ensure .env is loaded before Settings reads env vars (without overriding explicit env vars)
 load_dotenv(PROJECT_ROOT / ".env", override=False)
+load_aws_secrets_into_env()
 
 
 class Settings(BaseSettings):
