@@ -9,7 +9,7 @@ from alembic import op
 import sqlalchemy as sa
 
 revision = "0010_broker_oauth_sessions"
-down_revision = "0009_billing_and_blueprints"
+down_revision = "0009"
 branch_labels = None
 depends_on = None
 
