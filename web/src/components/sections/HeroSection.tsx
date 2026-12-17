@@ -58,6 +58,8 @@ const HERO_PILLARS = [
 ] as const;
 
 const NAV_ITEMS = [
+  { label: "3 Baskets", href: "/baskets" },
+  { label: "Personalize", href: "/personalize" },
   { label: "Portfolios", href: "#baskets" },
   { label: "Builder", href: "#studio" },
   { label: "Custody", href: "#advantage" },
@@ -83,39 +85,39 @@ const SCROLL_STAGE_BLOCKS = [
     side: "left" as const,
     posClass: "lg:top-[18%] lg:left-6 xl:left-12",
     num: "01",
-    title: "The pooled fund trap",
-    metric: "Pooled NAV",
-    body: "Mutual funds lock your gains inside a shared unit pool. When you redeem, you lose control over which tax lots get sold or when losses are booked.",
-    footer: "Direct Demat keeps lot-level control",
+    title: "Why regular funds cost more",
+    metric: "Your Own Lots",
+    body: "Pooled funds trade for everyone at once and never track your personal purchase price or tax dates.",
+    footer: "Held directly in your Demat",
     highlight: false,
   },
   {
     side: "right" as const,
     posClass: "lg:top-[38%] lg:right-6 xl:right-12",
     num: "02",
-    title: "₹1,25,000 annual exemption",
+    title: "₹1,25,000 tax-free gains a year",
     metric: "Sec 112A",
-    body: "Every financial year, Section 112A exempts ₹1,25,000 of long-term equity gains from tax. Unused exemption expires permanently every March 31.",
-    footer: "Resets every financial year",
+    body: "Every financial year, the first ₹1,25,000 of long-term equity gains is 100% tax-free. Unused limit expires every March 31.",
+    footer: "Resets every April",
     highlight: false,
   },
   {
     side: "left" as const,
     posClass: "lg:top-[58%] lg:left-6 xl:left-12",
     num: "03",
-    title: "Harvest dips & step up cost",
-    metric: "Tax-Lot Reset",
-    body: "Owning individual shares in your Demat lets us realize tax-exempt LTCG up to ₹1.25L and pair dips against realized gains—raising your cost basis without leaving the market.",
-    footer: "Lot-by-lot optimization",
+    title: "Use dips to cut your tax bill",
+    metric: "Tax Harvesting",
+    body: "When a holding dips, we can harvest that loss to offset taxable gains and step up your cost—without changing your overall plan.",
+    footer: "Lot-by-lot tracking",
     highlight: false,
   },
   {
     side: "right" as const,
     posClass: "lg:top-[76%] lg:right-6 xl:right-12",
     num: "04",
-    title: "More capital stays compounded",
+    title: "More money stays yours",
     metric: "~₹15,625 / yr",
-    body: "Up to ₹15,625 in annual LTCG tax saved keeps compounding inside your Demat year after year—built directly into Stocks + ETFs and Direct Mutual Funds.",
+    body: "Up to ₹15,625 in annual tax saved stays invested and compounds for you—built into both Stocks + ETFs and Direct Mutual Funds.",
     footer: "Automated pre-March checks",
     highlight: true,
   },
@@ -200,10 +202,12 @@ export function HeroSection() {
       : { basketPath: "", areaPath: "", benchPath: "" };
 
   function openPillarPipeline(key: string) {
-    document.getElementById("studio")?.scrollIntoView({ behavior: "smooth" });
     window.dispatchEvent(
-      new CustomEvent("sikka:start-personalized", { detail: { product: key } })
+      new CustomEvent("sikka:start-personalized", {
+        detail: { mode: key === "MF" ? "mutual_funds" : "equity" },
+      })
     );
+    document.getElementById("studio")?.scrollIntoView({ behavior: "smooth" });
   }
 
   // Observe Hero viewport visibility to pause 4.5s loop when scrolled past
@@ -674,7 +678,7 @@ export function HeroSection() {
                 ref={subtitleRef}
                 className="max-w-xl text-[16px] sm:text-[18px] text-[#2D3B26] leading-[1.6] mt-5"
               >
-                Two personalized portfolios built around you—Stocks + ETFs in your own Demat, and zero-commission Direct Mutual Funds—with tax-smart rebalancing.
+                We build personalized portfolios for your exact needs—Stocks + ETFs in your own Demat or zero-commission Direct Mutual Funds, automatically rebalanced around your goals and taxes.
               </p>
 
               {/* INDmoney-style Phone-First Entry + 3-Minute Promise */}
@@ -821,146 +825,38 @@ export function HeroSection() {
                       </div>
                     </div>
                   ) : (
-                    <>
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-[12px] font-medium text-[#5B6B54]">
-                          Direct Mutual Funds · Backtest vs Nifty 50
+                    <div className="space-y-4">
+                      <div>
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EEF6DE] border border-[#16230F]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#192811]">
+                          <Sparkles className="w-3 h-3 text-[#5F7A1E]" />
+                          Direct Mutual Funds · Zero Commission
                         </span>
-                        <div className="flex items-center gap-1 bg-[#F5FCEB] border border-[#16230F]/10 rounded-[7px] p-0.5">
-                          {TIMEFRAMES.map((tf) => {
-                            const activeTf = tf === timeframe;
-                            return (
-                              <button
-                                key={tf}
-                                type="button"
-                                onClick={() => setTimeframe(tf)}
-                                className={`px-2.5 py-1 rounded-[5px] text-[11px] font-semibold transition-colors cursor-pointer ${
-                                  activeTf
-                                    ? "bg-[#192811] text-[#B8E970]"
-                                    : "text-[#3B4C32] hover:bg-[#16230F]/10"
-                                }`}
-                              >
-                                {tf}
-                              </button>
-                            );
-                          })}
-                        </div>
+                        <h3 className="mt-2.5 font-display text-[20px] font-semibold text-[#16230F] leading-snug">
+                          Tailored to your goal, horizon &amp; monthly SIP.
+                        </h3>
+                        <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#4E5C48]">
+                          Built from factor-selected direct mutual funds across equity, arbitrage ballast, real assets, and gold—rebalanced first with your monthly SIP to avoid unnecessary taxes.
+                        </p>
                       </div>
 
-                      <div className="mt-3.5 grid grid-cols-4 gap-2 border-b border-[#16230F]/10 pb-3">
-                        <div>
-                          <div className="text-[11px] font-medium text-[#5B6B54]">
-                            Direct MFs
+                      <div className="grid grid-cols-3 gap-2">
+                        {[
+                          { step: "01", label: "Factor-Selected Funds" },
+                          { step: "02", label: "6 Asset Sleeves" },
+                          { step: "03", label: "Cash-Flow SIP Rebalance" },
+                        ].map((item) => (
+                          <div key={item.step} className="bg-[#F5FCEB] border border-[#16230F]/10 rounded-[8px] px-3 py-2.5">
+                            <div className="text-[10px] font-semibold text-[#5F7A1E] tabular-nums">{item.step}</div>
+                            <div className="text-[12px] font-semibold text-[#16230F] mt-0.5 leading-tight">{item.label}</div>
                           </div>
-                          <div className="text-[18px] sm:text-[20px] font-semibold text-[#16230F] mt-0.5">
-                            {liveWin?.cagr_pct != null ? `${liveWin.cagr_pct.toFixed(1)}%` : basketsLoading ? "…" : "—"}
-                          </div>
-                        </div>
-                        <div>
-                          <div className="text-[11px] font-medium text-[#5B6B54]">
-                            Nifty 50
-                          </div>
-                          <div className="text-[16px] sm:text-[18px] font-semibold text-[#5B6B54] mt-0.5">
-                            {liveWin?.benchmark_cagr_pct != null ? `${liveWin.benchmark_cagr_pct.toFixed(1)}%` : basketsLoading ? "…" : "—"}
-                          </div>
-                        </div>
-                        <div>
-                          <div className="text-[11px] font-medium text-[#5B6B54]">
-                            Alpha
-                          </div>
-                          <div className="text-[16px] sm:text-[18px] font-semibold text-[#0B8A5E] mt-0.5">
-                            {liveWin?.alpha_vs_nifty50_pct != null
-                              ? `${liveWin.alpha_vs_nifty50_pct >= 0 ? "+" : ""}${liveWin.alpha_vs_nifty50_pct.toFixed(1)}%`
-                              : basketsLoading ? "…" : "—"}
-                          </div>
-                        </div>
-                        <div>
-                          <div className="text-[11px] font-medium text-[#5B6B54]">
-                            Max DD
-                          </div>
-                          <div className="text-[16px] sm:text-[18px] font-semibold text-[#9B4D1A] mt-0.5">
-                            {liveWin?.max_drawdown_pct != null ? `${liveWin.max_drawdown_pct.toFixed(1)}%` : basketsLoading ? "…" : "—"}
-                          </div>
-                        </div>
+                        ))}
                       </div>
 
-                      <div className="mt-3">
-                        {heroChart.basketPath ? (
-                          <svg
-                            viewBox="0 0 420 112"
-                            className="w-full h-[112px] overflow-visible"
-                            role="img"
-                            aria-label={`Direct Mutual Funds ${timeframe} backtest vs Nifty 50`}
-                          >
-                            <defs>
-                              <linearGradient id="heroBasketFill" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stopColor="#192811" stopOpacity="0.16" />
-                                <stop offset="100%" stopColor="#192811" stopOpacity="0" />
-                              </linearGradient>
-                            </defs>
-                            {heroChart.areaPath && (
-                              <path d={heroChart.areaPath} fill="url(#heroBasketFill)" />
-                            )}
-                            {heroChart.benchPath && (
-                              <path
-                                d={heroChart.benchPath}
-                                fill="none"
-                                stroke="#C58B4B"
-                                strokeWidth="1.75"
-                                strokeDasharray="4 4"
-                              />
-                            )}
-                            {heroChart.basketPath && (
-                              <path
-                                d={heroChart.basketPath}
-                                fill="none"
-                                stroke="#192811"
-                                strokeWidth="2.5"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                              />
-                            )}
-                          </svg>
-                        ) : (
-                          <div className="h-[112px] rounded-[8px] bg-[#F5FCEB]/60 flex items-center justify-center text-[12px] text-[#5B6B54]">
-                            {basketsLoading ? "Loading historical simulation…" : "Backtest unavailable for selected window"}
-                          </div>
-                        )}
-                        <div className="flex items-center justify-between text-[11px] text-[#5B6B54] mt-1">
-                          <span>{liveWin?.chart?.dates?.[0] ?? ""}</span>
-                          <span className="flex items-center gap-3">
-                            <span className="inline-flex items-center gap-1">
-                              <span className="w-2.5 h-0.5 bg-[#192811] inline-block" /> Direct MFs
-                            </span>
-                            <span className="inline-flex items-center gap-1">
-                              <span className="w-2.5 h-0.5 bg-[#C58B4B] inline-block" /> Nifty 50
-                            </span>
-                          </span>
-                          <span>{liveWin?.chart?.dates?.[liveWin.chart.dates.length - 1] ?? ""}</span>
-                        </div>
+                      <div className="pt-3 border-t border-[#16230F]/10 flex items-center justify-between text-[11.5px] text-[#5B6B54]">
+                        <span>0% Distributor Commission</span>
+                        <span>BSE StAR MF · Direct Plans</span>
                       </div>
-
-                      <div className="mt-4 pt-3.5 border-t border-[#16230F]/10 space-y-2">
-                        <div className="flex items-center justify-between text-[12px] font-medium text-[#5B6B54]">
-                          <span>9-Sleeve Direct MF Architecture</span>
-                          <span className="truncate max-w-[55%]">
-                            0% Commission · Cash-flow SIP rebalance
-                          </span>
-                        </div>
-                        <div className="grid grid-cols-3 gap-2.5">
-                          {(topSectors.length > 0 ? topSectors : [{ sector: "Core Equity", weight_pct: 55 }, { sector: "Real Assets & Gold", weight_pct: 25 }, { sector: "Short Debt", weight_pct: 20 }]).map((sec, idx) => (
-                            <div key={`${sec.sector}-${idx}`} className="bg-[#F5FCEB] rounded-[8px] px-3 py-2">
-                              <div className="text-[11px] font-medium text-[#5B6B54] truncate">
-                                {sec.sector}
-                              </div>
-                              <div className="text-[15px] font-semibold text-[#16230F] mt-0.5">
-                                {sec.weight_pct > 0 ? `${sec.weight_pct.toFixed(1)}%` : "—"}
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </>
+                    </div>
                   )}
                 </div>
               </div>

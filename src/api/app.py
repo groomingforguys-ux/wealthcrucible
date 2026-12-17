@@ -19,15 +19,19 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Redirect
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import OperationalError, DisconnectionError, TimeoutError as SQLTimeoutError, DBAPIError
 
+from src.api.baskets_routes import router as baskets_router
 from src.api.billing_routes import router as billing_router
+from src.api.execution_webhooks import router as execution_webhooks_router
 from src.api.crucible_routes import router as crucible_router
 from src.api.ops_auth import resolve_ops_staff
 from src.api.ops_oidc import router as ops_oidc_router
 from src.api.ops_routes import router as ops_router
 from src.api.ops_work_routes import router as ops_work_router
+from src.api.personalization_routes import router as personalization_router
 from src.api.pipeline_routes import router as pipeline_router
 from src.api.routes import HealthResponse, router
 from src.api.sikka_v1_routes import router as sikka_v1_router
+from src.api.three_baskets_routes import router as three_baskets_router
 from src.api.waitlist_routes import router as waitlist_router
 from src.api.webhooks import router as webhooks_router
 from src.portfolio.portfolio_builder import create_portfolio_build_router
@@ -46,6 +50,9 @@ DATA_DIR = Path(__file__).resolve().parent.parent.parent / "data"
 # ── CORS ───────────────────────────────────────────────────────────────────
 DEFAULT_ALLOWED_ORIGINS = [
     "http://localhost:3000",
+    "http://localhost:8081",
+    "https://main.d64lq2xspxouy.amplifyapp.com",
+    "https://main.dub3orthtsmmk.amplifyapp.com",
     "https://sikkawealth.com",
     "https://www.sikkawealth.com",
 ]
@@ -64,7 +71,11 @@ def resolve_allowed_origins() -> list[str]:
     raw = os.getenv("ALLOWED_ORIGINS", "")
     origins = [origin.strip().rstrip("/") for origin in raw.split(",") if origin.strip()]
     if not origins:
-        origins = list(DEFAULT_ALLOWED_ORIGINS)
+        env_name = (os.getenv("ENVIRONMENT") or os.getenv("ENV") or "").lower()
+        if env_name == "production":
+            origins = ["https://sikkawealth.com", "https://www.sikkawealth.com"]
+        else:
+            origins = list(DEFAULT_ALLOWED_ORIGINS)
     for origin in get_settings().cors_allowed_origins:
         cleaned = origin.strip().rstrip("/")
         if cleaned and cleaned not in origins:
@@ -174,8 +185,12 @@ async def db_connection_exception_handler(request: Request, exc: Exception) -> J
 
 
 app.include_router(router)
+app.include_router(baskets_router)
 app.include_router(crucible_router)
 app.include_router(sikka_v1_router)
+app.include_router(three_baskets_router)
+app.include_router(personalization_router)
+app.include_router(execution_webhooks_router)
 app.include_router(billing_router)
 app.include_router(pipeline_router)
 app.include_router(webhooks_router)
@@ -187,6 +202,8 @@ app.include_router(create_portfolio_build_router())
 app.include_router(create_rebalancer_router())
 
 
+@app.get("/health")
+@app.get("/api/health")
 @app.get("/api/v1/health")
 def get_health() -> dict[str, Any]:
     """

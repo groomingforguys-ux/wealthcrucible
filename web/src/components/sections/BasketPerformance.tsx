@@ -1,344 +1,307 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronRight, Download, Info } from "lucide-react";
-import { SpotlightCard, NumberTicker, MagneticButton } from "@/components/ui/Primitives";
-import { fetchBasketPerformance, type BasketPerformanceResponse, formatINR, formatPct } from "@/lib/basketPerformanceApi";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { Activity, AlertTriangle, ArrowRight, ShieldCheck } from "lucide-react";
+import { SpotlightCard } from "@/components/ui/Primitives";
+import {
+  fetchThreeBasketBacktest,
+  fetchThreeBaskets,
+} from "@/lib/threeBasketsApi";
+import type {
+  BacktestMetricsResponse,
+  ThreeBasketSummary,
+} from "@/types/threeBaskets";
 
-export type BasketPerformanceId = "aggressive" | "balanced" | "conservative";
-
-const BASKET_LABELS: Record<BasketPerformanceId, string> = {
-  aggressive: "Aggressive",
-  balanced: "Balanced",
-  conservative: "Conservative",
-};
-
-const BASKET_DESCRIPTIONS: Record<BasketPerformanceId, string> = {
-  aggressive: "High-growth mandate with concentrated momentum and alpha sleeves. Rules-based -12% hard stop.",
-  balanced: "Flagship long-term compounder anchored in quality large caps and emerging sector leaders.",
-  conservative: "Capital-preservation core combining short-duration sovereign debt, gold ETFs, and low-vol large caps.",
-};
-
-const METRIC_CONFIG = [
-  { key: "cagr_pct", label: "CAGR", format: (v: number) => formatPct(v, 2), positive: true },
-  { key: "max_drawdown_pct", label: "Max Drawdown", format: (v: number) => formatPct(v, 2), positive: false },
-  { key: "sharpe", label: "Sharpe", format: (v: number) => v.toFixed(2), positive: true },
-  { key: "sortino", label: "Sortino", format: (v: number) => v.toFixed(2), positive: true },
-  { key: "rebalance_count", label: "Rebalances", format: (v: number) => v.toString(), positive: null },
+const FEATURED_SLUGS = [
+  { slug: "equity-core", label: "Equity" },
+  { slug: "multi-asset-balanced", label: "Multi-Asset" },
+  { slug: "mf-wealth-core", label: "Mutual Funds" },
 ] as const;
 
-function Sparkline({ data, color, height = 60, strokeWidth = 1.5 }: {
-  data: number[];
-  color: string;
-  height?: number;
-  strokeWidth?: number;
-}) {
-  if (!data.length) return null;
+function formatINR(value: number): string {
+  return `₹${Math.round(value).toLocaleString("en-IN")}`;
+}
 
-  const min = Math.min(...data);
-  const max = Math.max(...data);
-  const range = max - min || 1;
+function buildSvgPath(
+  points: Array<{ date: string; tri_value: number; raw_value: number }>,
+  width: number,
+  height: number
+): {
+  linePath: string;
+  areaPath: string;
+  minVal: number;
+  maxVal: number;
+} {
+  if (points.length < 2) {
+    return { linePath: "", areaPath: "", minVal: 0, maxVal: 0 };
+  }
+  const sampled =
+    points.length > 180
+      ? points.filter((_, idx) => idx % Math.ceil(points.length / 180) === 0 || idx === points.length - 1)
+      : points;
 
-  const points = data.map((value, index) => {
-    const x = data.length === 1 ? 50 : (index / (data.length - 1)) * 100;
-    const y = 100 - ((value - min) / range) * 100;
-    return `${x.toFixed(2)},${y.toFixed(2)}`;
+  const vals = sampled.map((p) => p.tri_value);
+  const minVal = Math.min(...vals);
+  const maxVal = Math.max(...vals);
+  const span = Math.max(1e-6, maxVal - minVal);
+  const padX = 8;
+  const padY = 12;
+  const innerW = width - padX * 2;
+  const innerH = height - padY * 2;
+
+  const coords = sampled.map((pt, i) => {
+    const x = padX + (i / (sampled.length - 1)) * innerW;
+    const y = padY + innerH - ((pt.tri_value - minVal) / span) * innerH;
+    return [x, y] as const;
   });
-  const linePath = points.map((pt, i) => `${i === 0 ? "M" : "L"}${pt}`).join(" ");
 
-  return (
-    <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="w-full h-full" aria-hidden="true">
-      <defs>
-        <linearGradient id="sparkline-gradient" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={color} stopOpacity={0.3} />
-          <stop offset="100%" stopColor={color} stopOpacity={0} />
-        </linearGradient>
-      </defs>
-      <path
-        d={linePath}
-        fill="none"
-        stroke={color}
-        strokeWidth={strokeWidth}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        vectorEffect="non-scaling-stroke"
-      />
-      <path
-        d={`${linePath} L100,100 L0,100 Z`}
-        fill="url(#sparkline-gradient)"
-        opacity={0.6}
-      />
-    </svg>
-  );
-}
-
-function MetricCard({ label, value, positive, trend }: {
-  label: string;
-  value: string;
-  positive?: boolean | null;
-  trend?: "up" | "down" | "neutral";
-}) {
-  return (
-    <div className="flex flex-col gap-1.5 p-4 border border-[#182418]/10 rounded-xl bg-[#FFFFFF]">
-      <span className="text-[11px] font-medium text-[#6B756B] tracking-wide uppercase">{label}</span>
-      <span className="font-display text-2xl font-medium tabular-nums text-[#182418]">{value}</span>
-      {(trend === "up" || trend === "down") && (
-        <span className={`text-xs font-semibold flex items-center gap-1 ${positive ? "text-[#0D9468]" : "text-[#E03E3E]"}`}>
-          {trend === "up" ? "▲" : "▼"}
-        </span>
-      )}
-    </div>
-  );
-}
-
-function RebalanceTable({ rebalanceLog }: { rebalanceLog: BasketPerformanceResponse["rebalance_log"] }) {
-  if (!rebalanceLog.length) return null;
-
-  return (
-    <div className="overflow-x-auto border border-[#182418]/10 rounded-xl">
-      <table className="w-full text-sm" role="table">
-        <thead>
-          <tr className="bg-[#F7F7F2] border-b border-[#182418]/10 text-left text-[11px] font-semibold text-[#6B756B] uppercase tracking-wider">
-            <th className="px-4 py-3">Date</th>
-            <th className="px-4 py-3">Trigger</th>
-            <th className="px-4 py-3 tabular-nums text-right">Turnover %</th>
-            <th className="px-4 py-3 tabular-nums text-right">Cost (₹)</th>
-            <th className="px-4 py-3 tabular-nums text-right">Max Sleeve Drift</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-[#182418]/10">
-          {rebalanceLog.map((entry, idx) => (
-            <tr key={entry.date} className={idx % 2 === 0 ? "bg-[#FFFFFF]" : "bg-[#F7F7F2]"} >
-              <td className="px-4 py-3 font-mono tabular-nums text-[#182418]">{entry.date}</td>
-              <td className="px-4 py-3 text-[#526052] max-w-xs truncate" title={entry.trigger}>
-                {entry.trigger}
-              </td>
-              <td className="px-4 py-3 tabular-nums text-right font-medium text-[#182418]">
-                {entry.turnover_pct.toFixed(2)}%
-              </td>
-              <td className="px-4 py-3 tabular-nums text-right font-medium text-[#182418]">
-                ₹{Math.round(entry.total_cost_inr).toLocaleString("en-IN")}
-              </td>
-              <td className="px-4 py-3 tabular-nums text-right text-[#6B756B]">
-                {entry.max_sleeve_drift_pp.toFixed(1)}pp
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
+  const linePath = coords.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+  const areaPath = `${linePath} L${coords[coords.length - 1][0].toFixed(1)},${(height - padY).toFixed(1)} L${coords[0][0].toFixed(1)},${(height - padY).toFixed(1)} Z`;
+  return { linePath, areaPath, minVal, maxVal };
 }
 
 export default function BasketPerformance() {
-  const [basketId, setBasketId] = useState<BasketPerformanceId>("balanced");
-  const [data, setData] = useState<BasketPerformanceResponse | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const chartRef = useRef<HTMLDivElement>(null);
+  const [selectedSlug, setSelectedSlug] = useState<string>("equity-core");
+  const [baskets, setBaskets] = useState<ThreeBasketSummary[]>([]);
+  const [backtestData, setBacktestData] = useState<BacktestMetricsResponse | null>(null);
+  const [loadingBaskets, setLoadingBaskets] = useState<boolean>(true);
+  const [loadingBacktest, setLoadingBacktest] = useState<boolean>(true);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    setError(null);
-
-    fetchBasketPerformance(basketId)
+    let active = true;
+    setLoadingBaskets(true);
+    fetchThreeBaskets()
       .then((res) => {
-        if (!cancelled) setData(res);
+        if (!active) return;
+        setBaskets(res);
+        setErrorMsg(null);
       })
-      .catch((err) => {
-        if (!cancelled) setError(err.message || "Failed to load performance data");
+      .catch((err: unknown) => {
+        if (!active) return;
+        setErrorMsg(err instanceof Error ? err.message : "Unable to load 3-Basket Engine.");
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (active) setLoadingBaskets(false);
       });
+    return () => {
+      active = false;
+    };
+  }, []);
 
-    return () => { cancelled = true; };
-  }, [basketId]);
+  useEffect(() => {
+    let active = true;
+    setLoadingBacktest(true);
+    fetchThreeBasketBacktest(selectedSlug)
+      .then((res) => {
+        if (!active) return;
+        setBacktestData(res);
+        setErrorMsg(null);
+      })
+      .catch((err: unknown) => {
+        if (!active) return;
+        setErrorMsg(err instanceof Error ? err.message : "Unable to load TRI backtest.");
+      })
+      .finally(() => {
+        if (active) setLoadingBacktest(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [selectedSlug]);
 
-  const equityValues = useMemo(() => data?.equity_curve.map((d) => d.value) ?? [], [data]);
-  const drawdownValues = useMemo(() => data?.drawdown_series.map((d) => d.drawdown_pct) ?? [], [data]);
+  const currentBasket = useMemo(
+    () => baskets.find((b) => b.slug === selectedSlug),
+    [baskets, selectedSlug]
+  );
 
-  if (loading) {
-    return (
-      <section className="bg-[#F7F7F2] text-[#182418] py-24 border-y border-[#182418]/10" id="performance">
-        <div className="max-w-[1240px] mx-auto px-6">
-          <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-end">
-            <div className="lg:col-span-7">
-              <div className="h-12 bg-[#E8E9E2] rounded-xl w-3/4 animate-pulse" />
-            </div>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
-  if (error || !data) {
-    return (
-      <section className="bg-[#F7F7F2] text-[#182418] py-24 border-y border-[#182418]/10" id="performance">
-        <div className="max-w-[1240px] mx-auto px-6 text-center">
-          <p className="text-[#E03E3E]">Unable to load performance data</p>
-          <p className="text-sm text-[#6B756B] mt-2">{error || "Unknown error"}</p>
-        </div>
-      </section>
-    );
-  }
-
-  const metrics = data.summary_metrics;
-  const windows = data.windows;
+  const chartSvg = useMemo(() => {
+    if (!backtestData?.curve?.length) return null;
+    return buildSvgPath(backtestData.curve, 640, 210);
+  }, [backtestData]);
 
   return (
-    <section className="bg-[#F7F7F2] text-[#182418] py-24 border-y border-[#182418]/10" id="performance">
-      <div className="max-w-[1240px] mx-auto px-6">
-        {/* Header */}
-        <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-end">
-          <div className="lg:col-span-7">
-            <h2 className="font-display text-[clamp(2.35rem,5vw,4.4rem)] font-medium tracking-[-0.035em] leading-[0.98] text-balance">
-              {BASKET_LABELS[basketId]} — Backtested Performance
+    <section
+      id="performance"
+      className="py-20 bg-[#F7F7F2] text-[#182418] border-t border-[#182418]/10"
+    >
+      <div className="max-w-6xl mx-auto px-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div>
+            <h2 className="font-display text-3xl md:text-4xl font-medium tracking-[-0.03em] leading-[1.08]">
+              Three unified baskets. TRI-adjusted performance.
             </h2>
-          </div>
-          <div className="lg:col-span-5">
-            <p className="text-base sm:text-lg text-[#526052] leading-relaxed max-w-[58ch]">
-              {BASKET_DESCRIPTIONS[basketId]}
+            <p className="mt-2.5 text-sm md:text-base text-[#526052] max-w-2xl">
+              Explore SikkaWealth&apos;s Equity, Multi-Asset, and Mutual Fund baskets—powered by one unified schema, real AMFI &amp; NSE feeds, and India-aware tax &amp; lot-sizing.
             </p>
           </div>
-        </div>
 
-        {/* Basket Selector Tabs */}
-        <div className="mt-12 border-y border-[#182418]/15" role="tablist" aria-label="Performance baskets">
-          {(["aggressive", "balanced", "conservative"] as BasketPerformanceId[]).map((id) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={id === basketId}
-              onClick={() => setBasketId(id)}
-              className={`w-full grid sm:grid-cols-[180px_1fr_120px] gap-3 sm:gap-6 items-center py-5 px-1 text-left transition-colors active:scale-[0.995] ${
-                id === basketId ? "text-[#182418]" : "text-[#6B756B] hover:text-[#182418]"
-              }`}
-            >
-              <span className={`font-display text-2xl tracking-[-0.03em] ${id === basketId ? "font-semibold" : "font-medium"}`}>
-                {BASKET_LABELS[id]}
-              </span>
-              <span className="text-sm leading-relaxed text-[#526052]">{BASKET_DESCRIPTIONS[id]}</span>
-              <span className="text-sm font-semibold tabular-nums sm:text-right text-[#182418]">
-                {metrics.cagr_pct.toFixed(1)}% CAGR
-              </span>
-              <span className={`h-px w-full sm:col-span-3 ${id === basketId ? "bg-[#182418]" : "bg-transparent"}`} />
-            </button>
-          ))}
-        </div>
-
-        {/* Equity Curve + Drawdown Charts */}
-        <div className="mt-12 grid lg:grid-cols-2 gap-8">
-          {/* Equity Curve */}
-          <SpotlightCard className="p-6">
-            <div className="flex items-baseline justify-between gap-4 mb-6">
-              <h3 className="font-display text-xl font-medium">Equity Curve</h3>
-              <span className="text-xs text-[#6B756B]">
-                {data.equity_curve[0]?.date} → {data.equity_curve[data.equity_curve.length - 1]?.date}
-              </span>
-            </div>
-            <div className="h-72 relative" ref={chartRef}>
-              <Sparkline data={equityValues} color="#16A34A" height={288} strokeWidth={2} />
-              <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-[#F7F7F2] to-transparent pointer-events-none" />
-            </div>
-            <div className="mt-4 flex items-center justify-between text-sm">
-              <span className="text-[#6B756B]">Start: {formatINR(data.equity_curve[0]?.value ?? 0)}</span>
-              <span className="font-semibold tabular-nums text-[#0D9468]">
-                End: {formatINR(data.equity_curve[data.equity_curve.length - 1]?.value ?? 0)}
-              </span>
-              <span className={`font-semibold tabular-nums ${metrics.total_return_pct >= 0 ? "text-[#0D9468]" : "text-[#E03E3E]"}`}>
-                {formatPct(metrics.total_return_pct, 2)} total
-              </span>
-            </div>
-          </SpotlightCard>
-
-          {/* Drawdown */}
-          <SpotlightCard className="p-6">
-            <div className="flex items-baseline justify-between gap-4 mb-6">
-              <h3 className="font-display text-xl font-medium">Drawdown Series</h3>
-              <span className="text-xs text-[#6B756B]">Peak-to-trough</span>
-            </div>
-            <div className="h-72 relative">
-              <Sparkline data={drawdownValues} color="#E03E3E" height={288} strokeWidth={1.5} />
-              <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-[#F7F7F2] to-transparent pointer-events-none" />
-            </div>
-            <div className="mt-4 flex items-center justify-between text-sm">
-              <span className="text-[#6B756B]">Max Drawdown</span>
-              <span className="font-semibold tabular-nums text-[#E03E3E]">
-                {formatPct(metrics.max_drawdown_pct, 2)}
-              </span>
-              <span className="text-[#6B756B]">Annualized Vol: {metrics.annualized_volatility_pct.toFixed(2)}%</span>
-            </div>
-          </SpotlightCard>
-        </div>
-
-        {/* Summary Metrics Strip */}
-        <div className="mt-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-          {METRIC_CONFIG.map((cfg) => {
-            const value = metrics[cfg.key as keyof typeof metrics] as number;
-            return (
-              <MetricCard
-                key={cfg.key}
-                label={cfg.label}
-                value={cfg.format(value)}
-                positive={cfg.positive ?? undefined}
-              />
-            );
-          })}
-        </div>
-
-        {/* Windowed Returns */}
-        <div className="mt-10">
-          <h3 className="font-display text-xl font-medium mb-4">Windowed Returns</h3>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {(["1Y", "3Y", "5Y"] as const).map((windowKey) => {
-              const window = windows[windowKey];
-              if (!window) return null;
+          <div
+            role="tablist"
+            aria-label="3-Basket selector"
+            className="inline-flex rounded-xl bg-white border border-[#182418]/10 p-1 self-start md:self-auto shrink-0"
+          >
+            {FEATURED_SLUGS.map((item) => {
+              const isActive = selectedSlug === item.slug;
               return (
-                <SpotlightCard key={windowKey} className="p-5">
-                  <div className="font-medium text-[#182418]">{windowKey} Return</div>
-                  <div className="mt-2 font-display text-2xl font-semibold tabular-nums">
-                    {window.return_pct >= 0 ? "+" : ""}{window.return_pct.toFixed(2)}%
-                  </div>
-                  <div className="mt-3 text-xs text-[#6B756B] space-y-1">
-                    <div>Period: {window.start_date} → {window.end_date}</div>
-                    <div>Max DD: {formatPct(window.max_drawdown_pct, 2)}</div>
-                  </div>
-                </SpotlightCard>
+                <button
+                  key={item.slug}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setSelectedSlug(item.slug)}
+                  className={`px-4 min-h-[42px] rounded-lg text-xs font-semibold transition-all active:scale-[0.98] cursor-pointer ${
+                    isActive
+                      ? "bg-[#182418] text-[#DFF264]"
+                      : "text-[#526052] hover:text-[#182418]"
+                  }`}
+                >
+                  {item.label}
+                </button>
               );
             })}
           </div>
         </div>
 
-        {/* Rebalance Log Table */}
-        <div className="mt-10">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-display text-xl font-medium">Rebalance History</h3>
-            <span className="text-xs text-[#6B756B]">{data.rebalance_log.length} rebalances since {data.summary_metrics.data_start}</span>
+        {errorMsg && (
+          <div className="mt-6 rounded-2xl border border-amber-500/30 bg-amber-50/80 px-4 py-3 text-xs text-amber-950 flex items-center gap-2.5">
+            <AlertTriangle className="w-4 h-4 shrink-0 text-amber-700" />
+            <span>Live engine connection unavailable ({errorMsg}). Ensure the FastAPI backend is running.</span>
           </div>
-          <RebalanceTable rebalanceLog={data.rebalance_log} />
-        </div>
+        )}
 
-        {/* Methodology Note / SEBI Disclaimer */}
-        <div className="mt-12 p-6 border border-[#182418]/15 rounded-2xl bg-[#FFFFFF]">
-          <div className="flex items-start gap-3">
-            <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#C68B4B]" />
-            <div className="text-sm leading-relaxed text-[#526052]">
-              <p className="font-medium text-[#182418] mb-2">Methodology & Disclosure</p>
-              <p>{data.methodology_note}</p>
-              <p className="mt-4">
-                <strong className="text-[#182418]">SEBI Disclaimer:</strong>{" "}
-                This is a model portfolio for research subscription under SEBI (Research Analyst) Regulations, 2014.
-                Execution is non-discretionary and performed directly by the client in their own Demat account.
-                Past performance is not indicative of future results. Consult a SEBI-registered investment adviser
-                before making investment decisions. All returns are gross of advisory fees, transaction costs,
-                and taxes unless otherwise stated. The benchmark is NIFTY 50 TRI.
-              </p>
+        <SpotlightCard className="mt-8 p-6 sm:p-8 !bg-white !rounded-[24px] !border-[#182418]/10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div className="lg:col-span-6 space-y-5">
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F5FCEB] border border-[#182418]/10 px-3 py-1 text-[11px] font-semibold text-[#182418]">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#16A34A]" />
+                  {currentBasket
+                    ? `${currentBasket.regulatory_mode} • ${currentBasket.execution_rail === "DEMAT_EXCHANGE" ? "NSE Demat" : "RTA / AMFI"}`
+                    : loadingBaskets
+                      ? "Loading basket..."
+                      : "Sikka 3-Basket Engine"}
+                </span>
+                <h3 className="mt-3 text-xl font-semibold text-[#182418]">
+                  {currentBasket?.name ?? "Sikka 3-Basket Portfolio"}
+                </h3>
+                <p className="mt-1.5 text-sm text-[#526052]">
+                  {currentBasket?.description ?? "Institutional recipe backed by live market data."}
+                </p>
+              </div>
+
+              {currentBasket && (
+                <div className="grid grid-cols-3 gap-3 rounded-xl bg-[#F7F7F2] p-3.5 text-xs">
+                  <div>
+                    <div className="text-[#6B756B]">Min Ticket</div>
+                    <div className="mt-0.5 font-semibold tabular-nums">
+                      {formatINR(currentBasket.min_investment_inr)}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[#6B756B]">Cadence</div>
+                    <div className="mt-0.5 font-semibold">{currentBasket.rebalance_cadence}</div>
+                  </div>
+                  <div>
+                    <div className="text-[#6B756B]">Constituents</div>
+                    <div className="mt-0.5 font-semibold tabular-nums">
+                      {currentBasket.active_version.constituents.length}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                {loadingBaskets && !currentBasket ? (
+                  <div className="text-xs text-[#6B756B]">Loading constituents from /api/v1/three-baskets...</div>
+                ) : (
+                  currentBasket?.active_version.constituents.slice(0, 6).map((c) => (
+                    <div
+                      key={c.instrument_id}
+                      className="flex items-center justify-between rounded-xl border border-[#182418]/8 px-3.5 py-2 text-xs"
+                    >
+                      <div>
+                        <span className="font-semibold text-[#182418]">{c.symbol}</span>
+                        <span className="ml-2 text-[#6B756B]">{c.sleeve.replace(/_/g, " ")}</span>
+                      </div>
+                      <span className="font-semibold tabular-nums text-[#182418]">
+                        {(c.target_weight_bps / 100).toFixed(1)}%
+                      </span>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              <div className="pt-2 flex flex-wrap gap-3">
+                <Link
+                  href={`/baskets/${selectedSlug}`}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#182418] px-4 py-2 text-xs font-semibold text-[#F5FCEB] transition active:scale-[0.98]"
+                >
+                  Open Full Simulator
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+                <Link
+                  href="/baskets"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#182418]/20 px-4 py-2 text-xs font-semibold text-[#182418] transition active:scale-[0.98]"
+                >
+                  Compare All 3 Baskets
+                </Link>
+              </div>
+            </div>
+
+            <div className="lg:col-span-6 flex flex-col justify-between space-y-5">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="rounded-xl bg-[#F7F7F2] p-3 text-xs">
+                  <div className="text-[#6B756B]">CAGR (TRI)</div>
+                  <div className="mt-0.5 text-base font-semibold tabular-nums">
+                    {backtestData ? `${backtestData.cagr_pct}%` : "—"}
+                  </div>
+                </div>
+                <div className="rounded-xl bg-[#F7F7F2] p-3 text-xs">
+                  <div className="text-[#6B756B]">Max DD</div>
+                  <div className="mt-0.5 text-base font-semibold tabular-nums">
+                    {backtestData ? `${backtestData.max_drawdown_pct}%` : "—"}
+                  </div>
+                </div>
+                <div className="rounded-xl bg-[#F7F7F2] p-3 text-xs">
+                  <div className="text-[#6B756B]">Sharpe</div>
+                  <div className="mt-0.5 text-base font-semibold tabular-nums">
+                    {backtestData ? backtestData.sharpe_ratio : "—"}
+                  </div>
+                </div>
+                <div className="rounded-xl bg-[#F7F7F2] p-3 text-xs">
+                  <div className="text-[#6B756B]">Volatility</div>
+                  <div className="mt-0.5 text-base font-semibold tabular-nums">
+                    {backtestData ? `${backtestData.volatility_pct}%` : "—"}
+                  </div>
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-[#182418]/10 bg-[#F7F7F2]/60 p-4">
+                <div className="flex items-center justify-between text-xs text-[#526052] mb-2">
+                  <span className="inline-flex items-center gap-1.5 font-medium text-[#182418]">
+                    <Activity className="w-3.5 h-3.5 text-[#0D9468]" />
+                    Distribution-Adjusted TRI Curve
+                  </span>
+                  <span className="tabular-nums">
+                    {backtestData ? `${backtestData.start_date} → ${backtestData.end_date}` : ""}
+                  </span>
+                </div>
+                {loadingBacktest || !chartSvg ? (
+                  <div className="h-[210px] flex items-center justify-center text-xs text-[#6B756B]">
+                    Computing TRI backtest...
+                  </div>
+                ) : (
+                  <svg viewBox="0 0 640 210" className="w-full h-[210px]">
+                    <path d={chartSvg.areaPath} fill="rgba(13, 148, 104, 0.12)" />
+                    <path d={chartSvg.linePath} fill="none" stroke="#0D9468" strokeWidth="2.5" />
+                  </svg>
+                )}
+              </div>
             </div>
           </div>
-        </div>
+        </SpotlightCard>
       </div>
     </section>
   );

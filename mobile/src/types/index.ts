@@ -1,186 +1,305 @@
-export type TabType = 'home' | 'portfolio' | 'build' | 'tax';
-export type PortfolioSubTab = 'holdings' | 'activity' | 'orders';
-export type BuildMode = 'curated' | 'personalized' | 'path';
-export type SleeveType = 'Quality Equity' | 'Sovereign Gold' | 'Short Debt';
-export type BrokerId = 'Direct Demat' | 'Existing Demat (Read-Only)';
-export type HorizonOption = '3–5 Yrs' | '5–10 Yrs' | '10+ Yrs';
-export type DrawdownOption = 'Conservative' | 'Balanced' | 'Growth';
-export type DriftBandOption = 2.5 | 3.5 | 5.0;
-export type TaxSlabOption = '20%' | '30%' | '30% + Surcharge';
+export type AppTab = 'home' | 'portfolio' | 'build' | 'tax';
+export type TabType = AppTab;
 
-export interface PerformancePoint {
-  dateLabel: string;
-  valueINR: number;
-  niftyValueINR: number;
-}
+export type AssetClass = 'EQUITY' | 'ETF' | 'REIT' | 'INVIT' | 'MF';
+export type ExecutionRail = 'DEMAT_EXCHANGE' | 'RTA_MF';
+export type PlanType = 'REGULAR' | 'DIRECT' | 'NA';
+export type BasketCategory = 'EQUITY' | 'MULTI_ASSET' | 'MF';
+export type RegulatoryMode = 'MFD_REGULAR' | 'RIA_DIRECT' | 'RA_MODEL';
+export type ClientRegulatoryMode = 'DISTRIBUTOR' | 'ADVISORY';
+export type RiskProfile = 'CONSERVATIVE' | 'BALANCED' | 'AGGRESSIVE';
+export type SuitabilityStatus = 'SUITABLE' | 'OVERRIDE_LOGGED' | 'BLOCKED';
+export type TransitionAction = 'KEEP_AND_MAP' | 'SELL_NOW' | 'STAGED_EXIT' | 'BUY_NOW' | 'STAGED_BUY';
 
-export interface PortfolioHolding {
-  ticker: string;
+export interface ThreeBasketConstituent {
+  instrument_id: string;
+  isin: string;
+  symbol: string;
+  amfi_code: number | null;
   name: string;
-  sleeve: SleeveType;
-  shares: number;
-  avgBuyPrice: number;
-  currentPrice: number;
-  targetWeightPct: number;
-  actualWeightPct: number;
-  ltcgPct: number;
-  stcgPct: number;
-  lockedOut: boolean;
-  depository: 'Direct Demat';
+  asset_class: AssetClass;
+  execution_rail: ExecutionRail;
+  plan_type: PlanType;
+  sleeve: string;
+  target_weight_bps: number;
+  min_weight_bps: number;
+  max_weight_bps: number;
+  latest_price: number;
 }
 
-export interface ActivityEvent {
+export interface ThreeBasketVersion {
   id: string;
-  title: string;
-  subtitle: string;
-  amountINR?: number;
-  dateLabel: string;
-  monthGroup: string;
-  kind: 'rebalance' | 'dividend' | 'sip' | 'harvest';
-  status: 'Filled' | 'Credited' | 'Settled';
+  basket_id: string;
+  version_number: number;
+  status: 'DRAFT' | 'PUBLISHED';
+  rationale: string;
+  effective_from: string;
+  published_at: string | null;
+  constituents: ThreeBasketConstituent[];
 }
 
-export interface BatchOrderRecord {
+export interface ThreeBasketSummary {
   id: string;
-  title: string;
-  broker: BrokerId;
-  dateLabel: string;
-  legsCount: number;
-  filledCount: number;
-  totalValueINR: number;
-  status: 'Filled' | 'Processing';
-  steps: { label: string; done: boolean }[];
-}
-
-export interface RebalanceTrade {
-  side: 'SELL' | 'BUY';
-  ticker: string;
+  slug: string;
   name: string;
-  shares: number;
-  priceINR: number;
-  valueINR: number;
+  category: BasketCategory;
+  execution_rail: ExecutionRail;
+  regulatory_mode: RegulatoryMode;
+  rebalance_drift_bps: number;
+  rebalance_cadence: 'QUARTERLY' | 'SEMI_ANNUAL' | 'DRIFT_ONLY';
+  risk_profile: RiskProfile;
+  status: string;
+  description: string;
+  min_investment_inr: number;
+  preset_weights: Record<string, Record<string, number>> | null;
+  active_version: ThreeBasketVersion;
+}
+
+export interface BacktestCurvePoint {
+  date: string;
+  tri_value: number;
+  raw_value: number;
+}
+
+export interface BacktestMetricsResponse {
+  basket_slug: string;
+  version_number: number;
+  start_date: string;
+  end_date: string;
+  cagr_pct: number;
+  max_drawdown_pct: number;
+  volatility_pct: number;
+  sharpe_ratio: number;
+  sortino_ratio: number;
+  rolling_1y_pct: number | null;
+  rolling_3y_pct: number | null;
+  curve: BacktestCurvePoint[];
+}
+
+export interface SimulationLeg {
+  instrument_id: string;
+  symbol: string;
+  name: string;
+  side: 'BUY' | 'SELL' | 'REDEEM' | 'SWITCH';
+  execution_rail: ExecutionRail;
+  quantity_or_amount: number;
+  estimated_value_inr: number;
+  limit_price: number | null;
+  sequence_order: number;
+  exit_load_inr: number;
+  tax_warning: string | null;
   reason: string;
 }
 
-export interface RebalanceProposal {
-  id: string;
-  strategyName: string;
-  driftBeforePct: number;
-  driftAfterPct: number;
-  netCashNeededINR: number;
-  sttAndChargesINR: number;
-  taxImpactINR: number;
-  taxSavedINR?: number;
-  taxNote: string;
-  broker: BrokerId;
-  trades: RebalanceTrade[];
-  needsRebalance?: boolean;
-  estimatedTurnoverPct?: number;
-  estimatedCostBps?: number;
-  productKind?: 'equity' | 'mutual_funds';
+export interface InvestmentSimulationResponse {
+  basket_slug: string;
+  execution_rail: ExecutionRail;
+  requested_amount_inr: number;
+  deployed_amount_inr: number;
+  cash_buffer_inr: number;
+  max_weight_error_pct: number;
+  min_recommended_ticket_inr: number;
+  legs: SimulationLeg[];
 }
 
-export interface BasketSpec {
-  id: 'SHIELD' | 'CORE' | 'EDGE';
+export interface HouseholdContext {
+  physical_real_estate_inr: number;
+  employer_tickers: string[];
+  employer_stock_inr: number;
+  existing_sgb_gold_inr: number;
+  liquid_cash_fd_inr: number;
+}
+
+export interface ExternalHoldingLot {
+  isin: string;
+  symbol?: string;
   name: string;
-  targetProfilePct: number;
-  riskTag: string;
-  allocationSummary: string;
-  guardrailSummary: string;
-  cadence: string;
-  allocation: {
-    equity: number;
-    gold: number;
-    debt: number;
+  asset_class: 'EQUITY' | 'ETF' | 'REIT' | 'INVIT' | 'MF' | 'DEBT' | 'GOLD';
+  plan_type: 'REGULAR' | 'DIRECT' | 'NA';
+  sector?: string;
+  folio_or_dp: string;
+  purchase_date: string;
+  units: number;
+  cost_basis_per_unit: number;
+  current_price: number;
+  current_value: number;
+  ter_bps: number;
+  exit_load_days: number;
+  exit_load_bps: number;
+}
+
+export interface XRayResponse {
+  total_value_inr: number;
+  regular_mf_value_inr: number;
+  annual_commission_drag_inr: number;
+  five_year_compounded_drag_inr: number;
+  concentration_alerts: Array<{
+    isin: string;
+    name: string;
+    weight_pct: number;
+    reason: string;
+  }>;
+  overlap_alerts: string[];
+  asset_class_skew_pct: Record<string, number>;
+  recommended_skew_pct: Record<string, number>;
+  tri_benchmark_gap_pct: number;
+}
+
+export interface RiskProfileResponse {
+  client_id: string;
+  risk_score: number;
+  risk_tier: RiskProfile;
+  allowed_baskets: string[];
+  ips_json: {
+    client_name: string;
+    regulatory_mode: ClientRegulatoryMode;
+    risk_tier: RiskProfile;
+    target_volatility_band_pct: string;
+    max_drawdown_expectation_pct: string;
+    rebalance_cadence: string;
+    sebi_disclosure: string;
   };
-  rules: string[];
+  expires_at: string;
 }
 
-export interface PersonalizedMandate {
-  corpusINR: number;
-  horizon: HorizonOption;
-  drawdownComfort: DrawdownOption;
-  driftBandPct: DriftBandOption;
-  taxSlab: TaxSlabOption;
-  excludedTickers: string[];
-  equityPct: number;
-  goldPct: number;
-  debtPct: number;
-  stockCount: number;
-  estimatedDriftBandPct: number;
-}
-
-export interface TaxHarvestLot {
-  id: string;
-  ticker: string;
+export interface PersonalizedTargetWeight {
+  instrument_id: string;
+  isin: string;
+  symbol: string;
   name: string;
-  heldDays: number;
-  shares: number;
-  gainINR: number;
-  taxSavedINR: number;
-  estSttINR: number;
-  harvested: boolean;
+  sleeve: string;
+  execution_rail: ExecutionRail;
+  base_weight_bps: number;
+  target_weight_bps: number;
+  delta_bps: number;
+  locked_do_not_sell: boolean;
 }
 
-export interface StressScenario {
+export interface SolveTargetResponse {
+  target_allocation_id: string;
+  basket_slug: string;
+  suitability_status: SuitabilityStatus;
+  tracking_error_bps: number;
+  solver_notes: Record<string, unknown>;
+  target_weights: PersonalizedTargetWeight[];
+  order_plan: {
+    deployed_amount_inr: number;
+    cash_buffer_inr: number;
+    max_weight_error_pct: number;
+    min_recommended_ticket_inr: number;
+    legs: SimulationLeg[];
+  };
+}
+
+export interface ScheduledTransitionLeg {
   id: string;
-  label: string;
-  headline: string;
-  portfolioImpactPct: number;
-  portfolioImpactINR: number;
-  niftyImpactPct: number;
-  cushionSleeve: string;
-  cushionNote: string;
+  isin: string;
+  symbol?: string;
+  name?: string;
+  action: TransitionAction;
+  scheduled_date: string;
+  units_or_amount: number;
+  estimated_value_inr?: number;
+  reason: string;
+  estimated_gain_inr: number;
+  estimated_exit_load_inr?: number;
+  status: string;
 }
 
-export type DematRoute = 'sikka_direct' | 'readonly_cdsl_nsdl';
-
-export interface KycProgressState {
-  phone: string;
-  step: 0 | 1 | 2 | 3 | 4;
-  panCompleted: boolean;
-  ekycCompleted: boolean;
-  bankCompleted: boolean;
-  nomineeCompleted: boolean;
-  advisorySigned: boolean;
-  riskDisclosureSigned: boolean;
-  autopaySigned: boolean;
-  dematRoute: DematRoute;
+export interface TransitionPlanResponse {
+  plan_id: string;
+  estimated_exit_load_inr: number;
+  estimated_stcg_inr: number;
+  estimated_ltcg_inr: number;
+  tax_saved_vs_immediate_inr: number;
+  exit_load_saved_inr: number;
+  legs: ScheduledTransitionLeg[];
 }
 
-export interface RiskProfileResult {
-  tier: 'Conservative' | 'Balanced' | 'Aggressive';
-  score: number;
-  recommendedBasket: 'SHIELD' | 'CORE' | 'EDGE';
-  rationale: string;
-  healthVerdict: string;
-  answers: number[];
+export interface TaxHarvestResponse {
+  annual_ltcg_exemption_inr: number;
+  remaining_ltcg_exemption_inr: number;
+  harvestable_ltcg_gain_inr: number;
+  estimated_tax_saved_inr: number;
+  loss_offset_available_inr: number;
+  candidates: Array<{
+    isin: string;
+    name: string;
+    holding_days: number;
+    gain_type: 'LTCG' | 'STCL' | 'LTCL';
+    units_to_harvest: number;
+    estimated_gain_or_loss_inr: number;
+    action: string;
+  }>;
 }
 
-export interface OutsideAssetRow {
+export interface RailAccountSummary {
   id: string;
-  assetClass: 'Mutual Funds' | 'Direct Stocks' | 'Fixed Deposits' | 'NPS';
-  label: string;
-  source: string;
-  syncedLabel: string;
-  valueINR: number;
-  countLabel: string;
+  rail_type: 'BSE_STAR_MF' | 'MFAPIS' | 'ASSETPLUS' | 'DHAN' | 'ZERODHA';
+  external_account_ref: string;
+  masked_ref: string;
+  mandate_id: string | null;
+  mandate_status: string;
+  kyc_status: string;
+  has_token: boolean;
+  token_masked: string | null;
+  updated_at: string;
 }
 
-export interface SipPlanRecord {
-  id: string;
-  basketId: 'SHIELD' | 'CORE' | 'EDGE';
-  sipType: 'Regular' | 'Step-Up' | 'Flexible';
-  amountINR: number;
-  nextDate: string;
-  status: 'Active' | 'Paused' | 'Failed';
-  failedReason?: string;
-}
-
-export interface NotificationPrefs {
-  tradeDone: boolean;
-  sipAlert: boolean;
-  rebalanceReady: boolean;
-  taxDeadline: boolean;
-  quietHours: boolean;
+export interface MeSummaryResponse {
+  has_profile: boolean;
+  client_profile: {
+    id: string;
+    external_user_id: string;
+    full_name: string;
+    regulatory_mode: ClientRegulatoryMode;
+    kyc_verified: boolean;
+    mitc_accepted_at: string | null;
+    household_context: HouseholdContext;
+  } | null;
+  risk_assessment: {
+    id: string;
+    risk_score: number;
+    risk_tier: RiskProfile;
+    goal_horizon_years: number;
+    ips_json: Record<string, unknown>;
+    expires_at: string;
+  } | null;
+  holdings: ExternalHoldingLot[];
+  total_value_inr: number;
+  target_allocation: {
+    id: string;
+    basket_version_id: string;
+    suitability_status: SuitabilityStatus;
+    tracking_error_bps: number;
+    target_weights: PersonalizedTargetWeight[];
+    solver_notes: Record<string, unknown>;
+  } | null;
+  transition_plan: {
+    id: string;
+    estimated_exit_load_inr: number;
+    estimated_stcg_inr: number;
+    estimated_ltcg_inr: number;
+    tax_saved_vs_immediate_inr: number;
+    status: string;
+  } | null;
+  scheduled_transition_legs: ScheduledTransitionLeg[];
+  rail_accounts: RailAccountSummary[];
+  proposals: Array<{
+    id: string;
+    portfolio_id: string;
+    status: string;
+    created_at: string;
+    leg_count: number;
+  }>;
+  execution_orders: Array<{
+    id: string;
+    proposal_id: string;
+    instrument_id: string;
+    side: string;
+    quantity_or_amount: number;
+    execution_rail: ExecutionRail;
+    status: string;
+    external_order_id: string | null;
+  }>;
 }

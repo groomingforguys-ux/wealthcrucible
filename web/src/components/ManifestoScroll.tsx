@@ -5,16 +5,16 @@ import { useGSAP } from "@gsap/react";
 import { gsap, registerGsap } from "@/lib/gsap";
 
 const BEAT_1_WORDS =
-  "Generic funds charge hidden commissions and ignore your taxes and existing holdings.".split(
+  "Most portfolios are built for the crowd, not for you—ignoring your taxes and existing holdings.".split(
     " "
   );
 
 const BEAT_2_WORDS =
-  "Rigid one-size-fits-all templates never adapt when your goals, risk, or income change.".split(
+  "One-size-fits-all templates never adjust when your income, goals, or risk comfort change.".split(
     " "
   );
 
-const BEAT_3_PREFIX = "Two personalized portfolios—".split(" ");
+const BEAT_3_PREFIX = "Personalized portfolios—".split(" ");
 const BEAT_3_ACCENT = "built around your life.".split(" ");
 
 export function ManifestoScroll() {

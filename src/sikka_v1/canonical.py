@@ -12,11 +12,13 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+from specs.sikka_v1.schemas.canonical_baskets import CanonicalBasketsContract
 from specs.sikka_v1.schemas.models import BasketsV1, MethodologyRulesV1
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 SPEC_DIR = PROJECT_ROOT / "specs" / "sikka_v1"
 BASKETS_PATH = SPEC_DIR / "baskets_v1.json"
+CANONICAL_BASKETS_PATH = SPEC_DIR / "baskets.json"
 METHODOLOGY_PATH = SPEC_DIR / "methodology_rules_v1.json"
 
 SLEEVE_LABELS: dict[str, str] = {
@@ -44,6 +46,15 @@ PUBLIC_LANGUAGE_NOTE = (
     "Basket descriptions are mandates, not return promises. Past performance "
     "does not indicate future results."
 )
+
+
+@lru_cache(maxsize=1)
+def load_canonical_baskets() -> CanonicalBasketsContract:
+    """Return the validated canonical 3-basket Sikka Wealth contract (baskets.json)."""
+
+    with CANONICAL_BASKETS_PATH.open(encoding="utf-8") as handle:
+        payload = json.load(handle)
+    return CanonicalBasketsContract.model_validate(payload)
 
 
 @lru_cache(maxsize=1)

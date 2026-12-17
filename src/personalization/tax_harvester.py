@@ -17,8 +17,9 @@ FY-aware: Tracks exemption per financial year (April 1 – March 31).
 
 from __future__ import annotations
 
+import calendar
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from typing import Literal
 
@@ -30,11 +31,33 @@ from src.quant.transaction_costs import (
 
 logger = logging.getLogger(__name__)
 
-LTCG_ANNUAL_EXEMPTION_LIMIT = 125_000.0  # ₹1.25 Lakh annual exemption (Budget 2024)
-STCG_RATE = 0.20                         # 20% STCG
-LTCG_RATE = 0.125                        # 12.5% LTCG
+LTCG_ANNUAL_EXEMPTION_LIMIT = 125_000.0  # ₹1.25 Lakh annual exemption (Budget 2024, Sec 112A)
+STCG_RATE = 0.20                         # 20% STCG (Sec 111A)
+LTCG_RATE = 0.125                        # 12.5% LTCG (Sec 112A / 112)
+DEFAULT_SLAB_RATE = 0.30                 # 30% marginal slab fallback
 SECTION_112A_GRANDFATHER_DATE = date(2018, 2, 1)
 SECTION_112A_FMV_DATE = date(2018, 1, 31)
+
+TaxRegimeType = Literal[
+    "EQUITY_112A",
+    "NON_EQUITY_FOF_24M",
+    "SPECIFIED_DEBT_50AA",
+    "LISTED_INVIT_12M",
+]
+
+
+def add_calendar_months(start_date: date, months: int) -> date:
+    """Add exact calendar months to a date, clamping day to month-end."""
+    total_months = (start_date.year * 12 + (start_date.month - 1)) + months
+    year = total_months // 12
+    month = (total_months % 12) + 1
+    day = min(start_date.day, calendar.monthrange(year, month)[1])
+    return date(year, month, day)
+
+
+def is_long_term_holding(purchase_date: date, sale_date: date, threshold_months: int) -> bool:
+    """Return True iff holding period strictly exceeds `threshold_months` calendar months."""
+    return sale_date > add_calendar_months(purchase_date, threshold_months)
 
 
 def current_fy() -> str:
@@ -233,3 +256,254 @@ class TaxHarvester:
                     ))
 
         return opportunities
+
+
+@dataclass
+class InstrumentTaxLot:
+    """Lot-level position record supporting all 4 Indian tax regimes."""
+
+    lot_id: str
+    instrument_id: str
+    purchase_date: date
+    units: float
+    cost_per_unit: float
+    tax_regime: TaxRegimeType
+    capital_repayment_per_unit: float = 0.0
+    fmv_jan31_2018: float | None = None
+
+    @property
+    def effective_cost_per_unit(self) -> float:
+        return max(0.0, self.cost_per_unit - self.capital_repayment_per_unit)
+
+
+@dataclass(frozen=True)
+class InvitDistributionRecord:
+    """Cash distribution split for LISTED_INVIT_12M (Raajmarg InvIT)."""
+
+    instrument_id: str
+    distribution_date: date
+    interest_inr: float = 0.0
+    dividend_inr: float = 0.0
+    capital_repayment_inr: float = 0.0
+
+    @property
+    def taxable_income_inr(self) -> float:
+        return self.interest_inr + self.dividend_inr
+
+
+@dataclass(frozen=True)
+class LotTaxBreakdown:
+    """Computed tax outcome for a single FIFO lot consumption."""
+
+    lot_id: str
+    instrument_id: str
+    tax_regime: TaxRegimeType
+    units_sold: float
+    purchase_date: date
+    sale_date: date
+    holding_days: int
+    gain_type: Literal["STCG", "LTCG", "SLAB"]
+    effective_cost_per_unit: float
+    sale_price: float
+    gross_gain_inr: float
+    exemption_applied_inr: float
+    taxable_gain_inr: float
+    tax_rate: float
+    tax_inr: float
+
+
+@dataclass(frozen=True)
+class SaleTaxPreview:
+    """Aggregated FIFO tax preview across one or more instrument redemptions."""
+
+    lot_breakdowns: list[LotTaxBreakdown] = field(default_factory=list)
+    total_stcg_inr: float = 0.0
+    total_ltcg_112a_inr: float = 0.0
+    total_ltcg_non_112a_inr: float = 0.0
+    total_slab_gain_inr: float = 0.0
+    exemption_112a_used_inr: float = 0.0
+    exemption_112a_remaining_inr: float = LTCG_ANNUAL_EXEMPTION_LIMIT
+    total_tax_inr: float = 0.0
+
+
+def apply_invit_distribution(
+    lots: list[InstrumentTaxLot],
+    distribution: InvitDistributionRecord,
+) -> dict[str, float]:
+    """
+    Track InvIT cash distributions separately:
+      - Interest & dividend are taxable income at investor slab rate.
+      - Capital repayment reduces cost basis across active lots of that InvIT.
+    """
+    active_lots = [
+        lot
+        for lot in lots
+        if lot.instrument_id == distribution.instrument_id
+        and lot.tax_regime == "LISTED_INVIT_12M"
+        and lot.units > 0
+    ]
+    total_units = sum(lot.units for lot in active_lots)
+    repayment_per_unit = (
+        distribution.capital_repayment_inr / total_units if total_units > 0 else 0.0
+    )
+    excess_over_basis = 0.0
+    if repayment_per_unit > 0:
+        for lot in active_lots:
+            remaining_basis = lot.effective_cost_per_unit
+            applied = min(remaining_basis, repayment_per_unit)
+            lot.capital_repayment_per_unit += applied
+            if repayment_per_unit > remaining_basis:
+                excess_over_basis += (repayment_per_unit - remaining_basis) * lot.units
+
+    return {
+        "taxable_interest_inr": round(distribution.interest_inr, 2),
+        "taxable_dividend_inr": round(distribution.dividend_inr, 2),
+        "taxable_distribution_total_inr": round(distribution.taxable_income_inr, 2),
+        "cost_basis_reduction_inr": round(distribution.capital_repayment_inr - excess_over_basis, 2),
+        "excess_repayment_taxable_inr": round(excess_over_basis, 2),
+    }
+
+
+def compute_fifo_sale_tax(
+    lots: list[InstrumentTaxLot],
+    sale_orders: dict[str, tuple[float, float]],
+    *,
+    sale_date: date,
+    investor_slab_rate: float = DEFAULT_SLAB_RATE,
+    ltcg_112a_exemption_used_ytd: float = 0.0,
+) -> SaleTaxPreview:
+    """
+    Compute exact 4-regime FIFO tax for a batch of sell orders.
+
+    Parameters
+    ----------
+    lots : list[InstrumentTaxLot]
+        Available tax lots across instruments.
+    sale_orders : dict[str, tuple[float, float]]
+        Mapping of ``instrument_id -> (units_to_sell, sale_price_per_unit)``.
+    sale_date : date
+        Execution date for holding-period boundary evaluation.
+    investor_slab_rate : float
+        Marginal income tax slab rate (e.g., 0.30) for NON_EQUITY_FOF_24M STCG
+        and SPECIFIED_DEBT_50AA.
+    ltcg_112a_exemption_used_ytd : float
+        Amount of the ₹1,25,000 Section 112A annual exemption already consumed.
+    """
+    remaining_112a = max(0.0, LTCG_ANNUAL_EXEMPTION_LIMIT - ltcg_112a_exemption_used_ytd)
+    breakdowns: list[LotTaxBreakdown] = []
+
+    total_stcg = 0.0
+    total_ltcg_112a = 0.0
+    total_ltcg_non_112a = 0.0
+    total_slab = 0.0
+    exemption_used = 0.0
+    total_tax = 0.0
+
+    for instrument_id, (units_requested, sale_price) in sale_orders.items():
+        if units_requested <= 0:
+            continue
+
+        inst_lots = sorted(
+            (lot for lot in lots if lot.instrument_id == instrument_id and lot.units > 0),
+            key=lambda l: (l.purchase_date, l.lot_id),
+        )
+        units_left = float(units_requested)
+
+        for lot in inst_lots:
+            if units_left <= 1e-9:
+                break
+            units_sold = min(lot.units, units_left)
+            units_left -= units_sold
+
+            if lot.tax_regime == "EQUITY_112A":
+                coa = compute_section_112a_coa(
+                    lot.purchase_date,
+                    lot.effective_cost_per_unit,
+                    fmv_jan31_2018=lot.fmv_jan31_2018,
+                    sale_price=sale_price,
+                )
+            else:
+                coa = lot.effective_cost_per_unit
+
+            gross_gain = (sale_price - coa) * units_sold
+            holding_days = max(0, (sale_date - lot.purchase_date).days)
+            exemption = 0.0
+
+            if lot.tax_regime == "EQUITY_112A":
+                if is_long_term_holding(lot.purchase_date, sale_date, 12):
+                    gain_type: Literal["STCG", "LTCG", "SLAB"] = "LTCG"
+                    rate = LTCG_RATE
+                    if gross_gain > 0 and remaining_112a > 0:
+                        exemption = min(gross_gain, remaining_112a)
+                        remaining_112a -= exemption
+                        exemption_used += exemption
+                    total_ltcg_112a += gross_gain
+                else:
+                    gain_type = "STCG"
+                    rate = STCG_RATE
+                    total_stcg += gross_gain
+
+            elif lot.tax_regime == "NON_EQUITY_FOF_24M":
+                # Zero 112A exemption! <= 24m at slab rate; > 24m at 12.5% flat.
+                if is_long_term_holding(lot.purchase_date, sale_date, 24):
+                    gain_type = "LTCG"
+                    rate = LTCG_RATE
+                    total_ltcg_non_112a += gross_gain
+                else:
+                    gain_type = "SLAB"
+                    rate = investor_slab_rate
+                    total_slab += gross_gain
+
+            elif lot.tax_regime == "SPECIFIED_DEBT_50AA":
+                # Always investor slab rate regardless of holding period.
+                gain_type = "SLAB"
+                rate = investor_slab_rate
+                total_slab += gross_gain
+
+            elif lot.tax_regime == "LISTED_INVIT_12M":
+                # Capital gains: <= 12m @ 20%, > 12m @ 12.5% (no 112A exemption).
+                if is_long_term_holding(lot.purchase_date, sale_date, 12):
+                    gain_type = "LTCG"
+                    rate = LTCG_RATE
+                    total_ltcg_non_112a += gross_gain
+                else:
+                    gain_type = "STCG"
+                    rate = STCG_RATE
+                    total_stcg += gross_gain
+            else:
+                raise ValueError(f"Unsupported tax regime: {lot.tax_regime}")
+
+            taxable_gain = max(0.0, gross_gain - exemption)
+            tax_inr = taxable_gain * rate
+            total_tax += tax_inr
+
+            breakdowns.append(
+                LotTaxBreakdown(
+                    lot_id=lot.lot_id,
+                    instrument_id=instrument_id,
+                    tax_regime=lot.tax_regime,
+                    units_sold=round(units_sold, 6),
+                    purchase_date=lot.purchase_date,
+                    sale_date=sale_date,
+                    holding_days=holding_days,
+                    gain_type=gain_type,
+                    effective_cost_per_unit=round(coa, 4),
+                    sale_price=round(sale_price, 4),
+                    gross_gain_inr=round(gross_gain, 2),
+                    exemption_applied_inr=round(exemption, 2),
+                    taxable_gain_inr=round(taxable_gain, 2),
+                    tax_rate=rate,
+                    tax_inr=round(tax_inr, 2),
+                )
+            )
+
+    return SaleTaxPreview(
+        lot_breakdowns=breakdowns,
+        total_stcg_inr=round(total_stcg, 2),
+        total_ltcg_112a_inr=round(total_ltcg_112a, 2),
+        total_ltcg_non_112a_inr=round(total_ltcg_non_112a, 2),
+        total_slab_gain_inr=round(total_slab, 2),
+        exemption_112a_used_inr=round(exemption_used, 2),
+        exemption_112a_remaining_inr=round(remaining_112a, 2),
+        total_tax_inr=round(total_tax, 2),
+    )

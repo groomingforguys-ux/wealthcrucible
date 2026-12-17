@@ -1,437 +1,204 @@
 import React, { useState } from 'react';
 import {
-  Alert,
-  Platform,
+  Modal,
   Pressable,
+  ScrollView,
   StyleSheet,
-  Switch,
   Text,
+  TextInput,
   View,
 } from 'react-native';
-import {
-  IconCheck,
-  IconChevronRight,
-  IconDownload,
-  IconFaceId,
-  IconLock,
-  IconShield,
-  NativeSheet,
-  StatusPill,
-  SurfaceCard,
-} from '../components/ui';
 import { useWealth } from '../context/WealthContext';
-import { TABULAR_NUMS, TOKENS } from '../theme/tokens';
-import { BrokerId } from '../types';
-import { triggerSelectionHaptic, triggerSuccessHaptic } from '../utils/haptics';
-
-const BROKERS: BrokerId[] = ['Direct Demat', 'Existing Demat (Read-Only)'];
+import { upsertMyRailAccount } from '../services/wealthApi';
+import { TOKENS } from '../theme/tokens';
 
 export const AccountCustodySheet: React.FC = () => {
   const {
     accountSheetOpen,
     closeAccountSheet,
-    activeBroker,
-    setActiveBroker,
-    requireFaceId,
-    setRequireFaceId,
-    hideOnLaunch,
-    setHideOnLaunch,
-    isPrivacyMode,
-    setIsPrivacyMode,
-    openOnboarding,
+    session,
+    summary,
+    signIn,
+    signUp,
+    signInWithToken,
+    signOut,
+    reloadSummary,
   } = useWealth();
 
-  const [statusNotice, setStatusNotice] = useState<string | null>(null);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [bearerInput, setBearerInput] = useState('');
+  const [railType, setRailType] = useState<'BSE_STAR_MF' | 'DHAN' | 'ZERODHA'>('BSE_STAR_MF');
+  const [railRef, setRailRef] = useState('');
+  const [mandateId, setMandateId] = useState('');
+  const [msg, setMsg] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
 
-  const handleSelectBroker = (broker: BrokerId) => {
-    if (broker === activeBroker) return;
-    triggerSelectionHaptic();
-    setActiveBroker(broker);
-    setStatusNotice(`${broker} linked via OAuth. Whole-share routing active.`);
-  };
-
-  const handleToggle = (setter: (v: boolean) => void, next: boolean) => {
-    triggerSelectionHaptic();
-    setter(next);
-  };
-
-  const handlePreviewOnboarding = () => {
-    triggerSelectionHaptic();
-    closeAccountSheet();
-    openOnboarding();
-  };
-
-  const handleRegulatoryAction = (title: string, message: string) => {
-    triggerSelectionHaptic();
-    setStatusNotice(message);
-    if (Platform.OS !== 'web') {
-      Alert.alert(title, message);
+  async function handleSignIn() {
+    setErr(null);
+    setMsg(null);
+    try {
+      await signIn(email.trim(), password);
+      setMsg('Signed in cleanly.');
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : 'Sign-in failed');
     }
-  };
+  }
 
-  const handleExportAll = () => {
-    triggerSuccessHaptic();
-    const message = 'Consolidated Demat holdings, FIFO gains, and tax statements prepared.';
-    setStatusNotice(message);
-    if (Platform.OS !== 'web') {
-      Alert.alert('Statements Exported', message);
+  async function handleSignUp() {
+    setErr(null);
+    setMsg(null);
+    try {
+      await signUp(email.trim(), password);
+      setMsg('Account created.');
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : 'Sign-up failed');
     }
-  };
+  }
+
+  async function handleTokenSignIn() {
+    if (!bearerInput.trim()) return;
+    setErr(null);
+    setMsg(null);
+    try {
+      await signInWithToken(bearerInput.trim(), email.trim() || 'client@sikkawealth.com');
+      setBearerInput('');
+      setMsg('Session token stored securely.');
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : 'Token sign-in failed');
+    }
+  }
+
+  async function handleLinkRail() {
+    if (!railRef.trim()) return;
+    setErr(null);
+    setMsg(null);
+    try {
+      await upsertMyRailAccount({
+        rail_type: railType,
+        external_account_ref: railRef.trim(),
+        mandate_id: mandateId.trim() || null,
+        mandate_status: mandateId.trim() ? 'ACTIVE' : 'NONE',
+        kyc_status: 'VERIFIED',
+      });
+      await reloadSummary();
+      setRailRef('');
+      setMandateId('');
+      setMsg(`Linked ${railType} account cleanly.`);
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : 'Failed to link rail account');
+    }
+  }
 
   return (
-    <NativeSheet
-      visible={accountSheetOpen}
-      onClose={closeAccountSheet}
-      title="Account & Custody"
-      subtitle="Pranav R. · Your Own Demat"
-    >
-      {!!statusNotice && (
-        <View style={styles.noticeBanner}>
-          <IconCheck size={14} color={TOKENS.colors.emerald} />
-          <Text style={styles.noticeText}>{statusNotice}</Text>
-        </View>
-      )}
-
-      {/* Connected Brokers */}
-      <Text style={styles.groupLabel}>CONNECTED BROKERS</Text>
-      <SurfaceCard padding={16} style={styles.groupCard}>
-        <View style={styles.brokerHeader}>
-          <View style={styles.brokerTitleWrap}>
-            <Text style={styles.rowTitle}>{activeBroker}</Text>
-            <Text style={styles.rowSubtitle}>Connected · OAuth Active</Text>
-          </View>
-          <StatusPill label="Active" tone="emerald" />
+    <Modal visible={accountSheetOpen} animationType="slide" presentationStyle="pageSheet">
+      <View style={styles.container}>
+        <View style={styles.topBar}>
+          <Text style={styles.topTitle}>Account, Custody &amp; Rails</Text>
+          <Pressable onPress={closeAccountSheet} style={styles.closeBtn}>
+            <Text style={styles.closeText}>Close</Text>
+          </Pressable>
         </View>
 
-        <Text style={styles.selectorLabel}>Switch / Link Broker</Text>
-        <View style={styles.brokerGrid}>
-          {BROKERS.map((broker) => {
-            const selected = broker === activeBroker;
-            return (
-              <Pressable
-                key={broker}
-                onPress={() => handleSelectBroker(broker)}
-                style={({ pressed }) => [
-                  styles.brokerPill,
-                  selected && styles.brokerPillSelected,
-                  pressed && styles.pressedScale,
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.brokerPillText,
-                    selected && styles.brokerPillTextSelected,
-                  ]}
-                >
-                  {broker}
-                </Text>
+        <ScrollView contentContainerStyle={styles.content}>
+          {msg && <Text style={styles.okText}>{msg}</Text>}
+          {err && <Text style={styles.errText}>{err}</Text>}
+
+          {!session ? (
+            <View style={styles.card}>
+              <Text style={styles.cardTitle}>Sign In (AWS Cognito)</Text>
+              <TextInput value={email} onChangeText={setEmail} placeholder="Email" autoCapitalize="none" style={styles.input} />
+              <TextInput secureTextEntry value={password} onChangeText={setPassword} placeholder="Password" style={styles.input} />
+              <View style={styles.rowBtns}>
+                <Pressable onPress={handleSignIn} style={styles.primaryBtn}>
+                  <Text style={styles.primaryBtnText}>Sign In</Text>
+                </Pressable>
+                <Pressable onPress={handleSignUp} style={styles.secondaryBtn}>
+                  <Text style={styles.secondaryBtnText}>Sign Up</Text>
+                </Pressable>
+              </View>
+              <Text style={styles.muted}>Or paste verified Bearer JWT (dev/QA):</Text>
+              <TextInput value={bearerInput} onChangeText={setBearerInput} placeholder="eyJhbGci..." style={styles.input} />
+              <Pressable onPress={handleTokenSignIn} style={styles.secondaryBtn}>
+                <Text style={styles.secondaryBtnText}>Use Bearer JWT</Text>
               </Pressable>
-            );
-          })}
-        </View>
-      </SurfaceCard>
+            </View>
+          ) : (
+            <>
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>Signed in as {session.email}</Text>
+                <Text style={styles.muted}>
+                  Mode: {summary?.client_profile?.regulatory_mode ?? 'Not configured'} · KYC: {summary?.client_profile?.kyc_verified ? 'Verified' : 'Pending'}
+                </Text>
+                <Pressable onPress={signOut} style={styles.secondaryBtn}>
+                  <Text style={styles.secondaryBtnText}>Sign Out</Text>
+                </Pressable>
+              </View>
 
-      {/* Security & Privacy */}
-      <Text style={styles.groupLabel}>SECURITY & PRIVACY</Text>
-      <SurfaceCard padding={0} style={styles.groupCard}>
-        <View style={[styles.settingRow, styles.rowDivider]}>
-          <View style={styles.settingIcon}>
-            <IconFaceId size={18} color={TOKENS.colors.textPrimary} />
-          </View>
-          <View style={styles.settingTextWrap}>
-            <Text style={styles.rowTitle}>Require Face ID on Rebalance</Text>
-            <Text style={styles.rowSubtitle}>Biometric sign-off before broker orders</Text>
-          </View>
-          <Switch
-            value={requireFaceId}
-            onValueChange={(v) => handleToggle(setRequireFaceId, v)}
-            trackColor={{
-              false: 'rgba(25, 40, 17, 0.14)',
-              true: TOKENS.colors.emerald,
-            }}
-            thumbColor="#FFFFFF"
-          />
-        </View>
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>Connected Execution Rails</Text>
+                {summary?.rail_accounts?.length ? (
+                  summary.rail_accounts.map((r) => (
+                    <Text key={r.id} style={styles.muted}>
+                      • {r.rail_type}: {r.masked_ref} ({r.kyc_status})
+                    </Text>
+                  ))
+                ) : (
+                  <Text style={styles.muted}>No MF UCC or Demat broker linked yet.</Text>
+                )}
 
-        <View style={[styles.settingRow, styles.rowDivider]}>
-          <View style={styles.settingIcon}>
-            <IconLock size={17} color={TOKENS.colors.textPrimary} />
-          </View>
-          <View style={styles.settingTextWrap}>
-            <Text style={styles.rowTitle}>Hide Balances on Launch</Text>
-            <Text style={styles.rowSubtitle}>Start app with portfolio values masked</Text>
-          </View>
-          <Switch
-            value={hideOnLaunch}
-            onValueChange={(v) => handleToggle(setHideOnLaunch, v)}
-            trackColor={{
-              false: 'rgba(25, 40, 17, 0.14)',
-              true: TOKENS.colors.emerald,
-            }}
-            thumbColor="#FFFFFF"
-          />
-        </View>
+                <View style={styles.rowBtns}>
+                  {(['BSE_STAR_MF', 'DHAN', 'ZERODHA'] as const).map((rt) => (
+                    <Pressable
+                      key={rt}
+                      onPress={() => setRailType(rt)}
+                      style={[styles.pill, railType === rt && styles.pillActive]}
+                    >
+                      <Text style={[styles.pillText, railType === rt && styles.pillTextActive]}>{rt}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+                <TextInput value={railRef} onChangeText={setRailRef} placeholder="BSE UCC / Broker Client ID" style={styles.input} />
+                <TextInput value={mandateId} onChangeText={setMandateId} placeholder="eNACH / UPI AutoPay Mandate ID (optional)" style={styles.input} />
+                <Pressable onPress={handleLinkRail} style={styles.primaryBtn}>
+                  <Text style={styles.primaryBtnText}>Link Execution Rail</Text>
+                </Pressable>
+              </View>
+            </>
+          )}
 
-        <View style={styles.settingRow}>
-          <View style={styles.settingIcon}>
-            <IconShield size={17} color={TOKENS.colors.emerald} />
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>SEBI Custody &amp; Regulatory Disclosure</Text>
+            <Text style={styles.muted}>
+              Sikka Wealth never holds client funds or securities. Equities &amp; ETFs reside in your own CDSL/NSDL Demat; Mutual Funds reside in your own RTA folios. DISTRIBUTOR (MFD Regular) and ADVISORY (RIA/RA Direct) mandates are strictly isolated.
+            </Text>
           </View>
-          <View style={styles.settingTextWrap}>
-            <Text style={styles.rowTitle}>Privacy Mask Active</Text>
-            <Text style={styles.rowSubtitle}>Redact all rupee figures on screen</Text>
-          </View>
-          <Switch
-            value={isPrivacyMode}
-            onValueChange={(v) => handleToggle(setIsPrivacyMode, v)}
-            trackColor={{
-              false: 'rgba(25, 40, 17, 0.14)',
-              true: TOKENS.colors.emerald,
-            }}
-            thumbColor="#FFFFFF"
-          />
-        </View>
-      </SurfaceCard>
-
-      {/* Custody & Nominee */}
-      <Text style={styles.groupLabel}>CUSTODY & NOMINEE</Text>
-      <SurfaceCard padding={0} style={styles.groupCard}>
-        <View style={[styles.infoRow, styles.rowDivider]}>
-          <Text style={styles.infoLabel}>Demat Account ID</Text>
-          <Text style={styles.infoValue}>12081600 •••• 4821</Text>
-        </View>
-
-        <View style={[styles.infoRow, styles.rowDivider]}>
-          <Text style={styles.infoLabel}>Demat Nominee</Text>
-          <Text style={styles.infoValue}>Ananya R. · Spouse · 100%</Text>
-        </View>
-
-        <Pressable
-          onPress={handlePreviewOnboarding}
-          style={({ pressed }) => [
-            styles.navRow,
-            pressed && styles.rowPressed,
-          ]}
-        >
-          <Text style={styles.rowTitle}>Preview Onboarding Flow</Text>
-          <IconChevronRight size={16} color={TOKENS.colors.textTertiary} />
-        </Pressable>
-      </SurfaceCard>
-
-      {/* Regulatory & Support */}
-      <Text style={styles.groupLabel}>REGULATORY & SUPPORT</Text>
-      <SurfaceCard padding={0} style={styles.lastCard}>
-        <Pressable
-          onPress={() =>
-            handleRegulatoryAction(
-              'Non-Custodial Custody Charter',
-              'Securities remain in your personal Demat account. SikkaWealth never pools client funds.'
-            )
-          }
-          style={({ pressed }) => [
-            styles.navRow,
-            styles.rowDivider,
-            pressed && styles.rowPressed,
-          ]}
-        >
-          <View style={styles.navTextWrap}>
-            <Text style={styles.rowTitle}>Non-Custodial Custody Charter</Text>
-            <Text style={styles.rowSubtitle}>Direct Demat ownership · Zero fund pooling</Text>
-          </View>
-          <IconChevronRight size={16} color={TOKENS.colors.textTertiary} />
-        </Pressable>
-
-        <Pressable
-          onPress={() =>
-            handleRegulatoryAction(
-              'SEBI SCORES 2.0',
-              'SEBI Investor Grievance Redressal portal reference ready.'
-            )
-          }
-          style={({ pressed }) => [
-            styles.navRow,
-            styles.rowDivider,
-            pressed && styles.rowPressed,
-          ]}
-        >
-          <View style={styles.navTextWrap}>
-            <Text style={styles.rowTitle}>SEBI SCORES 2.0</Text>
-            <Text style={styles.rowSubtitle}>Regulatory grievance redressal</Text>
-          </View>
-          <IconChevronRight size={16} color={TOKENS.colors.textTertiary} />
-        </Pressable>
-
-        <Pressable
-          onPress={() =>
-            handleRegulatoryAction(
-              'SMART ODR Portal',
-              'Online Dispute Resolution portal reference ready.'
-            )
-          }
-          style={({ pressed }) => [
-            styles.navRow,
-            styles.rowDivider,
-            pressed && styles.rowPressed,
-          ]}
-        >
-          <View style={styles.navTextWrap}>
-            <Text style={styles.rowTitle}>SMART ODR Portal</Text>
-            <Text style={styles.rowSubtitle}>Securities market arbitration & mediation</Text>
-          </View>
-          <IconChevronRight size={16} color={TOKENS.colors.textTertiary} />
-        </Pressable>
-
-        <Pressable
-          onPress={handleExportAll}
-          style={({ pressed }) => [
-            styles.navRow,
-            pressed && styles.rowPressed,
-          ]}
-        >
-          <View style={styles.navTextWrap}>
-            <Text style={styles.rowTitle}>Export All Statements</Text>
-            <Text style={styles.rowSubtitle}>Demat ledger, FIFO gains &amp; contract notes</Text>
-          </View>
-          <IconDownload size={16} color={TOKENS.colors.textPrimary} />
-        </Pressable>
-      </SurfaceCard>
-    </NativeSheet>
+        </ScrollView>
+      </View>
+    </Modal>
   );
 };
 
 const styles = StyleSheet.create({
-  noticeBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    backgroundColor: TOKENS.colors.emeraldSoft,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: TOKENS.radius.md,
-    marginBottom: 16,
-  },
-  noticeText: {
-    flex: 1,
-    fontSize: 12,
-    fontWeight: '600',
-    color: TOKENS.colors.emerald,
-  },
-  groupLabel: {
-    fontSize: 11,
-    fontWeight: '600',
-    letterSpacing: 0.6,
-    color: TOKENS.colors.textTertiary,
-    marginBottom: 8,
-    marginLeft: 4,
-  },
-  groupCard: {
-    marginBottom: 20,
-    overflow: 'hidden',
-  },
-  lastCard: {
-    marginBottom: 8,
-    overflow: 'hidden',
-  },
-  rowDivider: {
-    borderBottomWidth: 1,
-    borderBottomColor: TOKENS.colors.divider,
-  },
-  brokerHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 14,
-  },
-  brokerTitleWrap: {
-    flex: 1,
-    paddingRight: 10,
-  },
-  selectorLabel: {
-    fontSize: 12,
-    fontWeight: '500',
-    color: TOKENS.colors.textSecondary,
-    marginBottom: 8,
-  },
-  brokerGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  brokerPill: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: TOKENS.radius.pill,
-    backgroundColor: TOKENS.colors.groupedFill,
-  },
-  brokerPillSelected: {
-    backgroundColor: TOKENS.colors.darkCard,
-  },
-  brokerPillText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: TOKENS.colors.textPrimary,
-  },
-  brokerPillTextSelected: {
-    color: TOKENS.colors.chartreuse,
-  },
-  pressedScale: {
-    transform: [{ scale: 0.98 }],
-    opacity: 0.85,
-  },
-  settingRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 13,
-  },
-  settingIcon: {
-    width: 30,
-    alignItems: 'flex-start',
-    justifyContent: 'center',
-  },
-  settingTextWrap: {
-    flex: 1,
-    paddingRight: 10,
-  },
-  rowTitle: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: TOKENS.colors.textPrimary,
-  },
-  rowSubtitle: {
-    marginTop: 2,
-    fontSize: 12,
-    color: TOKENS.colors.textSecondary,
-  },
-  infoRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-  },
-  infoLabel: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: TOKENS.colors.textSecondary,
-  },
-  infoValue: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: TOKENS.colors.textPrimary,
-    ...TABULAR_NUMS,
-  },
-  navRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-  },
-  navTextWrap: {
-    flex: 1,
-    paddingRight: 10,
-  },
-  rowPressed: {
-    backgroundColor: TOKENS.colors.groupedFill,
-  },
+  container: { flex: 1, backgroundColor: TOKENS.colors.groupedFill },
+  topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 18, backgroundColor: '#FFFFFF', borderBottomWidth: 1, borderBottomColor: 'rgba(24,36,24,0.1)' },
+  topTitle: { fontSize: 17, fontWeight: '700', color: TOKENS.colors.textPrimary },
+  closeBtn: { paddingHorizontal: 12, paddingVertical: 6, backgroundColor: TOKENS.colors.groupedFill, borderRadius: 999 },
+  closeText: { fontSize: 12, fontWeight: '600' },
+  content: { padding: 20, gap: 14, paddingBottom: 60 },
+  okText: { fontSize: 12, fontWeight: '600', color: '#065F46', backgroundColor: '#ECFDF5', padding: 10, borderRadius: 10 },
+  errText: { fontSize: 12, fontWeight: '600', color: '#991B1B', backgroundColor: '#FEF2F2', padding: 10, borderRadius: 10 },
+  card: { backgroundColor: '#FFFFFF', borderRadius: 18, padding: 16, gap: 10, borderWidth: 1, borderColor: 'rgba(24,36,24,0.1)' },
+  cardTitle: { fontSize: 15, fontWeight: '700', color: TOKENS.colors.textPrimary },
+  muted: { fontSize: 12, color: TOKENS.colors.textSecondary, lineHeight: 18 },
+  input: { backgroundColor: TOKENS.colors.groupedFill, borderRadius: 10, borderWidth: 1, borderColor: 'rgba(24,36,24,0.15)', paddingHorizontal: 12, paddingVertical: 9, fontSize: 13 },
+  rowBtns: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  primaryBtn: { backgroundColor: TOKENS.colors.darkCard, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10, alignItems: 'center' },
+  primaryBtnText: { color: '#DFF264', fontSize: 12, fontWeight: '700' },
+  secondaryBtn: { backgroundColor: TOKENS.colors.groupedFill, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 10, alignItems: 'center' },
+  secondaryBtnText: { color: TOKENS.colors.textPrimary, fontSize: 12, fontWeight: '600' },
+  pill: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(24,36,24,0.15)' },
+  pillActive: { backgroundColor: TOKENS.colors.darkCard, borderColor: TOKENS.colors.darkCard },
+  pillText: { fontSize: 11, fontWeight: '600', color: TOKENS.colors.textPrimary },
+  pillTextActive: { color: '#DFF264' },
 });

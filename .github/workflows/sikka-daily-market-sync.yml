@@ -1,0 +1,38 @@
+name: Sikka Daily Market Data Sync
+
+on:
+  schedule:
+    # 13:00 UTC = 6:30 PM IST (Mon-Fri) -> NSE Equities, ETFs, REITs, InvITs
+    - cron: "0 13 * * 1-5"
+    # 18:00 UTC = 11:30 PM IST (Mon-Fri) -> AMFI Daily NAVs
+    - cron: "0 18 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: "Sync scope (ALL, NSE, AMFI)"
+        required: true
+        default: "ALL"
+
+jobs:
+  sync-market-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Determine Sync Scope
+        id: scope
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "val=${{ github.event.inputs.scope }}" >> "$GITHUB_OUTPUT"
+          elif [ "$(date -u +%H)" = "13" ]; then
+            echo "val=NSE" >> "$GITHUB_OUTPUT"
+          else
+            echo "val=AMFI" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Trigger Ops Market Data Sync
+        if: ${{ secrets.SIKKA_API_BASE_URL != '' && secrets.SIKKA_OPS_ADMIN_KEY != '' }}
+        run: |
+          curl --fail --silent --show-error \
+            -X POST "${{ secrets.SIKKA_API_BASE_URL }}/api/v1/three-baskets/ops/sync-market-data" \
+            -H "Content-Type: application/json" \
+            -H "X-Sikka-Ops-Key: ${{ secrets.SIKKA_OPS_ADMIN_KEY }}" \
+            -d "{\"scope\": \"${{ steps.scope.outputs.val }}\"}"

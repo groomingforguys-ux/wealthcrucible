@@ -1,0 +1,200 @@
+{
+  "schema_version": "sikka.baskets.canonical.v1",
+  "methodology_version": "1.0",
+  "as_of": "2026-12-15",
+  "weight_unit": "percent_of_basket",
+  "instruments": [
+    {
+      "id": "old_bridge_focused",
+      "name": "Old Bridge Focused Fund",
+      "sleeve": "core_equity",
+      "amfi_code": 152358,
+      "nse_symbol": null,
+      "rail": "MF_AMFI",
+      "tax_regime": "EQUITY_112A",
+      "inception_date": "2024-01-24"
+    },
+    {
+      "id": "bajaj_finserv_flexi_cap",
+      "name": "Bajaj Finserv Flexi Cap Fund",
+      "sleeve": "core_equity",
+      "amfi_code": 151895,
+      "nse_symbol": null,
+      "rail": "MF_AMFI",
+      "tax_regime": "EQUITY_112A",
+      "inception_date": "2023-08-14"
+    },
+    {
+      "id": "abakkus_flexi_cap",
+      "name": "Abakkus Flexi Cap Fund",
+      "sleeve": "core_equity",
+      "amfi_code": 154043,
+      "nse_symbol": null,
+      "rail": "MF_AMFI",
+      "tax_regime": "EQUITY_112A",
+      "inception_date": "2025-12-29"
+    },
+    {
+      "id": "parag_parikh_flexi_cap",
+      "name": "Parag Parikh Flexi Cap Fund",
+      "sleeve": "core_equity",
+      "amfi_code": 122639,
+      "nse_symbol": null,
+      "rail": "MF_AMFI",
+      "tax_regime": "EQUITY_112A",
+      "inception_date": "2013-05-24"
+    },
+    {
+      "id": "icici_pru_dividend_yield",
+      "name": "ICICI Prudential Dividend Yield Equity Fund",
+      "sleeve": "core_equity",
+      "amfi_code": 129312,
+      "nse_symbol": null,
+      "rail": "MF_AMFI",
+      "tax_regime": "EQUITY_112A",
+      "inception_date": "2014-05-16"
+    },
+    {
+      "id": "dsp_small_cap",
+      "name": "DSP Small Cap Fund",
+      "sleeve": "small_cap_satellite",
+      "amfi_code": 119212,
+      "nse_symbol": null,
+      "rail": "MF_AMFI",
+      "tax_regime": "EQUITY_112A",
+      "inception_date": "2013-01-01"
+    },
+    {
+      "id": "bandhan_small_cap",
+      "name": "Bandhan Small Cap Fund",
+      "sleeve": "small_cap_satellite",
+      "amfi_code": 147946,
+      "nse_symbol": null,
+      "rail": "MF_AMFI",
+      "tax_regime": "EQUITY_112A",
+      "inception_date": "2020-02-25"
+    },
+    {
+      "id": "groww_small_cap",
+      "name": "Groww Small Cap Fund",
+      "sleeve": "small_cap_satellite",
+      "amfi_code": 154063,
+      "nse_symbol": null,
+      "rail": "MF_AMFI",
+      "tax_regime": "EQUITY_112A",
+      "inception_date": "2026-02-02"
+    },
+    {
+      "id": "kotak_equity_arbitrage",
+      "name": "Kotak Equity Arbitrage Fund",
+      "sleeve": "ballast",
+      "amfi_code": 119771,
+      "nse_symbol": null,
+      "rail": "MF_AMFI",
+      "tax_regime": "EQUITY_112A",
+      "inception_date": "2013-01-01"
+    },
+    {
+      "id": "axis_income_plus_arbitrage_active_fof",
+      "name": "Axis Income Plus Arbitrage Active FoF",
+      "sleeve": "ballast",
+      "amfi_code": 153924,
+      "nse_symbol": null,
+      "rail": "MF_AMFI",
+      "tax_regime": "NON_EQUITY_FOF_24M",
+      "inception_date": "2025-11-12"
+    },
+    {
+      "id": "edelweiss_nifty_reits_realty_index",
+      "name": "Edelweiss Nifty REITs & Realty Index Fund",
+      "sleeve": "real_assets",
+      "amfi_code": 154548,
+      "nse_symbol": null,
+      "rail": "MF_AMFI",
+      "tax_regime": "EQUITY_112A",
+      "inception_date": "2026-08-26"
+    },
+    {
+      "id": "mirae_asset_gold_silver_passive_fof",
+      "name": "Mirae Asset Gold & Silver Passive FoF",
+      "sleeve": "diversifier",
+      "amfi_code": 153812,
+      "nse_symbol": null,
+      "rail": "MF_AMFI",
+      "tax_regime": "NON_EQUITY_FOF_24M",
+      "inception_date": "2025-08-29"
+    },
+    {
+      "id": "raajmarg_invit",
+      "name": "Raajmarg InvIT",
+      "sleeve": "yield",
+      "amfi_code": null,
+      "nse_symbol": "RIIT",
+      "rail": "DEMAT_EXCHANGE",
+      "tax_regime": "LISTED_INVIT_12M",
+      "inception_date": "2026-03-24"
+    }
+  ],
+  "baskets": [
+    {
+      "id": "aggressive",
+      "name": "Aggressive",
+      "purpose": "Maximum long-run compounding across focused, flexi-cap, small-cap, realty, and precious metals sleeves.",
+      "equity_target_pct": 80.0,
+      "typical_holding_period_years_min": 10,
+      "rebalance_cadence": "annual",
+      "drift_band_pct_points": 5.0,
+      "allocations": {
+        "old_bridge_focused": 15.0,
+        "bajaj_finserv_flexi_cap": 12.5,
+        "abakkus_flexi_cap": 10.0,
+        "parag_parikh_flexi_cap": 10.0,
+        "dsp_small_cap": 10.0,
+        "bandhan_small_cap": 10.0,
+        "groww_small_cap": 7.5,
+        "edelweiss_nifty_reits_realty_index": 15.0,
+        "mirae_asset_gold_silver_passive_fof": 10.0
+      }
+    },
+    {
+      "id": "balanced",
+      "name": "Balanced",
+      "purpose": "Long-term equity compounding cushioned by tax-efficient arbitrage ballast, real assets, and precious metals.",
+      "equity_target_pct": 55.0,
+      "typical_holding_period_years_min": 7,
+      "rebalance_cadence": "quarterly",
+      "drift_band_pct_points": 5.0,
+      "allocations": {
+        "old_bridge_focused": 15.0,
+        "bajaj_finserv_flexi_cap": 10.0,
+        "abakkus_flexi_cap": 10.0,
+        "parag_parikh_flexi_cap": 7.5,
+        "dsp_small_cap": 5.0,
+        "bandhan_small_cap": 7.5,
+        "kotak_equity_arbitrage": 20.0,
+        "edelweiss_nifty_reits_realty_index": 15.0,
+        "mirae_asset_gold_silver_passive_fof": 10.0
+      }
+    },
+    {
+      "id": "conservative",
+      "name": "Conservative",
+      "purpose": "Capital preservation and steady real yield combining low-volatility equity, arbitrage, active FoF ballast, realty, gold/silver, and listed InvIT yield.",
+      "equity_target_pct": 35.0,
+      "typical_holding_period_years_min": 5,
+      "rebalance_cadence": "monthly",
+      "drift_band_pct_points": 5.0,
+      "allocations": {
+        "old_bridge_focused": 5.0,
+        "bajaj_finserv_flexi_cap": 7.5,
+        "parag_parikh_flexi_cap": 7.5,
+        "icici_pru_dividend_yield": 10.0,
+        "kotak_equity_arbitrage": 17.5,
+        "axis_income_plus_arbitrage_active_fof": 15.0,
+        "edelweiss_nifty_reits_realty_index": 15.0,
+        "mirae_asset_gold_silver_passive_fof": 15.0,
+        "raajmarg_invit": 7.5
+      }
+    }
+  ]
+}

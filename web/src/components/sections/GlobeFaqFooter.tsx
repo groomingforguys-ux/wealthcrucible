@@ -537,6 +537,13 @@ export function GlobeFaqFooter() {
           </div>
         </div>
 
+        <div className="max-w-6xl mx-auto px-6 pb-8">
+          <p className="text-[11px] leading-relaxed text-[#6B756B] border-t border-[#182418]/10 pt-6">
+            <strong className="text-[#182418]">SEBI / AMFI Simulated-Model Disclosure:</strong>{" "}
+            Mutual Fund investments are subject to market risks, read all scheme related documents carefully. Backtested basket curves, stress-test windows, and Sharpe ratios represent simulated historical model performance on local AMFI NAV and NSE bhav-copy data with inception-aware sleeve renormalization; they are not actual product returns and do not guarantee future performance.
+          </p>
+        </div>
+
         <div className="overflow-hidden w-full">
           <div
             ref={wordmarkRef}

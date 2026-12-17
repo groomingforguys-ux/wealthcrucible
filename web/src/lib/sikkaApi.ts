@@ -168,7 +168,11 @@ export function apiUrl(path: string, baseUrl?: string): string {
 }
 
 async function apiJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, {
+  const target =
+    url.startsWith("/") && process.env.NEXT_PUBLIC_API_BASE_URL
+      ? apiUrl(url, process.env.NEXT_PUBLIC_API_BASE_URL)
+      : url;
+  const res = await fetch(target, {
     credentials: "include",
     ...init,
     headers: {

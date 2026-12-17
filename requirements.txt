@@ -23,6 +23,7 @@ docstring_parser==0.18.0
 fastapi==0.141.1
 frozenlist==1.8.0
 google-auth>=2.30
+gspread>=6.0
 h11==0.16.0
 highspy==1.15.1
 httpcore==1.0.9
