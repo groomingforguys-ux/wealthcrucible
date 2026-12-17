@@ -6,9 +6,9 @@ import { themes, defaultThemeSlug } from "../astryx-themes";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "SikkaWealth — Direct Demat Portfolios & Personalized Rebalancing",
+  title: "Sikka Wealth — Personalized Portfolios, Built Around You",
   description:
-    "3 auto-rebalanced baskets plus a 1-of-1 personalized rebalancing engine—executed directly in your Demat.",
+    "Invitation-only early access to Sikka Wealth. Three disciplined portfolios personalized around your goals—held directly in your own account with zero commissions.",
   icons: {
     icon: "/favicon.svg",
   },
