@@ -538,3 +538,34 @@ def get_calculators_page():
 def get_advisor_desk():
     return _html_page("advisor.html")
 
+
+@app.api_route("/{full_path:path}", methods=["GET", "HEAD"])
+def serve_nextjs_static_export(full_path: str):
+    """Serve Next.js static export routes/assets from web/out (e.g., /baskets, /personalize, /ops/baskets)."""
+    clean_path = full_path.strip("/")
+    if not clean_path or clean_path.startswith("api/"):
+        raise HTTPException(status_code=404, detail="Not Found")
+
+    if not WEB_OUT_DIR.exists():
+        raise HTTPException(status_code=404, detail="Not Found")
+
+    base = WEB_OUT_DIR.resolve()
+    candidates = [
+        WEB_OUT_DIR / clean_path,
+        WEB_OUT_DIR / f"{clean_path}.html",
+        WEB_OUT_DIR / clean_path / "index.html",
+    ]
+    for candidate in candidates:
+        try:
+            resolved = candidate.resolve()
+            if not resolved.is_relative_to(base):
+                continue
+            if resolved.is_file():
+                headers = _NO_STORE if resolved.suffix == ".html" else {}
+                return FileResponse(resolved, headers=headers)
+        except Exception:
+            continue
+
+    raise HTTPException(status_code=404, detail="Not Found")
+
+
