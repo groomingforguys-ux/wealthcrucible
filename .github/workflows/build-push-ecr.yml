@@ -35,9 +35,10 @@ jobs:
 
       - name: Set image tags
         run: |
-          echo "SHA_TAG=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
-          echo "FULL_TAG=${{ env.ECR_REGISTRY }}/${{ env.API_REPO }}:${{ env.SHA_TAG }}" >> $GITHUB_ENV
-          echo "FULL_TAG_WEB=${{ env.ECR_REGISTRY }}/${{ env.WEB_REPO }}:${{ env.SHA_TAG }}" >> $GITHUB_ENV
+          SHA_TAG=$(git rev-parse --short HEAD)
+          echo "SHA_TAG=${SHA_TAG}" >> "$GITHUB_ENV"
+          echo "FULL_TAG=${{ env.ECR_REGISTRY }}/${{ env.API_REPO }}:${SHA_TAG}" >> "$GITHUB_ENV"
+          echo "FULL_TAG_WEB=${{ env.ECR_REGISTRY }}/${{ env.WEB_REPO }}:${SHA_TAG}" >> "$GITHUB_ENV"
 
       - name: Build & push API image
         working-directory: .
