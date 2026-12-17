@@ -5,20 +5,23 @@ from __future__ import annotations
 import hmac
 import os
 
-from fastapi import Header, HTTPException, status
+from fastapi import Header, HTTPException, Request, status
 
 from src.api.client_auth import verify_cognito_jwt
+from src.api.ops_auth import resolve_ops_staff
 
 
 def require_ops_admin(
+    request: Request,
     x_sikka_ops_key: str | None = Header(default=None, alias="X-Sikka-Ops-Key"),
     authorization: str | None = Header(default=None, alias="Authorization"),
 ) -> str:
     """Fail-closed dependency protecting Ops mutation endpoints.
 
-    Validates `X-Sikka-Ops-Key` (constant-time `hmac.compare_digest` against
-    `SIKKA_OPS_ADMIN_KEY`) OR a verified AWS Cognito RS256 JWT whose
-    `cognito:groups` claim includes `ops_admin`.
+    Validates one of three credentials:
+    1. Verified AWS Cognito RS256 JWT whose `cognito:groups` includes `ops_admin`.
+    2. Constant-time `X-Sikka-Ops-Key` matching `SIKKA_OPS_ADMIN_KEY`.
+    3. Verified Google OIDC `ops_session` HttpOnly cookie belonging to an active OpsStaff.
     """
     configured_key = (os.getenv("SIKKA_OPS_ADMIN_KEY") or "").strip()
 
@@ -47,7 +50,12 @@ def require_ops_admin(
             detail="Invalid X-Sikka-Ops-Key.",
         )
 
+    if request.cookies.get("ops_session"):
+        staff = resolve_ops_staff(request)
+        if staff is not None and staff.is_active and staff.staff_id != "LOCAL_DEV_ADMIN":
+            return f"ops_oidc:{staff.staff_id}"
+
     raise HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Missing ops admin credentials (X-Sikka-Ops-Key or Cognito ops_admin Bearer JWT required).",
+        detail="Missing ops admin credentials (X-Sikka-Ops-Key, Cognito ops_admin JWT, or Ops OIDC session required).",
     )

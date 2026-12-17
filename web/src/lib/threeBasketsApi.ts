@@ -10,6 +10,7 @@ import type {
 
 async function jsonFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(apiUrl(path), {
+    credentials: "include",
     ...init,
     headers: {
       "Content-Type": "application/json",
@@ -100,10 +101,13 @@ export async function fetchThreeBasketVersions(
   return data.versions;
 }
 
-export async function verifyOpsAdminKey(opsKey: string): Promise<boolean> {
+export async function verifyOpsAdminKey(opsKey?: string): Promise<boolean> {
+  const headers: Record<string, string> = {};
+  if (opsKey) headers["X-Sikka-Ops-Key"] = opsKey;
   const res = await fetch(apiUrl("/api/v1/three-baskets/ops/verify-auth"), {
     method: "GET",
-    headers: { "X-Sikka-Ops-Key": opsKey },
+    credentials: "include",
+    headers,
   });
   return res.ok;
 }

@@ -13,6 +13,7 @@ import type { RiskProfile, SimulationLeg } from "@/types/threeBaskets";
 
 async function jsonFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(apiUrl(path), {
+    credentials: "include",
     ...init,
     headers: {
       "Content-Type": "application/json",
@@ -156,7 +157,7 @@ export async function uploadCasPdf(
 }
 
 export async function syncOpsMarketData(
-  opsKey: string,
+  opsKey?: string,
   scope: "ALL" | "NSE" | "AMFI" = "ALL"
 ): Promise<{
   scope: string;
@@ -167,7 +168,7 @@ export async function syncOpsMarketData(
 }> {
   return jsonFetch("/api/v1/three-baskets/ops/sync-market-data", {
     method: "POST",
-    headers: { "X-Sikka-Ops-Key": opsKey },
+    headers: opsKey ? { "X-Sikka-Ops-Key": opsKey } : undefined,
     body: JSON.stringify({ scope }),
   });
 }
@@ -294,7 +295,7 @@ export async function proposeWithConsent(
   });
 }
 
-export async function fetchPersonalizationOpsQueue(opsKey: string): Promise<{
+export async function fetchPersonalizationOpsQueue(opsKey?: string): Promise<{
   suitability_overrides: Array<{
     id: string;
     client_id: string;
@@ -333,6 +334,6 @@ export async function fetchPersonalizationOpsQueue(opsKey: string): Promise<{
 }> {
   return jsonFetch("/api/v1/personalization/ops/queue", {
     method: "GET",
-    headers: { "X-Sikka-Ops-Key": opsKey },
+    headers: opsKey ? { "X-Sikka-Ops-Key": opsKey } : undefined,
   });
 }

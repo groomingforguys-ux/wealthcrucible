@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { ArrowLeft, ArrowUpRight, ShieldCheck } from "lucide-react";
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "").replace(/\/$/, "");
 
@@ -27,6 +28,7 @@ interface DisclosurePayload {
 
 export default function DisclosuresPage() {
   const [data, setData] = useState<DisclosurePayload | null>(null);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -35,116 +37,196 @@ export default function DisclosuresPage() {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();
       })
-      .then(setData)
-      .catch((err) => setError(err instanceof Error ? err.message : "Failed to load disclosures"));
+      .then((payload: DisclosurePayload) => {
+        setData(payload);
+        setLoading(false);
+      })
+      .catch((err) => {
+        setError(err instanceof Error ? err.message : "Failed to load disclosures");
+        setLoading(false);
+      });
   }, []);
 
+  const scoresHref =
+    data?.scores_url?.startsWith("https://") ? data.scores_url : "https://scores.sebi.gov.in/";
+  const odrHref =
+    data?.smart_odr_url?.startsWith("https://") ? data.smart_odr_url : "https://smartodr.in/";
+
   return (
-    <main className="min-h-screen bg-[#FAF8F4] text-[#0B1D39] px-6 py-12">
-      <div className="max-w-4xl mx-auto space-y-8">
-        <header className="flex items-center justify-between border-b border-[#0B1D39]/10 pb-6">
+    <main className="min-h-screen bg-[#FFFFFF] font-sans text-[#182418] antialiased">
+      {/* Top Bar */}
+      <header className="border-b border-[#182418]/10 bg-[#F5FCEB]">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-6">
           <div>
-            <p className="text-xs uppercase tracking-[0.2em] text-[#0B1D39]/60">
-              SEBI IA 2026 Regulatory Transparency
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6B756B] transition hover:text-[#182418]"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Back to Sikka Wealth
+            </Link>
+            <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#182418] sm:text-3xl">
+              Regulatory Disclosures &amp; Investor Charter
+            </h1>
+            <p className="mt-1 text-sm text-[#6B756B]">
+              SEBI (Investment Advisers) Regulations · Fee-Only Non-Discretionary Advisory
             </p>
-            <h1 className="text-3xl font-serif mt-1">Mandatory Disclosures & Investor Charter</h1>
           </div>
-          <Link
-            href="/"
-            className="text-sm px-4 py-2 rounded-full border border-[#0B1D39]/20 hover:bg-[#0B1D39] hover:text-white transition"
-          >
-            Back to Sikka Wealth
-          </Link>
-        </header>
+          <div className="inline-flex items-center gap-2 rounded-full bg-[#182418] px-4 py-2 text-xs font-medium text-[#DFF264]">
+            <ShieldCheck className="h-3.5 w-3.5" />
+            <span>Zero Commission · Direct Demat</span>
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-5xl space-y-12 px-6 py-10">
+        {loading && (
+          <div className="py-12 text-sm text-[#6B756B]">
+            Loading live regulatory disclosures…
+          </div>
+        )}
 
         {error && (
-          <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
+          <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-800">
             Unable to load regulatory disclosures: {error}
           </div>
         )}
 
         {data && (
           <>
-            <section className="grid sm:grid-cols-2 gap-4 bg-white p-6 rounded-2xl border border-[#0B1D39]/10 shadow-sm">
-              <div>
-                <p className="text-xs uppercase text-[#0B1D39]/50">Registered Entity</p>
-                <p className="font-medium mt-1">{data.entity_name}</p>
+            {/* Entity & Officer Table */}
+            <section>
+              <div className="mb-4 flex items-baseline justify-between border-b border-[#182418]/10 pb-3">
+                <h2 className="text-base font-semibold tracking-tight text-[#182418]">
+                  Registration &amp; Statutory Officers
+                </h2>
+                <span className="rounded-full bg-[#F5FCEB] px-3 py-1 text-xs font-medium text-[#182418]">
+                  Audit Status: {data.last_audit_status}
+                </span>
               </div>
-              <div>
-                <p className="text-xs uppercase text-[#0B1D39]/50">SEBI Registration / BASL</p>
-                <p className="font-mono text-sm mt-1">
-                  {data.sebi_reg_number} / {data.basl_membership_id}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs uppercase text-[#0B1D39]/50">Principal Officer</p>
-                <p className="text-sm mt-1">
-                  {data.principal_officer_name} ({data.principal_officer_email})
-                </p>
-              </div>
-              <div>
-                <p className="text-xs uppercase text-[#0B1D39]/50">Grievance Officer</p>
-                <p className="text-sm mt-1">
-                  {data.grievance_officer_name} ({data.grievance_officer_email})
-                </p>
-              </div>
-              <div className="sm:col-span-2 pt-2 border-t border-[#0B1D39]/10 flex flex-wrap gap-4 text-sm">
+
+              <dl className="grid divide-y divide-[#182418]/[0.06] border-b border-[#182418]/10 sm:grid-cols-2 sm:divide-y-0">
+                <div className="py-4 sm:border-b sm:border-r sm:border-[#182418]/[0.06] sm:pr-6">
+                  <dt className="text-xs font-medium uppercase tracking-[0.12em] text-[#6B756B]">
+                    Registered Entity
+                  </dt>
+                  <dd className="mt-1.5 text-sm font-medium text-[#182418]">
+                    {data.entity_name}
+                  </dd>
+                </div>
+
+                <div className="py-4 sm:border-b sm:border-[#182418]/[0.06] sm:pl-6">
+                  <dt className="text-xs font-medium uppercase tracking-[0.12em] text-[#6B756B]">
+                    SEBI Registration / BASL Membership
+                  </dt>
+                  <dd className="mt-1.5 text-sm font-medium tabular-nums text-[#182418]">
+                    {data.sebi_reg_number} · {data.basl_membership_id}
+                  </dd>
+                </div>
+
+                <div className="py-4 sm:border-r sm:border-[#182418]/[0.06] sm:pr-6">
+                  <dt className="text-xs font-medium uppercase tracking-[0.12em] text-[#6B756B]">
+                    Principal Officer
+                  </dt>
+                  <dd className="mt-1.5 text-sm text-[#182418]">
+                    <span className="font-medium">{data.principal_officer_name}</span>
+                    <span className="ml-2 text-[#6B756B]">{data.principal_officer_email}</span>
+                  </dd>
+                </div>
+
+                <div className="py-4 sm:pl-6">
+                  <dt className="text-xs font-medium uppercase tracking-[0.12em] text-[#6B756B]">
+                    Grievance Redressal Officer
+                  </dt>
+                  <dd className="mt-1.5 text-sm text-[#182418]">
+                    <span className="font-medium">{data.grievance_officer_name}</span>
+                    <span className="ml-2 text-[#6B756B]">{data.grievance_officer_email}</span>
+                  </dd>
+                </div>
+              </dl>
+
+              <div className="mt-5 flex flex-wrap items-center gap-3">
                 <a
-                  href={data.scores_url.startsWith("https://") ? data.scores_url : "https://scores.sebi.gov.in/"}
+                  href={scoresHref}
                   target="_blank"
                   rel="noreferrer"
-                  className="underline text-[#0B1D39]"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#182418] px-4 py-2 text-xs font-medium text-[#DFF264] transition hover:opacity-90"
                 >
-                  SEBI SCORES 2.0 Portal
+                  <span>SEBI SCORES 2.0 Portal</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
                 </a>
                 <a
-                  href={data.smart_odr_url.startsWith("https://") ? data.smart_odr_url : "https://smartodr.in/"}
+                  href={odrHref}
                   target="_blank"
                   rel="noreferrer"
-                  className="underline text-[#0B1D39]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#182418]/15 bg-[#FFFFFF] px-4 py-2 text-xs font-medium text-[#182418] transition hover:border-[#182418]/40"
                 >
-                  SMART ODR Dispute Resolution
+                  <span>SMART ODR Dispute Resolution</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
                 </a>
-                <span className="text-[#0B1D39]/70">Audit Status: {data.last_audit_status}</span>
               </div>
             </section>
 
-            <section className="bg-white p-6 rounded-2xl border border-[#0B1D39]/10 shadow-sm">
-              <h2 className="text-xl font-serif mb-3">Investor Charter</h2>
-              <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed text-[#0B1D39]/80">
-                {data.investor_charter_md}
-              </pre>
+            {/* Investor Charter */}
+            <section>
+              <h2 className="mb-4 border-b border-[#182418]/10 pb-3 text-base font-semibold tracking-tight text-[#182418]">
+                Investor Charter
+              </h2>
+              <div className="rounded-2xl border border-[#182418]/10 bg-[#F5FCEB]/45 p-6">
+                <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed text-[#182418]/85">
+                  {data.investor_charter_md}
+                </pre>
+              </div>
             </section>
 
-            <section className="bg-white p-6 rounded-2xl border border-[#0B1D39]/10 shadow-sm">
-              <h2 className="text-xl font-serif mb-4">Monthly Complaint Tracker</h2>
+            {/* Monthly Complaint Tracker */}
+            <section>
+              <div className="mb-4 flex items-baseline justify-between border-b border-[#182418]/10 pb-3">
+                <h2 className="text-base font-semibold tracking-tight text-[#182418]">
+                  Monthly Complaint Tracker
+                </h2>
+                <span className="text-xs text-[#6B756B]">
+                  Published by the 7th of every month per SEBI circular
+                </span>
+              </div>
+
               {data.monthly_complaints.length === 0 ? (
-                <p className="text-sm text-[#0B1D39]/60">
+                <div className="rounded-2xl border border-[#182418]/10 bg-[#FFFFFF] px-5 py-6 text-sm text-[#6B756B]">
                   Zero investor complaints received to date.
-                </p>
+                </div>
               ) : (
-                <table className="w-full text-sm text-left tabular-nums">
-                  <thead>
-                    <tr className="border-b border-[#0B1D39]/10 text-[#0B1D39]/60">
-                      <th className="py-2">Month</th>
-                      <th className="py-2">Received</th>
-                      <th className="py-2">Resolved</th>
-                      <th className="py-2">Pending</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.monthly_complaints.map((row) => (
-                      <tr key={row.month} className="border-b border-[#0B1D39]/5">
-                        <td className="py-2 font-mono">{row.month}</td>
-                        <td className="py-2">{row.received}</td>
-                        <td className="py-2">{row.resolved}</td>
-                        <td className="py-2">{row.pending}</td>
+                <div className="overflow-x-auto rounded-2xl border border-[#182418]/10">
+                  <table className="w-full text-left text-sm tabular-nums">
+                    <thead>
+                      <tr className="border-b border-[#182418]/10 bg-[#F5FCEB]/60 text-xs font-medium uppercase tracking-[0.08em] text-[#6B756B]">
+                        <th className="px-5 py-3">Month</th>
+                        <th className="px-5 py-3">Received</th>
+                        <th className="px-5 py-3">Resolved</th>
+                        <th className="px-5 py-3">Pending</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className="divide-y divide-[#182418]/[0.06]">
+                      {data.monthly_complaints.map((row) => (
+                        <tr key={row.month} className="bg-[#FFFFFF]">
+                          <td className="px-5 py-3 font-medium text-[#182418]">{row.month}</td>
+                          <td className="px-5 py-3 text-[#182418]">{row.received}</td>
+                          <td className="px-5 py-3 text-[#182418]">{row.resolved}</td>
+                          <td className="px-5 py-3 text-[#182418]">{row.pending}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               )}
             </section>
+
+            {/* Statutory Risk Notice */}
+            <footer className="border-t border-[#182418]/10 pt-6 text-xs leading-relaxed text-[#6B756B]">
+              Investments in securities market are subject to market risks. Read all the related
+              documents carefully before investing. Registration granted by SEBI, membership of
+              BASL, and certification from NISM in no way guarantee performance of the intermediary
+              or provide any assurance of returns to investors.
+            </footer>
           </>
         )}
       </div>

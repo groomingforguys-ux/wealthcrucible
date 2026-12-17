@@ -69,16 +69,17 @@ export default function OpsBasketsTerminalPage() {
     const saved = window.sessionStorage.getItem(OPS_KEY_STORAGE) || "";
     if (saved) {
       setOpsKey(saved);
-      verifyOpsAdminKey(saved)
-        .then((ok) => {
-          setOpsAuthorized(ok);
-          if (!ok) {
-            window.sessionStorage.removeItem(OPS_KEY_STORAGE);
-            setAuthError("Unauthorized: stored Ops Admin key was rejected (401/403).");
-          }
-        })
-        .catch(() => setOpsAuthorized(false));
     }
+    verifyOpsAdminKey(saved || undefined)
+      .then((ok) => {
+        setOpsAuthorized(ok);
+        if (!ok && saved) {
+          window.sessionStorage.removeItem(OPS_KEY_STORAGE);
+          setOpsKey("");
+          setAuthError("Unauthorized: stored Ops Admin key was rejected (401/403).");
+        }
+      })
+      .catch(() => setOpsAuthorized(false));
   }, []);
 
   useEffect(() => {
@@ -91,11 +92,9 @@ export default function OpsBasketsTerminalPage() {
         }
       })
       .catch((err: unknown) => setErrorMsg(err instanceof Error ? err.message : "Failed to load"));
-    if (opsKey) {
-      fetchPersonalizationOpsQueue(opsKey)
-        .then((q) => setOpsQueue(q))
-        .catch(() => {});
-    }
+    fetchPersonalizationOpsQueue(opsKey || undefined)
+      .then((q) => setOpsQueue(q))
+      .catch(() => {});
   }, [opsAuthorized, opsKey]);
 
   useEffect(() => {
@@ -224,12 +223,12 @@ export default function OpsBasketsTerminalPage() {
   }
 
   async function handleSyncMarketNow() {
-    if (!opsKey) return;
+    if (!opsAuthorized) return;
     setSyncingMarket(true);
     setErrorMsg(null);
     setStatusMsg(null);
     try {
-      const res = await syncOpsMarketData(opsKey, "AMFI");
+      const res = await syncOpsMarketData(opsKey || undefined, "AMFI");
       setStatusMsg(`Market sync (${res.scope}) completed: ${res.bars_written} bars written as of ${res.as_of_date}.`);
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : "Market sync failed");
@@ -278,19 +277,48 @@ export default function OpsBasketsTerminalPage() {
 
   return (
     <main className="min-h-screen bg-[#FFFFFF] text-[#182418]">
-      <header className="border-b border-[#192811]/10 bg-[#F7F7F2]">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-          <div>
-            <Link href="/baskets" className="text-xs font-semibold uppercase tracking-[0.16em] text-[#4E5C48] hover:text-[#182418]">
-              ← 3-Basket Showcase
-            </Link>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#182418]">
-              Internal Ops Terminal — Basket Recipes &amp; Rebalance Lab
-            </h1>
+      <header className="border-b border-[#182418]/10 bg-[#F5FCEB]">
+        <div className="mx-auto max-w-6xl px-6 py-5">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#6B756B]">
+                <span>Sikka Ops Terminal</span>
+                <span aria-hidden="true">·</span>
+                <Link href="/baskets" className="hover:text-[#182418]">
+                  Public Baskets
+                </Link>
+              </div>
+              <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-[#182418]">
+                Basket Recipes &amp; Rebalance Lab
+              </h1>
+            </div>
+            <nav className="flex flex-wrap items-center gap-2 text-xs font-medium">
+              <a
+                href="/ops"
+                className="rounded-full border border-[#182418]/15 bg-[#FFFFFF] px-3.5 py-1.5 text-[#182418] transition hover:border-[#182418]/40"
+              >
+                Ops Console
+              </a>
+              <Link
+                href="/ops/baskets"
+                className="rounded-full bg-[#182418] px-3.5 py-1.5 text-[#DFF264]"
+              >
+                Baskets Lab
+              </Link>
+              <Link
+                href="/ops/compliance"
+                className="rounded-full border border-[#182418]/15 bg-[#FFFFFF] px-3.5 py-1.5 text-[#182418] transition hover:border-[#182418]/40"
+              >
+                Compliance Vault
+              </Link>
+              <Link
+                href="/disclosures"
+                className="rounded-full border border-[#182418]/15 bg-[#FFFFFF] px-3.5 py-1.5 text-[#182418] transition hover:border-[#182418]/40"
+              >
+                Disclosures
+              </Link>
+            </nav>
           </div>
-          <span className="rounded-full border border-[#192811]/20 bg-[#FFFFFF] px-3 py-1 text-xs font-medium text-[#182418]">
-            DRY_RUN = true
-          </span>
         </div>
       </header>
 
