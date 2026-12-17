@@ -13,10 +13,13 @@ import { useWealth } from '../context/WealthContext';
 import {
   addMyBank,
   type ClientBankAccount,
+  createMyHousehold,
   deleteMyAccount,
   fetchMyBanks,
+  fetchMyHousehold,
   fetchOnboardingStatus,
   fetchPublicDisclosures,
+  type HouseholdResponse,
   type OnboardingGateStatus,
   type PublicDisclosuresResponse,
   requestIpsEmail,
@@ -50,6 +53,12 @@ export const AccountCustodySheet: React.FC = () => {
   const [bankAcct, setBankAcct] = useState('');
   const [bankIfsc, setBankIfsc] = useState('');
   const [bankName, setBankName] = useState('');
+  const [household, setHousehold] = useState<HouseholdResponse | null>(null);
+  const [hhName, setHhName] = useState('');
+  const [memberName, setMemberName] = useState('');
+  const [memberRelation, setMemberRelation] = useState<'SPOUSE' | 'PARENT' | 'CHILD'>('SPOUSE');
+  const [memberPan, setMemberPan] = useState('');
+  const [creatingHh, setCreatingHh] = useState(false);
   const [disclosures, setDisclosures] = useState<PublicDisclosuresResponse | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -62,10 +71,12 @@ export const AccountCustodySheet: React.FC = () => {
     if (!session) {
       setOnboarding(null);
       setBanks([]);
+      setHousehold(null);
       return;
     }
     fetchOnboardingStatus().then(setOnboarding).catch(() => null);
     fetchMyBanks().then(setBanks).catch(() => null);
+    fetchMyHousehold().then(setHousehold).catch(() => null);
   }, [accountSheetOpen, session]);
 
   async function handleSignIn() {
@@ -137,6 +148,29 @@ export const AccountCustodySheet: React.FC = () => {
       setErr(e instanceof Error ? e.message : 'Failed to send IPS PDF');
     } finally {
       setSendingIps(false);
+    }
+  }
+
+  async function handleCreateHousehold() {
+    if (!hhName.trim()) return;
+    setErr(null);
+    setMsg(null);
+    setCreatingHh(true);
+    try {
+      const members = memberName.trim() && memberPan.trim()
+        ? [{ full_name: memberName.trim(), relationship_type: memberRelation, pan: memberPan.trim().toUpperCase() }]
+        : [];
+      const res = await createMyHousehold({ household_name: hhName.trim(), members });
+      const updated = await fetchMyHousehold().catch(() => null);
+      if (updated) setHousehold(updated);
+      setHhName('');
+      setMemberName('');
+      setMemberPan('');
+      setMsg(`Created household "${res.household_name}" (${res.member_count} linked member${res.member_count === 1 ? '' : 's'}).`);
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : 'Failed to create household');
+    } finally {
+      setCreatingHh(false);
     }
   }
 
@@ -309,6 +343,55 @@ export const AccountCustodySheet: React.FC = () => {
                 <Pressable onPress={handleAddBank} style={styles.primaryBtn}>
                   <Text style={styles.primaryBtnText}>Link Bank Account</Text>
                 </Pressable>
+              </View>
+
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>Family Household (SEBI Fee Cap &amp; X-Ray)</Text>
+                {household?.household ? (
+                  <>
+                    <Text style={styles.muted}>
+                      Household: {household.household.household_name}
+                    </Text>
+                    {household.members.length > 0 ? (
+                      household.members.map((m) => (
+                        <Text key={m.id} style={styles.muted}>
+                          • {m.full_name} ({m.relationship_type}) · PAN hash {m.pan_hash_prefix}…
+                        </Text>
+                      ))
+                    ) : (
+                      <Text style={styles.muted}>Primary member active; family X-Ray enabled.</Text>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <Text style={styles.muted}>
+                      Group family members under one SEBI ₹1.51L fee cap and unlock combined Family X-Ray.
+                    </Text>
+                    <TextInput value={hhName} onChangeText={setHhName} placeholder="Household Name (e.g. Gupta Family)" style={styles.input} />
+                    <TextInput value={memberName} onChangeText={setMemberName} placeholder="Family Member Full Name (optional)" style={styles.input} />
+                    <View style={styles.rowBtns}>
+                      {(['SPOUSE', 'PARENT', 'CHILD'] as const).map((rel) => (
+                        <Pressable
+                          key={rel}
+                          onPress={() => setMemberRelation(rel)}
+                          style={[styles.pill, memberRelation === rel && styles.pillActive]}
+                        >
+                          <Text style={[styles.pillText, memberRelation === rel && styles.pillTextActive]}>{rel}</Text>
+                        </Pressable>
+                      ))}
+                    </View>
+                    <TextInput value={memberPan} onChangeText={setMemberPan} placeholder="Member PAN (hashed server-side, optional)" autoCapitalize="characters" style={styles.input} />
+                    <Pressable
+                      disabled={creatingHh}
+                      onPress={handleCreateHousehold}
+                      style={[styles.primaryBtn, { opacity: creatingHh ? 0.6 : 1 }]}
+                    >
+                      <Text style={styles.primaryBtnText}>
+                        {creatingHh ? 'Creating Household...' : 'Create Family Household'}
+                      </Text>
+                    </Pressable>
+                  </>
+                )}
               </View>
             </>
           )}

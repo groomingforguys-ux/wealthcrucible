@@ -375,6 +375,32 @@ export async function requestIpsEmail(recipientEmail?: string): Promise<{
   });
 }
 
+export interface HouseholdMemberRecord {
+  id: string;
+  full_name: string;
+  relationship_type: string;
+  pan_hash_prefix: string;
+}
+
+export interface HouseholdResponse {
+  household: { id: string; household_name: string } | null;
+  members: HouseholdMemberRecord[];
+}
+
+export async function fetchMyHousehold(): Promise<HouseholdResponse> {
+  return apiFetch<HouseholdResponse>('/api/v1/compliance/households/me');
+}
+
+export async function createMyHousehold(payload: {
+  household_name: string;
+  members: Array<{ full_name: string; relationship_type: string; pan: string }>;
+}): Promise<{ household_id: string; household_name: string; member_count: number }> {
+  return apiFetch('/api/v1/compliance/households', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
 // --- Phase 3: Retention (OTP Pull, Family X-Ray, Multi-Bank, Timeline, Alerts) ---
 
 export interface ClientBankAccount {

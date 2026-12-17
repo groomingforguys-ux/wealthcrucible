@@ -25,6 +25,16 @@ import {
   submitRiskProfile,
   uploadCasPdf,
 } from "@/lib/personalizationApi";
+import {
+  clearWebClientSession,
+  executeWebProposal,
+  fetchWebOnboardingStatus,
+  loadWebClientSession,
+  signInWebCognito,
+  signUpWebCognito,
+  type WebClientSession,
+  type WebOnboardingGate,
+} from "@/lib/cognitoAuth";
 import type {
   ClientRegulatoryMode,
   ExternalHoldingLot,
@@ -88,7 +98,26 @@ function PersonalizeStudioContent() {
     proposal_id: string;
     order_count: number;
     dry_run: boolean;
+    is_preview?: boolean;
   } | null>(null);
+  const [execResult, setExecResult] = useState<string | null>(null);
+  const [executing, setExecuting] = useState(false);
+
+  const [clientSession, setClientSession] = useState<WebClientSession | null>(null);
+  const [onboardingGate, setOnboardingGate] = useState<WebOnboardingGate | null>(null);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authEmail, setAuthEmail] = useState("");
+  const [authPassword, setAuthPassword] = useState("");
+  const [authMsg, setAuthMsg] = useState<string | null>(null);
+  const [authBusy, setAuthBusy] = useState(false);
+
+  useEffect(() => {
+    const stored = loadWebClientSession();
+    if (stored) {
+      setClientSession(stored);
+      fetchWebOnboardingStatus(stored.token).then(setOnboardingGate).catch(() => null);
+    }
+  }, []);
 
   useEffect(() => {
     runPortfolioXRay({ lots, household })
@@ -239,24 +268,61 @@ function PersonalizeStudioContent() {
     }
   }
 
+  async function handleWebSignIn(e: React.FormEvent) {
+    e.preventDefault();
+    setAuthMsg(null);
+    setAuthBusy(true);
+    try {
+      const sess = await signInWebCognito(authEmail.trim(), authPassword);
+      setClientSession(sess);
+      setAuthPassword("");
+      setAuthModalOpen(false);
+      fetchWebOnboardingStatus(sess.token).then(setOnboardingGate).catch(() => null);
+    } catch (err: unknown) {
+      setAuthMsg(err instanceof Error ? err.message : "Sign-in failed");
+    } finally {
+      setAuthBusy(false);
+    }
+  }
+
+  async function handleWebSignUp() {
+    setAuthMsg(null);
+    setAuthBusy(true);
+    try {
+      await signUpWebCognito(authEmail.trim(), authPassword);
+      setAuthMsg("Account created in AWS Cognito. Confirm your email/OTP, then sign in.");
+    } catch (err: unknown) {
+      setAuthMsg(err instanceof Error ? err.message : "Sign-up failed");
+    } finally {
+      setAuthBusy(false);
+    }
+  }
+
+  function handleWebSignOut() {
+    clearWebClientSession();
+    setClientSession(null);
+    setOnboardingGate(null);
+    setExecResult(null);
+  }
+
   async function handleSubmitConsent() {
     if (!solvedTarget) return;
     setErrorMsg(null);
-    const clientJwt =
-      typeof window !== "undefined" ? window.sessionStorage.getItem("sikka_client_jwt") || "" : "";
+    setExecResult(null);
+    const clientJwt = clientSession?.token || "";
     if (!clientJwt) {
-      // Anonymous preview mode: show deterministic dry-run execution receipt without unauthenticated POST
       setConsentResult({
         proposal_id: `preview-prop-${Date.now().toString(36)}`,
         order_count: solvedTarget.order_plan.legs.length,
         dry_run: true,
+        is_preview: true,
       });
       return;
     }
     try {
       const res = await proposeWithConsent(
         {
-          client_id: riskResult?.client_id ?? "demo-client",
+          client_id: onboardingGate?.client_id ?? riskResult?.client_id ?? "demo-client",
           basket_slug: basketSlug,
           regulatory_mode: regulatoryMode,
           kyc_verified: kycVerified,
@@ -269,9 +335,23 @@ function PersonalizeStudioContent() {
         },
         clientJwt
       );
-      setConsentResult(res);
+      setConsentResult({ ...res, is_preview: false });
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : "Consent proposal failed");
+    }
+  }
+
+  async function handleExecuteProposal() {
+    if (!consentResult || consentResult.is_preview || !clientSession) return;
+    setExecuting(true);
+    setErrorMsg(null);
+    try {
+      const res = await executeWebProposal(consentResult.proposal_id, clientSession.token);
+      setExecResult(`Executed proposal ${res.proposal_id} (status: ${res.status}).`);
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : "Proposal execution failed");
+    } finally {
+      setExecuting(false);
     }
   }
 
@@ -290,29 +370,111 @@ function PersonalizeStudioContent() {
               4-step SEBI-compliant personalization across Equity, Multi-Asset, and Mutual Funds
             </p>
           </div>
-          <div className="flex gap-1.5">
-            {([
-              [1, "1. X-Ray"],
-              [2, "2. Risk & IPS"],
-              [3, "3. Overlay Solver"],
-              [4, "4. Transition & Consent"],
-            ] as const).map(([idx, label]) => (
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex gap-1.5">
+              {([
+                [1, "1. X-Ray"],
+                [2, "2. Risk & IPS"],
+                [3, "3. Overlay Solver"],
+                [4, "4. Transition & Consent"],
+              ] as const).map(([idx, label]) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setStep(idx)}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition active:scale-[0.98] ${
+                    step === idx
+                      ? "bg-[#182418] text-[#DFF264]"
+                      : "border border-[#192811]/15 bg-[#FFFFFF] text-[#4E5C48]"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            {clientSession ? (
+              <div className="flex items-center gap-2 rounded-full border border-[#182418]/15 bg-[#FFFFFF] px-3 py-1 text-xs">
+                <span className="font-medium text-[#182418]">{clientSession.email || "Signed In"}</span>
+                <button
+                  type="button"
+                  onClick={handleWebSignOut}
+                  className="text-[#6B756B] underline hover:text-[#182418]"
+                >
+                  Sign out
+                </button>
+              </div>
+            ) : (
               <button
-                key={idx}
                 type="button"
-                onClick={() => setStep(idx)}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition active:scale-[0.98] ${
-                  step === idx
-                    ? "bg-[#182418] text-[#DFF264]"
-                    : "border border-[#192811]/15 bg-[#FFFFFF] text-[#4E5C48]"
-                }`}
+                onClick={() => setAuthModalOpen(true)}
+                className="rounded-full bg-[#182418] px-3.5 py-1.5 text-xs font-semibold text-[#DFF264] transition hover:opacity-90"
               >
-                {label}
+                Client Sign In
               </button>
-            ))}
+            )}
           </div>
         </div>
       </header>
+
+      {authModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#182418]/40 px-4">
+          <div className="w-full max-w-sm rounded-2xl border border-[#182418]/12 bg-[#FFFFFF] p-6 shadow-xl">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-semibold text-[#182418]">Client Sign In (AWS Cognito)</h2>
+              <button
+                type="button"
+                onClick={() => setAuthModalOpen(false)}
+                className="text-xs text-[#6B756B] hover:text-[#182418]"
+              >
+                Close
+              </button>
+            </div>
+            <p className="mt-1 text-xs text-[#6B756B]">
+              Sign in with your Sikka Wealth account to create live SEBI-gated proposals and execute orders.
+            </p>
+            {authMsg && (
+              <div className="mt-3 rounded-xl border border-[#182418]/15 bg-[#F5FCEB] px-3 py-2 text-xs text-[#182418]">
+                {authMsg}
+              </div>
+            )}
+            <form onSubmit={handleWebSignIn} className="mt-4 space-y-3">
+              <input
+                type="email"
+                required
+                value={authEmail}
+                onChange={(e) => setAuthEmail(e.target.value)}
+                placeholder="Email"
+                className="w-full rounded-xl border border-[#182418]/15 px-3 py-2 text-sm outline-none focus:border-[#182418]"
+              />
+              <input
+                type="password"
+                required
+                value={authPassword}
+                onChange={(e) => setAuthPassword(e.target.value)}
+                placeholder="Password"
+                className="w-full rounded-xl border border-[#182418]/15 px-3 py-2 text-sm outline-none focus:border-[#182418]"
+              />
+              <div className="flex gap-2">
+                <button
+                  type="submit"
+                  disabled={authBusy}
+                  className="flex-1 rounded-full bg-[#182418] py-2 text-xs font-semibold text-[#DFF264] disabled:opacity-50"
+                >
+                  {authBusy ? "Signing in…" : "Sign In"}
+                </button>
+                <button
+                  type="button"
+                  disabled={authBusy}
+                  onClick={handleWebSignUp}
+                  className="rounded-full border border-[#182418]/20 px-4 py-2 text-xs font-medium text-[#182418] disabled:opacity-50"
+                >
+                  Sign Up
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       <div className="mx-auto max-w-6xl space-y-6 px-6 py-8">
         {errorMsg && (
@@ -806,19 +968,50 @@ function PersonalizeStudioContent() {
                 <input type="checkbox" checked={agreementSigned} onChange={(e) => setAgreementSigned(e.target.checked)} />
                 I sign the {regulatoryMode === "ADVISORY" ? "RIA Advisory" : "MFD Execution"} Consent
               </label>
-              <button
-                type="button"
-                disabled={!mitcAccepted || !agreementSigned || !solvedTarget}
-                onClick={handleSubmitConsent}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#182418] px-5 py-2.5 text-xs font-semibold text-[#DFF264] disabled:opacity-40"
-              >
-                <FileCheck2 className="h-3.5 w-3.5" />
-                Create Approved Dry-Run Proposal
-              </button>
+              {onboardingGate && (
+                <div className="text-[11px] text-[#4E5C48]">
+                  SEBI Pre-Advice Gate: <strong className="text-[#182418]">{onboardingGate.onboarding_status}</strong> · KRA: {onboardingGate.kra_status} · eSign: {onboardingGate.esign_status}
+                </div>
+              )}
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={!mitcAccepted || !agreementSigned || !solvedTarget}
+                  onClick={handleSubmitConsent}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#182418] px-5 py-2.5 text-xs font-semibold text-[#DFF264] disabled:opacity-40"
+                >
+                  <FileCheck2 className="h-3.5 w-3.5" />
+                  {clientSession ? "Create Approved Proposal" : "Preview Dry-Run Proposal"}
+                </button>
+                {!clientSession && (
+                  <button
+                    type="button"
+                    onClick={() => setAuthModalOpen(true)}
+                    className="rounded-full border border-[#182418]/20 bg-[#FFFFFF] px-4 py-2 text-xs font-medium text-[#182418]"
+                  >
+                    Sign In for Live Execution
+                  </button>
+                )}
+              </div>
               {consentResult && (
-                <div className="flex items-center gap-2 text-[#065F46] font-semibold">
-                  <CheckCircle2 className="h-4 w-4" />
-                  Proposal {consentResult.proposal_id} created ({consentResult.order_count} dry-run orders, DRY_RUN={String(consentResult.dry_run)}).
+                <div className="space-y-2 pt-1">
+                  <div className="flex items-center gap-2 font-semibold text-[#065F46]">
+                    <CheckCircle2 className="h-4 w-4" />
+                    Proposal {consentResult.proposal_id} created ({consentResult.order_count} orders, DRY_RUN={String(consentResult.dry_run)}).
+                  </div>
+                  {!consentResult.is_preview && clientSession && (
+                    <button
+                      type="button"
+                      disabled={executing}
+                      onClick={handleExecuteProposal}
+                      className="rounded-full border border-[#182418] bg-[#FFFFFF] px-4 py-1.5 text-xs font-semibold text-[#182418] transition hover:bg-[#182418] hover:text-[#DFF264] disabled:opacity-50"
+                    >
+                      {executing ? "Executing…" : "Execute Approved Proposal"}
+                    </button>
+                  )}
+                  {execResult && (
+                    <div className="text-xs font-medium text-[#182418]">{execResult}</div>
+                  )}
                 </div>
               )}
             </div>
