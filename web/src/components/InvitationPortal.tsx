@@ -1,22 +1,56 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useGSAP } from "@gsap/react";
 import SikkaLogo from "@/components/SikkaLogo";
 import { GoogleInviteButton } from "@/components/GoogleInviteButton";
+import { gsap, registerGsap, ScrollTrigger } from "@/lib/gsap";
 
-const BASKETS = [
+type BasketKey = "aggressive" | "balanced" | "conservative";
+
+interface BasketSegment {
+  label: string;
+  pct: number;
+  color: string;
+  lightColor: string;
+}
+
+interface BasketData {
+  id: BasketKey;
+  title: string;
+  tagline: string;
+  mix: string;
+  horizon: string;
+  summary: string;
+  segments: BasketSegment[];
+  highlights: string[];
+  dark?: boolean;
+}
+
+const BASKETS: BasketData[] = [
   {
     id: "aggressive",
-    badge: "Long-Term Growth",
     title: "Aggressive",
-    mix: "100% Equity Mutual Funds (Direct Growth)",
-    horizon: "5+ year horizon",
-    accentBg: "bg-[#F5FCEB]",
-    accentBorder: "border-[#182418]/12",
-    dotColor: "bg-[#16A34A]",
+    tagline: "Long-term compounding",
+    mix: "100% Equity Mutual Funds · Direct Growth",
+    horizon: "5+ yrs",
     summary:
-      "Built for long-term wealth creation. Pairs steady core flexi-cap funds with focused small-cap growth—without you having to chase market trends.",
+      "Pairs core flexi-cap compounders with focused small-cap growth—built for investors who want maximum long-term upside without chasing market noise.",
+    segments: [
+      {
+        label: "Core Flexi-Cap Equity",
+        pct: 70,
+        color: "#182418",
+        lightColor: "#182418",
+      },
+      {
+        label: "Satellite Small-Cap",
+        pct: 30,
+        color: "#5F7A1E",
+        lightColor: "#8C9A2E",
+      },
+    ],
     highlights: [
       "70% core quality & flexi-cap funds",
       "30% satellite small-cap growth funds",
@@ -25,16 +59,33 @@ const BASKETS = [
   },
   {
     id: "balanced",
-    badge: "Most Popular · All-Weather",
     title: "Balanced",
-    mix: "~50% Equity · 50% Gold, REITs & Stability",
-    horizon: "3–5+ year horizon",
-    accentBg: "bg-[#182418] text-white",
-    accentBorder: "border-[#182418]",
-    dotColor: "bg-[#DFF264]",
+    tagline: "All-weather core",
+    mix: "50% Equity · 50% Gold, REITs & Stability",
+    horizon: "3–5+ yrs",
     dark: true,
     summary:
-      "Built to grow smoothly through every market cycle. Balances equity growth with gold, silver, real-estate trusts, and low-volatility income funds.",
+      "Built to compound smoothly across every market cycle by pairing diversified equity with gold, silver, REITs, and a low-volatility income cushion.",
+    segments: [
+      {
+        label: "Diversified Equity",
+        pct: 50,
+        color: "#DFF264",
+        lightColor: "#182418",
+      },
+      {
+        label: "Gold, Silver & REITs",
+        pct: 35,
+        color: "#C68B4B",
+        lightColor: "#C68B4B",
+      },
+      {
+        label: "Arbitrage & Income",
+        pct: 15,
+        color: "#9AA69A",
+        lightColor: "#6B756B",
+      },
+    ],
     highlights: [
       "50% diversified equity funds for compounding",
       "35% gold, silver & REITs to cushion downturns",
@@ -43,15 +94,32 @@ const BASKETS = [
   },
   {
     id: "conservative",
-    badge: "Stability First",
     title: "Conservative",
-    mix: "~30% Equity · 70% Arbitrage, Gold & Real Assets",
-    horizon: "2–4 year horizon",
-    accentBg: "bg-[#F7F7F2]",
-    accentBorder: "border-[#182418]/12",
-    dotColor: "bg-[#8C9A2E]",
+    tagline: "Capital stability first",
+    mix: "30% Equity · 70% Arbitrage, Gold & Real Assets",
+    horizon: "2–4 yrs",
     summary:
-      "Built to protect what you have earned while aiming to beat traditional fixed deposits—keeping volatility low and your money liquid.",
+      "Protects what you have earned while aiming to outpace traditional fixed deposits—keeping volatility low and your capital liquid.",
+    segments: [
+      {
+        label: "Steady Equity",
+        pct: 30,
+        color: "#182418",
+        lightColor: "#182418",
+      },
+      {
+        label: "Gold, REITs & InvIT",
+        pct: 37.5,
+        color: "#C68B4B",
+        lightColor: "#C68B4B",
+      },
+      {
+        label: "Arbitrage & Income",
+        pct: 32.5,
+        color: "#6B756B",
+        lightColor: "#8E998E",
+      },
+    ],
     highlights: [
       "30% steady dividend & flexi-cap equity",
       "32.5% low-risk arbitrage & income funds",
@@ -60,40 +128,122 @@ const BASKETS = [
   },
 ];
 
-const STEPS = [
+const CHAPTERS = [
   {
     num: "01",
-    title: "Request your invitation in one click",
-    desc: "Continue with your Google account—nothing more. No long questionnaires or sales calls before you are ready.",
+    title: "One clear view of everything you already own.",
+    desc: "Most portfolios quietly accumulate six to ten mutual funds that buy the exact same stocks. Sikka maps your entire portfolio in plain English so you see overlap and hidden fees immediately.",
+    metricLabel: "Typical overlap spotted",
+    metricValue: "Up to 60%",
   },
   {
     num: "02",
-    title: "We map a plan around your goals",
-    desc: "When your invite opens, we look at your timeline, comfort with ups and downs, and what you already own to tailor your mix across our three baskets.",
+    title: "Zero distributor commissions. Direct plans only.",
+    desc: "Regular mutual fund plans silently deduct roughly 1% every year in hidden distributor trails. Over ten years, that drag costs lakhs. Sikka recommends zero-commission Direct plans exclusively.",
+    metricLabel: "Distributor kickbacks",
+    metricValue: "₹0 forever",
   },
   {
     num: "03",
-    title: "Invest in your own account, on your terms",
-    desc: "Every rupee stays in your own Demat and Direct Mutual Fund accounts under your own name. Whenever a rebalance makes sense, you review and approve it in one tap.",
+    title: "Three core baskets, blended around your life.",
+    desc: "No confusing menu of 500 funds. We start from three disciplined portfolios—Aggressive, Balanced, and Conservative—and shape the mix around your goals, timeline, and existing holdings.",
+    metricLabel: "Core portfolios",
+    metricValue: "3 tailored mixes",
+  },
+  {
+    num: "04",
+    title: "We stage the rebalance. You approve in one tap.",
+    desc: "Whenever market moves push your mix off target, we prepare the exact steps for you. Your money stays in your own account, and nothing ever executes without your tap.",
+    metricLabel: "Client custody & control",
+    metricValue: "100% yours",
   },
 ];
 
-const TRUST_PILLARS = [
+const TRUST_BENTO = [
   {
+    id: "ownership",
+    span: "lg:col-span-7",
     title: "Your money stays in your own name",
-    desc: "Sikka never pools or holds client funds. Every mutual fund unit and share sits directly in your own account.",
+    desc: "Sikka never pools or holds client funds. Every mutual fund unit and share sits directly in your own Demat and Direct Mutual Fund accounts under your own PAN.",
+    dark: true,
+    icon: (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M12 3L4 6.5V12C4 16.9 7.4 20.4 12 21.5C16.6 20.4 20 16.9 20 12V6.5L12 3Z"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M9 12.2L11.1 14.3L15.3 9.9"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    ),
   },
   {
+    id: "zero-comm",
+    span: "lg:col-span-5",
     title: "Zero commissions. Zero product pushing.",
-    desc: "We never earn distributor commissions or kickbacks from fund houses. Every recommendation uses zero-commission Direct plans.",
+    desc: "We never take distributor cuts or kickbacks from fund houses. Every recommendation uses zero-commission Direct plans.",
+    icon: (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.6" />
+        <path
+          d="M9 9.5H15M9 13H15M12 9.5C13.5 9.5 14 11.2 12.5 12.6L9.5 15.5H14.5"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    ),
   },
   {
+    id: "approval",
+    span: "lg:col-span-5",
     title: "You approve every single move",
-    desc: "Nothing is bought or sold behind your back, and there are no lock-ins. Your portfolio stays 100% under your control.",
+    desc: "Nothing is bought or sold behind your back, and there are no lock-ins. Your portfolio stays liquid and 100% under your control.",
+    icon: (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect
+          x="4"
+          y="5"
+          width="16"
+          height="14"
+          rx="3"
+          stroke="currentColor"
+          strokeWidth="1.6"
+        />
+        <path
+          d="M8.5 12.2L10.8 14.5L15.5 9.8"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    ),
   },
   {
+    id: "clarity",
+    span: "lg:col-span-7",
     title: "Plain English, not financial jargon",
-    desc: "One clear view of what you own, where your funds overlap, what fees you are paying, and what to do next.",
+    desc: "One calm view of what you own, where your funds overlap, what hidden fees you are paying, and what action makes sense next—with zero relationship-manager pressure.",
+    icon: (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M4 7H20M4 12H15M4 17H11"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        />
+        <circle cx="18" cy="16" r="2.5" stroke="currentColor" strokeWidth="1.6" />
+      </svg>
+    ),
   },
 ];
 
@@ -116,17 +266,469 @@ const FAQS = [
   },
 ];
 
+const QUICK_AMOUNTS = [10, 25, 50, 100, 200];
+
+function formatInrCompact(amountRupees: number): string {
+  if (amountRupees >= 10_000_000) {
+    return `₹${(amountRupees / 10_000_000).toFixed(2)} Cr`;
+  }
+  if (amountRupees >= 100_000) {
+    return `₹${(amountRupees / 100_000).toFixed(1)} L`;
+  }
+  return `₹${Math.round(amountRupees).toLocaleString("en-IN")}`;
+}
+
+function StageVisual({ activeIndex }: { activeIndex: number }) {
+  return (
+    <div className="relative h-[420px] sm:h-[450px] w-full overflow-hidden rounded-[2rem] bg-[#182418] p-7 sm:p-9 text-white shadow-[0_30px_80px_rgba(24,36,24,0.16)]">
+      {/* Subtle architectural hairline grid inside dark stage */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.07]"
+        style={{
+          backgroundImage:
+            "linear-gradient(to right, #FFFFFF 1px, transparent 1px), linear-gradient(to bottom, #FFFFFF 1px, transparent 1px)",
+          backgroundSize: "48px 48px",
+        }}
+      />
+
+      {/* Scene 01: Portfolio Overlap X-Ray */}
+      <div
+        className={`absolute inset-0 flex flex-col justify-between p-7 sm:p-9 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          activeIndex === 0
+            ? "opacity-100 translate-y-0 scale-100"
+            : "opacity-0 translate-y-6 scale-[0.98] pointer-events-none"
+        }`}
+      >
+        <div className="flex items-center justify-between border-b border-white/10 pb-4">
+          <span className="text-xs font-medium text-[#DFF264] tabular-nums">
+            01 · Portfolio Check-Up
+          </span>
+          <span className="text-xs text-[#9AA69A]">6 funds scanned</span>
+        </div>
+
+        <div className="space-y-4">
+          <p className="text-xl font-semibold tracking-tight sm:text-2xl">
+            6 funds. Only 38% true diversification.
+          </p>
+          <div className="space-y-3 pt-1">
+            {[
+              { name: "Duplicate Large-Cap Overlap", pct: 62, bar: "bg-[#C68B4B]" },
+              { name: "Unique Portfolio Exposure", pct: 38, bar: "bg-[#DFF264]" },
+            ].map((row) => (
+              <div key={row.name}>
+                <div className="flex justify-between text-xs text-[#D4DAD2]">
+                  <span>{row.name}</span>
+                  <span className="font-semibold text-white tabular-nums">
+                    {row.pct}%
+                  </span>
+                </div>
+                <div className="mt-1.5 h-2 w-full rounded-full bg-white/10 overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all duration-700 ${row.bar}`}
+                    style={{ width: activeIndex === 0 ? `${row.pct}%` : "0%" }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-xs">
+          <span className="text-[#D4DAD2]">Hidden fund overlap flagged</span>
+          <span className="font-semibold text-[#DFF264]">Plain-English report</span>
+        </div>
+      </div>
+
+      {/* Scene 02: Zero-Commission Direct Plans */}
+      <div
+        className={`absolute inset-0 flex flex-col justify-between p-7 sm:p-9 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          activeIndex === 1
+            ? "opacity-100 translate-y-0 scale-100"
+            : "opacity-0 translate-y-6 scale-[0.98] pointer-events-none"
+        }`}
+      >
+        <div className="flex items-center justify-between border-b border-white/10 pb-4">
+          <span className="text-xs font-medium text-[#DFF264] tabular-nums">
+            02 · Fee Clarity
+          </span>
+          <span className="text-xs text-[#9AA69A]">Direct Growth Only</span>
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+            <p className="text-xs text-[#9AA69A]">Regular Plan</p>
+            <p className="mt-3 text-3xl font-semibold text-[#C68B4B] tabular-nums">
+              ~1.0%
+            </p>
+            <p className="mt-1 text-xs text-[#D4DAD2]">
+              Quietly deducted every single year
+            </p>
+          </div>
+          <div className="rounded-2xl border border-[#DFF264]/40 bg-[#243A24] p-5">
+            <p className="text-xs text-[#DFF264]">Sikka Direct</p>
+            <p className="mt-3 text-3xl font-semibold text-white tabular-nums">
+              0.00%
+            </p>
+            <p className="mt-1 text-xs text-[#F5FCEB]">
+              Zero distributor commission
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-xs">
+          <span className="text-[#D4DAD2]">Fund house kickbacks</span>
+          <span className="font-semibold text-[#DFF264]">Never accepted</span>
+        </div>
+      </div>
+
+      {/* Scene 03: Personalized 3-Basket Blend */}
+      <div
+        className={`absolute inset-0 flex flex-col justify-between p-7 sm:p-9 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          activeIndex === 2
+            ? "opacity-100 translate-y-0 scale-100"
+            : "opacity-0 translate-y-6 scale-[0.98] pointer-events-none"
+        }`}
+      >
+        <div className="flex items-center justify-between border-b border-white/10 pb-4">
+          <span className="text-xs font-medium text-[#DFF264] tabular-nums">
+            03 · Personalized Mix
+          </span>
+          <span className="text-xs text-[#9AA69A]">Built around your goals</span>
+        </div>
+
+        <div className="space-y-4">
+          <p className="text-xl font-semibold tracking-tight sm:text-2xl">
+            Adapted to your timeline &amp; existing holdings.
+          </p>
+          <div className="flex h-3.5 w-full overflow-hidden rounded-full bg-white/10">
+            <div
+              className="h-full bg-[#DFF264] transition-all duration-700"
+              style={{ width: activeIndex === 2 ? "50%" : "0%" }}
+            />
+            <div
+              className="h-full bg-[#C68B4B] transition-all duration-700 delay-75"
+              style={{ width: activeIndex === 2 ? "35%" : "0%" }}
+            />
+            <div
+              className="h-full bg-[#9AA69A] transition-all duration-700 delay-150"
+              style={{ width: activeIndex === 2 ? "15%" : "0%" }}
+            />
+          </div>
+          <div className="grid grid-cols-3 gap-2 pt-1 text-xs">
+            <div className="rounded-xl bg-white/[0.05] p-3">
+              <span className="block text-[#DFF264] font-semibold tabular-nums">
+                50%
+              </span>
+              <span className="text-[#D4DAD2]">Balanced</span>
+            </div>
+            <div className="rounded-xl bg-white/[0.05] p-3">
+              <span className="block text-[#C68B4B] font-semibold tabular-nums">
+                35%
+              </span>
+              <span className="text-[#D4DAD2]">Aggressive</span>
+            </div>
+            <div className="rounded-xl bg-white/[0.05] p-3">
+              <span className="block text-[#D4DAD2] font-semibold tabular-nums">
+                15%
+              </span>
+              <span className="text-[#D4DAD2]">Conservative</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-xs">
+          <span className="text-[#D4DAD2]">Existing stocks &amp; funds</span>
+          <span className="font-semibold text-[#DFF264]">Factored in first</span>
+        </div>
+      </div>
+
+      {/* Scene 04: 1-Tap Consent & PAN Custody */}
+      <div
+        className={`absolute inset-0 flex flex-col justify-between p-7 sm:p-9 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          activeIndex === 3
+            ? "opacity-100 translate-y-0 scale-100"
+            : "opacity-0 translate-y-6 scale-[0.98] pointer-events-none"
+        }`}
+      >
+        <div className="flex items-center justify-between border-b border-white/10 pb-4">
+          <span className="text-xs font-medium text-[#DFF264] tabular-nums">
+            04 · Direct Custody
+          </span>
+          <span className="text-xs text-[#9AA69A]">Zero Pooled Funds</span>
+        </div>
+
+        <div className="space-y-4">
+          <div className="rounded-2xl border border-[#DFF264]/30 bg-[#243A24] p-5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs text-[#D4DAD2]">Rebalance Check-In</span>
+              <span className="rounded-full bg-[#DFF264] px-2.5 py-0.5 text-[11px] font-semibold text-[#182418]">
+                Awaiting Your Tap
+              </span>
+            </div>
+            <p className="mt-3 text-lg font-semibold text-white">
+              Trim overweight equity · Top up gold cushion
+            </p>
+            <p className="mt-1 text-xs text-[#D4DAD2]">
+              Executes only inside your personal Demat &amp; Direct MF folios
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 text-xs">
+            <div className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3">
+              <span className="block text-[#9AA69A]">Auto-trading</span>
+              <span className="mt-0.5 block font-semibold text-white">
+                Always Off
+              </span>
+            </div>
+            <div className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3">
+              <span className="block text-[#9AA69A]">Lock-in period</span>
+              <span className="mt-0.5 block font-semibold text-white">
+                None · Liquid
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-xs">
+          <span className="text-[#D4DAD2]">Custody owner</span>
+          <span className="font-semibold text-[#DFF264]">100% Your PAN</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function InvitationPortal() {
+  const [selectedBasket, setSelectedBasket] = useState<BasketKey>("balanced");
+  const [demoApproved, setDemoApproved] = useState<boolean>(false);
+  const [portfolioLakhs, setPortfolioLakhs] = useState<number>(25);
+  const [activeChapter, setActiveChapter] = useState<number>(0);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [scrolled, setScrolled] = useState<boolean>(false);
+
+  const rootRef = useRef<HTMLDivElement>(null);
+  const heroCardRef = useRef<HTMLDivElement>(null);
+
+  const selectedIndex = BASKETS.findIndex((b) => b.id === selectedBasket);
+  const activeSpec = BASKETS[selectedIndex] ?? BASKETS[1];
+
+  useEffect(() => {
+    setDemoApproved(false);
+  }, [selectedBasket]);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 18);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const checkupMath = useMemo(() => {
+    const principal = portfolioLakhs * 100_000;
+    const direct10Y = principal * Math.pow(1.12, 10);
+    const regular10Y = principal * Math.pow(1.11, 10);
+    const hiddenDrain = Math.max(0, direct10Y - regular10Y);
+    const regularPctWidth = Math.max(
+      40,
+      Math.round((regular10Y / direct10Y) * 100)
+    );
+    const sliderProgress = ((portfolioLakhs - 5) / (200 - 5)) * 100;
+    return {
+      principalLabel: formatInrCompact(principal),
+      hiddenDrainLabel: formatInrCompact(hiddenDrain),
+      direct10YLabel: formatInrCompact(direct10Y),
+      regularPctWidth,
+      sliderProgress,
+    };
+  }, [portfolioLakhs]);
+
+  const ringSegments = useMemo(() => {
+    const radius = 56;
+    const circumference = 2 * Math.PI * radius;
+    let cumulativePct = 0;
+    return activeSpec.segments.map((seg) => {
+      const dashLen = (seg.pct / 100) * circumference;
+      const offset = -((cumulativePct / 100) * circumference);
+      cumulativePct += seg.pct;
+      return {
+        ...seg,
+        dashArray: `${Math.max(0, dashLen - 3.5)} ${circumference}`,
+        dashOffset: offset,
+      };
+    });
+  }, [activeSpec]);
+
+  useEffect(() => {
+    registerGsap();
+  }, []);
+
+  useGSAP(
+    () => {
+      registerGsap();
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        // 1. Crisp masked hero reveal
+        const heroTl = gsap.timeline({ defaults: { ease: "power3.out" } });
+        heroTl
+          .from(".gsap-hero-mask", {
+            yPercent: 105,
+            opacity: 0,
+            duration: 0.75,
+            stagger: 0.1,
+          })
+          .from(
+            ".gsap-hero-fade",
+            { y: 18, opacity: 0, duration: 0.55, stagger: 0.07 },
+            "-=0.4"
+          )
+          .from(
+            ".gsap-hero-stage",
+            { y: 26, opacity: 0, scale: 0.97, duration: 0.75 },
+            "-=0.55"
+          );
+
+        // 2. Interactive Check-up entrance
+        gsap.from(".gsap-checkup-reveal", {
+          y: 26,
+          opacity: 0,
+          duration: 0.65,
+          stagger: 0.1,
+          ease: "power3.out",
+          clearProps: "opacity,transform",
+          scrollTrigger: {
+            trigger: "#checkup",
+            start: "top 84%",
+            once: true,
+          },
+        });
+
+        // 3. Sticky Split-Screen Chapter Triggers
+        const chapterEls = gsap.utils.toArray<HTMLElement>(".gsap-chapter-step");
+        chapterEls.forEach((el, idx) => {
+          ScrollTrigger.create({
+            trigger: el,
+            start: "top 55%",
+            end: "bottom 45%",
+            onEnter: () => setActiveChapter(idx),
+            onEnterBack: () => setActiveChapter(idx),
+          });
+        });
+
+        // 4. 3 Baskets staggered rise + bar fill draw
+        gsap.from(".gsap-basket-card", {
+          y: 30,
+          opacity: 0,
+          duration: 0.65,
+          stagger: 0.1,
+          ease: "power3.out",
+          clearProps: "opacity,transform",
+          scrollTrigger: {
+            trigger: "#baskets",
+            start: "top 82%",
+            once: true,
+          },
+        });
+
+        gsap.from(".gsap-basket-bar", {
+          scaleX: 0,
+          transformOrigin: "left center",
+          duration: 0.85,
+          stagger: 0.08,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: "#baskets",
+            start: "top 78%",
+            once: true,
+          },
+        });
+
+        // 5. Trust Bento staggered reveal
+        gsap.from(".gsap-bento-card", {
+          y: 26,
+          opacity: 0,
+          duration: 0.6,
+          stagger: 0.08,
+          ease: "power3.out",
+          clearProps: "opacity,transform",
+          scrollTrigger: {
+            trigger: "#trust",
+            start: "top 84%",
+            once: true,
+          },
+        });
+
+        // 6. Closing dark card subtle scale-in
+        gsap.from(".gsap-closing-band", {
+          y: 28,
+          scale: 0.985,
+          opacity: 0,
+          duration: 0.7,
+          ease: "power3.out",
+          clearProps: "opacity,transform",
+          scrollTrigger: {
+            trigger: ".gsap-closing-band",
+            start: "top 88%",
+            once: true,
+          },
+        });
+      });
+
+      return () => mm.revert();
+    },
+    { scope: rootRef }
+  );
+
+  const handleCardMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = heroCardRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    gsap.to(el, {
+      rotateY: x * 7,
+      rotateX: -y * 7,
+      transformPerspective: 1000,
+      duration: 0.35,
+      ease: "power2.out",
+    });
+  };
+
+  const handleCardMouseLeave = () => {
+    const el = heroCardRef.current;
+    if (!el) return;
+    gsap.to(el, {
+      rotateY: 0,
+      rotateX: 0,
+      duration: 0.55,
+      ease: "power3.out",
+    });
+  };
+
+  const handlePreviewBasketFromCard = (id: BasketKey) => {
+    setSelectedBasket(id);
+    const el = document.getElementById("request-invite");
+    el?.scrollIntoView({ behavior: "smooth" });
+  };
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] text-[#182418] selection:bg-[#DFF264] selection:text-[#182418]">
-      {/* Minimal Sticky Header */}
-      <header className="sticky top-0 z-40 border-b border-[#182418]/8 bg-[#FFFFFF]/90 backdrop-blur-md">
-        <div className="mx-auto flex h-18 max-w-6xl items-center justify-between px-5 sm:px-8">
+    <div
+      ref={rootRef}
+      className="min-h-screen bg-[#FFFFFF] text-[#182418] selection:bg-[#DFF264] selection:text-[#182418]"
+    >
+      {/* Floating Architectural Header */}
+      <header
+        className={`sticky top-0 z-50 transition-all duration-300 ${
+          scrolled
+            ? "border-b border-[#182418]/10 bg-[#FFFFFF]/90 backdrop-blur-md shadow-[0_6px_24px_rgba(24,36,24,0.04)]"
+            : "border-b border-transparent bg-[#FFFFFF]/80 backdrop-blur-sm"
+        }`}
+      >
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
           <Link
             href="/"
-            className="flex items-center gap-2.5 focus:outline-none"
+            className="flex items-center gap-2.5 rounded-md"
             aria-label="Sikka Wealth Home"
           >
             <SikkaLogo />
@@ -137,16 +739,16 @@ export function InvitationPortal() {
             className="hidden md:flex items-center gap-8 text-sm font-medium text-[#4E5C48]"
           >
             <a
-              href="#baskets"
-              className="hover:text-[#182418] transition-colors"
-            >
-              The 3 Baskets
-            </a>
-            <a
               href="#how-it-works"
               className="hover:text-[#182418] transition-colors"
             >
               How It Works
+            </a>
+            <a
+              href="#baskets"
+              className="hover:text-[#182418] transition-colors"
+            >
+              The 3 Baskets
             </a>
             <a href="#trust" className="hover:text-[#182418] transition-colors">
               Why Trust Us
@@ -155,7 +757,7 @@ export function InvitationPortal() {
 
           <a
             href="#request-invite"
-            className="inline-flex items-center justify-center rounded-full bg-[#182418] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#243A24]"
+            className="inline-flex items-center justify-center rounded-full bg-[#182418] px-5 py-2 text-sm font-semibold text-white transition-[background-color,transform] duration-200 hover:bg-[#243A24] active:scale-[0.97]"
           >
             Request Invitation
           </a>
@@ -166,179 +768,498 @@ export function InvitationPortal() {
         {/* Hero Section */}
         <section
           id="request-invite"
-          className="relative overflow-hidden border-b border-[#182418]/8 bg-gradient-to-b from-[#F5FCEB]/70 via-[#FFFFFF] to-[#FFFFFF]"
+          className="relative overflow-hidden border-b border-[#182418]/8 bg-gradient-to-b from-[#F5FCEB]/60 via-[#FFFFFF] to-[#FFFFFF]"
         >
-          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-12 lg:items-center">
-            <div className="lg:col-span-7 space-y-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#182418]/12 bg-white px-3.5 py-1.5 text-xs font-semibold tracking-wide text-[#182418]">
-                <span className="h-2 w-2 rounded-full bg-[#16A34A]" />
-                INVITATION-ONLY EARLY ACCESS
-              </div>
-
-              <h1 className="text-4xl font-semibold tracking-tight text-[#182418] sm:text-5xl lg:text-[54px] lg:leading-[1.08]">
-                Your personal wealth office—built around your goals.
+          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-5 py-14 sm:px-8 sm:py-22 lg:grid-cols-12 lg:items-center">
+            {/* Left Editorial Column */}
+            <div className="lg:col-span-7 space-y-6">
+              <h1 className="font-display text-4xl font-semibold tracking-[-0.035em] text-[#182418] sm:text-5xl lg:text-[58px] lg:leading-[1.04]">
+                <span className="block overflow-hidden pb-1">
+                  <span className="gsap-hero-mask block">
+                    Personalized portfolios
+                  </span>
+                </span>
+                <span className="block overflow-hidden pb-1">
+                  <span className="gsap-hero-mask block">
+                    for your life—
+                  </span>
+                </span>
+                <span className="block overflow-hidden pb-1">
+                  <span className="gsap-hero-mask block text-[#4E5C48]">
+                    held in your own account.
+                  </span>
+                </span>
               </h1>
 
-              <p className="max-w-xl text-base leading-relaxed text-[#4E5C48] sm:text-lg">
+              <p className="gsap-hero-fade max-w-xl text-base leading-relaxed text-[#4E5C48] sm:text-lg">
                 You service your car every six months. When did your investments
-                last get a real check-up? Sikka gives you one clear plan built
-                from three disciplined baskets—personalized around you, held in
-                your own account, with zero commissions.
+                last get a real check-up? Sikka builds one clear plan from three
+                disciplined baskets—with zero commissions.
               </p>
 
-              <div className="pt-1 space-y-3">
+              <div className="gsap-hero-fade pt-1 space-y-2.5">
                 <GoogleInviteButton variant="light" />
                 <p className="text-xs text-[#6B756B]">
                   One tap with your Google account—nothing more. Our team will
-                  reach out directly when your early-access invite is ready.
+                  reach out directly when your invite is ready.
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-xs font-medium text-[#4E5C48]">
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="text-[#16A34A]">✓</span> Money stays in your
-                  own account
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="text-[#16A34A]">✓</span> Zero hidden
-                  commissions
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="text-[#16A34A]">✓</span> You approve every
-                  action
-                </span>
+              <div className="gsap-hero-fade grid max-w-lg grid-cols-3 gap-4 border-t border-[#182418]/10 pt-5">
+                <div>
+                  <p className="text-xl font-semibold tracking-tight text-[#182418] tabular-nums sm:text-2xl">
+                    0%
+                  </p>
+                  <p className="mt-0.5 text-xs text-[#4E5C48]">
+                    Hidden commissions
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xl font-semibold tracking-tight text-[#182418] tabular-nums sm:text-2xl">
+                    100%
+                  </p>
+                  <p className="mt-0.5 text-xs text-[#4E5C48]">
+                    In your own account
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xl font-semibold tracking-tight text-[#182418] tabular-nums sm:text-2xl">
+                    3
+                  </p>
+                  <p className="mt-0.5 text-xs text-[#4E5C48]">
+                    Core baskets, tailored
+                  </p>
+                </div>
               </div>
             </div>
 
-            {/* Calm Editorial Right Card */}
-            <div className="lg:col-span-5">
-              <div className="rounded-3xl border border-[#182418]/10 bg-white p-6 sm:p-7 shadow-[0_18px_50px_rgba(24,36,24,0.06)]">
-                <div className="flex items-center justify-between border-b border-[#182418]/8 pb-4">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-[#5F7A1E]">
-                      Inside Sikka Wealth
-                    </p>
-                    <p className="mt-1 text-lg font-semibold text-[#182418]">
-                      What you get once invited
-                    </p>
+            {/* Right Interactive Sikka App Preview */}
+            <div className="gsap-hero-stage lg:col-span-5 [perspective:1200px]">
+              <div
+                ref={heroCardRef}
+                onMouseMove={handleCardMouseMove}
+                onMouseLeave={handleCardMouseLeave}
+                className="relative rounded-[2rem] border border-[#182418]/12 bg-[#F7F7F2]/80 p-2 shadow-[0_28px_70px_rgba(24,36,24,0.09)] [transform-style:preserve-3d]"
+              >
+                <div className="rounded-[calc(2rem-0.5rem)] bg-white p-6 sm:p-7 [transform-style:preserve-3d]">
+                  <div className="flex items-center justify-between border-b border-[#182418]/8 pb-4">
+                    <div>
+                      <p className="text-base font-semibold text-[#182418]">
+                        {activeSpec.title} Portfolio
+                      </p>
+                      <p className="text-xs text-[#4E5C48]">
+                        {activeSpec.tagline}
+                      </p>
+                    </div>
+                    <span className="rounded-full bg-[#F5FCEB] px-3 py-1 text-xs font-semibold text-[#182418] tabular-nums">
+                      {activeSpec.horizon}
+                    </span>
                   </div>
-                  <span className="rounded-full bg-[#F5FCEB] px-3 py-1 text-xs font-semibold text-[#182418]">
-                    App Access
-                  </span>
-                </div>
 
-                <ul className="mt-5 space-y-4">
-                  <li className="flex items-start gap-3.5">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#182418] text-xs font-semibold text-[#DFF264]">
-                      1
-                    </span>
+                  {/* Gliding Segmented Control */}
+                  <div
+                    role="tablist"
+                    aria-label="Preview portfolio basket"
+                    className="relative mt-4 grid grid-cols-3 rounded-xl bg-[#F7F7F2] p-1 border border-[#182418]/8"
+                  >
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-1 bottom-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-lg bg-[#182418] shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                      style={{
+                        transform: `translateX(${selectedIndex * 100}%)`,
+                      }}
+                    />
+                    {BASKETS.map((b) => {
+                      const active = b.id === selectedBasket;
+                      return (
+                        <button
+                          key={b.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => setSelectedBasket(b.id)}
+                          className={`relative z-10 rounded-lg py-2 text-xs font-medium transition-colors duration-200 cursor-pointer ${
+                            active
+                              ? "text-[#DFF264] font-semibold"
+                              : "text-[#4E5C48] hover:text-[#182418]"
+                          }`}
+                        >
+                          {b.title}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Animated SVG Donut Ring + Breakdown */}
+                  <div className="mt-6 grid grid-cols-12 items-center gap-4 [transform:translateZ(18px)]">
+                    <div className="relative col-span-5 flex items-center justify-center">
+                      <svg
+                        width="134"
+                        height="134"
+                        viewBox="0 0 136 136"
+                        className="-rotate-90"
+                        aria-hidden="true"
+                      >
+                        <circle
+                          cx="68"
+                          cy="68"
+                          r="56"
+                          fill="none"
+                          stroke="#F2EFE8"
+                          strokeWidth="13"
+                        />
+                        {ringSegments.map((seg) => (
+                          <circle
+                            key={seg.label}
+                            cx="68"
+                            cy="68"
+                            r="56"
+                            fill="none"
+                            stroke={seg.lightColor}
+                            strokeWidth="13"
+                            strokeLinecap="butt"
+                            strokeDasharray={seg.dashArray}
+                            strokeDashoffset={seg.dashOffset}
+                            className="transition-[stroke-dasharray,stroke-dashoffset] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                          />
+                        ))}
+                      </svg>
+                      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+                        <span className="text-sm font-semibold text-[#182418] tabular-nums">
+                          100%
+                        </span>
+                        <span className="text-[10px] font-medium text-[#4E5C48]">
+                          Direct
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="col-span-7 space-y-3">
+                      {activeSpec.segments.map((seg) => (
+                        <div
+                          key={seg.label}
+                          className="flex items-center justify-between text-xs"
+                        >
+                          <span className="inline-flex items-center gap-2 text-[#4E5C48]">
+                            <span
+                              className="h-2.5 w-2.5 rounded-sm transition-colors duration-300"
+                              style={{ backgroundColor: seg.lightColor }}
+                            />
+                            {seg.label}
+                          </span>
+                          <span className="font-semibold text-[#182418] tabular-nums">
+                            {seg.pct}%
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Interactive 1-Tap Approve Micro-Demo */}
+                  <div className="mt-6 flex items-center justify-between rounded-2xl bg-[#F5FCEB] border border-[#182418]/10 px-4 py-3 [transform:translateZ(30px)]">
                     <div>
-                      <p className="text-sm font-semibold text-[#182418]">
-                        One clear view of your financial life
+                      <p className="text-xs font-semibold text-[#182418]">
+                        {demoApproved
+                          ? "Rebalance Approved"
+                          : "1-Tap Rebalance Ready"}
                       </p>
-                      <p className="mt-0.5 text-xs leading-relaxed text-[#4E5C48]">
-                        See what you own, where your funds overlap, what hidden
-                        fees you pay, and what action to take next.
+                      <p className="text-[11px] text-[#4E5C48]">
+                        {demoApproved
+                          ? "Routed to your own account · ₹0 commission"
+                          : "Held in your own account · ₹0 commission"}
                       </p>
                     </div>
-                  </li>
-
-                  <li className="flex items-start gap-3.5">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#182418] text-xs font-semibold text-[#DFF264]">
-                      2
-                    </span>
-                    <div>
-                      <p className="text-sm font-semibold text-[#182418]">
-                        Three core baskets, tailored to you
-                      </p>
-                      <p className="mt-0.5 text-xs leading-relaxed text-[#4E5C48]">
-                        Aggressive, Balanced, or Conservative—or a personalized
-                        blend shaped around your goals and existing holdings.
-                      </p>
-                    </div>
-                  </li>
-
-                  <li className="flex items-start gap-3.5">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#182418] text-xs font-semibold text-[#DFF264]">
-                      3
-                    </span>
-                    <div>
-                      <p className="text-sm font-semibold text-[#182418]">
-                        Calm, ongoing check-ins
-                      </p>
-                      <p className="mt-0.5 text-xs leading-relaxed text-[#4E5C48]">
-                        We watch your portfolio as markets move and alert you
-                        only when a rebalance or tax check-up genuinely helps.
-                      </p>
-                    </div>
-                  </li>
-                </ul>
-
-                <div className="mt-6 rounded-2xl bg-[#F5FCEB] px-4 py-3.5 text-xs leading-relaxed text-[#182418]">
-                  <span className="font-semibold">No jargon, no pressure:</span>{" "}
-                  You stay in full control inside your own Demat and Direct
-                  Mutual Fund accounts.
+                    <button
+                      type="button"
+                      onClick={() => setDemoApproved((prev) => !prev)}
+                      className={`rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition-all duration-200 cursor-pointer active:scale-95 ${
+                        demoApproved
+                          ? "bg-[#16A34A] text-white"
+                          : "bg-[#182418] text-[#DFF264] hover:bg-[#243A24]"
+                      }`}
+                    >
+                      {demoApproved ? "✓ Approved" : "Approve"}
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* The 3 Baskets Section */}
-        <section id="baskets" className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
-          <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#5F7A1E]">
-              The 3 Core Baskets
-            </p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[#182418] sm:text-4xl">
-              Three disciplined portfolios. Personalized around you.
-            </h2>
-            <p className="mt-3 text-base leading-relaxed text-[#4E5C48]">
-              Instead of handing you a confusing list of 500 funds, we start
-              with three thoughtfully built portfolios—and adapt them to your
-              goals, timeline, and existing investments.
-            </p>
+        {/* Interactive Portfolio Check-Up */}
+        <section
+          id="checkup"
+          className="border-b border-[#182418]/8 bg-[#F7F7F2]/80 py-18 sm:py-22"
+        >
+          <div className="mx-auto max-w-6xl px-5 sm:px-8">
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
+              <div className="gsap-checkup-reveal lg:col-span-5 space-y-4">
+                <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-[#182418] sm:text-4xl">
+                  See what regular plans quietly cost you.
+                </h2>
+                <p className="text-sm leading-relaxed text-[#4E5C48] sm:text-base">
+                  Traditional mutual fund distributors deduct a hidden yearly
+                  commission from your returns. Drag to your portfolio size to
+                  see the 10-year difference.
+                </p>
+              </div>
+
+              <div className="gsap-checkup-reveal lg:col-span-7 rounded-[2rem] border border-[#182418]/10 bg-white p-6 sm:p-8 shadow-[0_20px_50px_rgba(24,36,24,0.05)]">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <label
+                    htmlFor="portfolio-size-slider"
+                    className="text-sm font-medium text-[#4E5C48]"
+                  >
+                    Your Portfolio Size
+                  </label>
+                  <span className="font-display text-3xl font-semibold text-[#182418] tabular-nums">
+                    {checkupMath.principalLabel}
+                  </span>
+                </div>
+
+                {/* Quick-pick preset chips */}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {QUICK_AMOUNTS.map((amt) => {
+                    const active = portfolioLakhs === amt;
+                    return (
+                      <button
+                        key={amt}
+                        type="button"
+                        onClick={() => setPortfolioLakhs(amt)}
+                        className={`rounded-full px-3 py-1 text-xs font-medium transition-all cursor-pointer tabular-nums ${
+                          active
+                            ? "bg-[#182418] text-[#DFF264]"
+                            : "bg-[#F7F7F2] text-[#4E5C48] hover:bg-[#ECEEE7] hover:text-[#182418]"
+                        }`}
+                      >
+                        {amt >= 100 ? `₹${amt / 100} Cr` : `₹${amt} L`}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Custom tactile range track */}
+                <div className="relative mt-5 flex items-center">
+                  <div className="pointer-events-none h-2 w-full rounded-full bg-[#ECEEE7] overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-[#182418] transition-all duration-150"
+                      style={{ width: `${checkupMath.sliderProgress}%` }}
+                    />
+                  </div>
+                  <input
+                    id="portfolio-size-slider"
+                    type="range"
+                    min={5}
+                    max={200}
+                    step={5}
+                    value={portfolioLakhs}
+                    onChange={(e) => setPortfolioLakhs(Number(e.target.value))}
+                    className="absolute inset-0 h-full w-full opacity-0 cursor-pointer"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute h-5 w-5 -translate-x-1/2 rounded-full border-2 border-[#182418] bg-[#DFF264] shadow-sm transition-all duration-150"
+                    style={{ left: `${checkupMath.sliderProgress}%` }}
+                  />
+                </div>
+
+                <div className="mt-2 flex justify-between text-[11px] text-[#6B756B] tabular-nums">
+                  <span>₹5 L</span>
+                  <span>₹50 L</span>
+                  <span>₹1 Cr</span>
+                  <span>₹2 Cr</span>
+                </div>
+
+                <div className="mt-6 space-y-4 border-t border-[#182418]/10 pt-5">
+                  <div>
+                    <div className="flex justify-between text-xs font-medium">
+                      <span className="text-[#182418]">
+                        Sikka Direct Plans (₹0 commission)
+                      </span>
+                      <span className="font-semibold text-[#182418] tabular-nums">
+                        {checkupMath.direct10YLabel}
+                      </span>
+                    </div>
+                    <div className="mt-1.5 h-2.5 w-full rounded-full bg-[#F5FCEB] overflow-hidden">
+                      <div className="h-full w-full rounded-full bg-[#182418]" />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between text-xs font-medium">
+                      <span className="text-[#4E5C48]">
+                        Typical Regular Plans (~1%/yr hidden commission)
+                      </span>
+                      <span className="font-semibold text-[#C68B4B] tabular-nums">
+                        −{checkupMath.hiddenDrainLabel} lost over 10 yrs
+                      </span>
+                    </div>
+                    <div className="mt-1.5 h-2.5 w-full rounded-full bg-[#F7F7F2] overflow-hidden">
+                      <div
+                        className="h-full w-full origin-left rounded-full bg-[#C68B4B]/80 transition-transform duration-300"
+                        style={{
+                          transform: `scaleX(${checkupMath.regularPctWidth / 100})`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-t border-[#182418]/10 pt-5">
+                  <span className="text-xs font-medium text-[#182418]">
+                    Keep{" "}
+                    <span className="font-semibold text-[#16A34A] tabular-nums">
+                      {checkupMath.hiddenDrainLabel}
+                    </span>{" "}
+                    more in your own account over 10 years.
+                  </span>
+                  <a
+                    href="#request-invite"
+                    className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-[#182418] pl-5 pr-2 py-2 text-xs font-semibold text-[#DFF264] transition-all duration-200 hover:bg-[#243A24] active:scale-[0.98]"
+                  >
+                    <span>Request Free Check-Up</span>
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/10 text-[#DFF264] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                      ↗
+                    </span>
+                  </a>
+                </div>
+              </div>
+            </div>
           </div>
+        </section>
+
+        {/* Sticky Split-Screen Visual Story (Replaces Horizontal Beige Boxes) */}
+        <section
+          id="how-it-works"
+          className="border-b border-[#182418]/8 bg-[#FFFFFF] py-20 sm:py-24"
+        >
+          <div className="mx-auto max-w-6xl px-5 sm:px-8">
+            <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-[#182418] sm:text-4xl">
+              How Sikka works for you.
+            </h2>
+
+            <div className="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
+              {/* Left Scrolling Chapters */}
+              <div className="lg:col-span-6 space-y-5">
+                {CHAPTERS.map((ch, idx) => {
+                  const active = activeChapter === idx;
+                  return (
+                    <button
+                      key={ch.num}
+                      type="button"
+                      onClick={() => setActiveChapter(idx)}
+                      className={`gsap-chapter-step w-full text-left rounded-3xl border p-6 sm:p-7 transition-all duration-300 cursor-pointer ${
+                        active
+                          ? "border-[#182418]/20 bg-[#F5FCEB]/60 shadow-[0_14px_34px_rgba(24,36,24,0.06)] opacity-100"
+                          : "border-[#182418]/8 bg-white opacity-60 hover:opacity-90"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span
+                          className={`inline-flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold tabular-nums transition-colors ${
+                            active
+                              ? "bg-[#182418] text-[#DFF264]"
+                              : "bg-[#F7F7F2] text-[#4E5C48]"
+                          }`}
+                        >
+                          {ch.num}
+                        </span>
+                        <span className="text-xs font-medium text-[#4E5C48] tabular-nums">
+                          {ch.metricValue}
+                        </span>
+                      </div>
+
+                      <h3 className="mt-4 font-display text-xl font-semibold tracking-tight text-[#182418] sm:text-2xl">
+                        {ch.title}
+                      </h3>
+                      <p className="mt-2.5 text-sm leading-relaxed text-[#4E5C48]">
+                        {ch.desc}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Right Pinned Interactive Stage */}
+              <div className="lg:col-span-6 lg:sticky lg:top-24">
+                <StageVisual activeIndex={activeChapter} />
+                <div className="mt-4 flex items-center justify-center gap-2">
+                  {CHAPTERS.map((ch, idx) => (
+                    <button
+                      key={ch.num}
+                      type="button"
+                      aria-label={`View step ${ch.num}`}
+                      onClick={() => setActiveChapter(idx)}
+                      className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                        activeChapter === idx
+                          ? "w-8 bg-[#182418]"
+                          : "w-2 bg-[#182418]/20 hover:bg-[#182418]/40"
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* The 3 Core Baskets */}
+        <section id="baskets" className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
+          <h2 className="max-w-2xl font-display text-3xl font-semibold tracking-[-0.03em] text-[#182418] sm:text-4xl">
+            Three disciplined portfolios. Personalized around you.
+          </h2>
 
           <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
             {BASKETS.map((basket) => (
               <div
                 key={basket.id}
-                className={`flex flex-col justify-between rounded-3xl border p-7 transition-transform duration-200 hover:-translate-y-0.5 ${basket.accentBg} ${basket.accentBorder}`}
+                className={`gsap-basket-card group flex flex-col justify-between rounded-3xl border p-7 transition-all duration-300 hover:-translate-y-1 ${
+                  basket.dark
+                    ? "bg-[#182418] text-white border-[#182418] shadow-[0_22px_50px_rgba(24,36,24,0.16)] hover:border-[#DFF264]/70"
+                    : "bg-[#F7F7F2] text-[#182418] border-[#182418]/10 hover:bg-white hover:shadow-[0_18px_40px_rgba(24,36,24,0.07)] hover:border-[#182418]/25"
+                }`}
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold ${
-                        basket.dark
-                          ? "bg-[#243A24] text-[#DFF264]"
-                          : "bg-white text-[#182418] border border-[#182418]/10"
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h3
+                      className={`font-display text-2xl font-semibold ${
+                        basket.dark ? "text-white" : "text-[#182418]"
                       }`}
                     >
-                      <span
-                        className={`h-1.5 w-1.5 rounded-full ${basket.dotColor}`}
-                      />
-                      {basket.badge}
-                    </span>
+                      {basket.title}
+                    </h3>
                     <span
-                      className={`text-xs font-medium ${
-                        basket.dark ? "text-[#D4DAD2]" : "text-[#6B756B]"
+                      className={`text-xs font-medium tabular-nums ${
+                        basket.dark ? "text-[#DFF264]" : "text-[#4E5C48]"
                       }`}
                     >
                       {basket.horizon}
                     </span>
                   </div>
 
-                  <h3 className="mt-5 text-2xl font-semibold">
-                    {basket.title}
-                  </h3>
                   <p
-                    className={`mt-1 text-xs font-medium ${
+                    className={`mt-1.5 text-xs font-medium ${
                       basket.dark ? "text-[#DFF264]" : "text-[#5F7A1E]"
                     }`}
                   >
                     {basket.mix}
                   </p>
+
+                  {/* Animated Allocation Bar */}
+                  <div className="mt-5 flex h-2 w-full overflow-hidden rounded-full bg-black/10">
+                    {basket.segments.map((seg) => (
+                      <div
+                        key={seg.label}
+                        className="gsap-basket-bar h-full"
+                        style={{
+                          width: `${seg.pct}%`,
+                          backgroundColor: seg.color,
+                        }}
+                        title={`${seg.label}: ${seg.pct}%`}
+                      />
+                    ))}
+                  </div>
 
                   <p
                     className={`mt-4 text-sm leading-relaxed ${
@@ -352,7 +1273,9 @@ export function InvitationPortal() {
                     {basket.highlights.map((item) => (
                       <li key={item} className="flex items-start gap-2.5">
                         <span
-                          className={`mt-1 h-1.5 w-1.5 shrink-0 rounded-full ${basket.dotColor}`}
+                          className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${
+                            basket.dark ? "bg-[#DFF264]" : "bg-[#16A34A]"
+                          }`}
                         />
                         <span
                           className={
@@ -366,62 +1289,65 @@ export function InvitationPortal() {
                   </ul>
                 </div>
 
-                <div className="mt-7 pt-2">
-                  <a
-                    href="#request-invite"
-                    className={`inline-flex items-center gap-1.5 text-sm font-semibold transition-opacity hover:opacity-80 ${
+                <div className="mt-7 flex items-center justify-between border-t border-current/10 pt-4">
+                  <button
+                    type="button"
+                    onClick={() => handlePreviewBasketFromCard(basket.id)}
+                    className={`inline-flex items-center gap-1.5 text-sm font-semibold transition-transform duration-200 group-hover:translate-x-0.5 cursor-pointer ${
                       basket.dark ? "text-[#DFF264]" : "text-[#182418]"
                     }`}
                   >
-                    Request invitation to explore →
-                  </a>
+                    Preview &amp; request invite →
+                  </button>
                 </div>
               </div>
             ))}
           </div>
-
-          <div className="mt-8 rounded-2xl border border-[#182418]/10 bg-[#F7F7F2] px-6 py-4 text-sm text-[#4E5C48]">
-            <span className="font-semibold text-[#182418]">
-              Not a one-size-fits-all template:
-            </span>{" "}
-            Once invited, we can blend these baskets around your personal goals,
-            tax situation, and any mutual funds or stocks you already hold.
-          </div>
         </section>
 
-        {/* How It Works */}
+        {/* Trust Bento Grid */}
         <section
-          id="how-it-works"
-          className="border-y border-[#182418]/8 bg-[#F7F7F2]/70"
+          id="trust"
+          className="border-y border-[#182418]/8 bg-[#F7F7F2]/70 py-20"
         >
-          <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
-            <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#5F7A1E]">
-                How Sikka Functions
-              </p>
-              <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[#182418] sm:text-4xl">
-                Simple from day one.
-              </h2>
-              <p className="mt-3 text-base leading-relaxed text-[#4E5C48]">
-                No jargon, no pushy relationship managers, and no handing over
-                custody of your money.
-              </p>
-            </div>
+          <div className="mx-auto max-w-6xl px-5 sm:px-8">
+            <h2 className="max-w-2xl font-display text-3xl font-semibold tracking-[-0.03em] text-[#182418] sm:text-4xl">
+              The process is ours. The investments are yours.
+            </h2>
 
-            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-              {STEPS.map((step) => (
+            <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
+              {TRUST_BENTO.map((card) => (
                 <div
-                  key={step.num}
-                  className="rounded-3xl border border-[#182418]/10 bg-white p-7"
+                  key={card.id}
+                  className={`gsap-bento-card rounded-3xl border p-7 sm:p-8 transition-all duration-300 hover:-translate-y-0.5 ${card.span} ${
+                    card.dark
+                      ? "bg-[#182418] text-white border-[#182418] shadow-[0_20px_50px_rgba(24,36,24,0.14)]"
+                      : "bg-white text-[#182418] border-[#182418]/10 hover:border-[#182418]/25 hover:shadow-[0_14px_34px_rgba(24,36,24,0.05)]"
+                  }`}
                 >
-                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#F5FCEB] text-xs font-bold text-[#182418] border border-[#182418]/10">
-                    {step.num}
-                  </span>
-                  <h3 className="mt-5 text-lg font-semibold text-[#182418]">
-                    {step.title}
+                  <div
+                    className={`inline-flex h-10 w-10 items-center justify-center rounded-2xl ${
+                      card.dark
+                        ? "bg-[#243A24] text-[#DFF264]"
+                        : "bg-[#F5FCEB] text-[#182418]"
+                    }`}
+                  >
+                    {card.icon}
+                  </div>
+
+                  <h3
+                    className={`mt-5 font-display text-xl font-semibold ${
+                      card.dark ? "text-white" : "text-[#182418]"
+                    }`}
+                  >
+                    {card.title}
                   </h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-[#4E5C48]">
-                    {step.desc}
+                  <p
+                    className={`mt-2.5 max-w-xl text-sm leading-relaxed ${
+                      card.dark ? "text-[#D4DAD2]" : "text-[#4E5C48]"
+                    }`}
+                  >
+                    {card.desc}
                   </p>
                 </div>
               ))}
@@ -429,52 +1355,13 @@ export function InvitationPortal() {
           </div>
         </section>
 
-        {/* Built for Trust */}
-        <section id="trust" className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
-          <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#5F7A1E]">
-              Why Trust Sikka
-            </p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[#182418] sm:text-4xl">
-              The process is ours. The investments are yours.
-            </h2>
-            <p className="mt-3 text-base leading-relaxed text-[#4E5C48]">
-              Most portfolios quietly lose returns to hidden regular-plan
-              commissions, overlapping funds, and neglect. We built Sikka to put
-              transparency and your control first.
-            </p>
-          </div>
+        {/* Smooth Grid-Height FAQ Accordion */}
+        <section className="mx-auto max-w-4xl px-5 py-20 sm:px-8">
+          <h2 className="text-center font-display text-3xl font-semibold tracking-[-0.03em] text-[#182418] sm:text-4xl">
+            Clear answers, no fine print.
+          </h2>
 
-          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2">
-            {TRUST_PILLARS.map((pillar) => (
-              <div
-                key={pillar.title}
-                className="rounded-3xl border border-[#182418]/10 bg-[#FFFFFF] p-7 hover:border-[#182418]/25 transition-colors"
-              >
-                <div className="h-2.5 w-2.5 rounded-full bg-[#DFF264] ring-4 ring-[#182418]" />
-                <h3 className="mt-5 text-lg font-semibold text-[#182418]">
-                  {pillar.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#4E5C48]">
-                  {pillar.desc}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Short FAQ */}
-        <section className="mx-auto max-w-4xl px-5 pb-20 sm:px-8">
-          <div className="text-center">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#5F7A1E]">
-              Questions
-            </p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[#182418] sm:text-3xl">
-              Clear answers, no fine print.
-            </h2>
-          </div>
-
-          <div className="mt-8 divide-y divide-[#182418]/10 rounded-3xl border border-[#182418]/10 bg-white">
+          <div className="mt-10 divide-y divide-[#182418]/10 rounded-3xl border border-[#182418]/10 bg-white">
             {FAQS.map((item, idx) => {
               const isOpen = openFaq === idx;
               return (
@@ -482,35 +1369,45 @@ export function InvitationPortal() {
                   <button
                     type="button"
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    aria-expanded={isOpen}
                     className="flex w-full items-center justify-between gap-4 text-left cursor-pointer"
                   >
                     <span className="text-sm font-semibold text-[#182418] sm:text-base">
                       {item.q}
                     </span>
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F7F7F2] text-sm font-semibold text-[#182418]">
-                      {isOpen ? "−" : "+"}
+                    <span
+                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F7F7F2] text-sm font-semibold text-[#182418] transition-transform duration-300 ${
+                        isOpen ? "rotate-45 bg-[#182418] text-[#DFF264]" : ""
+                      }`}
+                    >
+                      +
                     </span>
                   </button>
-                  {isOpen && (
-                    <p className="mt-3 text-sm leading-relaxed text-[#4E5C48]">
-                      {item.a}
-                    </p>
-                  )}
+                  <div
+                    className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isOpen
+                        ? "grid-rows-[1fr] opacity-100"
+                        : "grid-rows-[0fr] opacity-0"
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <p className="pt-3 text-sm leading-relaxed text-[#4E5C48]">
+                        {item.a}
+                      </p>
+                    </div>
+                  </div>
                 </div>
               );
             })}
           </div>
         </section>
 
-        {/* Closing Invitation CTA */}
+        {/* Closing Invitation Band */}
         <section className="mx-auto max-w-6xl px-5 pb-20 sm:px-8">
-          <div className="rounded-3xl bg-[#182418] px-7 py-12 text-white sm:px-12 sm:py-16">
+          <div className="gsap-closing-band rounded-3xl bg-[#182418] px-7 py-12 text-white shadow-[0_28px_70px_rgba(24,36,24,0.16)] sm:px-12 sm:py-16">
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
               <div className="lg:col-span-7 space-y-3">
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#DFF264]">
-                  Early Access Invitations
-                </p>
-                <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+                <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
                   Ready for calmer, clearer investing?
                 </h2>
                 <p className="max-w-xl text-sm leading-relaxed text-[#D4DAD2] sm:text-base">
@@ -531,7 +1428,7 @@ export function InvitationPortal() {
       <footer className="border-t border-[#182418]/10 bg-[#F7F7F2]/60">
         <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <SikkaLogo />
               <p className="text-xs text-[#6B756B]">
                 The process is ours. The investments are yours.
