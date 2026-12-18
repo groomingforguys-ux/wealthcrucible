@@ -764,12 +764,20 @@ export function InvitationPortal() {
             </a>
           </nav>
 
-          <a
-            href="#request-invite"
-            className="inline-flex items-center justify-center rounded-full bg-[#182418] px-5 py-2 text-sm font-semibold text-white transition-[background-color,transform] duration-200 hover:bg-[#243A24] active:scale-[0.97]"
-          >
-            Request Invitation
-          </a>
+          <div className="flex items-center gap-2.5">
+            <Link
+              href="/onboarding"
+              className="hidden sm:inline-flex items-center justify-center rounded-full border border-[#182418]/15 px-4 py-2 text-sm font-medium text-[#182418] transition-colors hover:bg-[#F7F7F2]"
+            >
+              Open App
+            </Link>
+            <a
+              href="#request-invite"
+              className="inline-flex items-center justify-center rounded-full bg-[#182418] px-5 py-2 text-sm font-semibold text-white transition-[background-color,transform] duration-200 hover:bg-[#243A24] active:scale-[0.97]"
+            >
+              Request Invitation
+            </a>
+          </div>
         </div>
       </header>
 

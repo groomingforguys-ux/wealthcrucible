@@ -1,0 +1,252 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { AppShell } from "@/components/app/AppShell";
+import { FreePortfolioXray } from "@/components/FreePortfolioXray";
+import {
+  formatInrCompact,
+  formatInrExact,
+  useSikkaAppState,
+} from "@/lib/sikkaAppStore";
+
+export default function AppXrayPage() {
+  const { state, hydrated } = useSikkaAppState();
+  const [filter, setFilter] = useState<"ALL" | "REGULAR" | "DIRECT">("ALL");
+  const [showUploader, setShowUploader] = useState<boolean>(false);
+
+  const filteredHoldings = state.holdings.filter((h) => {
+    if (filter === "ALL") return true;
+    return h.planType === filter;
+  });
+
+  const regularPct =
+    state.xray.totalValueInr > 0
+      ? Math.round((state.xray.regularMfValueInr / state.xray.totalValueInr) * 100)
+      : 0;
+
+  const assetEntries = Object.entries(state.xray.assetClassSplit || {}).sort(
+    (a, b) => b[1] - a[1]
+  );
+
+  if (!hydrated) {
+    return (
+      <AppShell title="Portfolio X-Ray">
+        <div className="py-12 text-sm text-[#4E5C48]">Loading X-Ray...</div>
+      </AppShell>
+    );
+  }
+
+  return (
+    <AppShell
+      title="Portfolio X-Ray"
+      subtitle="Factual diagnostics on hidden commissions, stock overlap, and asset mix"
+      rightAction={
+        <button
+          type="button"
+          onClick={() => setShowUploader((prev) => !prev)}
+          className="rounded-full bg-[#182418] px-4 py-2 text-xs font-semibold text-[#DFF264] hover:bg-[#243A24] transition-colors cursor-pointer"
+        >
+          {showUploader ? "Close CAS Scanner" : "Upload New CAS PDF"}
+        </button>
+      }
+    >
+      {/* Inline CAS PDF Uploader */}
+      {showUploader && (
+        <section className="rounded-3xl border border-[#182418]/15 bg-white p-6 shadow-sm">
+          <h2 className="mb-4 font-display text-lg font-semibold text-[#182418]">
+            Scan a Fresh CAS Statement
+          </h2>
+          <FreePortfolioXray />
+        </section>
+      )}
+
+      {/* Top 4 Diagnostic Metrics */}
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="rounded-2xl border border-[#182418]/10 bg-[#F7F7F2] p-5">
+          <p className="text-xs text-[#4E5C48]">Analyzed Portfolio</p>
+          <p className="mt-1 font-display text-2xl font-semibold text-[#182418] tabular-nums">
+            {formatInrCompact(state.xray.totalValueInr)}
+          </p>
+          <p className="mt-1 text-[11px] text-[#6B756B]">
+            Source: {state.xray.source === "cas_pdf" ? "Uploaded CAS PDF" : "Sample Portfolio"}
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-[#182418]/10 bg-[#F7F7F2] p-5">
+          <p className="text-xs text-[#4E5C48]">Regular Plan Exposure</p>
+          <p className="mt-1 font-display text-2xl font-semibold text-[#182418] tabular-nums">
+            {formatInrCompact(state.xray.regularMfValueInr)}
+          </p>
+          <p className="mt-1 text-[11px] text-[#C68B4B] font-medium tabular-nums">
+            {regularPct}% paying trail fees
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-[#182418]/10 bg-[#F7F7F2] p-5">
+          <p className="text-xs text-[#4E5C48]">Est. Annual TER Leak</p>
+          <p className="mt-1 font-display text-2xl font-semibold text-[#C68B4B] tabular-nums">
+            {formatInrExact(state.xray.annualCommissionDragInr)}
+          </p>
+          <p className="mt-1 text-[11px] text-[#6B756B]">Every year, silently</p>
+        </div>
+
+        <div className="rounded-2xl bg-[#182418] p-5 text-white">
+          <p className="text-xs text-[#D4DAD2]">5-Year Compounded Drag</p>
+          <p className="mt-1 font-display text-2xl font-semibold text-[#DFF264] tabular-nums">
+            {formatInrExact(state.xray.fiveYearCompoundedDragInr)}
+          </p>
+          <p className="mt-1 text-[11px] text-[#9AA69A]">Kept in Direct plans</p>
+        </div>
+      </section>
+
+      {/* Asset Split + Overlap Findings */}
+      <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="lg:col-span-5 rounded-3xl border border-[#182418]/10 bg-white p-6 space-y-4">
+          <h2 className="font-display text-lg font-semibold text-[#182418]">
+            Current Asset Mix
+          </h2>
+          <div className="space-y-3.5">
+            {assetEntries.map(([label, pct]) => (
+              <div key={label}>
+                <div className="flex justify-between text-xs font-medium">
+                  <span className="text-[#4E5C48]">{label}</span>
+                  <span className="font-semibold text-[#182418] tabular-nums">
+                    {pct.toFixed(1)}%
+                  </span>
+                </div>
+                <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#ECEEE7]">
+                  <div
+                    className="h-full rounded-full bg-[#182418]"
+                    style={{ width: `${Math.min(100, Math.max(3, pct))}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="lg:col-span-7 rounded-3xl border border-[#182418]/10 bg-[#F5FCEB] p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-lg font-semibold text-[#182418]">
+              Overlap &amp; Concentration Findings
+            </h2>
+            <Link
+              href="/app/actions"
+              className="text-xs font-semibold text-[#182418] underline underline-offset-4"
+            >
+              View Direct switch plan →
+            </Link>
+          </div>
+
+          <ul className="space-y-3 text-sm text-[#4E5C48]">
+            {state.xray.overlapAlerts.map((alert, i) => (
+              <li
+                key={`ov-${i}`}
+                className="flex items-start gap-2.5 rounded-2xl bg-white/80 p-3.5 text-xs leading-relaxed"
+              >
+                <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#182418]" />
+                <span>{alert}</span>
+              </li>
+            ))}
+            {state.xray.concentrationAlerts.map((c, i) => (
+              <li
+                key={`conc-${i}`}
+                className="flex items-start gap-2.5 rounded-2xl bg-white/80 p-3.5 text-xs leading-relaxed"
+              >
+                <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#C68B4B]" />
+                <span>
+                  <strong className="text-[#182418]">{c.name}</strong> (
+                  {c.weightPct.toFixed(1)}%): {c.reason}
+                </span>
+              </li>
+            ))}
+            {state.xray.overlapAlerts.length === 0 &&
+              state.xray.concentrationAlerts.length === 0 && (
+                <li className="text-xs text-[#4E5C48]">
+                  No overlap or concentration flags detected in your current statement.
+                </li>
+              )}
+          </ul>
+        </div>
+      </section>
+
+      {/* Filterable Holdings Audit Table */}
+      <section className="rounded-3xl border border-[#182418]/10 bg-white p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-display text-lg font-semibold text-[#182418]">
+            Fund-by-Fund Audit ({filteredHoldings.length})
+          </h2>
+          <div className="flex items-center gap-1.5 rounded-full bg-[#F7F7F2] p-1">
+            {(["ALL", "REGULAR", "DIRECT"] as const).map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setFilter(tab)}
+                className={`rounded-full px-3.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                  filter === tab
+                    ? "bg-[#182418] text-[#DFF264] font-semibold"
+                    : "text-[#4E5C48] hover:text-[#182418]"
+                }`}
+              >
+                {tab === "ALL" ? "All" : tab === "REGULAR" ? "Regular" : "Direct"}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead>
+              <tr className="border-b border-[#182418]/10 text-[#6B756B]">
+                <th className="py-3 pr-4 font-medium">Scheme</th>
+                <th className="py-3 px-3 font-medium">Plan</th>
+                <th className="py-3 px-3 font-medium">TER</th>
+                <th className="py-3 px-3 font-medium">Exit Load</th>
+                <th className="py-3 pl-3 text-right font-medium">Current Value</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#182418]/8">
+              {filteredHoldings.map((h) => (
+                <tr key={h.id}>
+                  <td className="py-3.5 pr-4">
+                    <p className="font-semibold text-[#182418]">{h.name}</p>
+                    <p className="text-[11px] text-[#6B756B]">{h.isin}</p>
+                  </td>
+                  <td className="py-3.5 px-3">
+                    <span
+                      className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
+                        h.planType === "REGULAR"
+                          ? "bg-[#FFF4E5] text-[#9A5B13]"
+                          : "bg-[#F5FCEB] text-[#16A34A]"
+                      }`}
+                    >
+                      {h.planType}
+                    </span>
+                  </td>
+                  <td className="py-3.5 px-3 tabular-nums text-[#4E5C48]">
+                    {h.annualTerPct.toFixed(2)}%
+                  </td>
+                  <td className="py-3.5 px-3">
+                    <span
+                      className={
+                        h.exitLoadFree
+                          ? "text-[#16A34A] font-medium"
+                          : "text-[#C68B4B] font-medium"
+                      }
+                    >
+                      {h.exitLoadFree ? "₹0 (Free)" : "Within 365d"}
+                    </span>
+                  </td>
+                  <td className="py-3.5 pl-3 text-right font-semibold text-[#182418] tabular-nums">
+                    {formatInrExact(h.marketValueInr)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </AppShell>
+  );
+}
