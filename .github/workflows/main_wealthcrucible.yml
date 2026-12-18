@@ -59,12 +59,12 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ap-south-1
 
-      - name: Package and deploy static/ to AWS Amplify (d64lq2xspxouy)
+      - name: Package and deploy web/out/ to AWS Amplify (d64lq2xspxouy)
         if: steps.aws_check.outputs.ready == 'true'
         run: |
-          python -c "import os, zipfile; z=zipfile.ZipFile('/tmp/static.zip','w',zipfile.ZIP_DEFLATED); [z.write(os.path.join(dp,f), os.path.relpath(os.path.join(dp,f),'static').replace(os.sep,'/')) for dp,_,fs in os.walk('static') for f in fs]; z.close()"
+          python -c "import os, zipfile; z=zipfile.ZipFile('/tmp/web_out.zip','w',zipfile.ZIP_DEFLATED); [z.write(os.path.join(dp,f), os.path.relpath(os.path.join(dp,f),'web/out').replace(os.sep,'/')) for dp,_,fs in os.walk('web/out') for f in fs]; z.close()"
           DEP=$(aws amplify create-deployment --app-id d64lq2xspxouy --branch-name main --output json)
           JOB_ID=$(echo "$DEP" | python -c "import sys,json; print(json.load(sys.stdin)['jobId'])")
           UPLOAD_URL=$(echo "$DEP" | python -c "import sys,json; print(json.load(sys.stdin)['zipUploadUrl'])")
-          curl -sf -X PUT -T /tmp/static.zip -H "Content-Type: application/zip" "$UPLOAD_URL"
+          curl -sf -X PUT -T /tmp/web_out.zip -H "Content-Type: application/zip" "$UPLOAD_URL"
           aws amplify start-deployment --app-id d64lq2xspxouy --branch-name main --job-id "$JOB_ID"
