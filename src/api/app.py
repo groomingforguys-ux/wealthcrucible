@@ -349,6 +349,14 @@ def get_dashboard_alias():
 
 
 @app.api_route("/app", methods=["GET", "HEAD"])
+def get_web_app():
+    """Serve the Next.js /app dashboard if built, falling back to mobile bundle."""
+    web_app_index = WEB_OUT_DIR / "app" / "index.html"
+    if web_app_index.exists():
+        return FileResponse(web_app_index, headers={"Cache-Control": "no-store, max-age=0"})
+    return get_mobile_app()
+
+
 @app.api_route("/mobile", methods=["GET", "HEAD"])
 def get_mobile_app():
     """Serve the real compiled React Native / Expo web client."""
