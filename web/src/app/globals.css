@@ -124,6 +124,10 @@ body {
   font-family: "Switzer", sans-serif;
 }
 
+.font-serif-display {
+  font-family: var(--font-fraunces), "Fraunces", Georgia, serif;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
