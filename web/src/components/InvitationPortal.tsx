@@ -8,7 +8,7 @@ import { GoogleInviteButton } from "@/components/GoogleInviteButton";
 import { FreePortfolioXray } from "@/components/FreePortfolioXray";
 import { gsap, registerGsap, ScrollTrigger } from "@/lib/gsap";
 
-type BasketKey = "aggressive" | "balanced" | "conservative";
+type BasketKey = "mutual-funds" | "multi-asset" | "equity";
 
 interface BasketSegment {
   label: string;
@@ -31,42 +31,48 @@ interface BasketData {
 
 const BASKETS: BasketData[] = [
   {
-    id: "aggressive",
-    title: "Aggressive",
-    tagline: "Long-term compounding",
-    mix: "100% Equity Mutual Funds · Direct Growth",
-    horizon: "5+ yrs",
+    id: "mutual-funds",
+    title: "Mutual Funds",
+    tagline: "Direct Growth MF Core",
+    mix: "Zero-Commission Direct Mutual Funds",
+    horizon: "3–5+ yrs",
     summary:
-      "Pairs core flexi-cap compounders with focused small-cap growth—built for investors who want maximum long-term upside without chasing market noise.",
+      "Personalized Direct Growth mutual fund portfolios combining core flexi-cap compounders, focused growth, and stability sleeves—with zero hidden distributor trails.",
     segments: [
       {
-        label: "Core Flexi-Cap Equity",
-        pct: 70,
+        label: "Core Flexi-Cap Funds",
+        pct: 55,
         color: "#182418",
         lightColor: "#182418",
       },
       {
         label: "Satellite Small-Cap",
-        pct: 30,
+        pct: 25,
         color: "#5F7A1E",
         lightColor: "#8C9A2E",
       },
+      {
+        label: "Arbitrage & Stability",
+        pct: 20,
+        color: "#6B756B",
+        lightColor: "#8E998E",
+      },
     ],
     highlights: [
-      "70% core quality & flexi-cap funds",
-      "30% satellite small-cap growth funds",
-      "Zero-commission Direct Growth plans only",
+      "100% Direct Growth plans — ₹0 distributor commissions",
+      "Tailored Aggressive, Balanced & Conservative mixes",
+      "Eliminates fund overlap & tracks exit-load windows",
     ],
   },
   {
-    id: "balanced",
-    title: "Balanced",
-    tagline: "All-weather core",
-    mix: "50% Equity · 50% Gold, REITs & Stability",
-    horizon: "3–5+ yrs",
+    id: "multi-asset",
+    title: "Multi-Asset",
+    tagline: "All-weather personalised portfolio",
+    mix: "Equity · Gold & Silver · REITs & Arbitrage",
+    horizon: "3–7+ yrs",
     dark: true,
     summary:
-      "Built to compound smoothly across every market cycle by pairing diversified equity with gold, silver, REITs, and a low-volatility income cushion.",
+      "Designed to compound steadily through every market cycle by blending equity growth with precious metals, listed REITs/InvITs, and low-volatility arbitrage income.",
     segments: [
       {
         label: "Diversified Equity",
@@ -88,43 +94,43 @@ const BASKETS: BasketData[] = [
       },
     ],
     highlights: [
-      "50% diversified equity funds for compounding",
-      "35% gold, silver & REITs to cushion downturns",
-      "15% low-volatility arbitrage & income buffer",
+      "50% diversified equity for long-term wealth creation",
+      "35% gold, silver & REITs to cushion equity drawdowns",
+      "15% arbitrage & debt cushion for smooth liquidity",
     ],
   },
   {
-    id: "conservative",
-    title: "Conservative",
-    tagline: "Capital stability first",
-    mix: "30% Equity · 70% Arbitrage, Gold & Real Assets",
-    horizon: "2–4 yrs",
+    id: "equity",
+    title: "Equity",
+    tagline: "Direct stocks in your Demat",
+    mix: "High-Conviction Indian Equities · Whole Shares",
+    horizon: "5+ yrs",
     summary:
-      "Protects what you have earned while aiming to outpace traditional fixed deposits—keeping volatility low and your capital liquid.",
+      "Focused direct equity portfolios of quality Indian compounders held directly as whole shares in your own Demat account—built around your existing holdings and sector exposure.",
     segments: [
       {
-        label: "Steady Equity",
-        pct: 30,
+        label: "Quality Large-Cap Core",
+        pct: 60,
         color: "#182418",
         lightColor: "#182418",
       },
       {
-        label: "Gold, REITs & InvIT",
-        pct: 37.5,
+        label: "Mid-Cap Compounders",
+        pct: 25,
         color: "#C68B4B",
         lightColor: "#C68B4B",
       },
       {
-        label: "Arbitrage & Income",
-        pct: 32.5,
+        label: "Tactical Growth Leaders",
+        pct: 15,
         color: "#6B756B",
         lightColor: "#8E998E",
       },
     ],
     highlights: [
-      "30% steady dividend & flexi-cap equity",
-      "32.5% low-risk arbitrage & income funds",
-      "37.5% gold, REITs & infrastructure yield",
+      "Direct NSE equity ownership in your personal Demat",
+      "Factors in your existing stocks & employer ESOPs",
+      "Disciplined quarterly drift checks & tax-lot hygiene",
     ],
   },
 ];
@@ -146,10 +152,10 @@ const CHAPTERS = [
   },
   {
     num: "03",
-    title: "Three core baskets, blended around your life.",
-    desc: "No confusing menu of 500 funds. We start from three disciplined portfolios—Aggressive, Balanced, and Conservative—and shape the mix around your goals, timeline, and existing holdings.",
-    metricLabel: "Core portfolios",
-    metricValue: "3 tailored mixes",
+    title: "Three core asset pillars, blended around your life.",
+    desc: "No confusing menu of 500 products. We personalize across Mutual Funds, Direct Equity, and Multi-Asset portfolios—shaped around your goals, timeline, and existing holdings.",
+    metricLabel: "Personalised pillars",
+    metricValue: "MF · Equity · Multi-Asset",
   },
   {
     num: "04",
@@ -421,19 +427,19 @@ function StageVisual({ activeIndex }: { activeIndex: number }) {
               <span className="block text-[#DFF264] font-semibold tabular-nums">
                 50%
               </span>
-              <span className="text-[#D4DAD2]">Balanced</span>
+              <span className="text-[#D4DAD2]">Mutual Funds</span>
             </div>
             <div className="rounded-xl bg-white/[0.05] p-3">
               <span className="block text-[#C68B4B] font-semibold tabular-nums">
                 35%
               </span>
-              <span className="text-[#D4DAD2]">Aggressive</span>
+              <span className="text-[#D4DAD2]">Multi-Asset</span>
             </div>
             <div className="rounded-xl bg-white/[0.05] p-3">
               <span className="block text-[#D4DAD2] font-semibold tabular-nums">
                 15%
               </span>
-              <span className="text-[#D4DAD2]">Conservative</span>
+              <span className="text-[#D4DAD2]">Equity</span>
             </div>
           </div>
         </div>
@@ -501,7 +507,7 @@ function StageVisual({ activeIndex }: { activeIndex: number }) {
 }
 
 export function InvitationPortal() {
-  const [selectedBasket, setSelectedBasket] = useState<BasketKey>("balanced");
+  const [selectedBasket, setSelectedBasket] = useState<BasketKey>("multi-asset");
   const [demoApproved, setDemoApproved] = useState<boolean>(false);
   const [checkupTab, setCheckupTab] = useState<"cas" | "estimate">("cas");
   const [portfolioLakhs, setPortfolioLakhs] = useState<number>(25);
