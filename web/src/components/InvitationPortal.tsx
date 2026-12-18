@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useGSAP } from "@gsap/react";
 import SikkaLogo from "@/components/SikkaLogo";
 import { GoogleInviteButton } from "@/components/GoogleInviteButton";
+import { FreePortfolioXray } from "@/components/FreePortfolioXray";
 import { gsap, registerGsap, ScrollTrigger } from "@/lib/gsap";
 
 type BasketKey = "aggressive" | "balanced" | "conservative";
@@ -502,6 +503,7 @@ function StageVisual({ activeIndex }: { activeIndex: number }) {
 export function InvitationPortal() {
   const [selectedBasket, setSelectedBasket] = useState<BasketKey>("balanced");
   const [demoApproved, setDemoApproved] = useState<boolean>(false);
+  const [checkupTab, setCheckupTab] = useState<"cas" | "estimate">("cas");
   const [portfolioLakhs, setPortfolioLakhs] = useState<number>(25);
   const [activeChapter, setActiveChapter] = useState<number>(0);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -738,6 +740,13 @@ export function InvitationPortal() {
             aria-label="Primary"
             className="hidden md:flex items-center gap-8 text-sm font-medium text-[#4E5C48]"
           >
+            <a
+              href="#checkup"
+              onClick={() => setCheckupTab("cas")}
+              className="hover:text-[#182418] transition-colors"
+            >
+              Free X-Ray
+            </a>
             <a
               href="#how-it-works"
               className="hover:text-[#182418] transition-colors"
@@ -993,19 +1002,66 @@ export function InvitationPortal() {
           className="border-b border-[#182418]/8 bg-[#F7F7F2]/80 py-18 sm:py-22"
         >
           <div className="mx-auto max-w-6xl px-5 sm:px-8">
-            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
-              <div className="gsap-checkup-reveal lg:col-span-5 space-y-4">
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
+              <div className="gsap-checkup-reveal lg:col-span-5 space-y-4 lg:pt-2">
                 <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-[#182418] sm:text-4xl">
-                  See what regular plans quietly cost you.
+                  {checkupTab === "cas"
+                    ? "Free Portfolio X-Ray. In 60 seconds."
+                    : "See what regular plans quietly cost you."}
                 </h2>
                 <p className="text-sm leading-relaxed text-[#4E5C48] sm:text-base">
-                  Traditional mutual fund distributors deduct a hidden yearly
-                  commission from your returns. Drag to your portfolio size to
-                  see the 10-year difference.
+                  {checkupTab === "cas"
+                    ? "Upload your CAMS, KFintech, NSDL, or CDSL statement to see your exact Regular-plan fee gap, stock overlap, and asset split—read-only and processed strictly in memory."
+                    : "Traditional mutual fund distributors deduct a hidden yearly commission from your returns. Drag to your portfolio size to see the 10-year difference."}
                 </p>
               </div>
 
               <div className="gsap-checkup-reveal lg:col-span-7 rounded-[2rem] border border-[#182418]/10 bg-white p-6 sm:p-8 shadow-[0_20px_50px_rgba(24,36,24,0.05)]">
+                {/* Gliding Mode Switcher */}
+                <div
+                  role="tablist"
+                  aria-label="Portfolio Check-Up Mode"
+                  className="relative mb-6 grid grid-cols-2 rounded-xl border border-[#182418]/8 bg-[#F7F7F2] p-1"
+                >
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-1 bottom-1 left-1 w-[calc((100%-0.5rem)/2)] rounded-lg bg-[#182418] shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                    style={{
+                      transform: `translateX(${checkupTab === "cas" ? 0 : 100}%)`,
+                    }}
+                  />
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={checkupTab === "cas"}
+                    onClick={() => setCheckupTab("cas")}
+                    className={`relative z-10 rounded-lg py-2 text-xs font-medium transition-colors duration-200 cursor-pointer ${
+                      checkupTab === "cas"
+                        ? "text-[#DFF264] font-semibold"
+                        : "text-[#4E5C48] hover:text-[#182418]"
+                    }`}
+                  >
+                    Upload Your CAS PDF
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={checkupTab === "estimate"}
+                    onClick={() => setCheckupTab("estimate")}
+                    className={`relative z-10 rounded-lg py-2 text-xs font-medium transition-colors duration-200 cursor-pointer ${
+                      checkupTab === "estimate"
+                        ? "text-[#DFF264] font-semibold"
+                        : "text-[#4E5C48] hover:text-[#182418]"
+                    }`}
+                  >
+                    Quick Estimate
+                  </button>
+                </div>
+
+                {checkupTab === "cas" ? (
+                  <FreePortfolioXray />
+                ) : (
+                  <div>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <label
                     htmlFor="portfolio-size-slider"
@@ -1114,16 +1170,19 @@ export function InvitationPortal() {
                     </span>{" "}
                     more in your own account over 10 years.
                   </span>
-                  <a
-                    href="#request-invite"
-                    className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-[#182418] pl-5 pr-2 py-2 text-xs font-semibold text-[#DFF264] transition-all duration-200 hover:bg-[#243A24] active:scale-[0.98]"
+                  <button
+                    type="button"
+                    onClick={() => setCheckupTab("cas")}
+                    className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-[#182418] pl-5 pr-2 py-2 text-xs font-semibold text-[#DFF264] transition-all duration-200 hover:bg-[#243A24] active:scale-[0.98] cursor-pointer"
                   >
-                    <span>Request Free Check-Up</span>
+                    <span>Scan Your Real CAS PDF</span>
                     <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/10 text-[#DFF264] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
                       ↗
                     </span>
-                  </a>
+                  </button>
                 </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
