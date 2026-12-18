@@ -32,7 +32,19 @@ export default function AppXrayPage() {
   if (!hydrated) {
     return (
       <AppShell title="Portfolio X-Ray">
-        <div className="py-12 text-sm text-[#4E5C48]">Loading X-Ray...</div>
+        <div className="space-y-8 animate-pulse">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="h-28 rounded-2xl bg-[#F7F7F2]" />
+            <div className="h-28 rounded-2xl bg-[#F7F7F2]" />
+            <div className="h-28 rounded-2xl bg-[#F7F7F2]" />
+            <div className="h-28 rounded-2xl bg-[#F7F7F2]" />
+          </div>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <div className="lg:col-span-5 h-64 rounded-3xl bg-[#F7F7F2]" />
+            <div className="lg:col-span-7 h-64 rounded-3xl bg-[#F7F7F2]" />
+          </div>
+          <div className="h-64 rounded-3xl bg-[#F7F7F2]" />
+        </div>
       </AppShell>
     );
   }
@@ -40,14 +52,14 @@ export default function AppXrayPage() {
   return (
     <AppShell
       title="Portfolio X-Ray"
-      subtitle="Factual diagnostics on hidden commissions, stock overlap, and asset mix"
+      subtitle="Commission drag, scheme overlap, and asset allocation across your holdings."
       rightAction={
         <button
           type="button"
           onClick={() => setShowUploader((prev) => !prev)}
-          className="rounded-full bg-[#182418] px-4 py-2 text-xs font-semibold text-[#DFF264] hover:bg-[#243A24] transition-colors cursor-pointer"
+          className="rounded-full bg-[#182418] px-5 py-2.5 text-xs font-semibold text-[#DFF264] hover:bg-[#243A24] active:scale-[0.98] transition-all cursor-pointer"
         >
-          {showUploader ? "Close CAS Scanner" : "Upload New CAS PDF"}
+          {showUploader ? "Close CAS scanner" : "Upload new CAS PDF"}
         </button>
       }
     >
@@ -64,39 +76,39 @@ export default function AppXrayPage() {
       {/* Top 4 Diagnostic Metrics */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-2xl border border-[#182418]/10 bg-[#F7F7F2] p-5">
-          <p className="text-xs text-[#4E5C48]">Analyzed Portfolio</p>
-          <p className="mt-1 font-display text-2xl font-semibold text-[#182418] tabular-nums">
+          <p className="text-xs text-[#4E5C48]">Analyzed portfolio</p>
+          <p className="mt-1.5 font-display text-2xl font-semibold text-[#182418] tabular-nums">
             {formatInrCompact(state.xray.totalValueInr)}
           </p>
-          <p className="mt-1 text-[11px] text-[#6B756B]">
-            Source: {state.xray.source === "cas_pdf" ? "Uploaded CAS PDF" : "Sample Portfolio"}
+          <p className="mt-1.5 text-[11px] text-[#6B756B]">
+            Source: {state.xray.source === "cas_pdf" ? "Uploaded CAS PDF" : "Sample portfolio"}
           </p>
         </div>
 
         <div className="rounded-2xl border border-[#182418]/10 bg-[#F7F7F2] p-5">
-          <p className="text-xs text-[#4E5C48]">Regular Plan Exposure</p>
-          <p className="mt-1 font-display text-2xl font-semibold text-[#182418] tabular-nums">
+          <p className="text-xs text-[#4E5C48]">Regular plan exposure</p>
+          <p className="mt-1.5 font-display text-2xl font-semibold text-[#182418] tabular-nums">
             {formatInrCompact(state.xray.regularMfValueInr)}
           </p>
-          <p className="mt-1 text-[11px] text-[#C68B4B] font-medium tabular-nums">
-            {regularPct}% paying trail fees
+          <p className="mt-1.5 text-[11px] text-[#C68B4B] font-medium tabular-nums">
+            {regularPct}% in distributor plans
           </p>
         </div>
 
         <div className="rounded-2xl border border-[#182418]/10 bg-[#F7F7F2] p-5">
-          <p className="text-xs text-[#4E5C48]">Est. Annual TER Leak</p>
-          <p className="mt-1 font-display text-2xl font-semibold text-[#C68B4B] tabular-nums">
+          <p className="text-xs text-[#4E5C48]">Annual TER drag</p>
+          <p className="mt-1.5 font-display text-2xl font-semibold text-[#C68B4B] tabular-nums">
             {formatInrExact(state.xray.annualCommissionDragInr)}
           </p>
-          <p className="mt-1 text-[11px] text-[#6B756B]">Every year, silently</p>
+          <p className="mt-1.5 text-[11px] text-[#6B756B]">Paid in trail commissions</p>
         </div>
 
         <div className="rounded-2xl bg-[#182418] p-5 text-white">
-          <p className="text-xs text-[#D4DAD2]">5-Year Compounded Drag</p>
-          <p className="mt-1 font-display text-2xl font-semibold text-[#DFF264] tabular-nums">
+          <p className="text-xs text-[#D4DAD2]">5-year compounded drag</p>
+          <p className="mt-1.5 font-display text-2xl font-semibold text-[#DFF264] tabular-nums">
             {formatInrExact(state.xray.fiveYearCompoundedDragInr)}
           </p>
-          <p className="mt-1 text-[11px] text-[#9AA69A]">Kept in Direct plans</p>
+          <p className="mt-1.5 text-[11px] text-[#9AA69A]">Projected savings in Direct</p>
         </div>
       </section>
 
@@ -126,16 +138,16 @@ export default function AppXrayPage() {
           </div>
         </div>
 
-        <div className="lg:col-span-7 rounded-3xl border border-[#182418]/10 bg-[#F5FCEB] p-6 space-y-4">
-          <div className="flex items-center justify-between">
+        <div className="lg:col-span-7 rounded-3xl border border-[#182418]/10 bg-[#F5FCEB] p-6 sm:p-7 space-y-4">
+          <div className="flex items-center justify-between gap-3">
             <h2 className="font-display text-lg font-semibold text-[#182418]">
-              Overlap &amp; Concentration Findings
+              Overlap and concentration
             </h2>
             <Link
               href="/app/actions"
-              className="text-xs font-semibold text-[#182418] underline underline-offset-4"
+              className="text-xs font-semibold text-[#182418] underline underline-offset-4 hover:text-[#4E5C48]"
             >
-              View Direct switch plan →
+              Review switch plan
             </Link>
           </div>
 
@@ -207,42 +219,50 @@ export default function AppXrayPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#182418]/8">
-              {filteredHoldings.map((h) => (
-                <tr key={h.id}>
-                  <td className="py-3.5 pr-4">
-                    <p className="font-semibold text-[#182418]">{h.name}</p>
-                    <p className="text-[11px] text-[#6B756B]">{h.isin}</p>
-                  </td>
-                  <td className="py-3.5 px-3">
-                    <span
-                      className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
-                        h.planType === "REGULAR"
-                          ? "bg-[#FFF4E5] text-[#9A5B13]"
-                          : "bg-[#F5FCEB] text-[#16A34A]"
-                      }`}
-                    >
-                      {h.planType}
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-3 tabular-nums text-[#4E5C48]">
-                    {h.annualTerPct.toFixed(2)}%
-                  </td>
-                  <td className="py-3.5 px-3">
-                    <span
-                      className={
-                        h.exitLoadFree
-                          ? "text-[#16A34A] font-medium"
-                          : "text-[#C68B4B] font-medium"
-                      }
-                    >
-                      {h.exitLoadFree ? "₹0 (Free)" : "Within 365d"}
-                    </span>
-                  </td>
-                  <td className="py-3.5 pl-3 text-right font-semibold text-[#182418] tabular-nums">
-                    {formatInrExact(h.marketValueInr)}
+              {filteredHoldings.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="py-8 text-center text-xs text-[#6B756B]">
+                    No {filter === "ALL" ? "" : filter.toLowerCase() + " "}holdings found in this statement.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                filteredHoldings.map((h) => (
+                  <tr key={h.id}>
+                    <td className="py-3.5 pr-4">
+                      <p className="font-semibold text-[#182418]">{h.name}</p>
+                      <p className="text-[11px] text-[#6B756B]">{h.isin}</p>
+                    </td>
+                    <td className="py-3.5 px-3">
+                      <span
+                        className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
+                          h.planType === "REGULAR"
+                            ? "bg-[#FFF4E5] text-[#9A5B13]"
+                            : "bg-[#F5FCEB] text-[#16A34A]"
+                        }`}
+                      >
+                        {h.planType}
+                      </span>
+                    </td>
+                    <td className="py-3.5 px-3 tabular-nums text-[#4E5C48]">
+                      {h.annualTerPct.toFixed(2)}%
+                    </td>
+                    <td className="py-3.5 px-3">
+                      <span
+                        className={
+                          h.exitLoadFree
+                            ? "text-[#16A34A] font-medium"
+                            : "text-[#C68B4B] font-medium"
+                        }
+                      >
+                        {h.exitLoadFree ? "₹0 (Free)" : "Within 365d"}
+                      </span>
+                    </td>
+                    <td className="py-3.5 pl-3 text-right font-semibold text-[#182418] tabular-nums">
+                      {formatInrExact(h.marketValueInr)}
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

@@ -32,23 +32,23 @@ const GOAL_OPTIONS: Array<{
 }> = [
   {
     id: "wealth_creation",
-    title: "Long-term wealth compounding",
-    desc: "Beat inflation meaningfully over the next decade with disciplined equity.",
+    title: "Long-term wealth growth",
+    desc: "Beat inflation over the next decade with disciplined equity.",
   },
   {
     id: "financial_freedom",
-    title: "Financial independence / early retirement",
-    desc: "Build a durable corpus that eventually funds your lifestyle.",
+    title: "Financial independence or early retirement",
+    desc: "Build a corpus that can eventually fund your living expenses.",
   },
   {
     id: "home_purchase",
     title: "Major milestone (home, education, business)",
-    desc: "Grow steadily while protecting capital as the target date approaches.",
+    desc: "Grow steadily while protecting capital as the target date nears.",
   },
   {
     id: "capital_preservation",
-    title: "Steady income & capital protection",
-    desc: "Keep volatility low with arbitrage, gold, and high-quality equity.",
+    title: "Steady income and capital protection",
+    desc: "Keep volatility low with arbitrage, gold, and large-cap equity.",
   },
 ];
 
@@ -60,7 +60,7 @@ const HORIZON_OPTIONS: Array<{
   {
     id: "10_plus_yrs",
     title: "10+ years",
-    desc: "Full compounding runway; short-term dips don't bother my plan.",
+    desc: "Full market cycle horizon; short-term volatility is acceptable.",
   },
   {
     id: "5_10_yrs",
@@ -70,12 +70,12 @@ const HORIZON_OPTIONS: Array<{
   {
     id: "3_5_yrs",
     title: "3 to 5 years",
-    desc: "Need balanced growth with a built-in shock absorber.",
+    desc: "Balanced growth with a built-in shock absorber.",
   },
   {
     id: "1_3_yrs",
     title: "1 to 3 years",
-    desc: "Capital safety and liquidity matter more than chasing highs.",
+    desc: "Capital safety and liquidity matter more than high returns.",
   },
 ];
 
@@ -86,8 +86,8 @@ const REACTION_OPTIONS: Array<{
 }> = [
   {
     id: "buy_more",
-    title: "Invest extra while quality funds are cheaper",
-    desc: "I treat market corrections as long-term entry windows.",
+    title: "Invest extra while funds are cheaper",
+    desc: "I treat market corrections as long-term buying opportunities.",
   },
   {
     id: "stay_calm",
@@ -97,12 +97,12 @@ const REACTION_OPTIONS: Array<{
   {
     id: "wait_and_watch",
     title: "Pause new money until markets stabilize",
-    desc: "I prefer seeing a steadier portfolio over maximum upside.",
+    desc: "I prefer a steadier portfolio over maximum upside.",
   },
   {
     id: "exit_to_safety",
-    title: "Move into safer debt or arbitrage immediately",
-    desc: "A 15% drop would keep me awake at night.",
+    title: "Move into safer debt or arbitrage",
+    desc: "A 15% drop would make me uncomfortable staying invested.",
   },
 ];
 
@@ -309,8 +309,17 @@ export default function OnboardingPage() {
 
   if (!hydrated) {
     return (
-      <div className="min-h-screen bg-[#FFFFFF] flex items-center justify-center text-sm text-[#4E5C48]">
-        Loading your Sikka setup...
+      <div className="min-h-screen bg-[#FFFFFF]">
+        <div className="h-16 border-b border-[#182418]/10" />
+        <div className="mx-auto max-w-2xl px-5 py-12 space-y-6 animate-pulse">
+          <div className="h-10 w-3/4 rounded-xl bg-[#F7F7F2]" />
+          <div className="h-5 w-1/2 rounded-lg bg-[#F7F7F2]" />
+          <div className="space-y-3 pt-4">
+            <div className="h-20 rounded-2xl bg-[#F7F7F2]" />
+            <div className="h-20 rounded-2xl bg-[#F7F7F2]" />
+            <div className="h-20 rounded-2xl bg-[#F7F7F2]" />
+          </div>
+        </div>
       </div>
     );
   }
@@ -344,8 +353,8 @@ export default function OnboardingPage() {
       </header>
 
       {/* Focused Single-Question Stage */}
-      <main className="flex-1 flex flex-col justify-center">
-        <div className="mx-auto w-full max-w-2xl px-5 py-10 sm:px-8 sm:py-14">
+      <main className="flex-1">
+        <div className="mx-auto w-full max-w-2xl px-5 pt-8 pb-16 sm:px-8 sm:pt-12 sm:pb-20">
           {/* STEP 1: Name + Primary Goal */}
           {step === 1 && (
             <div className="space-y-8">
@@ -471,7 +480,7 @@ export default function OnboardingPage() {
                   If your portfolio drops 15% in a sharp market fall, what do you do?
                 </h1>
                 <p className="text-sm text-[#4E5C48] sm:text-base">
-                  There is no right answer—only the portfolio you can actually stay invested in.
+                  There is no right answer, only the portfolio you can stay invested in.
                 </p>
               </div>
 
@@ -739,30 +748,32 @@ export default function OnboardingPage() {
               <div className="space-y-3">
                 {/* Option A: Real CAS PDF */}
                 <div
-                  onClick={() => setImportChoice("cas")}
-                  className={`rounded-2xl border p-5 transition-all cursor-pointer ${
+                  className={`rounded-2xl border p-5 transition-all ${
                     importChoice === "cas"
                       ? "border-[#182418] bg-[#F5FCEB]/60"
                       : "border-[#182418]/12 bg-white hover:border-[#182418]/30"
                   }`}
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-semibold text-[#182418]">
-                      Upload CAMS / KFintech / NSDL CAS PDF
-                    </span>
-                    <span className="rounded-full bg-[#182418] px-2.5 py-0.5 text-[11px] font-semibold text-[#DFF264]">
-                      Live X-Ray
-                    </span>
-                  </div>
-                  <p className="mt-1 text-xs text-[#4E5C48]">
-                    Parsed in memory only — your PDF and password are never stored.
-                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setImportChoice("cas")}
+                    className="w-full text-left cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-sm font-semibold text-[#182418]">
+                        Upload CAMS / KFintech / NSDL CAS PDF
+                      </span>
+                      <span className="shrink-0 rounded-full bg-[#182418] px-2.5 py-0.5 text-[11px] font-semibold text-[#DFF264]">
+                        Live X-Ray
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs text-[#4E5C48]">
+                      Parsed in memory only. Your PDF and password are never stored.
+                    </p>
+                  </button>
 
                   {importChoice === "cas" && (
-                    <div
-                      className="mt-4 space-y-3"
-                      onClick={(e) => e.stopPropagation()}
-                    >
+                    <div className="mt-4 space-y-3 border-t border-[#182418]/10 pt-4">
                       <input
                         ref={fileRef}
                         type="file"
@@ -776,21 +787,30 @@ export default function OnboardingPage() {
                       <button
                         type="button"
                         onClick={() => fileRef.current?.click()}
-                        className="w-full rounded-xl border border-dashed border-[#182418]/30 bg-white px-4 py-3 text-xs font-medium text-[#182418] hover:bg-[#F7F7F2] cursor-pointer"
+                        className="w-full rounded-xl border border-dashed border-[#182418]/30 bg-white px-4 py-3 text-xs font-medium text-[#182418] hover:bg-[#F7F7F2] active:scale-[0.99] transition-all cursor-pointer"
                       >
                         {casFile
                           ? `Selected: ${casFile.name} (${Math.round(casFile.size / 1024)} KB)`
-                          : "Choose CAS PDF file..."}
+                          : "Choose CAS PDF file"}
                       </button>
-                      <input
-                        type="password"
-                        value={casPassword}
-                        onChange={(e) => setCasPassword(e.target.value)}
-                        placeholder="PDF password (usually your PAN)"
-                        className="w-full rounded-xl border border-[#182418]/15 bg-white px-3.5 py-2.5 text-xs text-[#182418] placeholder:text-[#6B756B] focus:border-[#182418] focus:outline-none"
-                      />
+                      <div>
+                        <label
+                          htmlFor="cas-password"
+                          className="block text-xs font-medium text-[#4E5C48]"
+                        >
+                          PDF password (usually your PAN)
+                        </label>
+                        <input
+                          id="cas-password"
+                          type="password"
+                          value={casPassword}
+                          onChange={(e) => setCasPassword(e.target.value)}
+                          placeholder="Enter PDF password"
+                          className="mt-1.5 w-full rounded-xl border border-[#182418]/15 bg-white px-3.5 py-2.5 text-xs text-[#182418] placeholder:text-[#6B756B] focus:border-[#182418] focus:outline-none"
+                        />
+                      </div>
                       {casError && (
-                        <p className="text-xs text-[#8A4B12]">{casError}</p>
+                        <p className="text-xs font-medium text-[#8A4B12]">{casError}</p>
                       )}
                     </div>
                   )}
@@ -800,22 +820,22 @@ export default function OnboardingPage() {
                 <button
                   type="button"
                   onClick={() => setImportChoice("sample")}
-                  className={`w-full rounded-2xl border p-5 text-left transition-all cursor-pointer ${
+                  className={`w-full rounded-2xl border p-5 text-left transition-all active:scale-[0.99] cursor-pointer ${
                     importChoice === "sample"
                       ? "border-[#182418] bg-[#F5FCEB]"
                       : "border-[#182418]/12 bg-white hover:border-[#182418]/30"
                   }`}
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-3">
                     <span className="text-sm font-semibold text-[#182418]">
                       Explore with a sample ₹25L portfolio
                     </span>
-                    <span className="text-xs font-medium text-[#4E5C48]">
+                    <span className="shrink-0 text-xs font-medium text-[#4E5C48]">
                       Fastest preview
                     </span>
                   </div>
                   <p className="mt-1 text-xs text-[#4E5C48]">
-                    Pre-loaded with 5 mutual funds (3 Regular, 2 Direct) so you can test the full daily app, X-Ray, and 1-tap rebalance right away.
+                    Pre-loaded with 5 mutual funds (3 Regular, 2 Direct) so you can test the portfolio X-Ray and rebalance right away.
                   </p>
                 </button>
 
@@ -823,17 +843,17 @@ export default function OnboardingPage() {
                 <button
                   type="button"
                   onClick={() => setImportChoice("fresh")}
-                  className={`w-full rounded-2xl border p-5 text-left transition-all cursor-pointer ${
+                  className={`w-full rounded-2xl border p-5 text-left transition-all active:scale-[0.99] cursor-pointer ${
                     importChoice === "fresh"
                       ? "border-[#182418] bg-[#F5FCEB]"
                       : "border-[#182418]/12 bg-white hover:border-[#182418]/30"
                   }`}
                 >
                   <span className="text-sm font-semibold text-[#182418]">
-                    Skip for now — I&apos;m starting fresh
+                    Skip for now, I&apos;m starting fresh
                   </span>
                   <p className="mt-1 text-xs text-[#4E5C48]">
-                    Jump straight into your personalized 3-basket plan and SIP allocation.
+                    Go straight to your personalized 3-basket plan and SIP allocation.
                   </p>
                 </button>
               </div>
@@ -845,10 +865,10 @@ export default function OnboardingPage() {
             <div className="space-y-7">
               <div className="space-y-2">
                 <h1 className="font-display text-3xl font-semibold tracking-[-0.03em] text-[#182418] sm:text-4xl">
-                  {state.userName ? `${state.userName}, here` : "Here"} is your Sikka blueprint.
+                  {state.userName ? `${state.userName}, here` : "Here"} is your recommended plan.
                 </h1>
                 <p className="text-sm text-[#4E5C48] sm:text-base">
-                  Matched to your horizon and risk profile—100% Direct Growth, held strictly in your own PAN.
+                  Matched to your horizon and risk profile. Direct Growth funds held in your own PAN.
                 </p>
               </div>
 
@@ -935,9 +955,9 @@ export default function OnboardingPage() {
               <button
                 type="button"
                 onClick={handleFinish}
-                className="w-full rounded-full bg-[#182418] py-4 text-sm font-semibold text-[#DFF264] shadow-sm transition-all hover:bg-[#243A24] active:scale-[0.99] cursor-pointer"
+                className="w-full rounded-full bg-[#182418] py-4 text-sm font-semibold text-[#DFF264] shadow-sm transition-all hover:bg-[#243A24] active:scale-[0.98] cursor-pointer"
               >
-                Launch My Sikka Dashboard →
+                Open portfolio
               </button>
             </div>
           )}
@@ -949,9 +969,9 @@ export default function OnboardingPage() {
                 type="button"
                 onClick={handleBack}
                 disabled={step === 1}
-                className="rounded-full border border-[#182418]/15 px-5 py-2.5 text-xs font-semibold text-[#182418] transition-colors hover:bg-[#F7F7F2] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                className="rounded-full border border-[#182418]/15 px-5 py-2.5 text-xs font-semibold text-[#182418] transition-all hover:bg-[#F7F7F2] active:scale-[0.98] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
               >
-                ← Back
+                Back
               </button>
 
               {step === 6 ? (
@@ -964,8 +984,8 @@ export default function OnboardingPage() {
                   {casLoading
                     ? "Analyzing CAS PDF..."
                     : importChoice === "cas"
-                      ? "Scan PDF & Build Plan →"
-                      : "Build My Plan →"}
+                      ? "Scan PDF & build plan"
+                      : "Build my plan"}
                 </button>
               ) : (
                 <button
@@ -973,7 +993,7 @@ export default function OnboardingPage() {
                   onClick={handleNext}
                   className="rounded-full bg-[#182418] px-7 py-2.5 text-xs font-semibold text-[#DFF264] transition-all hover:bg-[#243A24] active:scale-[0.98] cursor-pointer"
                 >
-                  Continue →
+                  Continue
                 </button>
               )}
             </div>

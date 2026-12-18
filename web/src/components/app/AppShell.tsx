@@ -3,6 +3,14 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import {
+  ArrowLeft,
+  ArrowLeftRight,
+  Home,
+  PieChart,
+  ScanSearch,
+  Users,
+} from "lucide-react";
 import SikkaLogo from "@/components/SikkaLogo";
 import { useSikkaAppState } from "@/lib/sikkaAppStore";
 
@@ -10,25 +18,16 @@ interface NavItem {
   href: string;
   label: string;
   shortLabel: string;
-  badge?: string;
   icon: (active: boolean) => ReactNode;
 }
 
 const NAV_ITEMS: NavItem[] = [
   {
     href: "/app",
-    label: "Daily Pulse",
+    label: "Overview",
     shortLabel: "Home",
     icon: (active) => (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path
-          d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5Z"
-          stroke="currentColor"
-          strokeWidth={active ? "2" : "1.6"}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
+      <Home className="h-[18px] w-[18px]" strokeWidth={active ? 2.1 : 1.65} />
     ),
   },
   {
@@ -36,38 +35,15 @@ const NAV_ITEMS: NavItem[] = [
     label: "Portfolio X-Ray",
     shortLabel: "X-Ray",
     icon: (active) => (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path
-          d="M10.5 4.5a6 6 0 1 0 0 12 6 6 0 0 0 0-12ZM20 20l-4.2-4.2"
-          stroke="currentColor"
-          strokeWidth={active ? "2" : "1.6"}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
+      <ScanSearch className="h-[18px] w-[18px]" strokeWidth={active ? 2.1 : 1.65} />
     ),
   },
   {
     href: "/app/baskets",
-    label: "My Plan & Baskets",
-    shortLabel: "Plan",
+    label: "Plan & Baskets",
+    shortLabel: "Baskets",
     icon: (active) => (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path
-          d="M12 3a9 9 0 1 0 9 9h-9V3Z"
-          stroke="currentColor"
-          strokeWidth={active ? "2" : "1.6"}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M15 3.5A9 9 0 0 1 20.5 9H15V3.5Z"
-          stroke="currentColor"
-          strokeWidth={active ? "2" : "1.6"}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
+      <PieChart className="h-[18px] w-[18px]" strokeWidth={active ? 2.1 : 1.65} />
     ),
   },
   {
@@ -75,31 +51,15 @@ const NAV_ITEMS: NavItem[] = [
     label: "Rebalance & Tax",
     shortLabel: "Actions",
     icon: (active) => (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path
-          d="M7 16V4m0 0-3 3m3-3 3 3M17 8v12m0 0-3-3m3 3 3-3"
-          stroke="currentColor"
-          strokeWidth={active ? "2" : "1.6"}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
+      <ArrowLeftRight className="h-[18px] w-[18px]" strokeWidth={active ? 2.1 : 1.65} />
     ),
   },
   {
     href: "/app/family",
-    label: "Family & Account",
+    label: "Family & PAN",
     shortLabel: "Family",
     icon: (active) => (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path
-          d="M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19M10 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM20 19v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 3.15a3.5 3.5 0 0 1 0 6.7"
-          stroke="currentColor"
-          strokeWidth={active ? "2" : "1.6"}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
+      <Users className="h-[18px] w-[18px]" strokeWidth={active ? 2.1 : 1.65} />
     ),
   },
 ];
@@ -171,60 +131,61 @@ export function AppShell({
           </nav>
         </div>
 
-        <div className="space-y-3 border-t border-[#182418]/10 pt-5">
-          <div className="rounded-2xl border border-[#182418]/10 bg-white p-3.5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#182418]">
-                {state.userName || "Investor"}
+        <div className="space-y-4 border-t border-[#182418]/10 pt-5">
+          <div className="rounded-2xl border border-[#182418]/10 bg-white p-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="truncate text-xs font-semibold text-[#182418]">
+                {state.userName || "Primary account"}
               </span>
-              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#16A34A]">
+              <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] font-medium text-[#16A34A]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#16A34A]" />
                 Own PAN
               </span>
             </div>
-            <p className="mt-1 text-[11px] text-[#6B756B] capitalize">
-              {state.selectedBasket} Plan · Risk {state.riskScore}/100
+            <p className="mt-1.5 text-[11px] text-[#6B756B] capitalize">
+              {state.selectedBasket} plan, risk {state.riskScore}/100
             </p>
             <Link
               href="/onboarding"
-              className="mt-2.5 inline-block text-[11px] font-medium text-[#182418] underline underline-offset-4 hover:text-[#4E5C48]"
+              className="mt-3 inline-block text-[11px] font-medium text-[#182418] underline underline-offset-4 hover:text-[#4E5C48]"
             >
-              Update profile &amp; goals
+              Update profile and goals
             </Link>
           </div>
 
           <Link
             href="/"
-            className="block px-1 text-xs text-[#6B756B] hover:text-[#182418] transition-colors"
+            className="inline-flex items-center gap-1.5 px-1 text-xs text-[#6B756B] hover:text-[#182418] transition-colors"
           >
-            ← Back to sikkawealth.com
+            <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.75} />
+            <span>Back to sikkawealth.com</span>
           </Link>
         </div>
       </aside>
 
       {/* Mobile Top Bar */}
-      <header className="sticky top-0 z-40 flex items-center justify-between border-b border-[#182418]/10 bg-[#FFFFFF]/90 px-4 py-3 backdrop-blur-md lg:hidden">
+      <header className="sticky top-0 z-40 flex items-center justify-between border-b border-[#182418]/10 bg-[#FFFFFF]/95 px-4 py-3 backdrop-blur-md lg:hidden">
         <Link href="/" aria-label="Sikka Wealth Home">
           <SikkaLogo />
         </Link>
         <Link
           href="/onboarding"
-          className="rounded-full border border-[#182418]/15 px-3 py-1 text-xs font-medium text-[#182418]"
+          className="rounded-full border border-[#182418]/15 px-3.5 py-1.5 text-xs font-medium text-[#182418] active:scale-[0.98] transition-transform"
         >
-          Update Plan
+          Update plan
         </Link>
       </header>
 
       {/* Main Content Area */}
-      <main className="flex-1 lg:pl-64 pb-24 lg:pb-12">
-        <div className="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-8 space-y-7">
-          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#182418]/8 pb-5">
+      <main className="flex-1 lg:pl-64 pb-24 lg:pb-14">
+        <div className="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-10 space-y-8">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#182418]/10 pb-6">
             <div>
               <h1 className="font-display text-2xl font-semibold tracking-[-0.03em] text-[#182418] sm:text-3xl">
                 {title}
               </h1>
               {subtitle && (
-                <p className="mt-1 text-sm text-[#4E5C48]">{subtitle}</p>
+                <p className="mt-1.5 text-sm text-[#4E5C48] max-w-[65ch]">{subtitle}</p>
               )}
             </div>
             {rightAction && <div>{rightAction}</div>}

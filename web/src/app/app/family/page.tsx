@@ -64,38 +64,44 @@ export default function AppFamilyPage() {
 
   if (!hydrated) {
     return (
-      <AppShell title="Family & Account">
-        <div className="py-12 text-sm text-[#4E5C48]">Loading family hub...</div>
+      <AppShell title="Family & PAN">
+        <div className="space-y-8 animate-pulse">
+          <div className="h-36 rounded-3xl bg-[#F7F7F2]" />
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <div className="lg:col-span-7 h-64 rounded-3xl bg-[#F7F7F2]" />
+            <div className="lg:col-span-5 h-64 rounded-3xl bg-[#F7F7F2]" />
+          </div>
+        </div>
       </AppShell>
     );
   }
 
   return (
     <AppShell
-      title="Family Wealth & Account"
-      subtitle="Track spouse and parents' portfolios in one calm view — each held strictly under their own PAN"
+      title="Family & PAN"
+      subtitle="Track spouse and parents' portfolios together while keeping every PAN separate."
     >
       {/* Household Net Worth Banner */}
       <section className="rounded-3xl bg-[#182418] p-6 sm:p-8 text-white flex flex-wrap items-center justify-between gap-6">
         <div>
-          <p className="text-xs text-[#9AA69A]">Combined Household Net Worth</p>
-          <p className="mt-1 font-display text-4xl font-semibold text-white tabular-nums">
+          <p className="text-xs text-[#9AA69A]">Combined household net worth</p>
+          <p className="mt-1.5 font-display text-4xl font-semibold text-white tabular-nums">
             {formatInrExact(householdNetWorth)}
           </p>
-          <p className="mt-1 text-xs text-[#DFF264]">
-            {state.familyMembers.length + 1} linked PANs · Zero pooled accounts
+          <p className="mt-1.5 text-xs text-[#DFF264]">
+            {state.familyMembers.length + 1} linked PANs with zero pooled accounts
           </p>
         </div>
 
         <div className="grid grid-cols-2 gap-3 text-xs">
-          <div className="rounded-2xl bg-white/[0.06] px-4 py-3">
-            <p className="text-[#9AA69A]">Your Portfolio</p>
+          <div className="rounded-2xl bg-white/[0.06] px-4 py-3.5">
+            <p className="text-[#9AA69A]">Your portfolio</p>
             <p className="mt-1 font-semibold text-white tabular-nums">
               {formatInrCompact(selfValue)}
             </p>
           </div>
-          <div className="rounded-2xl bg-white/[0.06] px-4 py-3">
-            <p className="text-[#9AA69A]">Family Members</p>
+          <div className="rounded-2xl bg-white/[0.06] px-4 py-3.5">
+            <p className="text-[#9AA69A]">Family members</p>
             <p className="mt-1 font-semibold text-white tabular-nums">
               {formatInrCompact(familyTotal)}
             </p>
@@ -105,9 +111,9 @@ export default function AppFamilyPage() {
 
       {/* Family Members List + Add Member Form */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-7 rounded-3xl border border-[#182418]/10 bg-white p-6 space-y-4">
+        <div className="lg:col-span-7 rounded-3xl border border-[#182418]/10 bg-white p-6 sm:p-7 space-y-4">
           <h2 className="font-display text-lg font-semibold text-[#182418]">
-            Linked Household Portfolios
+            Linked household portfolios
           </h2>
 
           <div className="divide-y divide-[#182418]/8">
@@ -115,13 +121,13 @@ export default function AppFamilyPage() {
             <div className="flex items-center justify-between py-3.5">
               <div>
                 <p className="text-sm font-semibold text-[#182418]">
-                  {state.userName || "You"}{" "}
+                  {state.userName || "Primary member"}{" "}
                   <span className="ml-1.5 rounded-full bg-[#F5FCEB] px-2 py-0.5 text-[10px] font-semibold text-[#16A34A]">
                     Primary
                   </span>
                 </p>
-                <p className="text-xs text-[#6B756B] capitalize">
-                  {state.selectedBasket} Plan · Risk {state.riskScore}/100
+                <p className="mt-0.5 text-xs text-[#6B756B] capitalize">
+                  {state.selectedBasket} plan, risk {state.riskScore}/100
                 </p>
               </div>
               <span className="text-sm font-semibold text-[#182418] tabular-nums">
@@ -141,8 +147,8 @@ export default function AppFamilyPage() {
                       ({m.relation})
                     </span>
                   </p>
-                  <p className="text-xs text-[#6B756B] tabular-nums">
-                    {m.regularPlanPct}% Regular · Est. XIRR {m.xirrPct}%
+                  <p className="mt-0.5 text-xs text-[#6B756B] tabular-nums">
+                    {m.regularPlanPct}% Regular, est. XIRR {m.xirrPct}%
                   </p>
                 </div>
                 <div className="flex items-center gap-4">
@@ -165,35 +171,37 @@ export default function AppFamilyPage() {
         {/* Add Family Member Form */}
         <form
           onSubmit={handleAddMember}
-          className="lg:col-span-5 rounded-3xl border border-[#182418]/10 bg-[#F7F7F2] p-6 space-y-4"
+          className="lg:col-span-5 rounded-3xl border border-[#182418]/10 bg-[#F7F7F2] p-6 sm:p-7 space-y-4"
         >
           <h2 className="font-display text-lg font-semibold text-[#182418]">
-            Add a Family Member
+            Add a family member
           </h2>
           <div>
-            <label className="block text-xs font-medium text-[#4E5C48]">
+            <label htmlFor="fam-name" className="block text-xs font-medium text-[#4E5C48]">
               Name
             </label>
             <input
+              id="fam-name"
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Ananya"
               required
-              className="mt-1 w-full rounded-xl border border-[#182418]/15 bg-white px-3.5 py-2.5 text-xs text-[#182418] focus:border-[#182418] focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-[#182418]/15 bg-white px-3.5 py-2.5 text-xs text-[#182418] focus:border-[#182418] focus:outline-none"
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-[#4E5C48]">
+              <label htmlFor="fam-relation" className="block text-xs font-medium text-[#4E5C48]">
                 Relation
               </label>
               <select
+                id="fam-relation"
                 value={relation}
                 onChange={(e) =>
                   setRelation(e.target.value as FamilyMember["relation"])
                 }
-                className="mt-1 w-full rounded-xl border border-[#182418]/15 bg-white px-3 py-2.5 text-xs text-[#182418] focus:border-[#182418] focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-[#182418]/15 bg-white px-3 py-2.5 text-xs text-[#182418] focus:border-[#182418] focus:outline-none"
               >
                 {RELATIONS.map((r) => (
                   <option key={r} value={r}>
@@ -203,52 +211,53 @@ export default function AppFamilyPage() {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#4E5C48]">
+              <label htmlFor="fam-value" className="block text-xs font-medium text-[#4E5C48]">
                 Portfolio (₹ Lakhs)
               </label>
               <input
+                id="fam-value"
                 type="number"
                 min={1}
                 max={1000}
                 value={valueLakhs}
                 onChange={(e) => setValueLakhs(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-[#182418]/15 bg-white px-3 py-2.5 text-xs text-[#182418] focus:border-[#182418] focus:outline-none tabular-nums"
+                className="mt-1.5 w-full rounded-xl border border-[#182418]/15 bg-white px-3.5 py-2.5 text-xs text-[#182418] focus:border-[#182418] focus:outline-none tabular-nums"
               />
             </div>
           </div>
 
           <button
             type="submit"
-            className="w-full rounded-full bg-[#182418] py-2.5 text-xs font-semibold text-[#DFF264] hover:bg-[#243A24] transition-colors cursor-pointer"
+            className="w-full rounded-full bg-[#182418] py-2.5 text-xs font-semibold text-[#DFF264] hover:bg-[#243A24] active:scale-[0.98] transition-all cursor-pointer"
           >
-            Add to Household View
+            Add to household view
           </button>
         </form>
       </section>
 
       {/* Account Controls */}
-      <section className="rounded-3xl border border-[#182418]/10 bg-white p-6 flex flex-wrap items-center justify-between gap-4">
+      <section className="rounded-3xl border border-[#182418]/10 bg-white p-6 sm:p-7 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="font-display text-base font-semibold text-[#182418]">
-            Custody &amp; Profile Controls
+            Custody &amp; profile controls
           </h2>
-          <p className="text-xs text-[#4E5C48]">
-            100% Direct Mutual Funds · Held in your own PAN · Zero hidden trail commissions
+          <p className="mt-1 text-xs text-[#4E5C48]">
+            Direct mutual funds held in your own PAN with zero distributor trail commissions.
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
           <Link
             href="/onboarding"
-            className="rounded-full border border-[#182418]/15 px-4 py-2 text-xs font-semibold text-[#182418] hover:bg-[#F7F7F2]"
+            className="rounded-full border border-[#182418]/15 px-4 py-2 text-xs font-semibold text-[#182418] hover:bg-[#F7F7F2] active:scale-[0.98] transition-all"
           >
-            Retake Onboarding
+            Update onboarding
           </Link>
           <button
             type="button"
             onClick={resetState}
-            className="rounded-full border border-[#C68B4B]/40 px-4 py-2 text-xs font-semibold text-[#9A5B13] hover:bg-[#FFF8F0] cursor-pointer"
+            className="rounded-full border border-[#C68B4B]/40 px-4 py-2 text-xs font-semibold text-[#9A5B13] hover:bg-[#FFF8F0] active:scale-[0.98] transition-all cursor-pointer"
           >
-            Reset Demo Data
+            Reset sample data
           </button>
         </div>
       </section>

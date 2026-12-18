@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AppShell } from "@/components/app/AppShell";
 import {
   formatInrExact,
@@ -17,6 +17,12 @@ export default function AppBasketsPage() {
   const [calcMode, setCalcMode] = useState<"sip" | "lumpsum">("sip");
   const [customLumpsum, setCustomLumpsum] = useState<number>(500000);
 
+  useEffect(() => {
+    if (hydrated) {
+      setViewing(state.selectedBasket);
+    }
+  }, [hydrated, state.selectedBasket]);
+
   const activeSpec = SIKKA_BASKETS[viewing];
   const isCurrentTarget = state.selectedBasket === viewing;
   const deployAmount = calcMode === "sip" ? state.monthlySipInr : customLumpsum;
@@ -28,16 +34,26 @@ export default function AppBasketsPage() {
 
   if (!hydrated) {
     return (
-      <AppShell title="My Plan & Baskets">
-        <div className="py-12 text-sm text-[#4E5C48]">Loading baskets...</div>
+      <AppShell title="Plan & Baskets">
+        <div className="space-y-8 animate-pulse">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div className="h-32 rounded-3xl bg-[#F7F7F2]" />
+            <div className="h-32 rounded-3xl bg-[#F7F7F2]" />
+            <div className="h-32 rounded-3xl bg-[#F7F7F2]" />
+          </div>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <div className="lg:col-span-5 h-72 rounded-3xl bg-[#F7F7F2]" />
+            <div className="lg:col-span-7 h-72 rounded-3xl bg-[#F7F7F2]" />
+          </div>
+        </div>
       </AppShell>
     );
   }
 
   return (
     <AppShell
-      title="My Plan & The 3 Baskets"
-      subtitle="100% Direct Growth mutual fund baskets — zero commissions, held in your own PAN"
+      title="Plan & Baskets"
+      subtitle="Direct Growth mutual fund baskets held in your own PAN with zero trail commissions."
     >
       {/* Gliding 3-Basket Switcher */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -181,8 +197,8 @@ export default function AppBasketsPage() {
             }`}
           >
             {isCurrentTarget
-              ? "✓ Active Target Plan"
-              : `Switch My Active Plan to ${activeSpec.name}`}
+              ? "Active target plan"
+              : `Switch active plan to ${activeSpec.name}`}
           </button>
         </div>
 
@@ -263,7 +279,7 @@ export default function AppBasketsPage() {
                       {fund.name}
                     </p>
                     <p className="text-[11px] text-[#6B756B]">
-                      {fund.sleeve} · {fund.category}
+                      {fund.sleeve}, {fund.category}
                     </p>
                   </div>
                   <div className="text-right shrink-0">

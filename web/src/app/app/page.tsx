@@ -92,20 +92,28 @@ export default function AppHomePage() {
 
   if (!hydrated) {
     return (
-      <AppShell title="Daily Pulse">
-        <div className="py-12 text-sm text-[#4E5C48]">Loading portfolio...</div>
+      <AppShell title="Portfolio overview">
+        <div className="space-y-8 animate-pulse">
+          <div className="h-64 rounded-3xl bg-[#F7F7F2]" />
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+            <div className="h-32 rounded-2xl bg-[#F7F7F2]" />
+            <div className="h-32 rounded-2xl bg-[#F7F7F2]" />
+            <div className="h-32 rounded-2xl bg-[#F7F7F2]" />
+          </div>
+          <div className="h-72 rounded-3xl bg-[#F7F7F2]" />
+        </div>
       </AppShell>
     );
   }
 
   return (
     <AppShell
-      title={`Good day, ${state.userName || "Investor"}`}
-      subtitle="Daily Portfolio Pulse · NAVs synced at 9:30 PM IST"
+      title={state.userName ? `Welcome back, ${state.userName}` : "Portfolio overview"}
+      subtitle="NAVs updated at 9:30 PM IST, held directly under your PAN."
       rightAction={
         <Link
           href="/app/xray"
-          className="inline-flex items-center justify-center rounded-full bg-[#182418] px-4 py-2 text-xs font-semibold text-[#DFF264] hover:bg-[#243A24] transition-colors"
+          className="inline-flex items-center justify-center rounded-full bg-[#182418] px-5 py-2.5 text-xs font-semibold text-[#DFF264] hover:bg-[#243A24] active:scale-[0.98] transition-all"
         >
           Run CAS X-Ray
         </Link>
@@ -180,7 +188,7 @@ export default function AppHomePage() {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
               <svg
                 viewBox="0 0 480 120"
                 className="h-32 w-full overflow-visible"
@@ -192,6 +200,14 @@ export default function AppHomePage() {
                     <stop offset="100%" stopColor="#DFF264" stopOpacity="0.0" />
                   </linearGradient>
                 </defs>
+                <line
+                  x1="0"
+                  y1="60"
+                  x2="480"
+                  y2="60"
+                  stroke="rgba(255,255,255,0.08)"
+                  strokeDasharray="3 4"
+                />
                 <path d={svgArea} fill="url(#pulseFill)" />
                 <path
                   d={svgPath}
@@ -202,39 +218,43 @@ export default function AppHomePage() {
                   strokeLinejoin="round"
                 />
               </svg>
+              <div className="mt-2 flex items-center justify-between text-[11px] text-[#9AA69A]">
+                <span>{timeframe} start</span>
+                <span>Latest NAV</span>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* High-Signal Action Cards */}
-      <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      {/* Priority Actions */}
+      <section className="grid grid-cols-1 gap-5 md:grid-cols-3">
         <Link
           href="/app/xray"
-          className="group rounded-2xl border border-[#182418]/10 bg-[#F7F7F2] p-5 transition-all hover:border-[#182418]/30 hover:bg-white"
+          className="group rounded-2xl border border-[#182418]/10 bg-[#F7F7F2] p-5 sm:p-6 transition-all hover:border-[#182418]/30 hover:bg-white active:scale-[0.99]"
         >
           <div className="flex items-center justify-between text-xs">
-            <span className="font-medium text-[#4E5C48]">Commission Leak</span>
+            <span className="font-medium text-[#4E5C48]">Commission drag</span>
             <span className="font-semibold text-[#C68B4B] tabular-nums">
               {formatInrExact(state.xray.annualCommissionDragInr)}/yr
             </span>
           </div>
-          <p className="mt-2 text-sm font-semibold text-[#182418]">
+          <p className="mt-2.5 text-sm font-semibold text-[#182418]">
             {state.xray.regularMfValueInr > 0
-              ? `${formatInrCompact(state.xray.regularMfValueInr)} sitting in Regular plans`
-              : "100% Direct plans — zero trail bleed"}
+              ? `${formatInrCompact(state.xray.regularMfValueInr)} in Regular plans`
+              : "All holdings are in Direct plans"}
           </p>
-          <p className="mt-2 text-xs font-medium text-[#182418] group-hover:underline">
-            Inspect full X-Ray →
+          <p className="mt-3 text-xs font-medium text-[#182418] group-hover:underline underline-offset-4">
+            Inspect full X-Ray
           </p>
         </Link>
 
         <Link
           href="/app/actions"
-          className="group rounded-2xl border border-[#182418]/10 bg-[#F5FCEB] p-5 transition-all hover:border-[#182418]/30"
+          className="group rounded-2xl border border-[#182418]/10 bg-[#F5FCEB] p-5 sm:p-6 transition-all hover:border-[#182418]/30 active:scale-[0.99]"
         >
           <div className="flex items-center justify-between text-xs">
-            <span className="font-medium text-[#4E5C48]">Quarterly Rebalance</span>
+            <span className="font-medium text-[#4E5C48]">Quarterly rebalance</span>
             <span
               className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                 state.rebalanceApprovedAt
@@ -242,34 +262,34 @@ export default function AppHomePage() {
                   : "bg-[#182418] text-[#DFF264]"
               }`}
             >
-              {state.rebalanceApprovedAt ? "Approved" : "1-Tap Ready"}
+              {state.rebalanceApprovedAt ? "Approved" : "Ready"}
             </span>
           </div>
-          <p className="mt-2 text-sm font-semibold text-[#182418]">
+          <p className="mt-2.5 text-sm font-semibold text-[#182418]">
             {state.rebalanceApprovedAt
               ? "Routed to your own PAN folios"
               : "Align holdings to your target basket"}
           </p>
-          <p className="mt-2 text-xs font-medium text-[#182418] group-hover:underline">
-            Review &amp; approve →
+          <p className="mt-3 text-xs font-medium text-[#182418] group-hover:underline underline-offset-4">
+            Review rebalance
           </p>
         </Link>
 
         <Link
           href="/app/actions"
-          className="group rounded-2xl border border-[#182418]/10 bg-[#F7F7F2] p-5 transition-all hover:border-[#182418]/30 hover:bg-white"
+          className="group rounded-2xl border border-[#182418]/10 bg-[#F7F7F2] p-5 sm:p-6 transition-all hover:border-[#182418]/30 hover:bg-white active:scale-[0.99]"
         >
           <div className="flex items-center justify-between text-xs">
-            <span className="font-medium text-[#4E5C48]">LTCG Tax Window</span>
+            <span className="font-medium text-[#4E5C48]">LTCG tax window</span>
             <span className="font-semibold text-[#16A34A] tabular-nums">
-              {state.taxHarvestQueued ? "Queued" : "₹1.25L Free"}
+              {state.taxHarvestQueued ? "Queued" : "₹1.25L limit"}
             </span>
           </div>
-          <p className="mt-2 text-sm font-semibold text-[#182418]">
+          <p className="mt-2.5 text-sm font-semibold text-[#182418]">
             Annual tax-free long-term gain harvesting
           </p>
-          <p className="mt-2 text-xs font-medium text-[#182418] group-hover:underline">
-            Check tax harvest →
+          <p className="mt-3 text-xs font-medium text-[#182418] group-hover:underline underline-offset-4">
+            Open tax harvester
           </p>
         </Link>
       </section>
@@ -277,16 +297,16 @@ export default function AppHomePage() {
       {/* Holdings & Monthly SIP Grid */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Holdings List */}
-        <div className="lg:col-span-8 rounded-3xl border border-[#182418]/10 bg-white p-6">
-          <div className="flex items-center justify-between border-b border-[#182418]/8 pb-4">
+        <div className="lg:col-span-8 rounded-3xl border border-[#182418]/10 bg-white p-6 sm:p-7">
+          <div className="flex items-center justify-between border-b border-[#182418]/10 pb-4">
             <h2 className="font-display text-lg font-semibold text-[#182418]">
-              Your Holdings ({state.holdings.length})
+              Holdings ({state.holdings.length})
             </h2>
             <Link
               href="/app/xray"
-              className="text-xs font-medium text-[#4E5C48] hover:text-[#182418]"
+              className="text-xs font-medium text-[#4E5C48] hover:text-[#182418] underline underline-offset-4"
             >
-              Full breakdown →
+              Full breakdown
             </Link>
           </div>
 
@@ -327,7 +347,7 @@ export default function AppHomePage() {
                         </span>
                       </div>
                       <p className="mt-0.5 text-xs text-[#6B756B]">
-                        {h.assetClass} · TER {h.annualTerPct.toFixed(2)}%
+                        {h.assetClass}, TER {h.annualTerPct.toFixed(2)}%
                       </p>
                     </div>
 
@@ -348,7 +368,7 @@ export default function AppHomePage() {
         </div>
 
         {/* Monthly SIP & Basket Summary */}
-        <div className="lg:col-span-4 space-y-5">
+        <div className="lg:col-span-4 space-y-6">
           <div className="rounded-3xl border border-[#182418]/10 bg-[#F7F7F2] p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="font-display text-base font-semibold text-[#182418]">
@@ -361,7 +381,7 @@ export default function AppHomePage() {
                     : "bg-[#182418] text-[#DFF264]"
                 }`}
               >
-                {state.sipPaused ? "Paused" : `Active · ${state.sipDayOfMonth}th`}
+                {state.sipPaused ? "Paused" : `Active, ${state.sipDayOfMonth}th`}
               </span>
             </div>
 
@@ -370,25 +390,26 @@ export default function AppHomePage() {
               <span className="text-xs font-normal text-[#6B756B]"> / mo</span>
             </p>
 
-            <p className="text-xs text-[#4E5C48]">
-              Auto-split across {basket.funds.length} Direct Growth funds in your{" "}
+            <p className="text-xs leading-relaxed text-[#4E5C48]">
+              Split across {basket.funds.length} Direct Growth funds in your{" "}
               <strong className="text-[#182418]">{basket.name}</strong> basket.
             </p>
 
             <Link
               href="/app/actions"
-              className="inline-flex w-full items-center justify-center rounded-full border border-[#182418]/15 bg-white py-2.5 text-xs font-semibold text-[#182418] hover:bg-[#F5FCEB] transition-colors"
+              className="inline-flex w-full items-center justify-center rounded-full border border-[#182418]/15 bg-white py-2.5 text-xs font-semibold text-[#182418] hover:bg-[#F5FCEB] active:scale-[0.98] transition-all"
             >
-              Adjust SIP Amount or Date
+              Adjust SIP amount or date
             </Link>
           </div>
 
           <div className="rounded-3xl border border-[#182418]/10 bg-white p-6 space-y-3">
             <h2 className="font-display text-base font-semibold text-[#182418]">
-              Family Rollup
+              Household total
             </h2>
             <p className="text-xs text-[#4E5C48]">
-              {state.familyMembers.length + 1} household members tracked in one view.
+              {state.familyMembers.length + 1} household{" "}
+              {state.familyMembers.length === 0 ? "member" : "members"} tracked in one view.
             </p>
             <p className="font-display text-2xl font-semibold text-[#182418] tabular-nums">
               {formatInrCompact(
@@ -400,7 +421,7 @@ export default function AppHomePage() {
               href="/app/family"
               className="inline-block text-xs font-semibold text-[#182418] underline underline-offset-4 hover:text-[#4E5C48]"
             >
-              Manage family portfolios →
+              Manage family portfolios
             </Link>
           </div>
         </div>
