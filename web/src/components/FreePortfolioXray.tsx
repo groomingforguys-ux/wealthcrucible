@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { DonutChart, BarChart } from "@/components/ui/TremorCharts";
+import { AnimatedNumber, RevealSection } from "@/components/ui/MotionPrimitives";
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "").replace(
   /\/+$/,
@@ -152,33 +154,84 @@ export function FreePortfolioXray() {
         ? Math.round((xray.regular_mf_value_inr / xray.total_value_inr) * 100)
         : 0;
 
+    const regularLotsCount = lots.filter(
+      (l) => l.plan_type?.toUpperCase() === "REGULAR"
+    ).length;
+
+    const donutData = assetEntries.map(([label, pct]) => ({
+      name: label.replace(/_/g, " "),
+      value: pct,
+      amountInr:
+        xray.total_value_inr > 0
+          ? Math.round((xray.total_value_inr * pct) / 100)
+          : undefined,
+    }));
+
+    const feeBars = [
+      {
+        label: "1-year distributor commission drag",
+        regularValue: xray.annual_commission_drag_inr,
+        directValue: 0,
+        sublabel: "Annual TER difference",
+      },
+      {
+        label: "5-year compounded fee impact",
+        regularValue: xray.five_year_compounded_drag_inr,
+        directValue: 0,
+        sublabel: "Projected over 5 years",
+      },
+    ];
+
+    const checkItems: string[] = [];
+    if (xray.regular_mf_value_inr > 0) {
+      checkItems.push(
+        `${formatInr(xray.regular_mf_value_inr)} (${regularLotsCount > 0 ? `${regularLotsCount} ${regularLotsCount === 1 ? "scheme" : "schemes"}` : `${regularPct}%`}) is held in Regular plans with ongoing distributor trail fees.`
+      );
+    } else {
+      checkItems.push(
+        "All parsed mutual fund holdings in this statement are in Direct plans with zero distributor trail fees."
+      );
+    }
+    if (xray.overlap_alerts.length > 0 || xray.concentration_alerts.length > 0) {
+      checkItems.push(
+        `${xray.overlap_alerts.length + xray.concentration_alerts.length} overlap or concentration ${xray.overlap_alerts.length + xray.concentration_alerts.length === 1 ? "observation" : "observations"} flagged below from your CAS holdings.`
+      );
+    } else {
+      checkItems.push(
+        "No scheme overlap or single-stock concentration flags were triggered in this CAS statement."
+      );
+    }
+    checkItems.push(
+      "Verify exit-load windows and long-term capital gains status on your AMC / RTA statement before making any personal changes."
+    );
+
     return (
-      <div className="space-y-5">
+      <RevealSection className="space-y-5">
         {/* Top Result Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#182418]/10 pb-4">
           <div>
             <p className="text-xs font-medium text-[#4E5C48]">
-              Factual Portfolio X-Ray · {lot_count} holdings parsed
+              Factual Portfolio X-Ray ({lot_count} {lot_count === 1 ? "holding" : "holdings"} parsed from your CAS)
             </p>
-            <p className="mt-0.5 font-display text-2xl font-semibold text-[#182418] tabular-nums sm:text-3xl">
-              {formatInr(xray.total_value_inr)}
+            <p className="mt-1 font-display text-2xl font-semibold text-[#182418] tabular-nums sm:text-3xl">
+              <AnimatedNumber value={xray.total_value_inr} format={formatInr} />
             </p>
           </div>
           <button
             type="button"
             onClick={handleReset}
-            className="rounded-full border border-[#182418]/15 px-3.5 py-1.5 text-xs font-medium text-[#182418] hover:bg-[#F7F7F2] transition-colors cursor-pointer"
+            className="rounded-full border border-[#182418]/15 px-3.5 py-1.5 text-xs font-medium text-[#182418] hover:bg-[#F7F7F2] active:scale-[0.98] transition-all cursor-pointer"
           >
             Scan Another PDF
           </button>
         </div>
 
-        {/* Key Factual Metrics */}
+        {/* Key Factual KPI Cards */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="rounded-2xl border border-[#182418]/10 bg-[#F7F7F2] p-4">
             <p className="text-xs text-[#4E5C48]">Regular Plan Exposure</p>
             <p className="mt-1 font-display text-xl font-semibold text-[#182418] tabular-nums">
-              {formatInr(xray.regular_mf_value_inr)}
+              <AnimatedNumber value={xray.regular_mf_value_inr} format={formatInr} />
             </p>
             <p className="mt-0.5 text-[11px] text-[#6B756B] tabular-nums">
               {regularPct}% of parsed value
@@ -186,64 +239,74 @@ export function FreePortfolioXray() {
           </div>
 
           <div className="rounded-2xl border border-[#182418]/10 bg-[#F7F7F2] p-4">
-            <p className="text-xs text-[#4E5C48]">Est. Annual TER Gap</p>
+            <p className="text-xs text-[#4E5C48]">Est. Annual Fee Gap</p>
             <p className="mt-1 font-display text-xl font-semibold text-[#C68B4B] tabular-nums">
-              {formatInr(xray.annual_commission_drag_inr)}
+              <AnimatedNumber value={xray.annual_commission_drag_inr} format={formatInr} />
               <span className="text-xs font-normal text-[#6B756B]"> / yr</span>
             </p>
             <p className="mt-0.5 text-[11px] text-[#6B756B]">
-              Regular vs. Direct expense ratio
+              Regular plan trail vs. 0.00% Direct
             </p>
           </div>
 
           <div className="rounded-2xl border border-[#182418]/15 bg-[#182418] p-4 text-white">
             <p className="text-xs text-[#D4DAD2]">5-Year Compounded Drag</p>
             <p className="mt-1 font-display text-xl font-semibold text-[#DFF264] tabular-nums">
-              {formatInr(xray.five_year_compounded_drag_inr)}
+              <AnimatedNumber value={xray.five_year_compounded_drag_inr} format={formatInr} />
             </p>
             <p className="mt-0.5 text-[11px] text-[#9AA69A]">
-              Historical TER math estimate
+              As per your CAS expense ratios
             </p>
           </div>
         </div>
 
-        {/* Asset Class Breakdown */}
-        {assetEntries.length > 0 && (
-          <div className="space-y-2.5 rounded-2xl border border-[#182418]/10 bg-white p-4">
-            <p className="text-xs font-semibold text-[#182418]">
-              Current Asset Mix
-            </p>
-            <div className="space-y-2">
-              {assetEntries.map(([label, pct]) => (
-                <div key={label}>
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="capitalize text-[#4E5C48]">
-                      {label.replace(/_/g, " ")}
-                    </span>
-                    <span className="font-semibold text-[#182418] tabular-nums">
-                      {pct.toFixed(1)}%
-                    </span>
-                  </div>
-                  <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[#ECEEE7]">
-                    <div
-                      className="h-full rounded-full bg-[#182418]"
-                      style={{ width: `${Math.min(100, Math.max(2, pct))}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
+        {/* Actual CAS Asset Split Donut + Fee Clarity Bar Chart */}
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {donutData.length > 0 && (
+            <div className="rounded-2xl border border-[#182418]/10 bg-white p-5 space-y-3">
+              <div>
+                <h3 className="text-xs font-semibold text-[#182418]">
+                  Actual Portfolio Asset Split
+                </h3>
+                <p className="text-[11px] text-[#6B756B]">
+                  Breakdown of holdings found in your uploaded CAS
+                </p>
+              </div>
+              <DonutChart
+                data={donutData}
+                centerLabel="Total CAS"
+                centerValue={formatInr(xray.total_value_inr)}
+                amountFormatter={formatInr}
+                sourceLabel="Source: As per your CAS statement"
+              />
             </div>
+          )}
+
+          <div className="rounded-2xl border border-[#182418]/10 bg-white p-5 space-y-3">
+            <div>
+              <h3 className="text-xs font-semibold text-[#182418]">
+                Fee Clarity: Regular vs. Direct
+              </h3>
+              <p className="text-[11px] text-[#6B756B]">
+                Distributor commission deducted in Regular plans vs. 0.00% Direct
+              </p>
+            </div>
+            <BarChart
+              data={feeBars}
+              valueFormatter={formatInr}
+              sourceLabel="Source: Estimated from Regular-plan holdings in your CAS"
+            />
           </div>
-        )}
+        </div>
 
         {/* Factual Overlap & Concentration Observations */}
         {(xray.overlap_alerts.length > 0 ||
           xray.concentration_alerts.length > 0) && (
-          <div className="space-y-2 rounded-2xl border border-[#182418]/10 bg-[#F5FCEB] p-4">
+          <div className="space-y-2.5 rounded-2xl border border-[#182418]/10 bg-[#F5FCEB] p-4 sm:p-5">
             <p className="text-xs font-semibold text-[#182418]">
-              Overlap &amp; Concentration Observations
+              Overlap &amp; Concentration Observations (As per your CAS)
             </p>
-            <ul className="space-y-1.5 text-xs leading-relaxed text-[#4E5C48]">
+            <ul className="space-y-2 text-xs leading-relaxed text-[#4E5C48]">
               {xray.overlap_alerts.map((alert, i) => (
                 <li key={`ov-${i}`} className="flex items-start gap-2">
                   <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#182418]" />
@@ -264,6 +327,21 @@ export function FreePortfolioXray() {
             </ul>
           </div>
         )}
+
+        {/* Calm What to Check Next Summary */}
+        <div className="rounded-2xl border border-[#182418]/10 bg-[#F7F7F2] p-4 sm:p-5 space-y-2.5">
+          <p className="text-xs font-semibold text-[#182418]">
+            What to check next
+          </p>
+          <ul className="space-y-1.5 text-xs leading-relaxed text-[#4E5C48]">
+            {checkItems.map((item, idx) => (
+              <li key={idx} className="flex items-start gap-2">
+                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#4E5C48]" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
 
         {/* Expandable Parsed Holdings */}
         {lots.length > 0 && (
@@ -291,7 +369,7 @@ export function FreePortfolioXray() {
                       <p className="text-[11px] text-[#6B756B]">
                         {[lot.plan_type, lot.asset_class, lot.isin]
                           .filter(Boolean)
-                          .join(" · ")}
+                          .join(", ")}
                       </p>
                     </div>
                     <span className="shrink-0 font-semibold text-[#182418] tabular-nums">
@@ -311,7 +389,7 @@ export function FreePortfolioXray() {
           </p>
           <a
             href="#request-invite"
-            className="inline-flex shrink-0 items-center justify-center rounded-full bg-[#182418] px-4 py-2 text-xs font-semibold text-[#DFF264] hover:bg-[#243A24] transition-colors"
+            className="inline-flex shrink-0 items-center justify-center rounded-full bg-[#182418] px-4 py-2 text-xs font-semibold text-[#DFF264] hover:bg-[#243A24] active:scale-[0.98] transition-all"
           >
             Request Early Access
           </a>
@@ -323,7 +401,7 @@ export function FreePortfolioXray() {
           not investment advice or a buy, sell, or switch recommendation.
           Personalized advisory services launch upon SEBI RIA registration.
         </p>
-      </div>
+      </RevealSection>
     );
   }
 
