@@ -7,6 +7,11 @@ import { FreePortfolioXray } from "@/components/FreePortfolioXray";
 import { DonutChart, BarChart } from "@/components/ui/TremorCharts";
 import { AnimatedNumber } from "@/components/ui/MotionPrimitives";
 import {
+  HoldingsDataGrid,
+  type HoldingPlanType,
+  type HoldingRow,
+} from "@/components/xray/HoldingsDataGrid";
+import {
   formatInrCompact,
   formatInrExact,
   useSikkaAppState,
@@ -14,12 +19,42 @@ import {
 
 export default function AppXrayPage() {
   const { state, hydrated } = useSikkaAppState();
-  const [filter, setFilter] = useState<"ALL" | "REGULAR" | "DIRECT">("ALL");
   const [showUploader, setShowUploader] = useState<boolean>(false);
 
-  const filteredHoldings = state.holdings.filter((h) => {
-    if (filter === "ALL") return true;
-    return h.planType === filter;
+  const totalValueInr =
+    state.xray.totalValueInr > 0
+      ? state.xray.totalValueInr
+      : state.holdings.reduce((s, h) => s + h.marketValueInr, 0);
+
+  const regularTotalInr = state.holdings.reduce(
+    (s, h) => (h.planType === "REGULAR" ? s + h.marketValueInr : s),
+    0
+  );
+
+  const gridRows: HoldingRow[] = state.holdings.map((h) => {
+    const planType: HoldingPlanType =
+      h.planType === "REGULAR"
+        ? "REGULAR"
+        : h.planType === "DIRECT"
+          ? "DIRECT"
+          : "OTHER";
+    const weightPct =
+      totalValueInr > 0 ? (h.marketValueInr / totalValueInr) * 100 : 0;
+    const estAnnualDragInr =
+      planType === "REGULAR" && regularTotalInr > 0
+        ? (h.marketValueInr / regularTotalInr) * state.xray.annualCommissionDragInr
+        : 0;
+    return {
+      id: h.id,
+      name: h.name,
+      isin: h.isin,
+      assetClass: h.assetClass,
+      planType,
+      marketValueInr: h.marketValueInr,
+      weightPct,
+      estAnnualDragInr,
+      flags: !h.exitLoadFree ? ["Exit load window"] : undefined,
+    };
   });
 
   const regularPct =
@@ -232,90 +267,17 @@ export default function AppXrayPage() {
         </ul>
       </section>
 
-      {/* Filterable Holdings Audit Table */}
-      <section className="rounded-3xl border border-[#182418]/10 bg-white p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-display text-lg font-semibold text-[#182418]">
-            Fund-by-Fund Audit ({filteredHoldings.length})
-          </h2>
-          <div className="flex items-center gap-1.5 rounded-full bg-[#F7F7F2] p-1">
-            {(["ALL", "REGULAR", "DIRECT"] as const).map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                onClick={() => setFilter(tab)}
-                className={`rounded-full px-3.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
-                  filter === tab
-                    ? "bg-[#182418] text-[#DFF264] font-semibold"
-                    : "text-[#4E5C48] hover:text-[#182418]"
-                }`}
-              >
-                {tab === "ALL" ? "All" : tab === "REGULAR" ? "Regular" : "Direct"}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="border-b border-[#182418]/10 text-[#6B756B]">
-                <th className="py-3 pr-4 font-medium">Scheme</th>
-                <th className="py-3 px-3 font-medium">Plan</th>
-                <th className="py-3 px-3 font-medium">TER</th>
-                <th className="py-3 px-3 font-medium">Exit Load</th>
-                <th className="py-3 pl-3 text-right font-medium">Current Value</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#182418]/8">
-              {filteredHoldings.length === 0 ? (
-                <tr>
-                  <td colSpan={5} className="py-8 text-center text-xs text-[#6B756B]">
-                    No {filter === "ALL" ? "" : filter.toLowerCase() + " "}holdings found in this statement.
-                  </td>
-                </tr>
-              ) : (
-                filteredHoldings.map((h) => (
-                  <tr key={h.id}>
-                    <td className="py-3.5 pr-4">
-                      <p className="font-semibold text-[#182418]">{h.name}</p>
-                      <p className="text-[11px] text-[#6B756B]">{h.isin}</p>
-                    </td>
-                    <td className="py-3.5 px-3">
-                      <span
-                        className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
-                          h.planType === "REGULAR"
-                            ? "bg-[#FFF4E5] text-[#9A5B13]"
-                            : "bg-[#F5FCEB] text-[#16A34A]"
-                        }`}
-                      >
-                        {h.planType}
-                      </span>
-                    </td>
-                    <td className="py-3.5 px-3 tabular-nums text-[#4E5C48]">
-                      {h.annualTerPct.toFixed(2)}%
-                    </td>
-                    <td className="py-3.5 px-3">
-                      <span
-                        className={
-                          h.exitLoadFree
-                            ? "text-[#16A34A] font-medium"
-                            : "text-[#C68B4B] font-medium"
-                        }
-                      >
-                        {h.exitLoadFree ? "₹0 (Free)" : "Within 365d"}
-                      </span>
-                    </td>
-                    <td className="py-3.5 pl-3 text-right font-semibold text-[#182418] tabular-nums">
-                      {formatInrExact(h.marketValueInr)}
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </section>
+      {/* Searchable, Sortable Holdings Data Grid */}
+      <HoldingsDataGrid
+        rows={gridRows}
+        totalPortfolioInr={totalValueInr}
+        title="Fund-by-Fund Audit"
+        sourceNote={
+          state.xray.source === "cas_pdf"
+            ? "As per your uploaded CAS statement"
+            : "Sample portfolio holdings"
+        }
+      />
     </AppShell>
   );
 }

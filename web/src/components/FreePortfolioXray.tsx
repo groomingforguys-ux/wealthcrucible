@@ -3,6 +3,11 @@
 import { useRef, useState } from "react";
 import { DonutChart, BarChart } from "@/components/ui/TremorCharts";
 import { AnimatedNumber, RevealSection } from "@/components/ui/MotionPrimitives";
+import {
+  HoldingsDataGrid,
+  type HoldingPlanType,
+  type HoldingRow,
+} from "@/components/xray/HoldingsDataGrid";
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "").replace(
   /\/+$/,
@@ -343,9 +348,9 @@ export function FreePortfolioXray() {
           </ul>
         </div>
 
-        {/* Expandable Parsed Holdings */}
+        {/* Expandable Parsed Holdings Grid */}
         {lots.length > 0 && (
-          <div>
+          <div className="space-y-3">
             <button
               type="button"
               onClick={() => setShowHoldings((prev) => !prev)}
@@ -355,30 +360,59 @@ export function FreePortfolioXray() {
                 ? "Hide parsed holdings"
                 : `View all ${lots.length} parsed holdings`}
             </button>
-            {showHoldings && (
-              <div className="mt-3 max-h-52 overflow-y-auto rounded-xl border border-[#182418]/10 bg-[#F7F7F2] divide-y divide-[#182418]/8">
-                {lots.map((lot, idx) => (
-                  <div
-                    key={`${lot.isin || lot.name || idx}-${idx}`}
-                    className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate font-medium text-[#182418]">
-                        {lot.name || lot.symbol || lot.isin || "Holding"}
-                      </p>
-                      <p className="text-[11px] text-[#6B756B]">
-                        {[lot.plan_type, lot.asset_class, lot.isin]
-                          .filter(Boolean)
-                          .join(", ")}
-                      </p>
-                    </div>
-                    <span className="shrink-0 font-semibold text-[#182418] tabular-nums">
-                      {formatInr(lot.market_value_inr || 0)}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
+            {showHoldings && (() => {
+              const regularTotalInr = lots.reduce(
+                (sum, l) =>
+                  l.plan_type?.toUpperCase() === "REGULAR"
+                    ? sum + (l.market_value_inr || 0)
+                    : sum,
+                0
+              );
+              const concIsins = new Set(
+                xray.concentration_alerts.map((a) => a.isin).filter(Boolean)
+              );
+              const gridRows: HoldingRow[] = lots.map((lot, idx) => {
+                const value = lot.market_value_inr || 0;
+                const rawPlan = (lot.plan_type || "").toUpperCase();
+                const planType: HoldingPlanType =
+                  rawPlan === "REGULAR"
+                    ? "REGULAR"
+                    : rawPlan === "DIRECT"
+                      ? "DIRECT"
+                      : "OTHER";
+                const weightPct =
+                  xray.total_value_inr > 0 ? (value / xray.total_value_inr) * 100 : 0;
+                const estAnnualDragInr =
+                  planType === "REGULAR" && regularTotalInr > 0
+                    ? (value / regularTotalInr) * xray.annual_commission_drag_inr
+                    : 0;
+                const flags: string[] = [];
+                if (lot.isin && concIsins.has(lot.isin)) {
+                  flags.push("Concentration");
+                }
+                return {
+                  id: `${lot.isin || lot.name || "lot"}-${idx}`,
+                  name: lot.name || lot.symbol || lot.isin || "Holding",
+                  isin: lot.isin,
+                  assetClass: lot.asset_class || "Other",
+                  planType,
+                  marketValueInr: value,
+                  weightPct,
+                  units: lot.units,
+                  estAnnualDragInr,
+                  flags: flags.length > 0 ? flags : undefined,
+                };
+              });
+
+              return (
+                <HoldingsDataGrid
+                  rows={gridRows}
+                  totalPortfolioInr={xray.total_value_inr}
+                  title="Parsed CAS holdings"
+                  sourceNote="As per your uploaded CAS"
+                />
+              );
+            })()}
           </div>
         )}
 
