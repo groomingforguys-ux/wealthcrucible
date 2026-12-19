@@ -1,8 +1,10 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Link from "next/link";
 import { DonutChart, BarChart } from "@/components/ui/TremorCharts";
 import { AnimatedNumber, RevealSection } from "@/components/ui/MotionPrimitives";
+import { GoogleInviteButton } from "@/components/GoogleInviteButton";
 import {
   HoldingsDataGrid,
   type HoldingPlanType,
@@ -416,18 +418,90 @@ export function FreePortfolioXray() {
           </div>
         )}
 
-        {/* Waitlist Conversion CTA + Pre-License Disclaimer */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-[#182418]/12 bg-[#F5FCEB] px-4 py-3.5">
-          <p className="text-xs text-[#182418]">
-            Want personalized rebalancing once Sikka launches?
-          </p>
-          <a
-            href="#request-invite"
-            className="inline-flex shrink-0 items-center justify-center rounded-full bg-[#182418] px-4 py-2 text-xs font-semibold text-[#DFF264] hover:bg-[#243A24] active:scale-[0.98] transition-all"
-          >
-            Request Early Access
-          </a>
-        </div>
+        {/* Post-X-Ray Tiered Educational Walkthrough / Early-Access Card */}
+        {(() => {
+          const isPriority =
+            xray.regular_mf_value_inr >= 1_000_000 ||
+            xray.total_value_inr >= 1_500_000;
+          const xraySummary = {
+            totalInr: xray.total_value_inr,
+            regularMfInr: xray.regular_mf_value_inr,
+            annualDragInr: xray.annual_commission_drag_inr,
+          };
+
+          if (isPriority) {
+            return (
+              <div className="rounded-3xl bg-[#182418] p-5 sm:p-6 text-white space-y-4">
+                <div className="space-y-1.5">
+                  <p className="text-xs font-medium text-[#DFF264]">
+                    Priority educational walkthrough
+                  </p>
+                  <p className="text-sm sm:text-base font-semibold text-white">
+                    {xray.annual_commission_drag_inr > 0
+                      ? `Your CAS shows ${formatInr(xray.annual_commission_drag_inr)}/yr in Regular-plan trail fees.`
+                      : `Your parsed CAS totals ${formatInr(xray.total_value_inr)} across ${lot_count} holdings.`}
+                  </p>
+                  <p className="text-xs leading-relaxed text-[#D4DAD2] max-w-[65ch]">
+                    Request a free educational session explaining your CAS fee
+                    structure, overlap observations, and how fee-only advisory
+                    works once Sikka&apos;s SEBI RIA registration is active. No
+                    buy, sell, or switch recommendations.
+                  </p>
+                </div>
+
+                <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
+                  <GoogleInviteButton
+                    variant="dark"
+                    compact
+                    leadTier="priority_xray"
+                    utmSource="xray_priority_walkthrough"
+                    ctaLabel="Request Priority 1-on-1 Walkthrough"
+                    xraySummary={xraySummary}
+                  />
+                  <Link
+                    href="/onboarding/"
+                    className="inline-flex items-center justify-center rounded-full border border-white/20 px-4 py-2.5 text-xs font-medium text-white hover:bg-white/10 transition-colors"
+                  >
+                    Preview onboarding flow
+                  </Link>
+                </div>
+              </div>
+            );
+          }
+
+          return (
+            <div className="rounded-3xl border border-[#182418]/12 bg-[#F7F7F2] p-5 sm:p-6 space-y-4">
+              <div className="space-y-1.5">
+                <p className="text-xs font-semibold text-[#182418]">
+                  Early access for your CAS review
+                </p>
+                <p className="text-xs leading-relaxed text-[#4E5C48] max-w-[65ch]">
+                  Join the waitlist for a free educational session explaining
+                  your CAS fee structure, overlap observations, and how fee-only
+                  advisory works once Sikka&apos;s SEBI RIA registration is
+                  active. No buy, sell, or switch recommendations.
+                </p>
+              </div>
+
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
+                <GoogleInviteButton
+                  variant="light"
+                  compact
+                  leadTier="feeder_xray"
+                  utmSource="xray_feeder_waitlist"
+                  ctaLabel="Join Early Access Waitlist"
+                  xraySummary={xraySummary}
+                />
+                <Link
+                  href="/onboarding/"
+                  className="inline-flex items-center justify-center rounded-full border border-[#182418]/15 bg-white px-4 py-2.5 text-xs font-medium text-[#182418] hover:bg-[#F5FCEB] transition-colors"
+                >
+                  Preview onboarding flow
+                </Link>
+              </div>
+            </div>
+          );
+        })()}
 
         <p className="text-[11px] leading-relaxed text-[#6B756B]">
           Read-only factual analytics generated in memory from your uploaded

@@ -89,3 +89,49 @@ def test_waitlist_duplicate_email_fallback_to_jsonl(tmp_path: Path) -> None:
             assert any(r["email"] == "aarav.waitlist@example.com" for r in data["recent_signups"])
     finally:
         app.dependency_overrides.clear()
+
+
+def test_waitlist_priority_xray_aggregate_fields(tmp_path: Path) -> None:
+    """Aggregate-only X-Ray fields persist safely (no PAN/folios/PDF) and appear in /ops/waitlist."""
+    jsonl_file = tmp_path / "signups.jsonl"
+    client = TestClient(app)
+
+    with (
+        patch("src.api.waitlist_routes.WAITLIST_JSONL_PATH", jsonl_file),
+        patch("src.api.waitlist_routes.session_scope", side_effect=RuntimeError("db down")),
+    ):
+        res = _jsonl_signup(client, {
+            "name": "Priya Nair",
+            "email": "priya.xray@example.com",
+            "interest": "both",
+            "utm_source": "xray_priority_walkthrough",
+            "lead_tier": "priority_xray",
+            "xray_total_inr": 2500000,
+            "xray_regular_mf_inr": 1800000,
+            "xray_annual_drag_inr": 18900,
+        })
+
+    assert res.status_code == 200
+    body = res.json()
+    assert body["status"] == "created"
+    assert body["lead_tier"] == "priority_xray"
+
+    app.dependency_overrides[ops_staff_dep] = lambda: OpsStaff(
+        staff_id="STAFF_TEST", name="Ops", email="ops@sikkawealth.com", role="COMPLIANCE", is_active=True
+    )
+    try:
+        with (
+            patch("src.api.waitlist_routes.WAITLIST_JSONL_PATH", jsonl_file),
+            patch("src.api.waitlist_routes.session_scope", side_effect=RuntimeError("db down")),
+        ):
+            ops_res = client.get("/api/v1/ops/waitlist")
+            assert ops_res.status_code == 200
+            rows = ops_res.json()["recent_signups"]
+            priya = next(r for r in rows if r["email"] == "priya.xray@example.com")
+            assert priya["lead_tier"] == "priority_xray"
+            assert priya["xray_total_inr"] == 2500000
+            assert priya["xray_regular_mf_inr"] == 1800000
+            assert priya["xray_annual_drag_inr"] == 18900
+            assert priya["lead_score"] == 95
+    finally:
+        app.dependency_overrides.clear()

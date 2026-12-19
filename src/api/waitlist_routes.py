@@ -31,18 +31,88 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+LeadTier = Literal["priority_xray", "feeder_xray", "general"]
+
+
 class WaitlistSignupRequest(BaseModel):
     name: str = Field(min_length=1, max_length=200)
     email: str = Field(min_length=3, max_length=200)
     phone: str | None = None
     interest: Literal["equity", "mutual_funds", "both"] = "both"
     utm_source: str | None = None
+    lead_tier: LeadTier = "general"
+    xray_total_inr: float | None = Field(default=None, ge=0)
+    xray_regular_mf_inr: float | None = Field(default=None, ge=0)
+    xray_annual_drag_inr: float | None = Field(default=None, ge=0)
 
 
 class GoogleWaitlistRequest(BaseModel):
     credential: str = Field(min_length=20, max_length=8192)
     interest: Literal["equity", "mutual_funds", "both"] = "both"
     utm_source: str | None = None
+    lead_tier: LeadTier = "general"
+    xray_total_inr: float | None = Field(default=None, ge=0)
+    xray_regular_mf_inr: float | None = Field(default=None, ge=0)
+    xray_annual_drag_inr: float | None = Field(default=None, ge=0)
+
+
+def _format_xray_note(
+    lead_tier: LeadTier,
+    xray_total_inr: float | None,
+    xray_regular_mf_inr: float | None,
+    xray_annual_drag_inr: float | None,
+) -> str:
+    """Format aggregate-only X-Ray metadata for CRMLead.notes (no PII/PDF/schemes)."""
+    parts: list[str] = [f"lead_tier={lead_tier}"]
+    if xray_total_inr is not None:
+        parts.append(f"xray_total_inr={round(xray_total_inr)}")
+    if xray_regular_mf_inr is not None:
+        parts.append(f"xray_regular_mf_inr={round(xray_regular_mf_inr)}")
+    if xray_annual_drag_inr is not None:
+        parts.append(f"xray_annual_drag_inr={round(xray_annual_drag_inr)}")
+    return " | ".join(parts)
+
+
+def _lead_score_for_tier(lead_tier: LeadTier, base_score: int) -> int:
+    if lead_tier == "priority_xray":
+        return max(base_score, 95)
+    if lead_tier == "feeder_xray":
+        return max(base_score, 75)
+    return base_score
+
+
+def _extract_xray_meta_from_notes(notes: str | None) -> dict[str, Any]:
+    """Extract aggregate-only lead_tier & xray numbers from CRMLead.notes if present."""
+    meta: dict[str, Any] = {
+        "lead_tier": "general",
+        "xray_total_inr": None,
+        "xray_regular_mf_inr": None,
+        "xray_annual_drag_inr": None,
+    }
+    if not notes:
+        return meta
+    for token in notes.replace("\n", " | ").split("|"):
+        part = token.strip()
+        if part.startswith("lead_tier="):
+            val = part.split("=", 1)[1].strip()
+            if val in {"priority_xray", "feeder_xray", "general"}:
+                meta["lead_tier"] = val
+        elif part.startswith("xray_total_inr="):
+            try:
+                meta["xray_total_inr"] = float(part.split("=", 1)[1].strip())
+            except ValueError:
+                pass
+        elif part.startswith("xray_regular_mf_inr="):
+            try:
+                meta["xray_regular_mf_inr"] = float(part.split("=", 1)[1].strip())
+            except ValueError:
+                pass
+        elif part.startswith("xray_annual_drag_inr="):
+            try:
+                meta["xray_annual_drag_inr"] = float(part.split("=", 1)[1].strip())
+            except ValueError:
+                pass
+    return meta
 
 
 def _verify_google_id_token(id_token: str) -> dict[str, Any]:
@@ -130,6 +200,14 @@ def submit_waitlist_signup(payload: WaitlistSignupRequest, request: Request) -> 
         "both": "Direct Equity & Mutual Funds",
     }[payload.interest]
 
+    xray_note = _format_xray_note(
+        payload.lead_tier,
+        payload.xray_total_inr,
+        payload.xray_regular_mf_inr,
+        payload.xray_annual_drag_inr,
+    )
+    lead_score = _lead_score_for_tier(payload.lead_tier, 55)
+
     try:
         with session_scope() as session:
             existing = session.query(CRMLead).filter(func.lower(CRMLead.email) == email).first()
@@ -138,10 +216,11 @@ def submit_waitlist_signup(payload: WaitlistSignupRequest, request: Request) -> 
                 if phone:
                     existing.phone = phone
                 existing.risk_preference = payload.interest.upper()
-                note = f"Waitlist interest updated: {interest_label}"
+                note = f"Waitlist interest updated: {interest_label} | {xray_note}"
                 if payload.utm_source:
-                    note += f" (utm_source={payload.utm_source})"
+                    note += f" | utm_source={payload.utm_source}"
                 existing.notes = f"{existing.notes}\n{note}" if existing.notes else note
+                existing.lead_score = max(int(existing.lead_score or 0), lead_score)
                 existing.updated_at = datetime.utcnow()
                 return {
                     "status": "duplicate_updated",
@@ -149,6 +228,7 @@ def submit_waitlist_signup(payload: WaitlistSignupRequest, request: Request) -> 
                     "lead_id": existing.lead_id,
                     "email": email,
                     "interest": payload.interest,
+                    "lead_tier": payload.lead_tier,
                     "storage": "postgres",
                     "message": "You are already on the early-access waitlist. Preferences updated.",
                 }
@@ -161,9 +241,9 @@ def submit_waitlist_signup(payload: WaitlistSignupRequest, request: Request) -> 
                 city="India",
                 risk_preference=payload.interest.upper(),
                 pipeline_stage="WAITLIST",
-                lead_score=55,
+                lead_score=lead_score,
                 assigned_to="Advisory Desk",
-                notes=f"Pre-launch waitlist ({interest_label})"
+                notes=f"Pre-launch waitlist ({interest_label}) | {xray_note}"
                 + (f" | utm_source={payload.utm_source}" if payload.utm_source else ""),
                 call_logs=[],
                 source="WAITLIST_WEB",
@@ -176,6 +256,7 @@ def submit_waitlist_signup(payload: WaitlistSignupRequest, request: Request) -> 
             "lead_id": lead_id,
             "email": email,
             "interest": payload.interest,
+            "lead_tier": payload.lead_tier,
             "storage": "postgres",
             "message": "Added to the Sikka Wealth early-access waitlist.",
         }
@@ -190,6 +271,7 @@ def submit_waitlist_signup(payload: WaitlistSignupRequest, request: Request) -> 
                     "lead_id": row.get("lead_id", lead_id),
                     "email": email,
                     "interest": payload.interest,
+                    "lead_tier": row.get("lead_tier", payload.lead_tier),
                     "storage": "jsonl",
                     "message": "You are already on the early-access waitlist.",
                 }
@@ -201,6 +283,11 @@ def submit_waitlist_signup(payload: WaitlistSignupRequest, request: Request) -> 
                 "phone": phone,
                 "interest": payload.interest,
                 "utm_source": payload.utm_source,
+                "lead_tier": payload.lead_tier,
+                "xray_total_inr": payload.xray_total_inr,
+                "xray_regular_mf_inr": payload.xray_regular_mf_inr,
+                "xray_annual_drag_inr": payload.xray_annual_drag_inr,
+                "lead_score": lead_score,
                 "created_at": now_iso,
             }
         )
@@ -209,6 +296,7 @@ def submit_waitlist_signup(payload: WaitlistSignupRequest, request: Request) -> 
             "lead_id": lead_id,
             "email": email,
             "interest": payload.interest,
+            "lead_tier": payload.lead_tier,
             "storage": "jsonl",
             "message": "Added to the Sikka Wealth early-access waitlist.",
         }
@@ -237,6 +325,13 @@ def submit_google_waitlist_signup(
     now_iso = datetime.utcnow().isoformat()
     lead_id = f"WLG-{uuid.uuid4().hex[:10].upper()}"
     utm_suffix = f" | utm_source={payload.utm_source}" if payload.utm_source else ""
+    xray_note = _format_xray_note(
+        payload.lead_tier,
+        payload.xray_total_inr,
+        payload.xray_regular_mf_inr,
+        payload.xray_annual_drag_inr,
+    )
+    lead_score = _lead_score_for_tier(payload.lead_tier, 70)
 
     try:
         with session_scope() as session:
@@ -244,9 +339,9 @@ def submit_google_waitlist_signup(
             if existing:
                 if clean_name and not existing.full_name:
                     existing.full_name = clean_name
-                note = f"Google invitation confirmed ({now_iso}){utm_suffix}"
+                note = f"Google invitation confirmed ({now_iso}) | {xray_note}{utm_suffix}"
                 existing.notes = f"{existing.notes}\n{note}" if existing.notes else note
-                existing.lead_score = max(int(existing.lead_score or 0), 70)
+                existing.lead_score = max(int(existing.lead_score or 0), lead_score)
                 existing.updated_at = datetime.utcnow()
                 return {
                     "status": "duplicate_updated",
@@ -254,6 +349,7 @@ def submit_google_waitlist_signup(
                     "lead_id": existing.lead_id,
                     "name": existing.full_name or clean_name,
                     "email": email,
+                    "lead_tier": payload.lead_tier,
                     "source": existing.source or "WAITLIST_GOOGLE",
                     "storage": "postgres",
                     "message": "Your invitation request is already confirmed.",
@@ -267,9 +363,9 @@ def submit_google_waitlist_signup(
                 city="India",
                 risk_preference=payload.interest.upper(),
                 pipeline_stage="WAITLIST",
-                lead_score=70,
+                lead_score=lead_score,
                 assigned_to="Advisory Desk",
-                notes=f"1-click Google invitation request (sub={google_sub[:12]}){utm_suffix}",
+                notes=f"1-click Google invitation request (sub={google_sub[:12]}) | {xray_note}{utm_suffix}",
                 call_logs=[],
                 source="WAITLIST_GOOGLE",
                 contact_consent=True,
@@ -282,6 +378,7 @@ def submit_google_waitlist_signup(
             "lead_id": lead_id,
             "name": clean_name,
             "email": email,
+            "lead_tier": payload.lead_tier,
             "source": "WAITLIST_GOOGLE",
             "storage": "postgres",
             "message": "Invitation requested with Google. Our team will reach out soon.",
@@ -297,6 +394,7 @@ def submit_google_waitlist_signup(
                     "lead_id": row.get("lead_id", lead_id),
                     "name": row.get("name") or clean_name,
                     "email": email,
+                    "lead_tier": row.get("lead_tier", payload.lead_tier),
                     "source": row.get("source") or "WAITLIST_GOOGLE",
                     "storage": "jsonl",
                     "message": "Your invitation request is already confirmed.",
@@ -310,6 +408,11 @@ def submit_google_waitlist_signup(
                 "interest": payload.interest,
                 "source": "WAITLIST_GOOGLE",
                 "utm_source": payload.utm_source,
+                "lead_tier": payload.lead_tier,
+                "xray_total_inr": payload.xray_total_inr,
+                "xray_regular_mf_inr": payload.xray_regular_mf_inr,
+                "xray_annual_drag_inr": payload.xray_annual_drag_inr,
+                "lead_score": lead_score,
                 "created_at": now_iso,
             }
         )
@@ -319,6 +422,7 @@ def submit_google_waitlist_signup(
             "lead_id": lead_id,
             "name": clean_name,
             "email": email,
+            "lead_tier": payload.lead_tier,
             "source": "WAITLIST_GOOGLE",
             "storage": "jsonl",
             "message": "Invitation requested with Google. Our team will reach out soon.",
@@ -346,6 +450,7 @@ def get_ops_waitlist_signups(
                 em = (r.email or "").lower()
                 if em:
                     seen_emails.add(em)
+                xray_meta = _extract_xray_meta_from_notes(r.notes)
                 items.append(
                     {
                         "lead_id": r.lead_id,
@@ -354,6 +459,11 @@ def get_ops_waitlist_signups(
                         "phone": r.phone,
                         "interest": (r.risk_preference or "both").lower(),
                         "source": r.source or "WAITLIST_WEB",
+                        "lead_score": r.lead_score,
+                        "lead_tier": xray_meta["lead_tier"],
+                        "xray_total_inr": xray_meta["xray_total_inr"],
+                        "xray_regular_mf_inr": xray_meta["xray_regular_mf_inr"],
+                        "xray_annual_drag_inr": xray_meta["xray_annual_drag_inr"],
                         "created_at": r.created_at.isoformat() if r.created_at else None,
                         "storage": "postgres",
                     }

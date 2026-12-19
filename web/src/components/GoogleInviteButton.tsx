@@ -33,9 +33,21 @@ interface ConfirmedInvite {
   alreadyRegistered?: boolean;
 }
 
+export interface XraySummaryPayload {
+  totalInr: number;
+  regularMfInr: number;
+  annualDragInr: number;
+}
+
+export type WaitlistLeadTier = "priority_xray" | "feeder_xray" | "general";
+
 interface GoogleInviteButtonProps {
   variant?: "light" | "dark";
   compact?: boolean;
+  utmSource?: string;
+  ctaLabel?: string;
+  leadTier?: WaitlistLeadTier;
+  xraySummary?: XraySummaryPayload;
   onConfirmed?: (invite: ConfirmedInvite) => void;
 }
 
@@ -77,6 +89,10 @@ function GoogleMark() {
 export function GoogleInviteButton({
   variant = "light",
   compact = false,
+  utmSource,
+  ctaLabel,
+  leadTier = "general",
+  xraySummary,
   onConfirmed,
 }: GoogleInviteButtonProps) {
   const buttonContainerRef = useRef<HTMLDivElement | null>(null);
@@ -118,7 +134,16 @@ export function GoogleInviteButton({
         body: JSON.stringify({
           credential,
           interest: "both",
-          utm_source: params?.get("utm_source") || "website_google_invite",
+          utm_source:
+            utmSource || params?.get("utm_source") || "website_google_invite",
+          lead_tier: leadTier,
+          ...(xraySummary
+            ? {
+                xray_total_inr: Math.round(xraySummary.totalInr),
+                xray_regular_mf_inr: Math.round(xraySummary.regularMfInr),
+                xray_annual_drag_inr: Math.round(xraySummary.annualDragInr),
+              }
+            : {}),
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -237,7 +262,16 @@ export function GoogleInviteButton({
           name,
           email,
           interest: "both",
-          utm_source: params?.get("utm_source") || "website_google_invite",
+          utm_source:
+            utmSource || params?.get("utm_source") || "website_google_invite",
+          lead_tier: leadTier,
+          ...(xraySummary
+            ? {
+                xray_total_inr: Math.round(xraySummary.totalInr),
+                xray_regular_mf_inr: Math.round(xraySummary.regularMfInr),
+                xray_annual_drag_inr: Math.round(xraySummary.annualDragInr),
+              }
+            : {}),
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -339,7 +373,7 @@ export function GoogleInviteButton({
           <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white">
             <GoogleMark />
           </span>
-          <span>Continue with Google to Request Invitation</span>
+          <span>{ctaLabel || "Continue with Google to Request Invitation"}</span>
         </button>
       ) : (
         <form
