@@ -135,7 +135,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-MOCKUPS_DIR = Path(__file__).resolve().parents[2] / "mockups"
 MOBILE_DIST_DIR = Path(__file__).resolve().parents[2] / "mobile" / "dist-web"
 WEB_OUT_DIR = Path(__file__).resolve().parents[2] / "web" / "out"
 
@@ -150,9 +149,6 @@ class PublicStaticFiles(StaticFiles):
 # Mount static folder for CSS, JS, and JSON assets
 if STATIC_DIR.exists():
     app.mount("/static", PublicStaticFiles(directory=str(STATIC_DIR)), name="static")
-
-if MOCKUPS_DIR.exists():
-    app.mount("/mockups", StaticFiles(directory=str(MOCKUPS_DIR)), name="mockups")
 
 if (WEB_OUT_DIR / "_next").exists():
     app.mount("/_next", StaticFiles(directory=str(WEB_OUT_DIR / "_next")), name="next_assets")
@@ -390,72 +386,6 @@ def get_ops_console(request: Request):
 def redirect_preview_to_ops():
     """Gracefully redirect legacy mockup preview requests to the Operations Console."""
     return RedirectResponse(url="/ops", status_code=302)
-
-
-@app.get("/equity")
-@app.get("/equity-model")
-@app.get("/cap-table")
-def get_equity_calculator():
-    """Serve the interactive Founders Equity & Sweat Ledger Simulator."""
-    f = STATIC_DIR / "equity_calculator.html"
-    if f.exists():
-        return FileResponse(f, headers={"Cache-Control": "no-store, max-age=0"})
-    raise HTTPException(status_code=404, detail="Equity calculator not found")
-
-
-@app.get("/partnership-model")
-@app.get("/sovereign-model")
-@app.get("/term-sheet-viewer")
-def get_partnership_model():
-    """Serve the interactive Sovereign Cap Table & Dynamic Partnership Simulator."""
-    f = STATIC_DIR / "partnership_model.html"
-    if f.exists():
-        return FileResponse(f, headers={"Cache-Control": "no-store, max-age=0"})
-    raise HTTPException(status_code=404, detail="Partnership model simulator not found")
-
-
-@app.get("/term-sheet")
-@app.get("/founder-term-sheet")
-@app.get("/download/term-sheet")
-def get_founder_term_sheet_pdf():
-    """Serve the official Founder Sovereign Cap Table & Milestone Term Sheet PDF."""
-    pdf_path = STATIC_DIR / "Crucible_Technologies_Founder_Sovereign_Cap_Table_Term_Sheet.pdf"
-    if pdf_path.exists():
-        return FileResponse(
-            pdf_path,
-            media_type="application/pdf",
-            filename="Crucible_Technologies_Founder_Sovereign_Cap_Table_Term_Sheet.pdf"
-        )
-    raise HTTPException(status_code=404, detail="Term sheet PDF not found")
-
-
-
-@app.get("/spreadsheets")
-@app.get("/spreadsheet")
-@app.get("/mf-suite")
-def get_spreadsheet_viewer():
-    """Serve the interactive Mutual Fund Database & Anomaly Reconciler Viewer."""
-    f = STATIC_DIR / "spreadsheet_viewer.html"
-    if f.exists():
-        return FileResponse(f, headers={"Cache-Control": "no-store, max-age=0"})
-    f_data = DATA_DIR / "spreadsheet_viewer.html"
-    if f_data.exists():
-        return FileResponse(f_data, headers={"Cache-Control": "no-store, max-age=0"})
-    raise HTTPException(status_code=404, detail="Spreadsheet viewer not found")
-
-
-
-
-@app.get("/download/mf-suite-excel")
-def download_mf_suite_excel():
-    excel_file = DATA_DIR / "MUTUAL_FUND_MASTER_SUITE.xlsx"
-    if excel_file.exists():
-        return FileResponse(
-            excel_file,
-            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            filename="MUTUAL_FUND_MASTER_SUITE.xlsx",
-        )
-    raise HTTPException(status_code=404, detail="Excel file not found")
 
 
 @app.get("/download/mf-db-csv")

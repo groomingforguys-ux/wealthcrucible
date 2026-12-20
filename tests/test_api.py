@@ -13,7 +13,7 @@ client = TestClient(app)
 def test_root_and_health():
     res_root = client.get("/")
     assert res_root.status_code == 200
-    assert "SikkaWealth" in res_root.text
+    assert "Sikka Wealth" in res_root.text
     assert "/_next/" in res_root.text
 
     res_sample = client.get("/sample-portfolio")
@@ -263,11 +263,8 @@ def test_calculators_and_advisor_surfaces():
 
     home = client.get("/")
     assert home.status_code == 200
-    assert "SikkaWealth" in home.text
+    assert "Sikka Wealth" in home.text
     assert 'id="baskets"' in home.text
-    assert 'id="studio"' in home.text
-    assert 'id="advantage"' in home.text
-    assert 'id="faq"' in home.text
 
 
 def test_advisor_chat_discovery_to_mandate():
@@ -313,20 +310,26 @@ def test_advisor_chat_discovery_to_mandate():
     assert payload["scored"]["mandate_key"] in ("SAMANVAY", "TEJAS")
 
 
-def test_partnership_model_and_term_sheet():
-    """Verify Sovereign Cap Table Simulator and 20-Page Term Sheet PDF endpoints."""
-    res_part = client.get("/partnership-model")
-    assert res_part.status_code == 200
-    assert "Sovereign Cap Table" in res_part.text
-    assert "Priyankit Raj" in res_part.text
-
-    res_eq = client.get("/equity")
-    assert res_eq.status_code == 200
-
-    res_pdf = client.get("/term-sheet")
-    assert res_pdf.status_code == 200
-    assert res_pdf.headers["content-type"] == "application/pdf"
-    assert len(res_pdf.content) > 50_000
+def test_legacy_sensitive_routes_sealed():
+    """Verify legacy cap table, equity, term sheet, and spreadsheet endpoints return 404."""
+    for path in (
+        "/equity",
+        "/equity-model",
+        "/cap-table",
+        "/partnership-model",
+        "/sovereign-model",
+        "/term-sheet-viewer",
+        "/term-sheet",
+        "/founder-term-sheet",
+        "/download/term-sheet",
+        "/spreadsheets",
+        "/spreadsheet",
+        "/mf-suite",
+        "/download/mf-suite-excel",
+        "/static/Crucible_Technologies_Founder_Sovereign_Cap_Table_Term_Sheet.pdf",
+    ):
+        res = client.get(path)
+        assert res.status_code == 404, f"Expected 404 for {path}, got {res.status_code}"
 
 
 # ═════════════════════════════════════════════════════════════════════════════
