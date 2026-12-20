@@ -79,6 +79,15 @@ def _cleanup_gpu() -> None:
         pass
 
 
+def _cast_trainable_for_t4(model) -> None:
+    """T4 (SM 7.5) GradScaler rejects BFloat16 trainable params; cast them to FP32."""
+    import torch
+
+    for param in model.parameters():
+        if param.requires_grad and param.dtype == torch.bfloat16:
+            param.data = param.data.to(torch.float32)
+
+
 def _get_bnb_config():
     import torch
     from transformers import BitsAndBytesConfig
@@ -144,7 +153,7 @@ def _run_sft_val_check(args, sft_adapter_dir: Path, n_check: int = 5) -> dict:
         args.base_model,
         quantization_config=_get_bnb_config(),
         device_map="auto",
-        torch_dtype=torch.float16,
+        dtype=torch.float16,
         attn_implementation="sdpa",
     )
     model = PeftModel.from_pretrained(base, str(sft_adapter_dir))
@@ -207,11 +216,12 @@ def _run_sft(args, out_dir: Path) -> Path:
         args.base_model,
         quantization_config=_get_bnb_config(),
         device_map="auto",
-        torch_dtype=torch.float16,
+        dtype=torch.float16,
         attn_implementation="sdpa",
     )
     model.config.use_cache = False
     model.config.pretraining_tp = 1
+    _cast_trainable_for_t4(model)
 
     lora_cfg = LoraConfig(
         r=32,
@@ -255,6 +265,7 @@ def _run_sft(args, out_dir: Path) -> Path:
         processing_class=tok,
         peft_config=lora_cfg,
     )
+    _cast_trainable_for_t4(trainer.model)
     trainer.train()
     trainer.save_model(str(sft_out))
     tok.save_pretrained(str(sft_out))
@@ -319,11 +330,12 @@ def _run_grpo(args, sft_adapter_dir: Path, out_dir: Path) -> Path:
         args.base_model,
         quantization_config=_get_bnb_config(),
         device_map="auto",
-        torch_dtype=torch.float16,
+        dtype=torch.float16,
         attn_implementation="sdpa",
     )
     model = PeftModel.from_pretrained(base, str(sft_adapter_dir), is_trainable=True)
     model.config.use_cache = False
+    _cast_trainable_for_t4(model)
 
     def _reward_fn(completions, meta_json, **kwargs) -> list[float]:
         out: list[float] = []
@@ -403,7 +415,7 @@ def _eval_adapter_on_holdout(base_model: str, adapter_dir: Path, label: str, epi
         base_model,
         quantization_config=_get_bnb_config(),
         device_map="auto",
-        torch_dtype=torch.float16,
+        dtype=torch.float16,
         attn_implementation="sdpa",
     )
     model = PeftModel.from_pretrained(base, str(adapter_dir))
