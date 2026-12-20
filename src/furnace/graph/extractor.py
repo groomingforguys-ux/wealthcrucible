@@ -92,6 +92,8 @@ def verify_and_build_entity(
                     cogs_share_pct=raw.get("cogs_share_pct"),
                     inventory_lag_days=raw.get("inventory_lag_days"),
                     pass_through_elasticity=raw.get("pass_through_elasticity"),
+                    pass_through_or_hedge_mechanism=raw.get("pass_through_or_hedge_mechanism"),
+                    lag_window_text=raw.get("lag_window_text"),
                     fx_sensitivity=raw.get("fx_sensitivity"),
                     evidence=citation,
                 )

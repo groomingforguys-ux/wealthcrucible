@@ -89,6 +89,35 @@ def get_forward_realized_returns(
     return out
 
 
+def get_forward_downside_drawdowns(
+    store: PointInTimeStore,
+    as_of_date: date,
+    horizon: int = 30,
+    sectors: Sequence[str] = BENCH_SECTORS,
+) -> dict[str, float]:
+    """EVALUATION ONLY: realized max drawdown (%) over the next `horizon` trading days."""
+    future_cutoff = date.fromordinal(as_of_date.toordinal() + horizon * 2 + 30)
+    daily = store.get_sector_returns(as_of_date=future_cutoff, sectors=list(sectors))
+    if daily.empty:
+        return {}
+    cum = (1.0 + daily.fillna(0.0)).cumprod()
+    base_ts = pd.Timestamp(as_of_date)
+    pos_arr = cum.index.searchsorted(base_ts, side="right") - 1
+    if pos_arr < 0 or pos_arr + horizon >= len(cum):
+        return {}
+
+    window = cum.iloc[pos_arr : pos_arr + horizon + 1]
+    out: dict[str, float] = {}
+    for s in sectors:
+        if s not in window.columns:
+            continue
+        path = window[s].values
+        peaks = np.maximum.accumulate(path)
+        dd = (path / np.maximum(peaks, 1e-12) - 1.0) * 100.0
+        out[s] = round(float(np.min(dd)), 4)
+    return out
+
+
 def _sample_portfolio() -> list[dict]:
     return [
         {"isin": "INE040A01034", "symbol": "HDFCBANK", "name": "HDFC Bank", "asset_class": "EQUITY", "sector": "BANK", "current_value": 400000.0},

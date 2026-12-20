@@ -14,6 +14,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from src.api.three_baskets_auth import require_ops_admin
+from src.furnace.agent.sikka_bridge import build_xray_macro_report
 from src.furnace.quant import (
     detect_macro_regime,
     run_lagged_shock_irf,
@@ -71,6 +72,22 @@ def post_furnace_stress_test(req: StressTestRequest):
         return stress_test_portfolio(
             holdings=req.holdings,
             scenario_id=req.scenario_id,
+            as_of_date=req.as_of_date,
+        ).model_dump(mode="json")
+    except (KeyError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+class XRayMacroRequest(BaseModel):
+    holdings: list[dict[str, Any]] = Field(min_length=1)
+    as_of_date: date
+
+
+@furnace_router.post("/xray-macro-report")
+def post_furnace_xray_macro_report(req: XRayMacroRequest):
+    try:
+        return build_xray_macro_report(
+            holdings=req.holdings,
             as_of_date=req.as_of_date,
         ).model_dump(mode="json")
     except (KeyError, ValueError) as exc:

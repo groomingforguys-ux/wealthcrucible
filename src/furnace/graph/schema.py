@@ -52,8 +52,10 @@ class CostDriverEdge(BaseModel):
     proxy_series: str
     direction: Literal["POSITIVE_MARGIN", "NEGATIVE_MARGIN", "MIXED"] = "MIXED"
     cogs_share_pct: float | None = Field(default=None, ge=0.0, le=100.0)
-    inventory_lag_days: int | None = Field(default=None, ge=0, le=365)
+    inventory_lag_days: int | None = Field(default=None, ge=0, le=1825)
     pass_through_elasticity: float | None = Field(default=None, ge=0.0, le=2.0)
+    pass_through_or_hedge_mechanism: str | None = None
+    lag_window_text: str | None = None
     fx_sensitivity: str | None = None
     evidence: EvidenceCitation = Field(default_factory=EvidenceCitation)
 

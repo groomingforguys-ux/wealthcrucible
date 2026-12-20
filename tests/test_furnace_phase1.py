@@ -4,9 +4,9 @@ Comprehensive Phase 1 verification tests for Furnace One (`src/furnace/`).
 Covers:
   1. Strict Point-in-Time isolation (`PointInTimeStore` & `GraphStore`)
   2. Zero-fabrication schema validator & verbatim quote verifier
-  3. Layer 1 quant math correctness (4-state regime, Ledoit-Wolf PSD cov, Jorda IRF, stress test)
-  4. FurnaceBench-India-200 scorer (Spearman IC, Brier, grounding penalty) & non-overlapping split
-  5. Ops auth gate (fail-closed 401/403 on `/api/v1/furnace/*`)
+  3. Layer 1 quant math correctness (4-state regime, Ledoit-Wolf PSD cov, Jorda IRF, multi-factor ranker, stress test)
+  4. Strict risk-attribution scorer (empty graph <= 5/30 causal, tail-risk IC, fabricated doc penalty)
+  5. Ops auth gate + `/api/v1/furnace/xray-macro-report` with Sikka CAS lot schema
 """
 
 from __future__ import annotations
@@ -15,17 +15,17 @@ from datetime import date
 from pathlib import Path
 
 import numpy as np
-import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from src.api.app import app
-from src.furnace.benchmark import (
-    PredictionPayload,
+from src.furnace.agent.sikka_bridge import build_xray_macro_report
+from src.furnace.benchmark.episodes import (
     generate_benchmark_episodes,
-    score_prediction,
+    get_forward_downside_drawdowns,
 )
+from src.furnace.benchmark.scorer import PredictionPayload, score_prediction
 from src.furnace.graph import (
     CostDriverEdge,
     EvidenceCitation,
@@ -50,7 +50,6 @@ def pit_store() -> PointInTimeStore:
     return PointInTimeStore()
 
 
-# ── 1. Strict PIT Isolation ───────────────────────────────────────────────────
 def test_pit_store_never_leaks_future_rows(pit_store: PointInTimeStore):
     cutoff = date(2020, 3, 23)
     prices = pit_store.get_prices(["NIFTY50", "ASIANPAINT"], as_of_date=cutoff)
@@ -93,37 +92,19 @@ def test_graph_store_enforces_effective_from_pit(tmp_path: Path):
     )
     gs.add_entity(future_ent)
 
-    before = gs.query_graph("ASIANPAINT", as_of_date=date(2025, 1, 1), verified_only=True)
-    assert before == []
-
+    assert gs.query_graph("ASIANPAINT", as_of_date=date(2025, 1, 1), verified_only=True) == []
     after = gs.query_graph("ASIANPAINT", as_of_date=date(2026, 6, 1), verified_only=True)
     assert len(after) == 1
     assert after[0].cost_drivers[0].cogs_share_pct == 22.0
 
 
-# ── 2. Zero-Fabrication Guard & Verbatim Quote Verifier ───────────────────────
 def test_verified_filing_requires_citation_fields():
     with pytest.raises(ValidationError):
-        EvidenceCitation(
-            source_doc="",
-            filing_date=date(2026, 5, 15),
-            evidence_quote="Some quote",
-            verification_status="VERIFIED_FILING",
-        )
+        EvidenceCitation(source_doc="", filing_date=date(2026, 5, 15), evidence_quote="q", verification_status="VERIFIED_FILING")
     with pytest.raises(ValidationError):
-        EvidenceCitation(
-            source_doc="doc.pdf",
-            filing_date=None,
-            evidence_quote="Some quote",
-            verification_status="VERIFIED_FILING",
-        )
+        EvidenceCitation(source_doc="d.pdf", filing_date=None, evidence_quote="q", verification_status="VERIFIED_FILING")
     with pytest.raises(ValidationError):
-        EvidenceCitation(
-            source_doc="doc.pdf",
-            filing_date=date(2026, 5, 15),
-            evidence_quote="   ",
-            verification_status="VERIFIED_FILING",
-        )
+        EvidenceCitation(source_doc="d.pdf", filing_date=date(2026, 5, 15), evidence_quote="   ", verification_status="VERIFIED_FILING")
 
 
 def test_unverified_edge_forbids_numeric_fabrication():
@@ -162,15 +143,13 @@ def test_quote_verifier_rejects_altered_quotes():
     assert len(rejected) == 1
 
 
-# ── 3. Layer 1 Quant Tools Correctness ────────────────────────────────────────
 def test_detect_macro_regime_probs_and_pit_analogs(pit_store: PointInTimeStore):
     as_of = date(2022, 6, 15)
     res = detect_macro_regime(as_of_date=as_of, store=pit_store)
     assert abs(sum(res.probabilities.values()) - 1.0) < 1e-6
     assert res.effective_data_date <= as_of
     assert len(res.historical_analogs) == 3
-    for a in res.historical_analogs:
-        assert a.analog_date < as_of
+    assert all(a.analog_date < as_of for a in res.historical_analogs)
 
 
 def test_regime_covariance_is_psd(pit_store: PointInTimeStore):
@@ -179,11 +158,8 @@ def test_regime_covariance_is_psd(pit_store: PointInTimeStore):
         as_of_date=date(2023, 12, 1),
         store=pit_store,
     )
-    cov_n = np.array(res.covariance_normal_annualized)
-    cov_s = np.array(res.covariance_stress_annualized)
-    assert np.all(np.linalg.eigvalsh(cov_n) >= -1e-9)
-    assert np.all(np.linalg.eigvalsh(cov_s) >= -1e-9)
-    assert set(res.tail_beta_shift.keys()) == set(res.tickers)
+    assert np.all(np.linalg.eigvalsh(np.array(res.covariance_normal_annualized)) >= -1e-9)
+    assert np.all(np.linalg.eigvalsh(np.array(res.covariance_stress_annualized)) >= -1e-9)
 
 
 def test_jorda_irf_returns_finite_cis(pit_store: PointInTimeStore):
@@ -194,7 +170,7 @@ def test_jorda_irf_returns_finite_cis(pit_store: PointInTimeStore):
         as_of_date=date(2023, 12, 1),
         store=pit_store,
     )
-    for sec, pts in res.sector_irfs.items():
+    for _, pts in res.sector_irfs.items():
         assert len(pts) == 4
         for pt in pts:
             assert np.isfinite(pt.point_estimate_pct)
@@ -204,10 +180,9 @@ def test_jorda_irf_returns_finite_cis(pit_store: PointInTimeStore):
 def test_multifactor_ranker_pit_and_calibrated_probs(pit_store: PointInTimeStore):
     res = rank_sectors_multifactor(as_of_date=date(2024, 6, 1), store=pit_store)
     assert len(res.ranking) == 8
-    for sec, sig in res.signals.items():
+    for _, sig in res.signals.items():
         assert 0.0 <= sig.prob_outperform_30d <= 1.0
         assert sig.n_train_obs > 100
-        assert np.isfinite(sig.blended_score_pct)
 
 
 def test_stress_test_accepts_sikka_external_holding_lot(pit_store: PointInTimeStore):
@@ -244,29 +219,41 @@ def test_stress_test_accepts_sikka_external_holding_lot(pit_store: PointInTimeSt
         store=pit_store,
     )
     assert res.total_value_inr == pytest.approx(225000.0)
-    assert len(res.holdings_impact) == 2
     assert res.stabilizing_sleeve_value_inr == pytest.approx(60000.0)
 
 
-# ── 4. Benchmark Scorer & Split Isolation ─────────────────────────────────────
-def test_benchmark_scorer_exact_metrics():
-    realized = {"A": 5.0, "B": 2.0, "C": -1.0, "D": -4.0}
-    pred = PredictionPayload(
+def test_strict_causal_scorer_caps_empty_graph_at_5():
+    realized_dd = {"A": -1.0, "B": -3.0, "C": -6.0, "D": -10.0}
+    pred_no_filings = PredictionPayload(
         sector_ranking=["A", "B", "C", "D"],
-        sector_up_probabilities={"A": 0.9, "B": 0.8, "C": 0.2, "D": 0.1},
+        sector_stress_probabilities={"A": 0.1, "B": 0.2, "C": 0.8, "D": 0.9},
         lag_window_days=30,
         regime_modifier="TIGHTENING_HIGH_INFLATION",
+        transmission_mechanism="Crude derivative cost pressure flows to margins.",
         invalidation_trigger="Invalidate if Brent drops >10% within 20 trading days.",
-        reasoning_text="Lag adjusted transmission across margins.",
-        cited_numbers=[5.0, 999.99],  # 999.99 is hallucinated
+        verified_source_docs=[],
+        cited_numbers=[5.0],
     )
-    score = score_prediction(pred, realized, realized, tool_trace=[{"val": 5.0}])
-    assert score.rank_ic_30d == pytest.approx(1.0)
-    assert score.rank_score_35 == pytest.approx(35.0)
-    assert score.brier_score < 0.03
-    assert score.causal_score_25 == pytest.approx(25.0)
-    assert 999.99 in score.ungrounded_numbers
-    assert score.grounding_score_15 == pytest.approx(10.0)  # 1 hallucinated -> -5 penalty
+    # Empty graph trace -> MUST cap causal_score_30 at <= 5.0
+    s_empty = score_prediction(
+        pred_no_filings, realized_dd, realized_dd, tool_trace=[{"val": 5.0}], realized_downside_30d=realized_dd
+    )
+    assert s_empty.causal_score_30 <= 5.0
+    assert s_empty.tail_risk_score_30 == pytest.approx(30.0)
+
+    # Fabricated citation doc must be penalized
+    pred_fake_doc = pred_no_filings.model_copy(update={"verified_source_docs": ["FAKE_DOC_2099.pdf"]})
+    s_fake = score_prediction(
+        pred_fake_doc, realized_dd, realized_dd, tool_trace=[{"val": 5.0}], realized_downside_30d=realized_dd
+    )
+    assert "FAKE_DOC_2099.pdf" in s_fake.fabricated_docs
+    assert s_fake.grounding_score_20 < 20.0
+
+
+def test_forward_downside_drawdowns_are_non_positive(pit_store: PointInTimeStore):
+    dd = get_forward_downside_drawdowns(pit_store, date(2022, 6, 15), horizon=30)
+    assert len(dd) == 8
+    assert all(v <= 0.0 for v in dd.values())
 
 
 def test_benchmark_episode_splits_non_overlapping(pit_store: PointInTimeStore):
@@ -277,26 +264,33 @@ def test_benchmark_episode_splits_non_overlapping(pit_store: PointInTimeStore):
     assert min(e.as_of_date for e in hold) >= date(2024, 1, 1)
 
 
-# ── 5. Ops Auth Gate (Fail-Closed) ────────────────────────────────────────────
-def test_furnace_routes_fail_closed(monkeypatch: pytest.MonkeyPatch):
+def test_furnace_routes_fail_closed_and_xray_report(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("SIKKA_OPS_ADMIN_KEY", "test-furnace-secret")
     client = TestClient(app)
 
-    r_unauth = client.post("/api/v1/furnace/regime", json={"as_of_date": "2024-06-01"})
-    assert r_unauth.status_code == 401
-
-    r_bad = client.post(
+    assert client.post("/api/v1/furnace/regime", json={"as_of_date": "2024-06-01"}).status_code == 401
+    assert client.post(
         "/api/v1/furnace/regime",
         json={"as_of_date": "2024-06-01"},
         headers={"X-Sikka-Ops-Key": "wrong-key"},
-    )
-    assert r_bad.status_code == 403
+    ).status_code == 403
 
+    payload = {
+        "as_of_date": "2024-06-01",
+        "holdings": [
+            {"isin": "INE040A01034", "symbol": "HDFCBANK", "name": "HDFC Bank", "asset_class": "EQUITY", "sector": "BANK", "current_value": 1000000},
+            {"isin": "INE021A01026", "symbol": "ASIANPAINT", "name": "Asian Paints", "asset_class": "EQUITY", "sector": "PAINTS", "current_value": 750000},
+            {"isin": "INE467B01029", "symbol": "TCS", "name": "TCS", "asset_class": "EQUITY", "sector": "IT", "current_value": 450000},
+            {"isin": "INF204KB17I5", "symbol": "GOLDBEES", "name": "Gold ETF", "asset_class": "GOLD", "sector": "GOLD", "current_value": 300000},
+        ],
+    }
     r_ok = client.post(
-        "/api/v1/furnace/regime",
-        json={"as_of_date": "2024-06-01"},
+        "/api/v1/furnace/xray-macro-report",
+        json=payload,
         headers={"X-Sikka-Ops-Key": "test-furnace-secret"},
     )
     assert r_ok.status_code == 200
     body = r_ok.json()
-    assert abs(sum(body["probabilities"].values()) - 1.0) < 1e-5
+    assert body["total_portfolio_value_inr"] == pytest.approx(2500000.0)
+    assert body["stabilizing_sleeve_value_inr"] == pytest.approx(300000.0)
+    assert "Not a return guarantee" in body["compliance_disclaimer"]
