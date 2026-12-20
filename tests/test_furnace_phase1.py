@@ -354,3 +354,82 @@ def test_furnace_routes_fail_closed_and_xray_report(monkeypatch: pytest.MonkeyPa
     assert body["total_portfolio_value_inr"] == pytest.approx(2500000.0)
     assert body["stabilizing_sleeve_value_inr"] == pytest.approx(300000.0)
     assert "Not a return guarantee" in body["compliance_disclaimer"]
+
+
+def test_grpo_reward_deterministic_and_penalizes_hallucinations():
+    import json
+    from src.furnace.benchmark.grpo_reward import compute_grpo_reward
+
+    meta = {
+        "har_ranking": ["NIFTY_BANK", "NIFTY_IT", "NIFTY_AUTO", "NIFTY_METAL", "NIFTY_ENERGY", "NIFTY_INFRA", "NIFTY_PHARMA", "NIFTY_FMCG"],
+        "calibrated_p_breach_30d": {
+            "NIFTY_BANK": 0.72, "NIFTY_IT": 0.61, "NIFTY_AUTO": 0.55, "NIFTY_METAL": 0.50,
+            "NIFTY_ENERGY": 0.42, "NIFTY_INFRA": 0.35, "NIFTY_PHARMA": 0.25, "NIFTY_FMCG": 0.18,
+        },
+        "allowed_source_docs": ["HDFCBANK_2023-04-20.pdf", "TCS_2023-04-15.pdf"],
+        "allowed_tool_numbers": [0.72, 0.61, 0.85, -4.2],
+        "realized_downside_30d": {
+            "NIFTY_BANK": -6.5, "NIFTY_IT": -5.2, "NIFTY_AUTO": -4.8, "NIFTY_METAL": -4.1,
+            "NIFTY_ENERGY": -3.1, "NIFTY_INFRA": -2.5, "NIFTY_PHARMA": -1.4, "NIFTY_FMCG": -0.8,
+        },
+    }
+    good = json.dumps({
+        "sector_ranking": meta["har_ranking"],
+        "sector_stress_probabilities": meta["calibrated_p_breach_30d"],
+        "lag_window_days": 30,
+        "regime_modifier": "TIGHTENING_HIGH_INFLATION",
+        "transmission_mechanism": "Funding costs pressure bank NIMs while US BFSI slows IT billing.",
+        "invalidation_trigger": "Invalidate if India 10Y drops >35 bps within 20 trading days.",
+        "verified_source_docs": ["HDFCBANK_2023-04-20.pdf", "TCS_2023-04-15.pdf"],
+        "cited_numbers": [0.85, -4.2],
+        "reasoning_text": "Grounded synthesis.",
+    })
+    r_good = compute_grpo_reward(good, meta)
+    assert r_good > 0.80
+
+    # Empty cited_numbers penalized relative to good
+    empty_cites = json.dumps({**json.loads(good), "cited_numbers": []})
+    assert compute_grpo_reward(empty_cites, meta) < r_good
+
+    # Hard -1.0 penalties for fabricated doc, ungrounded number, or invalid JSON
+    fake_doc = json.dumps({**json.loads(good), "verified_source_docs": ["FAKE_2099.pdf"]})
+    assert compute_grpo_reward(fake_doc, meta) == -1.0
+
+    fake_num = json.dumps({**json.loads(good), "cited_numbers": [99.77]})
+    assert compute_grpo_reward(fake_num, meta) == -1.0
+
+    assert compute_grpo_reward("not json at all", meta) == -1.0
+
+
+def test_training_dataset_disjoint_and_pit_safe():
+    import json
+    from pathlib import Path
+
+    train_dir = Path("data/furnace_training")
+    sft_train = train_dir / "sft_train.jsonl"
+    sft_val = train_dir / "sft_val.jsonl"
+    grpo_train = train_dir / "grpo_train.jsonl"
+    holdout_path = Path("data/furnace_bench/holdout_2024_2026.jsonl")
+    if not (sft_train.exists() and sft_val.exists() and grpo_train.exists()):
+        pytest.skip("Phase 2 training JSONLs not generated yet")
+
+    def _load(p: Path) -> list[dict]:
+        return [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
+
+    tr = _load(sft_train)
+    va = _load(sft_val)
+    gr = _load(grpo_train)
+    ho = _load(holdout_path)
+
+    tr_dates = {r["as_of_date"] for r in tr}
+    va_dates = {r["as_of_date"] for r in va}
+    gr_dates = {r["as_of_date"] for r in gr}
+    ho_dates = {r["as_of_date"] for r in ho}
+
+    assert tr_dates.isdisjoint(va_dates), "sft_train overlaps sft_val dates!"
+    assert tr_dates.isdisjoint(ho_dates), "sft_train overlaps holdout dates!"
+    assert gr_dates.isdisjoint(va_dates), "grpo_train overlaps sft_val dates!"
+    assert gr_dates.isdisjoint(ho_dates), "grpo_train overlaps holdout dates!"
+    assert max(gr_dates) <= "2023-12-15"
+    assert max(tr_dates) <= "2023-12-15"
+    assert all(r["grounding_score_20"] == 20.0 and r["score_100"] >= 78.0 for r in tr)

@@ -281,7 +281,10 @@ class FurnaceLLMPhase1Agent:
             "2. Anchor `sector_stress_probabilities` to `calibrated_p_breach_30d`; adjust any sector "
             "by AT MOST +/-0.10 ONLY if a VERIFIED_FILING provides concrete new margin/rate evidence.\n"
             "3. Only cite `source_doc` strings present in LAYER 2 VERIFIED_FILINGS (leave [] if empty).\n"
-            "4. Never invent numbers or document names. Return ONLY valid JSON:\n"
+            "4. Never invent numbers or document names. You MUST populate `cited_numbers` with 2 to 4 "
+            "exact numeric values copied verbatim (without rounding) from the LAYER 1 inputs below "
+            "(e.g., the regime probability, portfolio 30d stress %, and a sector's HAR-RV vol or p_breach_30d). "
+            "NEVER leave `cited_numbers` empty. Return ONLY valid JSON:\n"
             "{\n"
             '  "sector_ranking": [8 sectors from #1 MOST VULNERABLE to #8 MOST RESILIENT],\n'
             '  "sector_stress_probabilities": {sector: float 0.05..0.90},\n'
@@ -290,7 +293,7 @@ class FurnaceLLMPhase1Agent:
             '  "transmission_mechanism": "specific multi-hop channel grounded in tool outputs",\n'
             '  "invalidation_trigger": "specific testable invalidation condition",\n'
             '  "verified_source_docs": [exact source_doc strings copied from VERIFIED_FILINGS],\n'
-            '  "cited_numbers": [exact numbers copied from tool outputs],\n'
+            '  "cited_numbers": [2 to 4 exact unrounded numbers copied verbatim from tool outputs],\n'
             '  "reasoning_text": "brief grounded synthesis"\n'
             "}"
         )

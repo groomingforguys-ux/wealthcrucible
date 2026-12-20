@@ -78,6 +78,8 @@ web/.next/
 data/local_store/
 data/furnace_cache/
 data/furnace_filings_raw/
+data/furnace_training/
+artifacts/
 
 data/*.db
 wealthcrucible.db

@@ -195,10 +195,13 @@ def forecast_sector_downside_risk(
 
         # 2. Trailing empirical base rate & regularized Logistic breach model
         y_breach = (y_dd.loc[valid_idx].values <= breach_threshold_pct).astype(int)
-        # Recent-weighted empirical base rate (3-year half-life)
+        # Exponential recency weighting (1.5-year / ~378 trading days half-life = 548 calendar days)
+        # prevents stale COVID-2020 volatility spikes from over-inflating later calm regimes.
         ages = np.maximum((cutoff_ts - valid_idx).days.to_numpy(dtype=float), 0.0)
-        w = np.exp(-np.log(2.0) * ages / 1095.0)
-        base_rate = float(np.average(y_breach, weights=w))
+        w = np.exp(-np.log(2.0) * ages / 548.0)
+        w_sum = float(np.sum(w))
+        # Laplace/Beta(1, 1) shrinkage smoothing for stability when effective sample size is small
+        base_rate = float((np.sum(w * y_breach) + 1.0) / (w_sum + 2.0))
 
         X_clf = feats.loc[valid_idx, ["dv5", "dv21", "dv63", "dd21", "fx_z", "br_z"]].values
         if len(np.unique(y_breach)) < 2:
