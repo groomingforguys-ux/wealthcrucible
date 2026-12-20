@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """
-Historical Layer 2 Filing Backfill (2020–2026) + REITs (`scripts/fetch_and_ingest_filings.py`).
+Pre-Phase-2 Layer 2 Filing Expansion (`scripts/fetch_and_ingest_filings.py`).
 
-Uses NSE India date-range pagination (`from_date` / `to_date` in 12-month windows)
-to pull real Investor Presentations / Earnings Call Transcripts / Press Releases across
-`2020–2021`, `2022–2023`, and `2024–2026`, including REIT endpoints for `EMBASSY` and `MINDSPACE`.
-Appends strictly verbatim-verified `VERIFIED_FILING` edges into `data/furnace_graph/verified_edges.jsonl`.
+Closes the 2024-2025 filing gap across our existing 13 companies, adds REAL_ESTATE_REITS
+fallbacks (`GODREJPROP`, `OBEROIRLTY`) alongside `DLF`/`EMBASSY`/`MINDSPACE`, and expands
+to 5 core Nifty MF heavyweights (`RELIANCE`, `SUNPHARMA`, `HINDUNILVR`, `LT`, `NTPC`)
+across 2021-2026.
+
+Every single edge MUST pass verbatim substring verification against parsed PDF text.
 """
 
 from __future__ import annotations
@@ -29,29 +31,41 @@ from src.furnace.llm_backend import call_furnace_llm
 RAW_DIR = REPO_ROOT / "data" / "furnace_filings_raw"
 GRAPH_DIR = REPO_ROOT / "data" / "furnace_graph"
 
-# (symbol, company_name, sector, nse_index)
-TARGET_COMPANIES: list[tuple[str, str, str, str]] = [
-    ("ASIANPAINT", "Asian Paints", "PAINTS_CHEMICALS", "equities"),
-    ("BERGEPAINT", "Berger Paints", "PAINTS_CHEMICALS", "equities"),
-    ("SRF", "SRF Limited", "PAINTS_CHEMICALS", "equities"),
-    ("HDFCBANK", "HDFC Bank", "BANKS_NBFC", "equities"),
-    ("ICICIBANK", "ICICI Bank", "BANKS_NBFC", "equities"),
-    ("BAJFINANCE", "Bajaj Finance", "BANKS_NBFC", "equities"),
-    ("TCS", "TCS", "IT_SERVICES", "equities"),
-    ("INFY", "Infosys", "IT_SERVICES", "equities"),
-    ("HCLTECH", "HCL Technologies", "IT_SERVICES", "equities"),
-    ("MARUTI", "Maruti Suzuki", "AUTOS_OMC", "equities"),
-    ("M&M", "Mahindra & Mahindra", "AUTOS_OMC", "equities"),
-    ("BPCL", "BPCL", "AUTOS_OMC", "equities"),
-    ("DLF", "DLF Limited", "REAL_ESTATE_REITS", "equities"),
-    ("EMBASSY", "Embassy Office Parks REIT", "REAL_ESTATE_REITS", "invits"),
-    ("MINDSPACE", "Mindspace Business Parks REIT", "REAL_ESTATE_REITS", "invits"),
+# (symbol, company_name, sector, windows)
+BACKFILL_2024_2026 = [
+    ("01-01-2024", "31-12-2024", "2024"),
+    ("01-01-2025", "30-09-2026", "2025-2026"),
+]
+BACKFILL_2021_2026 = [
+    ("01-01-2021", "31-12-2022", "2021-2022"),
+    ("01-01-2023", "31-12-2024", "2023-2024"),
+    ("01-01-2025", "30-09-2026", "2025-2026"),
 ]
 
-# Backfill windows targeting 2020-2021 and 2022-2023 (2026 already ingested)
-WINDOWS: list[tuple[str, str, str]] = [
-    ("01-01-2020", "31-12-2021", "2020-2021"),
-    ("01-01-2022", "31-12-2023", "2022-2023"),
+TARGET_PLAN: list[tuple[str, str, str, list[tuple[str, str, str]]]] = [
+    # Existing 13 companies -> fill 2024-2025 (+2026 gap)
+    ("ASIANPAINT", "Asian Paints", "PAINTS_CHEMICALS", BACKFILL_2024_2026),
+    ("BERGEPAINT", "Berger Paints", "PAINTS_CHEMICALS", BACKFILL_2024_2026),
+    ("SRF", "SRF Limited", "PAINTS_CHEMICALS", BACKFILL_2024_2026),
+    ("HDFCBANK", "HDFC Bank", "BANKS_NBFC", BACKFILL_2024_2026),
+    ("ICICIBANK", "ICICI Bank", "BANKS_NBFC", BACKFILL_2024_2026),
+    ("BAJFINANCE", "Bajaj Finance", "BANKS_NBFC", BACKFILL_2024_2026),
+    ("TCS", "TCS", "IT_SERVICES", BACKFILL_2024_2026),
+    ("INFY", "Infosys", "IT_SERVICES", BACKFILL_2024_2026),
+    ("HCLTECH", "HCL Technologies", "IT_SERVICES", BACKFILL_2024_2026),
+    ("MARUTI", "Maruti Suzuki", "AUTOS_OMC", BACKFILL_2024_2026),
+    ("M&M", "Mahindra & Mahindra", "AUTOS_OMC", BACKFILL_2024_2026),
+    ("BPCL", "BPCL", "AUTOS_OMC", BACKFILL_2024_2026),
+    ("DLF", "DLF Limited", "REAL_ESTATE_REITS", BACKFILL_2024_2026),
+    # Real estate fallbacks (BSE 403 / NSE invits empty for EMBASSY & MINDSPACE)
+    ("GODREJPROP", "Godrej Properties", "REAL_ESTATE_REITS", BACKFILL_2021_2026),
+    ("OBEROIRLTY", "Oberoi Realty", "REAL_ESTATE_REITS", BACKFILL_2021_2026),
+    # 5 Core Nifty Heavyweights across 2021-2026
+    ("RELIANCE", "Reliance Industries", "ENERGY_O2C", BACKFILL_2021_2026),
+    ("SUNPHARMA", "Sun Pharmaceutical", "PHARMA_HEALTHCARE", BACKFILL_2021_2026),
+    ("HINDUNILVR", "Hindustan Unilever", "FMCG_CONSUMER", BACKFILL_2021_2026),
+    ("LT", "Larsen & Toubro", "INFRA_CAPEX", BACKFILL_2021_2026),
+    ("NTPC", "NTPC Limited", "POWER_UTILITIES", BACKFILL_2021_2026),
 ]
 
 HEADERS = {
@@ -106,7 +120,7 @@ def _pick_best_announcements(rows: list[dict], max_per_window: int = 2) -> list[
     picked_dates: list[date] = []
     for _, row in scored:
         dt = _parse_nse_date(str(row.get("an_dt") or ""))
-        if dt and any(abs((dt - p).days) < 120 for p in picked_dates):
+        if dt and any(abs((dt - p).days) < 110 for p in picked_dates):
             continue
         picked.append(row)
         if dt:
@@ -122,7 +136,9 @@ def _extract_relevant_chunks(pages: list[tuple[int, str]], max_chars: int = 1600
         "crude", "brent", "commodity", "inflation", "fx", "currency", "rupee", "usd",
         "bfsi", "client spend", "pricing", "inventory", "demand", "occupancy", "distribution",
         "interest rate", "repo", "yield", "hedge", "cost", "ebitda", "guidance", "outlook",
-        "input cost", "pass through", "pass-through", "gross refining", "grm", "leasing",
+        "input cost", "pass through", "pass-through", "gross refining", "grm", "palm oil",
+        "rural", "order book", "capex", "plf", "coal", "tariff", "usfda", "specialty",
+        "pre-sales", "o2c", "petrochemical", "refining", "debt", "borrowing",
     )
     ranked: list[tuple[int, int, str]] = []
     for pno, txt in pages:
@@ -148,18 +164,18 @@ def _extract_relevant_chunks(pages: list[tuple[int, str]], max_chars: int = 1600
 def _extract_edges_via_llm(symbol: str, company_name: str, sector: str, filing_date: date, excerpt: str) -> list[dict]:
     system_prompt = (
         "Extract REAL, VERIFIABLE supply-chain, raw-material, FX, rate, NIM, credit-cost, "
-        "US-BFSI demand, or distribution-yield transmission facts from official Indian corporate filings.\n"
+        "US demand, palm-oil/rural, order-book/capex, O2C/refining, power-tariff, or leasing "
+        "transmission facts from official Indian corporate filings.\n"
         "STRICT RULES:\n"
         "1. Return ONLY a JSON array of 1 to 3 objects.\n"
         "2. `evidence_quote` MUST be copied CHARACTER-FOR-CHARACTER VERBATIM from the excerpt (15-35 words).\n"
         "3. NEVER invent percentages/days/elasticities; leave numeric fields null unless explicitly stated.\n"
-        "4. Set `is_historical_anecdote`: true ONLY if the quote is reminiscing about a past prior-year crisis "
-        "rather than current operating transmission.\n"
+        "4. Set `is_historical_anecdote`: true ONLY if the quote is reminiscing about a past prior-year crisis.\n"
         "5. Valid `proxy_series`: BRENT_CRUDE, USD_INR, US_10Y, INDIA_10Y, COPPER, GOLD, SP500, DXY.\n"
         "6. Valid `direction`: POSITIVE_MARGIN, NEGATIVE_MARGIN, MIXED.\n"
         "Schema:\n"
         '{"input_name":"UPPER_SNAKE","proxy_series":"...","direction":"...","cogs_share_pct":null,'
-        '"inventory_lag_days":null,"lag_window_text":"...","applicable_fiscal_period":"e.g. Q2 FY23",'
+        '"inventory_lag_days":null,"lag_window_text":"...","applicable_fiscal_period":"e.g. Q2 FY25",'
         '"is_historical_anecdote":false,"pass_through_or_hedge_mechanism":"...","page_or_section":"Page X",'
         '"evidence_quote":"exact verbatim quote"}'
     )
@@ -180,12 +196,14 @@ def _extract_edges_via_llm(symbol: str, company_name: str, sector: str, filing_d
         return []
 
 
-def _year_bucket(d: date) -> str:
+def _year_bucket_4(d: date) -> str:
     if d.year <= 2021:
         return "2020-2021"
     if d.year <= 2023:
         return "2022-2023"
-    return "2024-2026"
+    if d.year <= 2025:
+        return "2024-2025"
+    return "2026"
 
 
 def main() -> int:
@@ -195,7 +213,7 @@ def main() -> int:
     store = GraphStore(graph_dir=GRAPH_DIR)
     session = _make_nse_session()
 
-    existing_docs = set()
+    existing_docs: set[str] = set()
     if store.verified_path.exists():
         for line in store.verified_path.read_text(encoding="utf-8").splitlines():
             if not line.strip():
@@ -207,12 +225,11 @@ def main() -> int:
                     existing_docs.add(doc)
 
     added_edges = 0
-    for symbol, company_name, sector, nse_index in TARGET_COMPANIES:
-        win_list = WINDOWS + [("01-01-2025", "15-12-2026", "2024-2026")] if nse_index != "equities" else WINDOWS
-        for from_dt, to_dt, label in win_list:
+    for symbol, company_name, sector, windows in TARGET_PLAN:
+        for from_dt, to_dt, label in windows:
             url = (
                 f"https://www.nseindia.com/api/corporate-announcements?"
-                f"index={nse_index}&symbol={requests.utils.quote(symbol)}&from_date={from_dt}&to_date={to_dt}"
+                f"index=equities&symbol={requests.utils.quote(symbol)}&from_date={from_dt}&to_date={to_dt}"
             )
             try:
                 r = session.get(
@@ -250,7 +267,7 @@ def main() -> int:
                     excerpt = _extract_relevant_chunks(pages)
                     candidates = _extract_edges_via_llm(symbol, company_name, sector, fdate, excerpt)
                 except Exception as exc:
-                    print(f"  WARN [{symbol} {label}]: {exc}")
+                    print(f"  WARN [{symbol} {label}]: {exc}", flush=True)
                     continue
 
                 ent, rejected = verify_and_build_entity(
@@ -273,11 +290,10 @@ def main() -> int:
                     )
                     existing_docs.add(fname)
                     added_edges += len(verified_only)
-                    print(f"  OK [{sector} | {label}] {fname}: +{len(verified_only)} verified (rej={len(rejected)})")
-            time.sleep(0.2)
+                    print(f"  OK [{sector} | {label}] {fname}: +{len(verified_only)} verified (rej={len(rejected)})", flush=True)
+            time.sleep(0.15)
 
-    # Full Sector x Year-Bucket coverage table from verified_edges.jsonl
-    buckets = ("2020-2021", "2022-2023", "2024-2026")
+    buckets = ("2020-2021", "2022-2023", "2024-2025", "2026")
     table: dict[str, dict[str, int]] = {}
     if store.verified_path.exists():
         for line in store.verified_path.read_text(encoding="utf-8").splitlines():
@@ -286,22 +302,22 @@ def main() -> int:
             obj = json.loads(line)
             sec = obj["sector"]
             fdt = date.fromisoformat(obj["effective_from"])
-            b = _year_bucket(fdt)
+            b = _year_bucket_4(fdt)
             table.setdefault(sec, {k: 0 for k in buckets})
             table[sec][b] += len(obj.get("cost_drivers") or [])
 
     print(f"\n=== Layer 2 Verified Coverage (Added this run: {added_edges}) ===")
-    print(f"{'Sector':<22} {'2020-2021':>10} {'2022-2023':>10} {'2024-2026':>10} {'TOTAL':>8}")
-    print("-" * 64)
+    print(f"{'Sector':<22} {'2020-2021':>10} {'2022-2023':>10} {'2024-2025':>10} {'2026':>8} {'TOTAL':>8}")
+    print("-" * 74)
     gt = {k: 0 for k in buckets}
     for sec in sorted(table.keys()):
         row = table[sec]
         tot = sum(row.values())
         for k in buckets:
             gt[k] += row[k]
-        print(f"{sec:<22} {row['2020-2021']:>10} {row['2022-2023']:>10} {row['2024-2026']:>10} {tot:>8}")
-    print("-" * 64)
-    print(f"{'TOTAL':<22} {gt['2020-2021']:>10} {gt['2022-2023']:>10} {gt['2024-2026']:>10} {sum(gt.values()):>8}")
+        print(f"{sec:<22} {row['2020-2021']:>10} {row['2022-2023']:>10} {row['2024-2025']:>10} {row['2026']:>8} {tot:>8}")
+    print("-" * 74)
+    print(f"{'TOTAL':<22} {gt['2020-2021']:>10} {gt['2022-2023']:>10} {gt['2024-2025']:>10} {gt['2026']:>8} {sum(gt.values()):>8}")
     return 0
 
 

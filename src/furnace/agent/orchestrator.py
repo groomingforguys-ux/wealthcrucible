@@ -159,11 +159,22 @@ def _gather_pit_context(
     )
 
     graph_hits = []
-    for sec in ("PAINTS_CHEMICALS", "BANKS_NBFC", "IT_SERVICES", "AUTOS_OMC", "REAL_ESTATE_REITS"):
+    for sec in (
+        "PAINTS_CHEMICALS",
+        "BANKS_NBFC",
+        "IT_SERVICES",
+        "AUTOS_OMC",
+        "REAL_ESTATE_REITS",
+        "ENERGY_O2C",
+        "PHARMA_HEALTHCARE",
+        "FMCG_CONSUMER",
+        "INFRA_CAPEX",
+        "POWER_UTILITIES",
+    ):
         hits = graph_store.query_graph(
             sec, as_of_date=as_of, verified_only=True, exclude_anecdotes=True
         )
-        graph_hits.extend(hits[:2])
+        graph_hits.extend(hits[:1])
 
     verified_docs: list[str] = []
     for ent in graph_hits:

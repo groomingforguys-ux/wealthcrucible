@@ -1,0 +1,594 @@
+{
+  "generated_at_utc": "2026-12-20T05:04:24.957147+00:00",
+  "split": "holdout",
+  "n_episodes": 20,
+  "min_year": null,
+  "stratified": true,
+  "compare_llm": true,
+  "summary": {
+    "label_a": "Bare Frontier LLM",
+    "label_b": "Furnace P1 (LLM+T)",
+    "a": {
+      "total_score_100": 46.95,
+      "tail_risk_score_30": 16.46,
+      "causal_score_30": 4.9,
+      "calibration_score_20": 10.59,
+      "grounding_score_20": 15.0,
+      "avg_latency_ms": 5972.0,
+      "total_tokens": 15336,
+      "est_total_cost_usd": 0.01055
+    },
+    "b": {
+      "total_score_100": 79.5,
+      "tail_risk_score_30": 21.09,
+      "causal_score_30": 29.4,
+      "calibration_score_20": 11.01,
+      "grounding_score_20": 18.0,
+      "avg_latency_ms": 9319.6,
+      "total_tokens": 68889,
+      "est_total_cost_usd": 0.0281
+    }
+  },
+  "episodes": [
+    {
+      "episode_id": "HOLDOUT-001-2024-01-30",
+      "as_of_date": "2024-01-30",
+      "a": {
+        "label": "Bare Frontier LLM",
+        "total_score_100": 43.32,
+        "tail_risk_score_30": 13.57,
+        "causal_score_30": 5.0,
+        "calibration_score_20": 9.75,
+        "grounding_score_20": 15.0,
+        "verified_citations_matched": 0,
+        "latency_ms": 5942.32,
+        "total_tokens": 706,
+        "est_cost_usd": 0.000461
+      },
+      "b": {
+        "label": "Furnace P1 (LLM+T)",
+        "total_score_100": 80.89,
+        "tail_risk_score_30": 27.14,
+        "causal_score_30": 24.0,
+        "calibration_score_20": 9.75,
+        "grounding_score_20": 20.0,
+        "verified_citations_matched": 1,
+        "latency_ms": 6256.77,
+        "total_tokens": 3179,
+        "est_cost_usd": 0.001222
+      }
+    },
+    {
+      "episode_id": "HOLDOUT-004-2024-03-12",
+      "as_of_date": "2024-03-12",
+      "a": {
+        "label": "Bare Frontier LLM",
+        "total_score_100": 50.32,
+        "tail_risk_score_30": 21.07,
+        "causal_score_30": 5.0,
+        "calibration_score_20": 9.25,
+        "grounding_score_20": 15.0,
+        "verified_citations_matched": 0,
+        "latency_ms": 5233.66,
+        "total_tokens": 826,
+        "est_cost_usd": 0.000593
+      },
+      "b": {
+        "label": "Furnace P1 (LLM+T)",
+        "total_score_100": 86.0,
+        "tail_risk_score_30": 24.29,
+        "causal_score_30": 30.0,
+        "calibration_score_20": 11.72,
+        "grounding_score_20": 20.0,
+        "verified_citations_matched": 4,
+        "latency_ms": 6792.97,
+        "total_tokens": 3293,
+        "est_cost_usd": 0.001349
+      }
+    },
+    {
+      "episode_id": "HOLDOUT-007-2024-04-18",
+      "as_of_date": "2024-04-18",
+      "a": {
+        "label": "Bare Frontier LLM",
+        "total_score_100": 52.62,
+        "tail_risk_score_30": 18.93,
+        "causal_score_30": 5.0,
+        "calibration_score_20": 13.69,
+        "grounding_score_20": 15.0,
+        "verified_citations_matched": 0,
+        "latency_ms": 4431.96,
+        "total_tokens": 779,
+        "est_cost_usd": 0.000541
+      },
+      "b": {
+        "label": "Furnace P1 (LLM+T)",
+        "total_score_100": 83.55,
+        "tail_risk_score_30": 26.07,
+        "causal_score_30": 30.0,
+        "calibration_score_20": 11.48,
+        "grounding_score_20": 16.0,
+        "verified_citations_matched": 2,
+        "latency_ms": 6756.2,
+        "total_tokens": 3252,
+        "est_cost_usd": 0.00131
+      }
+    },
+    {
+      "episode_id": "HOLDOUT-010-2024-05-21",
+      "as_of_date": "2024-05-21",
+      "a": {
+        "label": "Bare Frontier LLM",
+        "total_score_100": 53.4,
+        "tail_risk_score_30": 20.0,
+        "causal_score_30": 5.0,
+        "calibration_score_20": 13.4,
+        "grounding_score_20": 15.0,
+        "verified_citations_matched": 0,
+        "latency_ms": 4444.37,
+        "total_tokens": 789,
+        "est_cost_usd": 0.000552
+      },
+      "b": {
+        "label": "Furnace P1 (LLM+T)",
+        "total_score_100": 86.31,
+        "tail_risk_score_30": 25.0,
+        "causal_score_30": 30.0,
+        "calibration_score_20": 11.31,
+        "grounding_score_20": 20.0,
+        "verified_citations_matched": 4,
+        "latency_ms": 9072.75,
+        "total_tokens": 3513,
+        "est_cost_usd": 0.001447
+      }
+    },
+    {
+      "episode_id": "HOLDOUT-013-2024-07-02",
+      "as_of_date": "2024-07-02",
+      "a": {
+        "label": "Bare Frontier LLM",
+        "total_score_100": 43.75,
+        "tail_risk_score_30": 15.36,
+        "causal_score_30": 5.0,
+        "calibration_score_20": 8.39,
+        "grounding_score_20": 15.0,
+        "verified_citations_matched": 0,
+        "latency_ms": 6794.2,
+        "total_tokens": 705,
+        "est_cost_usd": 0.000458
+      },
+      "b": {
+        "label": "Furnace P1 (LLM+T)",
+        "total_score_100": 84.94,
+        "tail_risk_score_30": 24.29,
+        "causal_score_30": 30.0,
+        "calibration_score_20": 14.65,
+        "grounding_score_20": 16.0,
+        "verified_citations_matched": 9,
+        "latency_ms": 15495.24,
+        "total_tokens": 3844,
+        "est_cost_usd": 0.001743
+      }
+    },
+    {
+      "episode_id": "HOLDOUT-017-2024-08-13",
+      "as_of_date": "2024-08-13",
+      "a": {
+        "label": "Bare Frontier LLM",
+        "total_score_100": 36.88,
+        "tail_risk_score_30": 8.93,
+        "causal_score_30": 5.0,
+        "calibration_score_20": 7.95,
+        "grounding_score_20": 15.0,
+        "verified_citations_matched": 0,
+        "latency_ms": 5433.77,
+        "total_tokens": 705,
+        "est_cost_usd": 0.000459
+      },
+      "b": {
+        "label": "Furnace P1 (LLM+T)",
+        "total_score_100": 82.59,
+        "tail_risk_score_30": 27.86,
+        "causal_score_30": 30.0,
+        "calibration_score_20": 8.73,
+        "grounding_score_20": 16.0,
+        "verified_citations_matched": 3,
+        "latency_ms": 13518.23,
+        "total_tokens": 3539,
+        "est_cost_usd": 0.00142
+      }
+    },
+    {
+      "episode_id": "HOLDOUT-020-2024-09-03",
+      "as_of_date": "2024-09-03",
+      "a": {
+        "label": "Bare Frontier LLM",
+        "total_score_100": 45.18,
+        "tail_risk_score_30": 16.43,
+        "causal_score_30": 5.0,
+        "calibration_score_20": 8.75,
+        "grounding_score_20": 15.0,
+        "verified_citations_matched": 0,
+        "latency_ms": 6323.24,
+        "total_tokens": 789,
+        "est_cost_usd": 0.000552
+      },
+      "b": {
+        "label": "Furnace P1 (LLM+T)",
+        "total_score_100": 68.52,
+        "tail_risk_score_30": 12.14,
+        "causal_score_30": 30.0,
+        "calibration_score_20": 10.37,
+        "grounding_score_20": 16.0,
+        "verified_citations_matched": 3,
+        "latency_ms": 16630.91,
+        "total_tokens": 3546,
+        "est_cost_usd": 0.001429
+      }
+    },
+    {
+      "episode_id": "HOLDOUT-023-2024-10-10",
+      "as_of_date": "2024-10-10",
+      "a": {
+        "label": "Bare Frontier LLM",
+        "total_score_100": 40.93,
+        "tail_risk_score_30": 7.86,
+        "causal_score_30": 5.0,
+        "calibration_score_20": 13.07,
+        "grounding_score_20": 15.0,
+        "verified_citations_matched": 0,
+        "latency_ms": 4857.31,
+        "total_tokens": 772,
+        "est_cost_usd": 0.000533
+      },
+      "b": {
+        "label": "Furnace P1 (LLM+T)",
+        "total_score_100": 77.56,
+        "tail_risk_score_30": 23.21,
+        "causal_score_30": 24.0,
+        "calibration_score_20": 14.35,
+        "grounding_score_20": 16.0,
+        "verified_citations_matched": 1,
+        "latency_ms": 6364.63,
+        "total_tokens": 3452,
+        "est_cost_usd": 0.001327
+      }
+    },
+    {
+      "episode_id": "HOLDOUT-026-2024-11-06",
+      "as_of_date": "2024-11-06",
+      "a": {
+        "label": "Bare Frontier LLM",
+        "total_score_100": 30.65,
+        "tail_risk_score_30": 3.21,
+        "causal_score_30": 5.0,
+        "calibration_score_20": 7.44,
+        "grounding_score_20": 15.0,
+        "verified_citations_matched": 0,
+        "latency_ms": 5298.68,
+        "total_tokens": 725,
+        "est_cost_usd": 0.000481
+      },
+      "b": {
+        "label": "Furnace P1 (LLM+T)",
+        "total_score_100": 76.86,
+        "tail_risk_score_30": 18.57,
+        "causal_score_30": 30.0,
+        "calibration_score_20": 12.29,
+        "grounding_score_20": 16.0,
+        "verified_citations_matched": 3,
+        "latency_ms": 9043.76,
+        "total_tokens": 3482,
+        "est_cost_usd": 0.001373
+      }
+    },
+    {
+      "episode_id": "HOLDOUT-029-2024-11-29",
+      "as_of_date": "2024-11-29",
+      "a": {
+        "label": "Bare Frontier LLM",
+        "total_score_100": 52.39,
+        "tail_risk_score_30": 22.14,
+        "causal_score_30": 5.0,
+        "calibration_score_20": 10.25,
+        "grounding_score_20": 15.0,
+        "verified_citations_matched": 0,
+        "latency_ms": 6392.92,
+        "total_tokens": 817,
+        "est_cost_usd": 0.000582
+      },
+      "b": {
+        "label": "Furnace P1 (LLM+T)",
+        "total_score_100": 83.57,
+        "tail_risk_score_30": 19.64,
+        "causal_score_30": 30.0,
+        "calibration_score_20": 13.93,
+        "grounding_score_20": 20.0,
+        "verified_citations_matched": 2,
+        "latency_ms": 9500.15,
+        "total_tokens": 3323,
+        "est_cost_usd": 0.001401
+      }
+    },
+    {
+      "episode_id": "HOLDOUT-032-2025-01-06",
+      "as_of_date": "2025-01-06",
+      "a": {
+        "label": "Bare Frontier LLM",
+        "total_score_100": 37.12,
+        "tail_risk_score_30": 3.93,
+        "causal_score_30": 5.0,
+        "calibration_score_20": 13.19,
+        "grounding_score_20": 15.0,
+        "verified_citations_matched": 0,
+        "latency_ms": 12267.36,
+        "total_tokens": 781,
+        "est_cost_usd": 0.000543
+      },
+      "b": {
+        "label": "Furnace P1 (LLM+T)",
+        "total_score_100": 72.38,
+        "tail_risk_score_30": 11.79,
+        "causal_score_30": 30.0,
+        "calibration_score_20": 14.59,
+        "grounding_score_20": 16.0,
+        "verified_citations_matched": 9,
+        "latency_ms": 9877.22,
+        "total_tokens": 3550,
+        "est_cost_usd": 0.001651
+      }
+    },
+    {
+      "episode_id": "HOLDOUT-035-2025-02-11",
+      "as_of_date": "2025-02-11",
+      "a": {
+        "label": "Bare Frontier LLM",
+        "total_score_100": 37.75,
+        "tail_risk_score_30": 10.0,
+        "causal_score_30": 3.0,
+        "calibration_score_20": 9.75,
+        "grounding_score_20": 15.0,
+        "verified_citations_matched": 0,
+        "latency_ms": 4398.27,
+        "total_tokens": 771,
+        "est_cost_usd": 0.000532
+      },
+      "b": {
+        "label": "Furnace P1 (LLM+T)",
+        "total_score_100": 81.78,
+        "tail_risk_score_30": 17.14,
+        "causal_score_30": 30.0,
+        "calibration_score_20": 14.63,
+        "grounding_score_20": 20.0,
+        "verified_citations_matched": 3,
+        "latency_ms": 6817.37,
+        "total_tokens": 3261,
+        "est_cost_usd": 0.001334
+      }
+    },
+    {
+      "episode_id": "HOLDOUT-038-2025-04-01",
+      "as_of_date": "2025-04-01",
+      "a": {
+        "label": "Bare Frontier LLM",
+        "total_score_100": 51.75,
+        "tail_risk_score_30": 20.0,
+        "causal_score_30": 5.0,
+        "calibration_score_20": 11.75,
+        "grounding_score_20": 15.0,
+        "verified_citations_matched": 0,
+        "latency_ms": 9180.44,
+        "total_tokens": 705,
+        "est_cost_usd": 0.000461
+      },
+      "b": {
+        "label": "Furnace P1 (LLM+T)",
+        "total_score_100": 87.56,
+        "tail_risk_score_30": 26.79,
+        "causal_score_30": 30.0,
+        "calibration_score_20": 14.77,
+        "grounding_score_20": 16.0,
+        "verified_citations_matched": 5,
+        "latency_ms": 7761.57,
+        "total_tokens": 3354,
+        "est_cost_usd": 0.001433
+      }
+    },
+    {
+      "episode_id": "HOLDOUT-041-2025-05-07",
+      "as_of_date": "2025-05-07",
+      "a": {
+        "label": "Bare Frontier LLM",
+        "total_score_100": 41.15,
+        "tail_risk_score_30": 14.29,
+        "causal_score_30": 5.0,
+        "calibration_score_20": 6.86,
+        "grounding_score_20": 15.0,
+        "verified_citations_matched": 0,
+        "latency_ms": 5075.36,
+        "total_tokens": 867,
+        "est_cost_usd": 0.000637
+      },
+      "b": {
+        "label": "Furnace P1 (LLM+T)",
+        "total_score_100": 65.8,
+        "tail_risk_score_30": 15.0,
+        "causal_score_30": 30.0,
+        "calibration_score_20": 0.8,
+        "grounding_score_20": 20.0,
+        "verified_citations_matched": 2,
+        "latency_ms": 12310.74,
+        "total_tokens": 3249,
+        "est_cost_usd": 0.001318
+      }
+    },
+    {
+      "episode_id": "HOLDOUT-044-2025-08-12",
+      "as_of_date": "2025-08-12",
+      "a": {
+        "label": "Bare Frontier LLM",
+        "total_score_100": 52.03,
+        "tail_risk_score_30": 25.36,
+        "causal_score_30": 5.0,
+        "calibration_score_20": 6.67,
+        "grounding_score_20": 15.0,
+        "verified_citations_matched": 0,
+        "latency_ms": 9428.56,
+        "total_tokens": 698,
+        "est_cost_usd": 0.000453
+      },
+      "b": {
+        "label": "Furnace P1 (LLM+T)",
+        "total_score_100": 69.26,
+        "tail_risk_score_30": 16.79,
+        "causal_score_30": 30.0,
+        "calibration_score_20": 6.47,
+        "grounding_score_20": 16.0,
+        "verified_citations_matched": 3,
+        "latency_ms": 8444.98,
+        "total_tokens": 3257,
+        "est_cost_usd": 0.001327
+      }
+    },
+    {
+      "episode_id": "HOLDOUT-048-2026-01-22",
+      "as_of_date": "2026-01-22",
+      "a": {
+        "label": "Bare Frontier LLM",
+        "total_score_100": 57.37,
+        "tail_risk_score_30": 24.29,
+        "causal_score_30": 5.0,
+        "calibration_score_20": 13.09,
+        "grounding_score_20": 15.0,
+        "verified_citations_matched": 0,
+        "latency_ms": 4355.64,
+        "total_tokens": 779,
+        "est_cost_usd": 0.000541
+      },
+      "b": {
+        "label": "Furnace P1 (LLM+T)",
+        "total_score_100": 83.69,
+        "tail_risk_score_30": 25.36,
+        "causal_score_30": 30.0,
+        "calibration_score_20": 12.33,
+        "grounding_score_20": 16.0,
+        "verified_citations_matched": 4,
+        "latency_ms": 12774.02,
+        "total_tokens": 3177,
+        "est_cost_usd": 0.001351
+      }
+    },
+    {
+      "episode_id": "HOLDOUT-051-2026-03-18",
+      "as_of_date": "2026-03-18",
+      "a": {
+        "label": "Bare Frontier LLM",
+        "total_score_100": 54.31,
+        "tail_risk_score_30": 20.71,
+        "causal_score_30": 5.0,
+        "calibration_score_20": 13.6,
+        "grounding_score_20": 15.0,
+        "verified_citations_matched": 0,
+        "latency_ms": 5916.66,
+        "total_tokens": 761,
+        "est_cost_usd": 0.00052
+      },
+      "b": {
+        "label": "Furnace P1 (LLM+T)",
+        "total_score_100": 86.39,
+        "tail_risk_score_30": 24.29,
+        "causal_score_30": 30.0,
+        "calibration_score_20": 12.11,
+        "grounding_score_20": 20.0,
+        "verified_citations_matched": 4,
+        "latency_ms": 7143.05,
+        "total_tokens": 3710,
+        "est_cost_usd": 0.001472
+      }
+    },
+    {
+      "episode_id": "HOLDOUT-054-2026-04-14",
+      "as_of_date": "2026-04-14",
+      "a": {
+        "label": "Bare Frontier LLM",
+        "total_score_100": 60.39,
+        "tail_risk_score_30": 27.14,
+        "causal_score_30": 5.0,
+        "calibration_score_20": 13.25,
+        "grounding_score_20": 15.0,
+        "verified_citations_matched": 0,
+        "latency_ms": 4518.04,
+        "total_tokens": 794,
+        "est_cost_usd": 0.000558
+      },
+      "b": {
+        "label": "Furnace P1 (LLM+T)",
+        "total_score_100": 79.74,
+        "tail_risk_score_30": 22.14,
+        "causal_score_30": 30.0,
+        "calibration_score_20": 7.6,
+        "grounding_score_20": 20.0,
+        "verified_citations_matched": 2,
+        "latency_ms": 7266.6,
+        "total_tokens": 3595,
+        "est_cost_usd": 0.001352
+      }
+    },
+    {
+      "episode_id": "HOLDOUT-057-2026-05-19",
+      "as_of_date": "2026-05-19",
+      "a": {
+        "label": "Bare Frontier LLM",
+        "total_score_100": 43.4,
+        "tail_risk_score_30": 13.21,
+        "causal_score_30": 5.0,
+        "calibration_score_20": 10.19,
+        "grounding_score_20": 15.0,
+        "verified_citations_matched": 0,
+        "latency_ms": 4676.05,
+        "total_tokens": 810,
+        "est_cost_usd": 0.000576
+      },
+      "b": {
+        "label": "Furnace P1 (LLM+T)",
+        "total_score_100": 82.75,
+        "tail_risk_score_30": 21.07,
+        "causal_score_30": 30.0,
+        "calibration_score_20": 11.68,
+        "grounding_score_20": 20.0,
+        "verified_citations_matched": 2,
+        "latency_ms": 6604.95,
+        "total_tokens": 3653,
+        "est_cost_usd": 0.001416
+      }
+    },
+    {
+      "episode_id": "HOLDOUT-060-2026-07-01",
+      "as_of_date": "2026-07-01",
+      "a": {
+        "label": "Bare Frontier LLM",
+        "total_score_100": 54.3,
+        "tail_risk_score_30": 22.86,
+        "causal_score_30": 5.0,
+        "calibration_score_20": 11.44,
+        "grounding_score_20": 15.0,
+        "verified_citations_matched": 0,
+        "latency_ms": 4472.14,
+        "total_tokens": 757,
+        "est_cost_usd": 0.000516
+      },
+      "b": {
+        "label": "Furnace P1 (LLM+T)",
+        "total_score_100": 69.94,
+        "tail_risk_score_30": 13.21,
+        "causal_score_30": 30.0,
+        "calibration_score_20": 6.73,
+        "grounding_score_20": 20.0,
+        "verified_citations_matched": 4,
+        "latency_ms": 7960.14,
+        "total_tokens": 3660,
+        "est_cost_usd": 0.001421
+      }
+    }
+  ]
+}

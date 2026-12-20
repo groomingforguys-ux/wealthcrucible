@@ -12,7 +12,10 @@ real latency and token cost without printing secrets.
 
 from __future__ import annotations
 
+import json
 import os
+import subprocess
+import tempfile
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -81,12 +84,16 @@ def call_furnace_llm(
     az_dep = os.getenv("AZURE_OPENAI_PRIMARY_DEPLOYMENT", "gpt-4o-mini").strip()
 
     order: list[str] = []
+    env_prefer = os.getenv("FURNACE_LLM_PROVIDER", "").strip().lower()
     if prefer:
         order.append(prefer.lower())
+    elif env_prefer:
+        order.append(env_prefer)
     if vllm_url:
         order.append("vllm")
     if or_key:
         order.append("openrouter")
+    order.append("bedrock")
     if az_key and az_base:
         order.append("azure")
 
@@ -105,35 +112,111 @@ def call_furnace_llm(
         t0 = time.perf_counter()
         try:
             if provider == "openrouter" and or_key:
-                resp = requests.post(
-                    f"{or_base}/chat/completions",
-                    headers={
-                        "Authorization": f"Bearer {or_key}",
-                        "Content-Type": "application/json",
-                        "X-Title": "FurnaceOne-SikkaWealth",
-                    },
-                    json={
-                        "model": or_model,
-                        "messages": messages,
-                        "temperature": temperature,
-                        "max_tokens": max_tokens,
-                    },
-                    timeout=timeout,
+                data = None
+                model_used = or_model
+                for attempt in range(3):
+                    try:
+                        resp = requests.post(
+                            f"{or_base}/chat/completions",
+                            headers={
+                                "Authorization": f"Bearer {or_key}",
+                                "Content-Type": "application/json",
+                                "X-Title": "FurnaceOne-SikkaWealth",
+                            },
+                            json={
+                                "model": or_model,
+                                "messages": messages,
+                                "temperature": temperature,
+                                "max_tokens": max_tokens,
+                            },
+                            timeout=max(timeout, 90),
+                        )
+                        if resp.status_code in (429, 500, 502, 503, 504) and attempt < 2:
+                            time.sleep(2.0 * (attempt + 1))
+                            continue
+                        resp.raise_for_status()
+                        data = resp.json()
+                        model_used = data.get("model", or_model)
+                        break
+                    except (requests.Timeout, requests.ConnectionError):
+                        if attempt < 2:
+                            time.sleep(2.0 * (attempt + 1))
+                            continue
+                        raise
+                if data is None:
+                    raise RuntimeError("OpenRouter returned no data after retries.")
+            elif provider == "bedrock":
+                br_region = os.getenv("FURNACE_BEDROCK_REGION", "ap-south-1").strip()
+                br_model = os.getenv("FURNACE_BEDROCK_MODEL", "deepseek.v3.2").strip()
+                payload = {
+                    "system": [{"text": system_prompt}],
+                    "messages": [{"role": "user", "content": [{"text": user_prompt}]}],
+                    "inferenceConfig": {"maxTokens": max_tokens, "temperature": temperature},
+                }
+                with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False, encoding="utf-8") as tf:
+                    json.dump(payload, tf)
+                    tf_path = tf.name
+                try:
+                    proc = subprocess.run(
+                        [
+                            "aws",
+                            "bedrock-runtime",
+                            "converse",
+                            "--region",
+                            br_region,
+                            "--model-id",
+                            br_model,
+                            "--cli-input-json",
+                            f"file://{tf_path}",
+                            "--output",
+                            "json",
+                        ],
+                        capture_output=True,
+                        text=True,
+                        timeout=max(timeout, 90),
+                    )
+                    if proc.returncode != 0:
+                        raise RuntimeError(f"Bedrock CLI failed ({proc.returncode}): {proc.stderr[:300]}")
+                    raw_br = json.loads(proc.stdout)
+                finally:
+                    try:
+                        os.remove(tf_path)
+                    except OSError:
+                        pass
+                content_blocks = raw_br.get("output", {}).get("message", {}).get("content", [])
+                text_br = "".join(b.get("text", "") for b in content_blocks)
+                usage_br = raw_br.get("usage") or {}
+                pt_br = int(usage_br.get("inputTokens", 0))
+                ct_br = int(usage_br.get("outputTokens", 0))
+                latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+                return LLMCallResult(
+                    text=text_br,
+                    provider="bedrock",
+                    model=br_model,
+                    latency_ms=latency_ms,
+                    prompt_tokens=pt_br,
+                    completion_tokens=ct_br,
+                    est_cost_usd=round(_estimate_cost(br_model, pt_br, ct_br), 6),
                 )
-                resp.raise_for_status()
-                data = resp.json()
-                model_used = data.get("model", or_model)
             elif provider == "azure" and az_key and az_base:
-                resp = requests.post(
-                    f"{az_base}/openai/deployments/{az_dep}/chat/completions?api-version={az_ver}",
-                    headers={"api-key": az_key, "Content-Type": "application/json"},
-                    json={
+                if az_base.endswith("/openai/v1") or az_base.endswith("/v1"):
+                    az_url = f"{az_base}/chat/completions"
+                    az_body = {
+                        "model": az_dep,
                         "messages": messages,
                         "temperature": temperature,
                         "max_tokens": max_tokens,
-                    },
-                    timeout=timeout,
-                )
+                    }
+                    az_headers = {"Authorization": f"Bearer {az_key}", "Content-Type": "application/json"}
+                else:
+                    az_url = f"{az_base}/openai/deployments/{az_dep}/chat/completions?api-version={az_ver}"
+                    az_body = {
+                        "messages": messages,
+                        "temperature": temperature,
+                        "max_tokens": max_tokens,
+                    }
+                    az_headers = {"api-key": az_key, "Content-Type": "application/json"}
+                resp = requests.post(az_url, headers=az_headers, json=az_body, timeout=timeout)
                 resp.raise_for_status()
                 data = resp.json()
                 model_used = az_dep

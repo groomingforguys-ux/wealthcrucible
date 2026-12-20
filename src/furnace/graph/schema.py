@@ -25,6 +25,11 @@ StarterSector = Literal[
     "IT_SERVICES",
     "AUTOS_OMC",
     "REAL_ESTATE_REITS",
+    "ENERGY_O2C",
+    "PHARMA_HEALTHCARE",
+    "FMCG_CONSUMER",
+    "INFRA_CAPEX",
+    "POWER_UTILITIES",
 ]
 
 
