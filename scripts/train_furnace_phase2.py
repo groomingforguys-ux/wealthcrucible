@@ -372,6 +372,7 @@ def _run_grpo(args, sft_adapter_dir: Path, out_dir: Path) -> Path:
         train_dataset=ds_grpo,
         processing_class=tok,
     )
+    _cast_trainable_for_t4(trainer.model)
     trainer.train()
     trainer.save_model(str(grpo_out))
     tok.save_pretrained(str(grpo_out))
