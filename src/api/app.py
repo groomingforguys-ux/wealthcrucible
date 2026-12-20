@@ -32,6 +32,7 @@ from src.api.personalization_routes import router as personalization_router
 from src.api.pipeline_routes import router as pipeline_router
 from src.api.rate_limit import RateLimitAndSecurityMiddleware
 from src.api.retention_routes import router as retention_router
+from src.api.furnace_routes import furnace_router
 from src.api.routes import HealthResponse, router
 from src.api.sikka_v1_routes import router as sikka_v1_router
 from src.api.three_baskets_routes import router as three_baskets_router
@@ -218,6 +219,7 @@ app.include_router(ops_work_router)
 app.include_router(ops_oidc_router)
 app.include_router(create_portfolio_build_router())
 app.include_router(create_rebalancer_router())
+app.include_router(furnace_router)
 
 
 @app.get("/health")

@@ -76,6 +76,7 @@ web/node_modules/
 web/.next/
 
 data/local_store/
+data/furnace_cache/
 
 data/*.db
 wealthcrucible.db
