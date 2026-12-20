@@ -9,6 +9,34 @@ from datetime import date, datetime
 
 from src.three_baskets.personalization.models import ExternalHoldingLot, HouseholdContext
 
+_HYBRID_KEYWORDS: tuple[str, ...] = (
+    "HYBRID",
+    "BALANCED",
+    "MULTI ASSET",
+    "MULTI-ASSET",
+    "EQUITY SAVINGS",
+    "CONSERVATIVE HYBRID",
+    "DYNAMIC ASSET",
+)
+_DEBT_KEYWORDS: tuple[str, ...] = (
+    "BOND",
+    "DEBT",
+    "DURATION",
+    "CREDIT",
+    "OVERNIGHT",
+    "MONEY MARKET",
+    "TREASURY",
+    "BANKING & PSU",
+    "PSU",
+    "FLOATER",
+    "CORPORATE",
+    "SAVINGS",
+    "INCOME",
+    "ARBITRAGE",
+    "LIQUID",
+    "GILT",
+)
+
 
 @dataclass(frozen=True)
 class ConcentrationAlert:
@@ -99,7 +127,13 @@ def run_portfolio_xray(
     by_isin_val: dict[str, float] = {}
     by_isin_meta: dict[str, ExternalHoldingLot] = {}
     mf_names: list[str] = []
-    bucket_vals: dict[str, float] = {"EQUITY": 0.0, "GOLD": 0.0, "REIT_INVIT": 0.0, "DEBT": 0.0}
+    bucket_vals: dict[str, float] = {
+        "EQUITY": 0.0,
+        "HYBRID": 0.0,
+        "GOLD": 0.0,
+        "REIT_INVIT": 0.0,
+        "DEBT": 0.0,
+    }
 
     for lot in lots:
         by_isin_val[lot.isin] = by_isin_val.get(lot.isin, 0.0) + lot.current_value
@@ -114,11 +148,14 @@ def run_portfolio_xray(
         if lot.asset_class == "MF":
             mf_names.append(lot.name.lower())
 
+        upper_name = lot.name.upper()
         if lot.asset_class in ("REIT", "INVIT"):
             bucket_vals["REIT_INVIT"] += lot.current_value
-        elif lot.asset_class == "GOLD" or "GOLD" in lot.name.upper() or "SILVER" in lot.name.upper():
+        elif lot.asset_class == "GOLD" or "GOLD" in upper_name or "SILVER" in upper_name:
             bucket_vals["GOLD"] += lot.current_value
-        elif lot.asset_class == "DEBT" or "ARBITRAGE" in lot.name.upper() or "LIQUID" in lot.name.upper() or "GILT" in lot.name.upper():
+        elif any(kw in upper_name for kw in _HYBRID_KEYWORDS):
+            bucket_vals["HYBRID"] += lot.current_value
+        elif lot.asset_class == "DEBT" or any(kw in upper_name for kw in _DEBT_KEYWORDS):
             bucket_vals["DEBT"] += lot.current_value
         else:
             bucket_vals["EQUITY"] += lot.current_value
