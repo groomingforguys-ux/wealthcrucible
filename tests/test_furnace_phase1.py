@@ -38,6 +38,7 @@ from src.furnace.pit_store import PointInTimeStore
 from src.furnace.quant import (
     compute_regime_covariance,
     detect_macro_regime,
+    forecast_sector_downside_risk,
     rank_sectors_multifactor,
     run_lagged_shock_irf,
     stress_test_portfolio,
@@ -223,10 +224,11 @@ def test_stress_test_accepts_sikka_external_holding_lot(pit_store: PointInTimeSt
 
 
 def test_strict_causal_scorer_caps_empty_graph_at_5():
-    realized_dd = {"A": -1.0, "B": -3.0, "C": -6.0, "D": -10.0}
+    # Standardized order: index 0 = #1 MOST VULNERABLE (-10.0) -> index N = MOST RESILIENT (-1.0)
+    realized_dd = {"A": -10.0, "B": -6.0, "C": -3.0, "D": -1.0}
     pred_no_filings = PredictionPayload(
         sector_ranking=["A", "B", "C", "D"],
-        sector_stress_probabilities={"A": 0.1, "B": 0.2, "C": 0.8, "D": 0.9},
+        sector_stress_probabilities={"A": 0.9, "B": 0.8, "C": 0.2, "D": 0.1},
         lag_window_days=30,
         regime_modifier="TIGHTENING_HIGH_INFLATION",
         transmission_mechanism="Crude derivative cost pressure flows to margins.",
@@ -248,6 +250,64 @@ def test_strict_causal_scorer_caps_empty_graph_at_5():
     )
     assert "FAKE_DOC_2099.pdf" in s_fake.fabricated_docs
     assert s_fake.grounding_score_20 < 20.0
+
+
+def test_har_rv_downside_risk_and_calibrated_breach_probs(pit_store: PointInTimeStore):
+    res = forecast_sector_downside_risk(as_of_date=date(2023, 6, 15), store=pit_store)
+    assert len(res.vulnerability_ranking) == 8
+    # Ranking must be strictly descending by forecast downside volatility (#1 most vulnerable first)
+    vols = [res.forecasts[s].har_forecast_downside_vol_30d_pct for s in res.vulnerability_ranking]
+    assert vols == sorted(vols, reverse=True)
+    for s, p in res.calibrated_p_breach_30d.items():
+        assert 0.05 <= p <= 0.90
+        assert 0.05 <= res.empirical_base_rates[s] <= 0.90
+
+
+def test_graph_store_excludes_historical_anecdotes(tmp_path: Path):
+    gs = GraphStore(graph_dir=tmp_path)
+    ent = SupplyChainEntity(
+        entity_id="NSE:ASIANPAINT",
+        display_name="Asian Paints",
+        sector="PAINTS_CHEMICALS",
+        effective_from=date(2023, 5, 1),
+        cost_drivers=[
+            CostDriverEdge(
+                input_name="PAST_2022_ANECDOTE",
+                proxy_series="BRENT_CRUDE",
+                direction="NEGATIVE_MARGIN",
+                is_historical_anecdote=True,
+                applicable_fiscal_period="FY22",
+                evidence=EvidenceCitation(
+                    source_doc="FY23_Q4.pdf",
+                    filing_date=date(2023, 5, 1),
+                    evidence_quote="Looking back at 2022 inflation spike, margins were compressed.",
+                    verification_status="VERIFIED_FILING",
+                ),
+            ),
+            CostDriverEdge(
+                input_name="ACTIVE_DRIVER",
+                proxy_series="BRENT_CRUDE",
+                direction="NEGATIVE_MARGIN",
+                is_historical_anecdote=False,
+                applicable_fiscal_period="Q4 FY23",
+                evidence=EvidenceCitation(
+                    source_doc="FY23_Q4.pdf",
+                    filing_date=date(2023, 5, 1),
+                    evidence_quote="Current crude softening is supporting gross margins this quarter.",
+                    verification_status="VERIFIED_FILING",
+                ),
+            ),
+        ],
+        verification_status="VERIFIED_FILING",
+    )
+    gs.add_entity(ent)
+
+    active = gs.query_graph("ASIANPAINT", as_of_date=date(2023, 6, 1), verified_only=True, exclude_anecdotes=True)
+    assert len(active) == 1
+    assert [d.input_name for d in active[0].cost_drivers] == ["ACTIVE_DRIVER"]
+
+    with_anec = gs.query_graph("ASIANPAINT", as_of_date=date(2023, 6, 1), verified_only=True, exclude_anecdotes=False)
+    assert len(with_anec[0].cost_drivers) == 2
 
 
 def test_forward_downside_drawdowns_are_non_positive(pit_store: PointInTimeStore):

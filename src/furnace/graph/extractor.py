@@ -94,6 +94,8 @@ def verify_and_build_entity(
                     pass_through_elasticity=raw.get("pass_through_elasticity"),
                     pass_through_or_hedge_mechanism=raw.get("pass_through_or_hedge_mechanism"),
                     lag_window_text=raw.get("lag_window_text"),
+                    applicable_fiscal_period=raw.get("applicable_fiscal_period"),
+                    is_historical_anecdote=bool(raw.get("is_historical_anecdote", False)),
                     fx_sensitivity=raw.get("fx_sensitivity"),
                     evidence=citation,
                 )

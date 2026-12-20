@@ -32,7 +32,8 @@ GENERIC_CLICHES: tuple[str, ...] = (
 
 
 class PredictionPayload(BaseModel):
-    # Ranked from MOST resilient / lowest stress drawdown (index 0) to HIGHEST tail risk
+    # Explicitly standardized: index 0 = #1 MOST VULNERABLE (largest drawdown magnitude)
+    # -> index N = #N MOST RESILIENT (smallest drawdown magnitude).
     sector_ranking: list[str] = Field(default_factory=list)
     # Probability in [0, 1] of each sector experiencing stress drawdown (or underperforming in stress)
     sector_stress_probabilities: dict[str, float] = Field(default_factory=dict)
@@ -60,13 +61,16 @@ class BenchmarkScore(BaseModel):
     total_score_100: float
 
 
-def _spearman_ic(predicted_order: list[str], realized: dict[str, float]) -> float:
+def _spearman_ic(predicted_order: list[str], realized: dict[str, float], higher_is_worse: bool = False) -> float:
     common = [s for s in predicted_order if s in realized]
     if len(common) < 3:
         return 0.0
-    # Higher pred score = lower drawdown (more resilient -> realized less negative)
+    # Predicted index 0 gets highest score (N)
     pred_scores = np.array([len(common) - i for i in range(len(common))], dtype=float)
     real_vals = np.array([realized[s] for s in common], dtype=float)
+    if higher_is_worse:
+        # For negative drawdowns (-10.0 is worse than -1.0), invert so larger magnitude = larger value
+        real_vals = -real_vals
     if np.std(real_vals) <= 1e-12:
         return 0.0
     corr, _ = spearmanr(pred_scores, real_vals)
@@ -118,7 +122,11 @@ def score_prediction(
 
     # 1. Realized Tail-Risk & Volatility Rank Accuracy (30 pts)
     risk_target = realized_downside_30d if realized_downside_30d else realized_excess_30d
-    ic_risk = _spearman_ic(pred.sector_ranking, risk_target)
+    ic_risk = _spearman_ic(
+        pred.sector_ranking,
+        risk_target,
+        higher_is_worse=(realized_downside_30d is not None),
+    )
     tail_score = float(np.clip((ic_risk + 1.0) * 0.5 * 30.0, 0.0, 30.0))
 
     # 2. Verified Multi-Hop Causal & Filing Precision (30 pts)

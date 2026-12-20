@@ -26,6 +26,11 @@ from src.furnace.quant.stress_test import (
     PortfolioStressTestResult,
     stress_test_portfolio,
 )
+from src.furnace.quant.volatility import (
+    DownsideRiskForecastResult,
+    SectorDownsideForecast,
+    forecast_sector_downside_risk,
+)
 
 __all__ = [
     "HistoricalAnalog",
@@ -39,8 +44,11 @@ __all__ = [
     "RegimeCovarianceResult",
     "SCENARIO_DEFINITIONS",
     "SectorRankSignal",
+    "DownsideRiskForecastResult",
+    "SectorDownsideForecast",
     "compute_regime_covariance",
     "detect_macro_regime",
+    "forecast_sector_downside_risk",
     "rank_sectors_multifactor",
     "run_lagged_shock_irf",
     "stress_test_portfolio",

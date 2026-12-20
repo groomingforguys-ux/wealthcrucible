@@ -2,12 +2,8 @@
 """
 Side-by-side A/B benchmark runner for FurnaceBench-India-200.
 
-Modes:
-  - Default: NULL_BASELINE (0 ms stub) vs FURNACE_P1_TOOLS (deterministic CPU)
-  - --compare-llm: Real Bare Frontier LLM vs Furnace Phase 1 (same LLM + Layer 1 + Layer 2)
-
-Usage:
-  .venv\\Scripts\\python.exe scripts/run_furnace_bench.py --split dev --limit 15 --compare-llm
+Supports `--min-year` and `--stratified` for balanced multi-year evaluation
+while keeping `holdout_2024_2026` untouched.
 """
 
 from __future__ import annotations
@@ -34,12 +30,27 @@ from src.furnace.benchmark.scorer import score_prediction
 from src.furnace.pit_store import PointInTimeStore
 
 
+def _select_batch(pool: list, limit: int, min_year: int | None, stratified: bool) -> list:
+    filtered = [e for e in pool if (min_year is None or e.as_of_date.year >= min_year)]
+    if not filtered:
+        return []
+    n = min(len(filtered), max(1, limit))
+    if not stratified or n >= len(filtered):
+        return filtered[:n]
+    # Evenly spaced across filtered chronological range
+    step = (len(filtered) - 1) / max(1, n - 1)
+    idxs = [round(i * step) for i in range(n)]
+    return [filtered[i] for i in idxs]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run FurnaceBench-India-200 A/B evaluation.")
     parser.add_argument("--split", choices=["dev", "holdout"], default="dev")
-    parser.add_argument("--limit", type=int, default=15)
+    parser.add_argument("--limit", type=int, default=20)
+    parser.add_argument("--min-year", type=int, default=None)
+    parser.add_argument("--stratified", action="store_true")
     parser.add_argument("--save", action="store_true")
-    parser.add_argument("--compare-llm", action="store_true", help="Run real Bare Frontier LLM vs Furnace P1 LLM")
+    parser.add_argument("--compare-llm", action="store_true")
     args = parser.parse_args()
 
     store = PointInTimeStore()
@@ -49,7 +60,7 @@ def main() -> int:
         print(f"Saved episodes: {dp} ({len(dev_eps)}), {hp} ({len(hold_eps)})")
 
     pool = dev_eps if args.split == "dev" else hold_eps
-    batch = pool[: max(1, args.limit)]
+    batch = _select_batch(pool, args.limit, args.min_year, args.stratified)
 
     if args.compare_llm:
         agent_a = BareFrontierLLMAgent()
@@ -86,12 +97,15 @@ def main() -> int:
         a_cost.append(ra.est_cost_usd)
         b_cost.append(rb.est_cost_usd)
         if args.compare_llm:
-            print(f"  [{i:02d}/{len(batch)}] {ep.as_of_date} | {label_a}: {sa.total_score_100:5.1f} | {label_b}: {sb.total_score_100:5.1f}")
+            print(
+                f"  [{i:02d}/{len(batch)}] {ep.as_of_date} | {label_a}: {sa.total_score_100:5.1f} "
+                f"| {label_b}: {sb.total_score_100:5.1f} (cites={sb.verified_citations_matched})"
+            )
 
     def _avg(items, attr: str) -> float:
         return sum(getattr(x, attr) for x in items) / max(1, len(items))
 
-    print(f"\n=== FurnaceBench-India-200 ({args.split}, n={len(batch)}) ===")
+    print(f"\n=== FurnaceBench-India-200 ({args.split}, n={len(batch)}, min_year={args.min_year}, stratified={args.stratified}) ===")
     print(f"{'Metric':<30} {label_a:>18} {label_b:>18}")
     print("-" * 68)
     print(f"{'Total Score (100)':<30} {_avg(a_scores, 'total_score_100'):>18.2f} {_avg(b_scores, 'total_score_100'):>18.2f}")

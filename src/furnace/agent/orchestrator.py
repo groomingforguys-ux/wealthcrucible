@@ -1,11 +1,9 @@
 """
 Agent Orchestrator for Furnace One Phase 1 (`src/furnace/agent/orchestrator.py`).
 
-Includes:
-  - `NullBaselineAgent` (`NULL_BASELINE`): 0 ms deterministic stub for unit tests ONLY.
-  - `BareFrontierLLMAgent`: real Frontier LLM via OpenRouter/Azure with NO tools/graph.
-  - `FurnaceAgent`: deterministic Layer 1 + Layer 2 agent (fast CPU smoke runs).
-  - `FurnaceLLMPhase1Agent`: same real Frontier LLM + Layer 1 Quant Tools + Verified Layer 2 Graph.
+Ranking direction standardized everywhere:
+  index 0 = #1 MOST VULNERABLE (highest forecast/realized 30d drawdown magnitude)
+  index N = #N MOST RESILIENT
 """
 
 from __future__ import annotations
@@ -22,8 +20,8 @@ from src.furnace.graph import GraphStore
 from src.furnace.llm_backend import call_furnace_llm
 from src.furnace.pit_store import PointInTimeStore
 from src.furnace.quant import (
-    compute_regime_covariance,
     detect_macro_regime,
+    forecast_sector_downside_risk,
     run_lagged_shock_irf,
     stress_test_portfolio,
 )
@@ -61,11 +59,6 @@ class NullBaselineAgent:
         pred = PredictionPayload(
             sector_ranking=list(BENCH_SECTORS),
             sector_stress_probabilities={s: 0.5 for s in BENCH_SECTORS},
-            lag_window_days=None,
-            regime_modifier=None,
-            transmission_mechanism=None,
-            invalidation_trigger=None,
-            verified_source_docs=[],
             reasoning_text=f"NULL_BASELINE stub for {episode.episode_id}.",
             cited_numbers=[],
         )
@@ -77,7 +70,6 @@ class NullBaselineAgent:
         )
 
 
-# Backward-compat alias for older imports
 BareBaselineAgent = NullBaselineAgent
 
 
@@ -89,8 +81,8 @@ class BareFrontierLLMAgent:
             "You are a financial analyst assessing Indian NSE sector stress risk strictly as of the "
             "given date. You have NO external tools or filing database. Return ONLY valid JSON:\n"
             "{\n"
-            f'  "sector_ranking": {list(BENCH_SECTORS)} (reordered from LOWEST drawdown risk to HIGHEST),\n'
-            '  "sector_stress_probabilities": {sector: float 0..1 prob of >=4% 30d drawdown},\n'
+            f'  "sector_ranking": {list(BENCH_SECTORS)} (reordered from #1 MOST VULNERABLE to #8 MOST RESILIENT),\n'
+            '  "sector_stress_probabilities": {sector: float 0..1 prob of >=4% 30d max drawdown},\n'
             '  "lag_window_days": integer or null,\n'
             '  "regime_modifier": "short regime name",\n'
             '  "transmission_mechanism": "concise causal chain",\n'
@@ -103,7 +95,7 @@ class BareFrontierLLMAgent:
         user_prompt = (
             f"As of Date: {episode.as_of_date.isoformat()}\n"
             f"Observed Macro Move: {episode.trigger_event_summary}\n"
-            f"Sectors to rank (lowest to highest 30d stress drawdown risk): {list(BENCH_SECTORS)}\n"
+            f"Rank all 8 sectors from #1 MOST VULNERABLE (highest 30d drawdown risk) to #8 MOST RESILIENT: {list(BENCH_SECTORS)}\n"
             "Return ONLY the JSON object."
         )
         llm_res = call_furnace_llm(
@@ -143,13 +135,12 @@ def _gather_pit_context(
     episode: BenchEpisode,
     store: PointInTimeStore,
     graph_store: GraphStore,
-) -> tuple[list[dict], list[str], list[str], dict[str, float]]:
+):
     as_of: date = episode.as_of_date
     regime = detect_macro_regime(as_of, store=store)
-    cov = compute_regime_covariance(
-        tickers=list(BENCH_SECTORS),
+    har = forecast_sector_downside_risk(
         as_of_date=as_of,
-        regime=regime.regime_label,
+        sectors=list(BENCH_SECTORS),
         store=store,
     )
     irf = run_lagged_shock_irf(
@@ -167,11 +158,12 @@ def _gather_pit_context(
         store=store,
     )
 
-    # Pull strictly PIT verified filings across our 5 starter sectors
     graph_hits = []
     for sec in ("PAINTS_CHEMICALS", "BANKS_NBFC", "IT_SERVICES", "AUTOS_OMC", "REAL_ESTATE_REITS"):
-        hits = graph_store.query_graph(sec, as_of_date=as_of, verified_only=True)
-        graph_hits.extend(hits[:1])
+        hits = graph_store.query_graph(
+            sec, as_of_date=as_of, verified_only=True, exclude_anecdotes=True
+        )
+        graph_hits.extend(hits[:2])
 
     verified_docs: list[str] = []
     for ent in graph_hits:
@@ -180,30 +172,18 @@ def _gather_pit_context(
                 if cd.evidence.source_doc not in verified_docs:
                     verified_docs.append(cd.evidence.source_doc)
 
-    # Stress-regime annualized vol per sector (higher vol -> higher expected stress drawdown)
-    cov_s = cov.covariance_stress_annualized
-    sector_vol_map: dict[str, float] = {}
-    for i, sec in enumerate(cov.tickers):
-        if i < len(cov_s) and i < len(cov_s[i]):
-            sector_vol_map[sec] = round((max(cov_s[i][i], 0.0) ** 0.5) * 100.0, 2)
-
-    ranked_by_resilience = sorted(
-        list(BENCH_SECTORS),
-        key=lambda s: sector_vol_map.get(s, 25.0),
-    )
-
     tool_trace = [
         {"tool": "detect_macro_regime", "output": regime.model_dump(mode="json")},
-        {"tool": "compute_regime_covariance", "output": {"sector_stress_vol_pct": sector_vol_map, "tail_beta_shift": cov.tail_beta_shift}},
+        {"tool": "forecast_sector_downside_risk", "output": har.model_dump(mode="json")},
         {"tool": "run_lagged_shock_irf", "output": irf.model_dump(mode="json")},
         {"tool": "stress_test_portfolio", "output": stress.model_dump(mode="json")},
         {"tool": "query_graph", "output": [g.model_dump(mode="json") for g in graph_hits]},
     ]
-    return tool_trace, verified_docs, ranked_by_resilience, sector_vol_map
+    return tool_trace, verified_docs, har, regime, stress
 
 
 class FurnaceAgent:
-    """Fast deterministic Layer 1 + Layer 2 risk-attribution agent (CPU smoke runs)."""
+    """Fast deterministic Layer 1 (HAR-RV + Calibrated Breach Prob) + Layer 2 agent."""
 
     def __init__(self, store: PointInTimeStore | None = None, graph_store: GraphStore | None = None) -> None:
         self.store = store or PointInTimeStore()
@@ -211,37 +191,32 @@ class FurnaceAgent:
 
     def run(self, episode: BenchEpisode) -> AgentRunResult:
         t0 = time.perf_counter()
-        tool_trace, verified_docs, ranking, vol_map = _gather_pit_context(
+        tool_trace, verified_docs, har, regime, stress = _gather_pit_context(
             episode, self.store, self.graph_store
         )
-        # Calibrated stress drawdown breach probability from stress-regime annualized volatility
-        # Higher annualized vol -> higher prob of >=4% 30d drawdown
-        probs = {
-            s: round(min(0.9, max(0.1, (vol_map.get(s, 22.0) - 10.0) / 28.0)), 4)
-            for s in ranking
-        }
-        regime_label = tool_trace[0]["output"]["regime_label"]
-        regime_prob = round(tool_trace[0]["output"]["probabilities"][regime_label], 4)
-        stress_30 = round(tool_trace[3]["output"]["expected_30d_pct"], 2)
+        ranking = har.vulnerability_ranking
+        probs = dict(har.calibrated_p_breach_30d)
+        regime_prob = round(regime.probabilities[regime.regime_label], 4)
+        stress_30 = round(stress.expected_30d_pct, 2)
 
         pred = PredictionPayload(
             sector_ranking=ranking,
             sector_stress_probabilities=probs,
             lag_window_days=30,
-            regime_modifier=regime_label,
+            regime_modifier=regime.regime_label,
             transmission_mechanism=(
-                "Cross-asset volatility spillover into domestic equity sectors via "
-                "input-cost, FX, and funding-rate channels verified in filings."
+                "HAR-RV downside semi-volatility spillover into sector drawdowns via "
+                "input-cost, FX, and funding-rate channels verified in PIT filings."
                 if verified_docs else None
             ),
             invalidation_trigger=(
                 f"Invalidate if {episode.primary_shock_var} reverses >1 sigma or "
-                f"{regime_label} probability drops below 0.30."
+                f"{regime.regime_label} probability drops below 0.30."
             ),
             verified_source_docs=verified_docs[:2],
             reasoning_text=(
-                f"Active regime {regime_label} (prob={regime_prob}). "
-                f"Stress vol ranks {ranking[0]} lowest risk and {ranking[-1]} highest risk. "
+                f"Active regime {regime.regime_label} (prob={regime_prob}). "
+                f"HAR-RV ranks {ranking[0]} most vulnerable and {ranking[-1]} most resilient. "
                 f"Portfolio 30d stress impact={stress_30}%."
             ),
             cited_numbers=[regime_prob, stress_30],
@@ -255,7 +230,7 @@ class FurnaceAgent:
 
 
 class FurnaceLLMPhase1Agent:
-    """Real Frontier LLM grounded strictly on Layer 1 Quant Tools + Layer 2 VERIFIED_FILING Graph."""
+    """Real Frontier LLM anchored strictly on HAR-RV, calibrated breach probs, and PIT verified filings."""
 
     def __init__(self, store: PointInTimeStore | None = None, graph_store: GraphStore | None = None) -> None:
         self.store = store or PointInTimeStore()
@@ -263,13 +238,11 @@ class FurnaceLLMPhase1Agent:
 
     def run(self, episode: BenchEpisode) -> AgentRunResult:
         t0_tools = time.perf_counter()
-        tool_trace, verified_docs, default_rank, vol_map = _gather_pit_context(
+        tool_trace, verified_docs, har, regime, stress = _gather_pit_context(
             episode, self.store, self.graph_store
         )
         tool_ms = (time.perf_counter() - t0_tools) * 1000.0
 
-        regime_out = tool_trace[0]["output"]
-        stress_out = tool_trace[3]["output"]
         graph_compact = [
             {
                 "entity": g["entity_id"],
@@ -279,6 +252,7 @@ class FurnaceLLMPhase1Agent:
                         "input": cd["input_name"],
                         "proxy": cd["proxy_series"],
                         "source_doc": cd["evidence"]["source_doc"],
+                        "period": cd.get("applicable_fiscal_period"),
                         "quote": cd["evidence"]["evidence_quote"][:140],
                     }
                     for cd in g.get("cost_drivers", [])
@@ -290,11 +264,16 @@ class FurnaceLLMPhase1Agent:
 
         sys_prompt = (
             "You are Furnace One Phase 1, a strictly grounded Indian macro risk-attribution engine. "
-            "Use ONLY the provided Layer 1 quant outputs and Layer 2 VERIFIED_FILING citations. "
-            "Never invent numbers or document names. Return ONLY valid JSON:\n"
+            "RULES:\n"
+            "1. Use the provided HAR-RV vulnerability ranking (#1 MOST VULNERABLE -> #8 MOST RESILIENT) "
+            "as your primary anchor.\n"
+            "2. Anchor `sector_stress_probabilities` to `calibrated_p_breach_30d`; adjust any sector "
+            "by AT MOST +/-0.10 ONLY if a VERIFIED_FILING provides concrete new margin/rate evidence.\n"
+            "3. Only cite `source_doc` strings present in LAYER 2 VERIFIED_FILINGS (leave [] if empty).\n"
+            "4. Never invent numbers or document names. Return ONLY valid JSON:\n"
             "{\n"
-            '  "sector_ranking": [8 sectors from LOWEST to HIGHEST 30d stress drawdown risk],\n'
-            '  "sector_stress_probabilities": {sector: float 0..1 prob of >=4% 30d drawdown},\n'
+            '  "sector_ranking": [8 sectors from #1 MOST VULNERABLE to #8 MOST RESILIENT],\n'
+            '  "sector_stress_probabilities": {sector: float 0.05..0.90},\n'
             '  "lag_window_days": integer,\n'
             '  "regime_modifier": "regime label from tool",\n'
             '  "transmission_mechanism": "specific multi-hop channel grounded in tool outputs",\n'
@@ -304,13 +283,16 @@ class FurnaceLLMPhase1Agent:
             '  "reasoning_text": "brief grounded synthesis"\n'
             "}"
         )
+        har_vol_map = {s: f.har_forecast_downside_vol_30d_pct for s, f in har.forecasts.items()}
         user_prompt = (
             f"As of Date: {episode.as_of_date.isoformat()}\n"
             f"Observed Macro Move: {episode.trigger_event_summary}\n"
-            f"LAYER 1 REGIME: {regime_out['regime_label']} (prob={regime_out['probabilities'][regime_out['regime_label']]:.4f})\n"
-            f"LAYER 1 STRESS-REGIME VOL (% annualized): {json.dumps(vol_map)}\n"
-            f"LAYER 1 DEFAULT LOW->HIGH VOL RANKING: {default_rank}\n"
-            f"LAYER 1 PORTFOLIO 30D STRESS (%): {stress_out['expected_30d_pct']}\n"
+            f"LAYER 1 REGIME: {regime.regime_label} (prob={regime.probabilities[regime.regime_label]:.4f})\n"
+            f"LAYER 1 HAR-RV FORECAST 30D DOWNSIDE VOL (%): {json.dumps(har_vol_map)}\n"
+            f"LAYER 1 HAR-RV VULNERABILITY RANKING (#1 MOST VULNERABLE -> #8 MOST RESILIENT): {har.vulnerability_ranking}\n"
+            f"LAYER 1 EMPIRICAL 30D <= -4% DD BASE RATES: {json.dumps(har.empirical_base_rates)}\n"
+            f"LAYER 1 CALIBRATED p_breach_30d: {json.dumps(har.calibrated_p_breach_30d)}\n"
+            f"LAYER 1 PORTFOLIO 30D STRESS (%): {stress.expected_30d_pct}\n"
             f"LAYER 2 VERIFIED_FILINGS (strictly <= as_of_date): {json.dumps(graph_compact)}\n"
             "Return ONLY the JSON object."
         )
@@ -318,19 +300,25 @@ class FurnaceLLMPhase1Agent:
             system_prompt=sys_prompt,
             user_prompt=user_prompt,
             temperature=0.0,
-            max_tokens=800,
+            max_tokens=850,
             prefer="openrouter",
         )
         parsed = _parse_json_prediction(llm_res.text)
+        # Enforce ±0.10 anchor clamp if LLM wandered outside bounds
+        raw_probs = parsed.get("sector_stress_probabilities") or {}
+        clamped_probs: dict[str, float] = {}
+        for sec, base_p in har.calibrated_p_breach_30d.items():
+            cand = raw_probs.get(sec)
+            if isinstance(cand, (int, float)):
+                clamped_probs[sec] = round(max(0.05, min(0.90, max(base_p - 0.10, min(base_p + 0.10, float(cand))))), 4)
+            else:
+                clamped_probs[sec] = base_p
+
         pred = PredictionPayload(
-            sector_ranking=[s for s in (parsed.get("sector_ranking") or []) if s in BENCH_SECTORS] or default_rank,
-            sector_stress_probabilities={
-                k: float(v)
-                for k, v in (parsed.get("sector_stress_probabilities") or {}).items()
-                if k in BENCH_SECTORS and isinstance(v, (int, float))
-            },
+            sector_ranking=[s for s in (parsed.get("sector_ranking") or []) if s in BENCH_SECTORS] or har.vulnerability_ranking,
+            sector_stress_probabilities=clamped_probs,
             lag_window_days=parsed.get("lag_window_days") if isinstance(parsed.get("lag_window_days"), int) else 30,
-            regime_modifier=str(parsed.get("regime_modifier") or regime_out["regime_label"]),
+            regime_modifier=str(parsed.get("regime_modifier") or regime.regime_label),
             transmission_mechanism=str(parsed.get("transmission_mechanism") or "") or None,
             invalidation_trigger=str(parsed.get("invalidation_trigger") or "") or None,
             verified_source_docs=[str(d) for d in (parsed.get("verified_source_docs") or []) if isinstance(d, str)],

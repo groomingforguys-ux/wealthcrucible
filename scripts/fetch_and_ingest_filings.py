@@ -1,15 +1,11 @@
 #!/usr/bin/env python3
 """
-Fetch real NSE corporate filings (Investor Presentations / Earnings Call Transcripts /
-Press Releases / Financial Results) for 15 flagship Indian companies across our 5 starter
-sectors, extract real supply-chain / macro transmission edges via LLM, strictly verify
-every quote verbatim against parsed PDF text (`fitz`), and append passing edges to
-`data/furnace_graph/verified_edges.jsonl`.
+Historical Layer 2 Filing Backfill (2020–2026) + REITs (`scripts/fetch_and_ingest_filings.py`).
 
-ZERO FABRICATION GUARANTEE:
-  - Raw PDFs are saved in gitignored `data/furnace_filings_raw/`.
-  - Every candidate edge MUST pass `verify_quote_in_text(evidence_quote, pdf_text)`.
-  - Numeric fields not explicitly stated in the PDF remain `null`.
+Uses NSE India date-range pagination (`from_date` / `to_date` in 12-month windows)
+to pull real Investor Presentations / Earnings Call Transcripts / Press Releases across
+`2020–2021`, `2022–2023`, and `2024–2026`, including REIT endpoints for `EMBASSY` and `MINDSPACE`.
+Appends strictly verbatim-verified `VERIFIED_FILING` edges into `data/furnace_graph/verified_edges.jsonl`.
 """
 
 from __future__ import annotations
@@ -18,7 +14,7 @@ import json
 import re
 import sys
 import time
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 
 import requests
@@ -33,40 +29,30 @@ from src.furnace.llm_backend import call_furnace_llm
 RAW_DIR = REPO_ROOT / "data" / "furnace_filings_raw"
 GRAPH_DIR = REPO_ROOT / "data" / "furnace_graph"
 
-# 15 Flagship Companies across 5 Starter Sectors
-TARGET_COMPANIES: list[tuple[str, str, str]] = [
-    # Paints & Specialty Chemicals
-    ("ASIANPAINT", "Asian Paints", "PAINTS_CHEMICALS"),
-    ("BERGEPAINT", "Berger Paints", "PAINTS_CHEMICALS"),
-    ("SRF", "SRF Limited", "PAINTS_CHEMICALS"),
-    # Banks & NBFCs
-    ("HDFCBANK", "HDFC Bank", "BANKS_NBFC"),
-    ("ICICIBANK", "ICICI Bank", "BANKS_NBFC"),
-    ("BAJFINANCE", "Bajaj Finance", "BANKS_NBFC"),
-    # IT Services
-    ("TCS", "TCS", "IT_SERVICES"),
-    ("INFY", "Infosys", "IT_SERVICES"),
-    ("HCLTECH", "HCL Technologies", "IT_SERVICES"),
-    # Autos & OMCs
-    ("MARUTI", "Maruti Suzuki", "AUTOS_OMC"),
-    ("M&M", "Mahindra & Mahindra", "AUTOS_OMC"),
-    ("BPCL", "BPCL", "AUTOS_OMC"),
-    # Real Estate & REITs
-    ("DLF", "DLF Limited", "REAL_ESTATE_REITS"),
-    ("EMBASSY", "Embassy Office Parks REIT", "REAL_ESTATE_REITS"),
-    ("MINDSPACE", "Mindspace Business Parks REIT", "REAL_ESTATE_REITS"),
+# (symbol, company_name, sector, nse_index)
+TARGET_COMPANIES: list[tuple[str, str, str, str]] = [
+    ("ASIANPAINT", "Asian Paints", "PAINTS_CHEMICALS", "equities"),
+    ("BERGEPAINT", "Berger Paints", "PAINTS_CHEMICALS", "equities"),
+    ("SRF", "SRF Limited", "PAINTS_CHEMICALS", "equities"),
+    ("HDFCBANK", "HDFC Bank", "BANKS_NBFC", "equities"),
+    ("ICICIBANK", "ICICI Bank", "BANKS_NBFC", "equities"),
+    ("BAJFINANCE", "Bajaj Finance", "BANKS_NBFC", "equities"),
+    ("TCS", "TCS", "IT_SERVICES", "equities"),
+    ("INFY", "Infosys", "IT_SERVICES", "equities"),
+    ("HCLTECH", "HCL Technologies", "IT_SERVICES", "equities"),
+    ("MARUTI", "Maruti Suzuki", "AUTOS_OMC", "equities"),
+    ("M&M", "Mahindra & Mahindra", "AUTOS_OMC", "equities"),
+    ("BPCL", "BPCL", "AUTOS_OMC", "equities"),
+    ("DLF", "DLF Limited", "REAL_ESTATE_REITS", "equities"),
+    ("EMBASSY", "Embassy Office Parks REIT", "REAL_ESTATE_REITS", "invits"),
+    ("MINDSPACE", "Mindspace Business Parks REIT", "REAL_ESTATE_REITS", "invits"),
 ]
 
-PREFERRED_KEYWORDS = (
-    "transcript",
-    "earnings call",
-    "investor presentation",
-    "concall",
-    "financial results",
-    "press release",
-    "presentation",
-    "quarterly",
-)
+# Backfill windows targeting 2020-2021 and 2022-2023 (2026 already ingested)
+WINDOWS: list[tuple[str, str, str]] = [
+    ("01-01-2020", "31-12-2021", "2020-2021"),
+    ("01-01-2022", "31-12-2023", "2022-2023"),
+]
 
 HEADERS = {
     "User-Agent": (
@@ -85,7 +71,7 @@ def _make_nse_session() -> requests.Session:
     return s
 
 
-def _parse_nse_date(dt_str: str):
+def _parse_nse_date(dt_str: str) -> date | None:
     for fmt in ("%d-%b-%Y %H:%M:%S", "%d-%b-%Y", "%Y-%m-%d"):
         try:
             return datetime.strptime(dt_str.strip(), fmt).date()
@@ -94,42 +80,49 @@ def _parse_nse_date(dt_str: str):
     return None
 
 
-def _pick_best_announcement(rows: list[dict]) -> dict | None:
+def _pick_best_announcements(rows: list[dict], max_per_window: int = 2) -> list[dict]:
     scored: list[tuple[int, dict]] = []
     for row in rows:
         att = str(row.get("attchmntFile") or "").strip()
         if not att.lower().endswith(".pdf"):
             continue
         desc = f"{row.get('desc', '')} {row.get('attchmntText', '')}".lower()
-        # Skip pure trading window / ESG / postal ballot notices
-        if any(skip in desc for skip in ("trading window", "postal ballot", "newspaper", "loss of share")):
+        if any(skip in desc for skip in ("trading window", "postal ballot", "newspaper", "loss of share", "agm notice")):
             continue
         score = 0
         if "transcript" in desc or "concall" in desc or "earnings call" in desc:
             score += 10
         elif "investor presentation" in desc or "presentation" in desc:
             score += 8
-        elif "press release" in desc or "outcome of board meeting" in desc:
+        elif "press release" in desc:
             score += 5
-        elif "financial results" in desc:
+        elif "financial results" in desc or "outcome of board meeting" in desc:
             score += 4
-        if score > 0 or any(kw in desc for kw in PREFERRED_KEYWORDS):
+        if score > 0:
             scored.append((score, row))
 
-    if not scored:
-        return None
     scored.sort(key=lambda x: x[0], reverse=True)
-    return scored[0][1]
+    picked: list[dict] = []
+    picked_dates: list[date] = []
+    for _, row in scored:
+        dt = _parse_nse_date(str(row.get("an_dt") or ""))
+        if dt and any(abs((dt - p).days) < 120 for p in picked_dates):
+            continue
+        picked.append(row)
+        if dt:
+            picked_dates.append(dt)
+        if len(picked) >= max_per_window:
+            break
+    return picked
 
 
-def _extract_relevant_chunks(pages: list[tuple[int, str]], max_chars: int = 18000) -> str:
-    """Prioritize pages discussing margins, raw materials, FX, NIM, credit cost, yields, demand."""
+def _extract_relevant_chunks(pages: list[tuple[int, str]], max_chars: int = 16000) -> str:
     keywords = (
         "raw material", "margin", "nim", "net interest", "credit cost", "gross margin",
         "crude", "brent", "commodity", "inflation", "fx", "currency", "rupee", "usd",
         "bfsi", "client spend", "pricing", "inventory", "demand", "occupancy", "distribution",
         "interest rate", "repo", "yield", "hedge", "cost", "ebitda", "guidance", "outlook",
-        "input cost", "pass through", "pass-through", "gross refining", "grm",
+        "input cost", "pass through", "pass-through", "gross refining", "grm", "leasing",
     )
     ranked: list[tuple[int, int, str]] = []
     for pno, txt in pages:
@@ -143,192 +136,172 @@ def _extract_relevant_chunks(pages: list[tuple[int, str]], max_chars: int = 1800
     total = 0
     for _, _, block in ranked:
         if total + len(block) > max_chars:
-            remain = max_chars - total
-            if remain > 600:
-                chunks.append(block[:remain])
+            rem = max_chars - total
+            if rem > 600:
+                chunks.append(block[:rem])
             break
         chunks.append(block)
         total += len(block) + 2
     return "\n\n".join(chunks)
 
 
-def _extract_edges_via_llm(symbol: str, company_name: str, sector: str, excerpt: str) -> list[dict]:
+def _extract_edges_via_llm(symbol: str, company_name: str, sector: str, filing_date: date, excerpt: str) -> list[dict]:
     system_prompt = (
-        "You extract REAL, VERIFIABLE supply-chain, raw-material, FX, interest-rate, NIM, "
-        "credit-cost, US-BFSI demand, or distribution-yield transmission facts from official "
-        "Indian corporate filing excerpts.\n"
+        "Extract REAL, VERIFIABLE supply-chain, raw-material, FX, rate, NIM, credit-cost, "
+        "US-BFSI demand, or distribution-yield transmission facts from official Indian corporate filings.\n"
         "STRICT RULES:\n"
-        "1. Return ONLY a JSON array of 1 to 4 objects (no markdown fences, no prose).\n"
-        "2. Every `evidence_quote` MUST be copied CHARACTER-FOR-CHARACTER VERBATIM from the excerpt "
-        "(15 to 35 words, exact punctuation & numbers).\n"
-        "3. NEVER invent percentages, days, or elasticities. Leave numeric fields `null` unless "
-        "explicitly stated in the excerpt.\n"
-        "4. Valid `proxy_series`: BRENT_CRUDE, USD_INR, US_10Y, INDIA_10Y, COPPER, GOLD, SP500, DXY.\n"
-        "5. Valid `direction`: POSITIVE_MARGIN, NEGATIVE_MARGIN, MIXED.\n"
-        "Schema per item:\n"
-        "{\n"
-        '  "input_name": "SHORT_UPPER_SNAKE_NAME",\n'
-        '  "proxy_series": "BRENT_CRUDE|USD_INR|US_10Y|INDIA_10Y|COPPER|GOLD|SP500|DXY",\n'
-        '  "direction": "POSITIVE_MARGIN|NEGATIVE_MARGIN|MIXED",\n'
-        '  "cogs_share_pct": null or number (0-100),\n'
-        '  "inventory_lag_days": null or integer (0-365),\n'
-        '  "lag_window_text": "e.g. 60-90 days or 1 quarter or null",\n'
-        '  "pass_through_or_hedge_mechanism": "short factual summary or null",\n'
-        '  "page_or_section": "Page X",\n'
-        '  "evidence_quote": "exact verbatim quote copied from excerpt"\n'
-        "}"
+        "1. Return ONLY a JSON array of 1 to 3 objects.\n"
+        "2. `evidence_quote` MUST be copied CHARACTER-FOR-CHARACTER VERBATIM from the excerpt (15-35 words).\n"
+        "3. NEVER invent percentages/days/elasticities; leave numeric fields null unless explicitly stated.\n"
+        "4. Set `is_historical_anecdote`: true ONLY if the quote is reminiscing about a past prior-year crisis "
+        "rather than current operating transmission.\n"
+        "5. Valid `proxy_series`: BRENT_CRUDE, USD_INR, US_10Y, INDIA_10Y, COPPER, GOLD, SP500, DXY.\n"
+        "6. Valid `direction`: POSITIVE_MARGIN, NEGATIVE_MARGIN, MIXED.\n"
+        "Schema:\n"
+        '{"input_name":"UPPER_SNAKE","proxy_series":"...","direction":"...","cogs_share_pct":null,'
+        '"inventory_lag_days":null,"lag_window_text":"...","applicable_fiscal_period":"e.g. Q2 FY23",'
+        '"is_historical_anecdote":false,"pass_through_or_hedge_mechanism":"...","page_or_section":"Page X",'
+        '"evidence_quote":"exact verbatim quote"}'
     )
     user_prompt = (
-        f"Company: {company_name} ({symbol}), Sector: {sector}\n\n"
-        f"OFFICIAL FILING EXCERPT:\n{excerpt}\n\n"
-        "Return ONLY the JSON array."
+        f"Company: {company_name} ({symbol}), Sector: {sector}, Filing Date: {filing_date.isoformat()}\n\n"
+        f"OFFICIAL FILING EXCERPT:\n{excerpt}\n\nReturn ONLY the JSON array."
     )
-    res = call_furnace_llm(
-        system_prompt=system_prompt,
-        user_prompt=user_prompt,
-        temperature=0.0,
-        max_tokens=1100,
-        prefer="openrouter",
-    )
-    raw = res.text.strip()
-    # Strip optional markdown code fences
-    raw = re.sub(r"^```(?:json)?\s*", "", raw)
+    res = call_furnace_llm(system_prompt=system_prompt, user_prompt=user_prompt, temperature=0.0, max_tokens=950, prefer="openrouter")
+    raw = re.sub(r"^```(?:json)?\s*", "", res.text.strip())
     raw = re.sub(r"\s*```$", "", raw)
-    match = re.search(r"\[.*\]", raw, flags=re.DOTALL)
-    if not match:
+    m = re.search(r"\[.*\]", raw, flags=re.DOTALL)
+    if not m:
         return []
     try:
-        arr = json.loads(match.group(0))
+        arr = json.loads(m.group(0))
         return arr if isinstance(arr, list) else []
     except json.JSONDecodeError:
         return []
+
+
+def _year_bucket(d: date) -> str:
+    if d.year <= 2021:
+        return "2020-2021"
+    if d.year <= 2023:
+        return "2022-2023"
+    return "2024-2026"
 
 
 def main() -> int:
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     GRAPH_DIR.mkdir(parents=True, exist_ok=True)
 
-    # Start clean verified_edges.jsonl on full batch ingest
-    verified_out = GRAPH_DIR / "verified_edges.jsonl"
-    if verified_out.exists():
-        verified_out.unlink()
-
     store = GraphStore(graph_dir=GRAPH_DIR)
     session = _make_nse_session()
 
-    sector_stats: dict[str, dict[str, int]] = {}
-    sample_edges: list[tuple[str, str, str, str, str]] = []
+    existing_docs = set()
+    if store.verified_path.exists():
+        for line in store.verified_path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            obj = json.loads(line)
+            for cd in obj.get("cost_drivers") or []:
+                doc = (cd.get("evidence") or {}).get("source_doc")
+                if doc:
+                    existing_docs.add(doc)
 
-    for symbol, company_name, sector in TARGET_COMPANIES:
-        sector_stats.setdefault(sector, {"pdfs": 0, "verified_edges": 0, "rejected": 0})
-        print(f"[{symbol}] Fetching NSE announcements...")
-        try:
-            r = session.get(
-                f"https://www.nseindia.com/api/corporate-announcements?index=equities&symbol={requests.utils.quote(symbol)}",
-                timeout=15,
-                headers={"Referer": "https://www.nseindia.com/companies-listing/corporate-filings-announcements"},
+    added_edges = 0
+    for symbol, company_name, sector, nse_index in TARGET_COMPANIES:
+        win_list = WINDOWS + [("01-01-2025", "15-12-2026", "2024-2026")] if nse_index != "equities" else WINDOWS
+        for from_dt, to_dt, label in win_list:
+            url = (
+                f"https://www.nseindia.com/api/corporate-announcements?"
+                f"index={nse_index}&symbol={requests.utils.quote(symbol)}&from_date={from_dt}&to_date={to_dt}"
             )
-            if r.status_code != 200:
-                print(f"  SKIP: NSE HTTP {r.status_code}")
-                continue
-            rows = r.json() if isinstance(r.json(), list) else []
-        except Exception as exc:
-            print(f"  SKIP: NSE fetch error: {exc}")
-            continue
-
-        ann = _pick_best_announcement(rows)
-        if not ann:
-            print("  SKIP: No suitable PDF announcement found")
-            continue
-
-        pdf_url = str(ann["attchmntFile"]).strip()
-        fdate = _parse_nse_date(str(ann.get("an_dt") or "")) or datetime.today().date()
-        fname = f"{symbol}_{fdate.isoformat()}.pdf".replace("&", "_")
-        pdf_path = RAW_DIR / fname
-
-        try:
-            pr = session.get(pdf_url, timeout=25)
-            pr.raise_for_status()
-            if len(pr.content) < 2000:
-                print("  SKIP: PDF too small")
-                continue
-            pdf_path.write_bytes(pr.content)
-        except Exception as exc:
-            print(f"  SKIP: PDF download failed: {exc}")
-            continue
-
-        sector_stats[sector]["pdfs"] += 1
-        try:
-            pages = extract_text_from_pdf(pdf_path)
-            full_text = "\n\n".join(f"[Page {p}]\n{txt}" for p, txt in pages)
-            if len(full_text.strip()) < 300:
-                print(f"  WARN: Scanned/empty PDF text ({fname})")
-                continue
-            excerpt = _extract_relevant_chunks(pages)
-            candidates = _extract_edges_via_llm(symbol, company_name, sector, excerpt)
-        except Exception as exc:
-            print(f"  WARN: Extraction failed for {fname}: {exc}")
-            continue
-
-        ent, rejected = verify_and_build_entity(
-            entity_id=f"NSE:{symbol}",
-            display_name=company_name,
-            sector=sector,  # type: ignore[arg-type]
-            filing_date=fdate,
-            source_doc=fname,
-            document_text=full_text,
-            raw_edges=candidates,
-        )
-
-        # Keep only VERIFIED_FILING edges in verified_edges.jsonl
-        verified_only_edges = [
-            e for e in ent.cost_drivers if e.evidence.verification_status == "VERIFIED_FILING"
-        ]
-        sector_stats[sector]["rejected"] += len(rejected)
-
-        if verified_only_edges:
-            ent_clean = ent.model_copy(
-                update={
-                    "cost_drivers": verified_only_edges,
-                    "verification_status": "VERIFIED_FILING",
-                }
-            )
-            store.add_entity(ent_clean)
-            sector_stats[sector]["verified_edges"] += len(verified_only_edges)
-            print(f"  OK: {len(verified_only_edges)} VERIFIED_FILING edges saved ({fname}, rejected={len(rejected)})")
-            if len(sample_edges) < 3:
-                e0 = verified_only_edges[0]
-                sample_edges.append(
-                    (
-                        ent_clean.entity_id,
-                        e0.input_name,
-                        fname,
-                        e0.evidence.page_or_section,
-                        e0.evidence.evidence_quote,
-                    )
+            try:
+                r = session.get(
+                    url,
+                    timeout=15,
+                    headers={"Referer": "https://www.nseindia.com/companies-listing/corporate-filings-announcements"},
                 )
-        else:
-            print(f"  WARN: 0 edges passed verbatim verification ({fname}, rejected={len(rejected)})")
+                if r.status_code != 200:
+                    continue
+                rows = r.json() if isinstance(r.json(), list) else []
+            except Exception:
+                continue
 
-        time.sleep(0.4)
+            picks = _pick_best_announcements(rows, max_per_window=2)
+            for ann in picks:
+                pdf_url = str(ann["attchmntFile"]).strip()
+                fdate = _parse_nse_date(str(ann.get("an_dt") or ""))
+                if not fdate:
+                    continue
+                fname = f"{symbol}_{fdate.isoformat()}.pdf".replace("&", "_")
+                if fname in existing_docs:
+                    continue
+                pdf_path = RAW_DIR / fname
+                try:
+                    if not pdf_path.exists():
+                        pr = session.get(pdf_url, timeout=25)
+                        pr.raise_for_status()
+                        if len(pr.content) < 2000:
+                            continue
+                        pdf_path.write_bytes(pr.content)
+                    pages = extract_text_from_pdf(pdf_path)
+                    full_text = "\n\n".join(f"[Page {p}]\n{txt}" for p, txt in pages)
+                    if len(full_text.strip()) < 300:
+                        continue
+                    excerpt = _extract_relevant_chunks(pages)
+                    candidates = _extract_edges_via_llm(symbol, company_name, sector, fdate, excerpt)
+                except Exception as exc:
+                    print(f"  WARN [{symbol} {label}]: {exc}")
+                    continue
 
-    print("\n=== Layer 2 Verified Filing Coverage ===")
-    print(f"{'Sector':<22} {'PDFs':>6} {'Verified':>10} {'Rejected':>10}")
-    print("-" * 52)
-    tot_p = tot_v = tot_r = 0
-    for sec, st in sector_stats.items():
-        print(f"{sec:<22} {st['pdfs']:>6} {st['verified_edges']:>10} {st['rejected']:>10}")
-        tot_p += st["pdfs"]
-        tot_v += st["verified_edges"]
-        tot_r += st["rejected"]
-    print("-" * 52)
-    print(f"{'TOTAL':<22} {tot_p:>6} {tot_v:>10} {tot_r:>10}")
+                ent, rejected = verify_and_build_entity(
+                    entity_id=f"NSE:{symbol}",
+                    display_name=company_name,
+                    sector=sector,  # type: ignore[arg-type]
+                    filing_date=fdate,
+                    source_doc=fname,
+                    document_text=full_text,
+                    raw_edges=candidates,
+                )
+                verified_only = [
+                    e for e in ent.cost_drivers if e.evidence.verification_status == "VERIFIED_FILING"
+                ]
+                if verified_only:
+                    store.add_entity(
+                        ent.model_copy(
+                            update={"cost_drivers": verified_only, "verification_status": "VERIFIED_FILING"}
+                        )
+                    )
+                    existing_docs.add(fname)
+                    added_edges += len(verified_only)
+                    print(f"  OK [{sector} | {label}] {fname}: +{len(verified_only)} verified (rej={len(rejected)})")
+            time.sleep(0.2)
 
-    if sample_edges:
-        print("\n=== Sample Verified Edges (Verbatim Quotes) ===")
-        for eid, inp, doc, pg, q in sample_edges:
-            print(f"- {eid} | {inp} | {doc} ({pg})")
-            print(f'  "{q}"')
+    # Full Sector x Year-Bucket coverage table from verified_edges.jsonl
+    buckets = ("2020-2021", "2022-2023", "2024-2026")
+    table: dict[str, dict[str, int]] = {}
+    if store.verified_path.exists():
+        for line in store.verified_path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            obj = json.loads(line)
+            sec = obj["sector"]
+            fdt = date.fromisoformat(obj["effective_from"])
+            b = _year_bucket(fdt)
+            table.setdefault(sec, {k: 0 for k in buckets})
+            table[sec][b] += len(obj.get("cost_drivers") or [])
+
+    print(f"\n=== Layer 2 Verified Coverage (Added this run: {added_edges}) ===")
+    print(f"{'Sector':<22} {'2020-2021':>10} {'2022-2023':>10} {'2024-2026':>10} {'TOTAL':>8}")
+    print("-" * 64)
+    gt = {k: 0 for k in buckets}
+    for sec in sorted(table.keys()):
+        row = table[sec]
+        tot = sum(row.values())
+        for k in buckets:
+            gt[k] += row[k]
+        print(f"{sec:<22} {row['2020-2021']:>10} {row['2022-2023']:>10} {row['2024-2026']:>10} {tot:>8}")
+    print("-" * 64)
+    print(f"{'TOTAL':<22} {gt['2020-2021']:>10} {gt['2022-2023']:>10} {gt['2024-2026']:>10} {sum(gt.values()):>8}")
     return 0
 
 

@@ -56,6 +56,8 @@ class CostDriverEdge(BaseModel):
     pass_through_elasticity: float | None = Field(default=None, ge=0.0, le=2.0)
     pass_through_or_hedge_mechanism: str | None = None
     lag_window_text: str | None = None
+    applicable_fiscal_period: str | None = None
+    is_historical_anecdote: bool = False
     fx_sensitivity: str | None = None
     evidence: EvidenceCitation = Field(default_factory=EvidenceCitation)
 

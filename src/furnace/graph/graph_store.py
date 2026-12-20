@@ -156,8 +156,13 @@ class GraphStore:
         entity_or_sector: str,
         as_of_date: date,
         verified_only: bool = False,
+        exclude_anecdotes: bool = True,
     ) -> list[SupplyChainEntity]:
-        """Return matching entities with `effective_from <= as_of_date`."""
+        """Return matching entities with `effective_from <= as_of_date`.
+
+        When `exclude_anecdotes=True`, backward-looking historical anecdotes
+        (`is_historical_anecdote=True`) are stripped from `cost_drivers`.
+        """
         q = entity_or_sector.upper().strip()
         matches: list[SupplyChainEntity] = []
         for ent in self._load_all():
@@ -171,6 +176,11 @@ class GraphStore:
                 or ent.sector.upper() == q
                 or q in ent.display_name.upper()
             ):
+                if exclude_anecdotes and ent.cost_drivers:
+                    active_drivers = [d for d in ent.cost_drivers if not d.is_historical_anecdote]
+                    if not active_drivers and verified_only:
+                        continue
+                    ent = ent.model_copy(update={"cost_drivers": active_drivers})
                 matches.append(ent)
 
         # Latest effective_from first, verified edges prioritized
