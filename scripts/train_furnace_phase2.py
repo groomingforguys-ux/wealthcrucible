@@ -352,7 +352,7 @@ def _run_grpo(args, sft_adapter_dir: Path, out_dir: Path) -> Path:
         num_train_epochs=1 if args.smoke_test else args.grpo_epochs,
         max_steps=1 if args.smoke_test else -1,
         per_device_train_batch_size=1,
-        gradient_accumulation_steps=1 if args.smoke_test else 4,
+        gradient_accumulation_steps=4,
         num_generations=args.num_generations,
         max_completion_length=512,
         optim="paged_adamw_8bit",
