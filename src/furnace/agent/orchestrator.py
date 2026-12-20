@@ -1,8 +1,12 @@
 """
 Tool-Calling FurnaceAgent & BareBaselineAgent (`src/furnace/agent/orchestrator.py`).
 
-Runs Phase 1 A/B evaluations using deterministic Layer 1/2 tools (with optional
-configurable LLM backend via env: AWS Bedrock / OpenRouter / vLLM).
+Runs Phase 1 A/B evaluations using deterministic Layer 1/2 tools:
+  - `detect_macro_regime`
+  - `rank_sectors_multifactor` (recency-weighted Ridge + calibrated Logistic)
+  - `run_lagged_shock_irf` (Jorda Local Projections for shock attribution)
+  - `stress_test_portfolio`
+  - `query_graph` (strict PIT Layer 2 supply-chain graph)
 """
 
 from __future__ import annotations
@@ -11,14 +15,13 @@ import time
 from dataclasses import dataclass
 from datetime import date
 
-import numpy as np
-
 from src.furnace.benchmark.episodes import BENCH_SECTORS, BenchEpisode
 from src.furnace.benchmark.scorer import PredictionPayload
 from src.furnace.graph import GraphStore
 from src.furnace.pit_store import PointInTimeStore
 from src.furnace.quant import (
     detect_macro_regime,
+    rank_sectors_multifactor,
     run_lagged_shock_irf,
     stress_test_portfolio,
 )
@@ -71,6 +74,11 @@ class FurnaceAgent:
 
         # Layer 1 tool calls (strictly PIT)
         regime = detect_macro_regime(as_of, store=self.store)
+        mf_rank = rank_sectors_multifactor(
+            as_of_date=as_of,
+            sectors=list(BENCH_SECTORS),
+            store=self.store,
+        )
         irf = run_lagged_shock_irf(
             shock_var=episode.primary_shock_var,
             shock_sigma=episode.primary_shock_sigma,
@@ -91,6 +99,7 @@ class FurnaceAgent:
 
         tool_trace = [
             {"tool": "detect_macro_regime", "output": regime.model_dump(mode="json")},
+            {"tool": "rank_sectors_multifactor", "output": mf_rank.model_dump(mode="json")},
             {"tool": "run_lagged_shock_irf", "output": irf.model_dump(mode="json")},
             {"tool": "stress_test_portfolio", "output": stress.model_dump(mode="json")},
             {
@@ -99,21 +108,11 @@ class FurnaceAgent:
             },
         ]
 
-        # Derive deterministic ranked sectors & calibrated probabilities from IRF 30d/90d estimates
-        scored_sectors: list[tuple[str, float, float]] = []
-        for sec, pts in irf.sector_irfs.items():
-            est30 = next((p.point_estimate_pct for p in pts if p.horizon_days == 30), 0.0)
-            se30 = next((p.se_pct for p in pts if p.horizon_days == 30), 2.5)
-            est90 = next((p.point_estimate_pct for p in pts if p.horizon_days == 90), 0.0)
-            blended = 0.6 * est30 + 0.4 * est90
-            scored_sectors.append((sec, blended, max(se30, 1.5)))
-
-        scored_sectors.sort(key=lambda x: x[1], reverse=True)
-        ranking = [s for s, _, _ in scored_sectors]
-        # Calibrated sigmoid over signal-to-noise ratio (shrinks toward 0.5 when SE is wide)
+        ranking = mf_rank.ranking
         probs = {
-            s: round(float(1.0 / (1.0 + np.exp(-0.55 * (est / se)))), 4)
-            for s, est, se in scored_sectors
+            sec: mf_rank.signals[sec].prob_outperform_30d
+            for sec in ranking
+            if sec in mf_rank.signals
         }
 
         top_sec = ranking[0] if ranking else "NIFTY_PHARMA"
@@ -131,8 +130,8 @@ class FurnaceAgent:
             ),
             reasoning_text=(
                 f"Active regime {regime.regime_label} (prob={regime.probabilities[regime.regime_label]:.4f}). "
-                f"Under {episode.primary_shock_var} ({episode.primary_shock_sigma:+.2f} sigma), "
-                f"Jorda Local Projections favor {top_sec} relative to {bot_sec}. "
+                f"Multi-factor recency-weighted ridge under {episode.primary_shock_var} "
+                f"({episode.primary_shock_sigma:+.2f} sigma) favors {top_sec} over {bot_sec}. "
                 f"Portfolio 30d stress impact={stress.expected_30d_pct:.2f}%."
             ),
             cited_numbers=cited,

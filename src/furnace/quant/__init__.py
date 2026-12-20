@@ -9,6 +9,11 @@ from src.furnace.quant.irf import (
     IRFResult,
     run_lagged_shock_irf,
 )
+from src.furnace.quant.ranker import (
+    MultiFactorRankResult,
+    SectorRankSignal,
+    rank_sectors_multifactor,
+)
 from src.furnace.quant.regime import (
     HistoricalAnalog,
     MacroRegimeResult,
@@ -28,12 +33,15 @@ __all__ = [
     "IRFHorizonPoint",
     "IRFResult",
     "MacroRegimeResult",
+    "MultiFactorRankResult",
     "PortfolioStressTestResult",
     "REGIME_LABELS",
     "RegimeCovarianceResult",
     "SCENARIO_DEFINITIONS",
+    "SectorRankSignal",
     "compute_regime_covariance",
     "detect_macro_regime",
+    "rank_sectors_multifactor",
     "run_lagged_shock_irf",
     "stress_test_portfolio",
 ]

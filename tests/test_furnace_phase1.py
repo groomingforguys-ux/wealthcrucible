@@ -38,6 +38,7 @@ from src.furnace.pit_store import PointInTimeStore
 from src.furnace.quant import (
     compute_regime_covariance,
     detect_macro_regime,
+    rank_sectors_multifactor,
     run_lagged_shock_irf,
     stress_test_portfolio,
 )
@@ -198,6 +199,15 @@ def test_jorda_irf_returns_finite_cis(pit_store: PointInTimeStore):
         for pt in pts:
             assert np.isfinite(pt.point_estimate_pct)
             assert pt.ci_low_pct <= pt.point_estimate_pct <= pt.ci_high_pct
+
+
+def test_multifactor_ranker_pit_and_calibrated_probs(pit_store: PointInTimeStore):
+    res = rank_sectors_multifactor(as_of_date=date(2024, 6, 1), store=pit_store)
+    assert len(res.ranking) == 8
+    for sec, sig in res.signals.items():
+        assert 0.0 <= sig.prob_outperform_30d <= 1.0
+        assert sig.n_train_obs > 100
+        assert np.isfinite(sig.blended_score_pct)
 
 
 def test_stress_test_accepts_sikka_external_holding_lot(pit_store: PointInTimeStore):
