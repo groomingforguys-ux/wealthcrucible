@@ -180,3 +180,173 @@ def test_cas_pdf_pymupdf_multiline_cams_extraction() -> None:
     assert lot.current_price == pytest.approx(520.4, abs=0.01)
     assert lot.current_value == pytest.approx(130360.20, abs=0.01)
     assert lot.cost_basis_per_unit == pytest.approx(100000.0 / 250.5, abs=0.01)
+
+
+def _build_mfcentral_v21_pdf_bytes(rows: list[list[str]]) -> bytes:
+    """Render a landscape bordered table matching MFCentralCASSummary_v2.1 layout."""
+    doc = pymupdf.open()
+    page = doc.new_page(width=842, height=595)  # A4 landscape
+    page.insert_text((36, 36), "MFCentral Consolidated Account Statement - Summary (v2.1)", fontsize=11)
+
+    col_widths = [95, 255, 105, 95, 95, 120]
+    x_positions = [36]
+    for w in col_widths:
+        x_positions.append(x_positions[-1] + w)
+    row_height = 28
+    y_top = 60
+
+    for r_idx, row in enumerate(rows):
+        y0 = y_top + r_idx * row_height
+        y1 = y0 + row_height
+        for c_idx, cell_text in enumerate(row):
+            rect = pymupdf.Rect(x_positions[c_idx], y0, x_positions[c_idx + 1], y1)
+            page.draw_rect(rect, color=(0.2, 0.2, 0.2), width=0.6)
+            page.insert_text(
+                (rect.x0 + 4, rect.y0 + 17),
+                cell_text,
+                fontsize=7.5,
+            )
+
+    pdf_bytes = doc.tobytes()
+    doc.close()
+    return pdf_bytes
+
+
+def test_cas_pdf_mfcentral_v21_table_extraction_and_zero_balance_skip() -> None:
+    rows = [
+        [
+            "Folio No.",
+            "Scheme Details",
+            "Invested Value (INR)",
+            "Balance Units",
+            "NAV",
+            "Market Value (INR)",
+        ],
+        [
+            "11111111/01",
+            "HDFC Mid-Cap Opportunities Fund - Direct Plan - Growth",
+            "100,000.00",
+            "500.000",
+            "220.50",
+            "110,250.00",
+        ],
+        [
+            "22222222/02",
+            "HDFC Mid-Cap Opportunities Fund - Direct Plan - Growth",
+            "50,000.00",
+            "250.000",
+            "220.50",
+            "55,125.00",
+        ],
+        [
+            "33333333/03",
+            "Parag Parikh Flexi Cap Fund - Regular Plan - Growth",
+            "200,000.00",
+            "2000.000",
+            "110.00",
+            "220,000.00",
+        ],
+        [
+            "44444444/04",
+            "Axis Bluechip Fund - Direct Plan - Growth",
+            "10,000.00",
+            "0.000",
+            "55.00",
+            "0.00",
+        ],
+        [
+            "55555555/05",
+            "SBI Small Cap Fund - Direct Plan - Growth",
+            "5,000.00",
+            "10.000",
+            "0.00",
+            "0.00",
+        ],
+        [
+            "Total",
+            "Total",
+            "365,000.00",
+            "",
+            "",
+            "385,375.00",
+        ],
+    ]
+    pdf_bytes = _build_mfcentral_v21_pdf_bytes(rows)
+
+    with patch.dict("os.environ", {"CASPARSER_API_KEY": ""}, clear=False):
+        with patch("casparser.read_cas_pdf", side_effect=ValueError("mfcentral v2.1 unsupported")):
+            lots = parse_cas_pdf(pdf_bytes, password="")
+            lots_repeat = parse_cas_pdf(pdf_bytes, password="")
+
+    assert len(lots) == 3
+    assert [l.isin for l in lots] == [l.isin for l in lots_repeat]  # deterministic synthetic keys
+
+    hdfc_1, hdfc_2, ppfas = lots
+    assert hdfc_1.isin.startswith("MFC")
+    assert 6 <= len(hdfc_1.isin) <= 16
+    assert hdfc_1.isin == hdfc_2.isin  # same normalized scheme name
+    assert hdfc_1.folio_or_dp == "11111111/01"
+    assert hdfc_2.folio_or_dp == "22222222/02"
+    assert hdfc_1.plan_type == "DIRECT"
+    assert hdfc_1.units == pytest.approx(500.0, abs=0.001)
+    assert hdfc_1.current_price == pytest.approx(220.50, abs=0.01)
+    assert hdfc_1.current_value == pytest.approx(110250.0, abs=0.01)
+    assert hdfc_1.cost_basis_per_unit == pytest.approx(200.0, abs=0.01)
+
+    assert ppfas.isin.startswith("MFC")
+    assert ppfas.isin != hdfc_1.isin
+    assert ppfas.plan_type == "REGULAR"
+    assert ppfas.folio_or_dp == "33333333/03"
+    assert ppfas.current_value == pytest.approx(220000.0, abs=0.01)
+
+    # Duplicate-folio detection in X-Ray
+    xray = run_portfolio_xray(lots)
+    assert len(xray.duplicate_folio_alerts) == 1
+    dup_msg = xray.duplicate_folio_alerts[0]
+    assert "HDFC Mid-Cap Opportunities Fund - Direct Plan - Growth" in dup_msg
+    assert "11111111/01" in dup_msg
+    assert "22222222/02" in dup_msg
+    assert dup_msg in xray.overlap_alerts
+
+
+def test_xray_duplicate_folio_ignores_single_folio_and_distinct_schemes() -> None:
+    lots = [
+        ExternalHoldingLot(
+            isin="INF179K01XQ0",
+            name="HDFC Mid-Cap Opportunities Fund - Direct Plan - Growth",
+            asset_class="MF",
+            plan_type="DIRECT",
+            folio_or_dp="11111111/01",
+            purchase_date=date(2024, 1, 1),
+            units=100.0,
+            cost_basis_per_unit=150.0,
+            current_price=200.0,
+            current_value=20000.0,
+        ),
+        ExternalHoldingLot(
+            isin="INF179K01XQ0",
+            name="HDFC Mid-Cap Opportunities Fund - Direct Plan - Growth",
+            asset_class="MF",
+            plan_type="DIRECT",
+            folio_or_dp="11111111/01",  # same folio
+            purchase_date=date(2024, 6, 1),
+            units=50.0,
+            cost_basis_per_unit=180.0,
+            current_price=200.0,
+            current_value=10000.0,
+        ),
+        ExternalHoldingLot(
+            isin="INF879O01027",
+            name="Parag Parikh Flexi Cap Fund - Direct Plan - Growth",
+            asset_class="MF",
+            plan_type="DIRECT",
+            folio_or_dp="22222222/02",
+            purchase_date=date(2024, 2, 1),
+            units=200.0,
+            cost_basis_per_unit=70.0,
+            current_price=85.0,
+            current_value=17000.0,
+        ),
+    ]
+    xray = run_portfolio_xray(lots)
+    assert xray.duplicate_folio_alerts == []

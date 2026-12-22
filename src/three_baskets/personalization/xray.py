@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import csv
 import io
-from dataclasses import dataclass
+import re
+from dataclasses import dataclass, field
 from datetime import date, datetime
 
 from src.three_baskets.personalization.models import ExternalHoldingLot, HouseholdContext
@@ -57,6 +58,11 @@ class XRayResult:
     asset_class_skew_pct: dict[str, float]
     recommended_skew_pct: dict[str, float]
     tri_benchmark_gap_pct: float
+    duplicate_folio_alerts: list[str] = field(default_factory=list)
+
+
+def _normalize_scheme_name(name: str) -> str:
+    return re.sub(r"\s+", " ", (name or "").strip()).lower()
 
 
 def parse_holdings_csv(csv_text: str) -> list[ExternalHoldingLot]:
@@ -127,6 +133,8 @@ def run_portfolio_xray(
     by_isin_val: dict[str, float] = {}
     by_isin_meta: dict[str, ExternalHoldingLot] = {}
     mf_names: list[str] = []
+    mf_folios_by_scheme: dict[str, set[str]] = {}
+    mf_display_by_scheme: dict[str, str] = {}
     bucket_vals: dict[str, float] = {
         "EQUITY": 0.0,
         "HYBRID": 0.0,
@@ -147,6 +155,12 @@ def run_portfolio_xray(
 
         if lot.asset_class == "MF":
             mf_names.append(lot.name.lower())
+            if lot.units > 0 and lot.current_value > 0:
+                norm_name = _normalize_scheme_name(lot.name)
+                folio_key = (lot.folio_or_dp or "").strip()
+                if norm_name and folio_key:
+                    mf_folios_by_scheme.setdefault(norm_name, set()).add(folio_key)
+                    mf_display_by_scheme.setdefault(norm_name, re.sub(r"\s+", " ", lot.name.strip()))
 
         upper_name = lot.name.upper()
         if lot.asset_class in ("REIT", "INVIT"):
@@ -191,7 +205,19 @@ def run_portfolio_xray(
                 )
             )
 
+    duplicate_folio_alerts: list[str] = []
+    for norm_name in sorted(mf_folios_by_scheme):
+        folios = sorted(mf_folios_by_scheme[norm_name])
+        if len(folios) >= 2:
+            display_name = mf_display_by_scheme[norm_name]
+            alert_msg = (
+                f"Duplicate folio holding: {display_name} appears across "
+                f"{len(folios)} active folios ({', '.join(folios)})."
+            )
+            duplicate_folio_alerts.append(alert_msg)
+
     overlap_alerts: list[str] = []
+    overlap_alerts.extend(duplicate_folio_alerts)
     flexi_count = sum(1 for n in mf_names if "flexi" in n or "multi" in n or "bluechip" in n or "large" in n)
     if flexi_count >= 2:
         overlap_alerts.append(
@@ -222,4 +248,5 @@ def run_portfolio_xray(
         asset_class_skew_pct=skew_pct,
         recommended_skew_pct=rec_skew,
         tri_benchmark_gap_pct=tri_gap,
+        duplicate_folio_alerts=duplicate_folio_alerts,
     )

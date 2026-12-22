@@ -168,6 +168,7 @@ def api_portfolio_xray(req: XRayRequest, db: Session = Depends(get_db)) -> dict[
             for a in res.concentration_alerts
         ],
         "overlap_alerts": res.overlap_alerts,
+        "duplicate_folio_alerts": res.duplicate_folio_alerts,
         "asset_class_skew_pct": res.asset_class_skew_pct,
         "recommended_skew_pct": res.recommended_skew_pct,
         "tri_benchmark_gap_pct": res.tri_benchmark_gap_pct,
@@ -209,6 +210,7 @@ async def api_upload_cas_pdf(
                 for a in res.concentration_alerts
             ],
             "overlap_alerts": res.overlap_alerts,
+            "duplicate_folio_alerts": res.duplicate_folio_alerts,
             "asset_class_skew_pct": res.asset_class_skew_pct,
             "recommended_skew_pct": res.recommended_skew_pct,
             "tri_benchmark_gap_pct": res.tri_benchmark_gap_pct,

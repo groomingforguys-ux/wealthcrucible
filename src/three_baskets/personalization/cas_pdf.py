@@ -10,6 +10,7 @@ Never writes uploaded PDFs to disk and never logs passwords or PANs.
 
 from __future__ import annotations
 
+import hashlib
 import io
 import os
 import re
@@ -63,13 +64,170 @@ def _to_float(value: Any) -> float | None:
         return None
     if isinstance(value, (int, float)):
         return float(value)
-    text = str(value).strip().replace(",", "")
+    text = str(value).strip()
     if not text:
+        return None
+    text = re.sub(r"(?:INR|Rs\.?|₹)", "", text, flags=re.IGNORECASE)
+    text = text.replace(",", "").strip()
+    if text in ("-", "--", "N/A", "NA", ""):
         return None
     try:
         return float(text)
     except ValueError:
         return None
+
+
+def _synthetic_isin_for_scheme(scheme_name: str) -> str:
+    """Generate a deterministic synthetic key (14 chars, valid for ExternalHoldingLot.isin)."""
+    normalized = re.sub(r"\s+", " ", scheme_name.strip().upper())
+    digest = hashlib.sha256(normalized.encode("utf-8")).hexdigest()[:11].upper()
+    return f"MFC{digest}"
+
+
+def _clean_cell(cell: Any) -> str:
+    if cell is None:
+        return ""
+    return re.sub(r"\s+", " ", str(cell)).strip()
+
+
+def _detect_mfcentral_columns(header_row: list[Any]) -> dict[str, int] | None:
+    """Identify column indices in an MFCentral v2.1 Summary landscape table."""
+    col_map: dict[str, int] = {}
+    for idx, raw in enumerate(header_row):
+        h = _clean_cell(raw).lower()
+        if not h:
+            continue
+        if "folio" in h and "folio" not in col_map:
+            col_map["folio"] = idx
+        elif "isin" in h and "isin" not in col_map:
+            col_map["isin"] = idx
+        elif "scheme" in h and "scheme" not in col_map:
+            col_map["scheme"] = idx
+        elif ("invested" in h or "cost" in h) and "invested" not in col_map:
+            col_map["invested"] = idx
+        elif "unit" in h and "units" not in col_map:
+            col_map["units"] = idx
+        elif "balance" in h and "units" not in col_map:
+            col_map["units"] = idx
+        elif "nav" in h and "nav" not in col_map:
+            col_map["nav"] = idx
+        elif ("market" in h or "valuation" in h or "current value" in h) and "market_value" not in col_map:
+            col_map["market_value"] = idx
+
+    required = {"folio", "scheme", "units", "market_value"}
+    if not required.issubset(col_map.keys()):
+        return None
+    return col_map
+
+
+def _parse_mfcentral_summary_tables(doc: pymupdf.Document) -> list[ExternalHoldingLot]:
+    """Parse MFCentralCASSummary_v2.1 landscape tabular PDFs via PyMuPDF find_tables()."""
+    lots: list[ExternalHoldingLot] = []
+    last_col_map: dict[str, int] | None = None
+    last_col_count: int = 0
+
+    for page in doc:
+        try:
+            table_finder = page.find_tables()
+            tables = getattr(table_finder, "tables", None) or []
+        except Exception:
+            continue
+
+        for table in tables:
+            try:
+                rows = table.extract() or []
+            except Exception:
+                continue
+            if not rows:
+                continue
+
+            col_map: dict[str, int] | None = None
+            data_start = 0
+
+            # Scan the first few rows for the MFCentral header row.
+            for r_idx, row in enumerate(rows[:5]):
+                detected = _detect_mfcentral_columns(row)
+                if detected is not None:
+                    col_map = detected
+                    last_col_map = detected
+                    last_col_count = len(row)
+                    data_start = r_idx + 1
+                    break
+
+            # Support multi-page continuation tables without repeated headers.
+            if col_map is None and last_col_map is not None and len(rows[0]) == last_col_count:
+                col_map = last_col_map
+                data_start = 0
+
+            if col_map is None:
+                continue
+
+            for row in rows[data_start:]:
+                if not row:
+                    continue
+
+                def _get_cell(key: str) -> str:
+                    c_idx = col_map.get(key)
+                    if c_idx is None or c_idx >= len(row):
+                        return ""
+                    return _clean_cell(row[c_idx])
+
+                folio = _get_cell("folio")
+                scheme = _get_cell("scheme")
+                if not scheme:
+                    continue
+
+                scheme_lower = scheme.lower()
+                folio_lower = folio.lower()
+                if (
+                    scheme_lower in ("scheme details", "scheme name", "scheme")
+                    or scheme_lower.startswith(("total", "grand total", "sub total", "subtotal"))
+                    or folio_lower.startswith(("total", "grand total", "sub total", "subtotal", "folio no"))
+                ):
+                    continue
+
+                units = _to_float(_get_cell("units"))
+                market_value = _to_float(_get_cell("market_value"))
+                if units is None or units <= 0 or market_value is None or market_value <= 0:
+                    continue
+
+                nav = _to_float(_get_cell("nav"))
+                if nav is None or nav <= 0:
+                    nav = market_value / units
+
+                invested = _to_float(_get_cell("invested"))
+                cost_basis = (
+                    round(invested / units, 4)
+                    if (invested is not None and invested >= 0)
+                    else round(nav, 4)
+                )
+
+                raw_isin = _get_cell("isin").upper()
+                isin_match = _ISIN_RE.search(raw_isin) if raw_isin else None
+                isin = isin_match.group(1) if isin_match else _synthetic_isin_for_scheme(scheme)
+
+                name_upper = scheme.upper()
+                is_etf = "ETF" in name_upper or "BEES" in name_upper
+                asset_class = "ETF" if is_etf else "MF"
+                plan_type = "NA" if is_etf else ("DIRECT" if "DIRECT" in name_upper else "REGULAR")
+
+                lots.append(
+                    ExternalHoldingLot(
+                        isin=isin,
+                        name=scheme,
+                        asset_class=asset_class,  # type: ignore[arg-type]
+                        plan_type=plan_type,  # type: ignore[arg-type]
+                        folio_or_dp=folio or "CAS_FOLIO",
+                        purchase_date=date(2024, 1, 15),
+                        units=round(units, 4),
+                        cost_basis_per_unit=cost_basis,
+                        current_price=round(nav, 4),
+                        current_value=round(market_value, 2),
+                        ter_bps=145 if plan_type == "REGULAR" else (65 if plan_type == "DIRECT" else 0),
+                    )
+                )
+
+    return lots
 
 
 def _parse_date(value: Any) -> date | None:
@@ -218,6 +376,7 @@ def _parse_via_pymupdf_fallback(pdf_bytes: bytes, password: str) -> list[Externa
                 raise CasParseError("Incorrect CAS PDF password.")
 
         full_text = "\n".join(page.get_text("text") for page in doc)
+        table_lots = _parse_mfcentral_summary_tables(doc)
     finally:
         doc.close()
 
@@ -311,6 +470,8 @@ def _parse_via_pymupdf_fallback(pdf_bytes: bytes, password: str) -> list[Externa
         )
 
     if not lots:
+        if table_lots:
+            return table_lots
         raise CasParseError(_UNREADABLE_CAS_MSG)
     return lots
 
