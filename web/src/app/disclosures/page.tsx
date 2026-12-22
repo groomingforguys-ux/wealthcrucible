@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, ShieldCheck } from "lucide-react";
+import { MFD_ARN, MFD_NAME, MFD_ROLE_LABEL } from "@/lib/mfdConfig";
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "").replace(/\/$/, "");
 
@@ -27,11 +28,19 @@ interface DisclosurePayload {
 }
 
 export default function DisclosuresPage() {
+  const [isRiaMode, setIsRiaMode] = useState(false);
   const [data, setData] = useState<DisclosurePayload | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const ria = params.get("mode") === "ria";
+    setIsRiaMode(ria);
+    if (!ria) return;
+
+    setLoading(true);
     fetch(`${API_BASE}/api/v1/compliance/disclosures`)
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -47,6 +56,144 @@ export default function DisclosuresPage() {
       });
   }, []);
 
+  if (!isRiaMode) {
+    return (
+      <main className="min-h-screen bg-[#FFFFFF] font-sans text-[#182418] antialiased">
+        <header className="border-b border-[#182418]/10 bg-[#F5FCEB]">
+          <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-6">
+            <div>
+              <Link
+                href="/"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6B756B] transition hover:text-[#182418]"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Back to Sikka Wealth
+              </Link>
+              <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#182418] sm:text-3xl">
+                AMFI Disclosures &amp; Commission Structure
+              </h1>
+              <p className="mt-1 text-sm text-[#6B756B]">
+                {MFD_ROLE_LABEL} · Regular Growth Mutual Fund Distribution
+              </p>
+            </div>
+            <div className="inline-flex items-center gap-2 rounded-full bg-[#182418] px-4 py-2 text-xs font-medium text-[#DFF264]">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              <span>₹0 Client Advisory Fee</span>
+            </div>
+          </div>
+        </header>
+
+        <div className="mx-auto max-w-5xl space-y-10 px-6 py-10">
+          <section>
+            <h2 className="mb-4 border-b border-[#182418]/10 pb-3 text-base font-semibold tracking-tight text-[#182418]">
+              Distributor Registration Details
+            </h2>
+            <dl className="grid divide-y divide-[#182418]/[0.06] border-b border-[#182418]/10 sm:grid-cols-2 sm:divide-y-0">
+              <div className="py-4 sm:border-b sm:border-r sm:border-[#182418]/[0.06] sm:pr-6">
+                <dt className="text-xs font-medium uppercase tracking-[0.12em] text-[#6B756B]">
+                  Distributor Name
+                </dt>
+                <dd className="mt-1.5 text-sm font-medium text-[#182418]">
+                  {MFD_NAME}
+                </dd>
+              </div>
+              <div className="py-4 sm:border-b sm:border-[#182418]/[0.06] sm:pl-6">
+                <dt className="text-xs font-medium uppercase tracking-[0.12em] text-[#6B756B]">
+                  AMFI Registration Number (ARN)
+                </dt>
+                <dd className="mt-1.5 text-sm font-medium tabular-nums text-[#182418]">
+                  {MFD_ARN}
+                </dd>
+              </div>
+              <div className="py-4 sm:border-r sm:border-[#182418]/[0.06] sm:pr-6">
+                <dt className="text-xs font-medium uppercase tracking-[0.12em] text-[#6B756B]">
+                  Capacity
+                </dt>
+                <dd className="mt-1.5 text-sm text-[#182418]">
+                  {MFD_ROLE_LABEL} (Distribution of Mutual Fund schemes only)
+                </dd>
+              </div>
+              <div className="py-4 sm:pl-6">
+                <dt className="text-xs font-medium uppercase tracking-[0.12em] text-[#6B756B]">
+                  Client Fee
+                </dt>
+                <dd className="mt-1.5 text-sm font-medium text-[#182418]">
+                  ₹0 client advisory fee (Regular Growth plans)
+                </dd>
+              </div>
+            </dl>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="border-b border-[#182418]/10 pb-3 text-base font-semibold tracking-tight text-[#182418]">
+              Trail Commission Disclosure
+            </h2>
+            <div className="rounded-2xl border border-[#182418]/10 bg-[#F5FCEB]/55 p-6 space-y-3 text-sm leading-relaxed text-[#182418]/85">
+              <p>
+                {MFD_NAME} charges <strong>₹0 client advisory fee</strong>. Mutual
+                fund schemes are offered under <strong>Regular Growth plans</strong>.
+                In accordance with SEBI and AMFI circulars, {MFD_NAME} receives
+                ongoing trail commissions directly from Asset Management Companies
+                (AMCs) out of the scheme&apos;s Total Expense Ratio (TER), as
+                disclosed in each AMC&apos;s Scheme Information Document (SID) and
+                Statement of Additional Information (SAI).
+              </p>
+              <p>
+                Indicative annual trail commission ranges vary by scheme category
+                (for example, Debt/Arbitrage funds typically carry lower trail rates
+                than Equity/Hybrid funds) and are disclosed in full prior to
+                transaction execution. Investors may also choose Direct Plans
+                directly with AMCs if they prefer to invest without distributor
+                services.
+              </p>
+            </div>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="border-b border-[#182418]/10 pb-3 text-base font-semibold tracking-tight text-[#182418]">
+              Investor Grievance Redressal
+            </h2>
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <a
+                href="https://www.amfiindia.com/"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#182418] px-4 py-2 text-xs font-medium text-[#DFF264] transition hover:opacity-90"
+              >
+                <span>AMFI India Portal</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+              <a
+                href="https://scores.sebi.gov.in/"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#182418]/15 bg-[#FFFFFF] px-4 py-2 text-xs font-medium text-[#182418] transition hover:border-[#182418]/40"
+              >
+                <span>SEBI SCORES 2.0 Portal</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+              <a
+                href="https://smartodr.in/"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#182418]/15 bg-[#FFFFFF] px-4 py-2 text-xs font-medium text-[#182418] transition hover:border-[#182418]/40"
+              >
+                <span>SMART ODR Dispute Resolution</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+            </div>
+          </section>
+
+          <footer className="border-t border-[#182418]/10 pt-6 text-xs leading-relaxed text-[#6B756B]">
+            Mutual Fund investments are subject to market risks, read all scheme
+            related documents carefully. Past performance is not indicative of
+            future results. {MFD_NAME} acts solely as an {MFD_ROLE_LABEL} ({MFD_ARN}).
+          </footer>
+        </div>
+      </main>
+    );
+  }
+
   const scoresHref =
     data?.scores_url?.startsWith("https://") ? data.scores_url : "https://scores.sebi.gov.in/";
   const odrHref =
@@ -59,7 +206,7 @@ export default function DisclosuresPage() {
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-6">
           <div>
             <Link
-              href="/"
+              href="/ria/"
               className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6B756B] transition hover:text-[#182418]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />

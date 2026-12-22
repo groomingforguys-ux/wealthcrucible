@@ -34,6 +34,7 @@ interface HoldingsDataGridProps {
   totalPortfolioInr?: number;
   sourceNote?: string;
   title?: string;
+  hideTrailFee?: boolean;
   className?: string;
 }
 
@@ -77,6 +78,7 @@ export function HoldingsDataGrid({
   totalPortfolioInr,
   sourceNote = "As per your CAS",
   title = "Holdings breakdown",
+  hideTrailFee = false,
   className,
 }: HoldingsDataGridProps) {
   const [query, setQuery] = useState("");
@@ -176,7 +178,7 @@ export function HoldingsDataGrid({
         "Units",
         "Portfolio Weight (%)",
         "Current Value (INR)",
-        "Est. Annual Trail Fee (INR/yr)",
+        ...(hideTrailFee ? [] : ["Est. Annual Trail Fee (INR/yr)"]),
         "Flags",
       ]
         .map(escapeCsvCell)
@@ -193,7 +195,9 @@ export function HoldingsDataGrid({
           r.units !== undefined ? r.units.toFixed(3) : "",
           r.weightPct.toFixed(2),
           Math.round(r.marketValueInr),
-          Math.round(r.planType === "REGULAR" ? r.estAnnualDragInr ?? 0 : 0),
+          ...(hideTrailFee
+            ? []
+            : [Math.round(r.planType === "REGULAR" ? r.estAnnualDragInr ?? 0 : 0)]),
           (r.flags || []).join("; "),
         ]
           .map(escapeCsvCell)
@@ -210,7 +214,7 @@ export function HoldingsDataGrid({
         "",
         summary.totalWeight.toFixed(2),
         Math.round(summary.totalValue),
-        Math.round(summary.totalDrag),
+        ...(hideTrailFee ? [] : [Math.round(summary.totalDrag)]),
         "",
       ]
         .map(escapeCsvCell)
@@ -489,33 +493,35 @@ export function HoldingsDataGrid({
                   {renderSortIcon("marketValueInr")}
                 </button>
               </th>
-              <th
-                scope="col"
-                aria-sort={
-                  sortKey === "estAnnualDragInr"
-                    ? sortDir === "asc"
-                      ? "ascending"
-                      : "descending"
-                    : "none"
-                }
-                className="py-3 pl-3 pr-6 text-right font-medium"
-              >
-                <button
-                  type="button"
-                  onClick={() => handleSort("estAnnualDragInr")}
-                  className="inline-flex items-center justify-end gap-1.5 hover:text-[#182418] cursor-pointer"
+              {!hideTrailFee && (
+                <th
+                  scope="col"
+                  aria-sort={
+                    sortKey === "estAnnualDragInr"
+                      ? sortDir === "asc"
+                        ? "ascending"
+                        : "descending"
+                      : "none"
+                  }
+                  className="py-3 pl-3 pr-6 text-right font-medium"
                 >
-                  <span>Est. Trail Fee / yr</span>
-                  {renderSortIcon("estAnnualDragInr")}
-                </button>
-              </th>
+                  <button
+                    type="button"
+                    onClick={() => handleSort("estAnnualDragInr")}
+                    className="inline-flex items-center justify-end gap-1.5 hover:text-[#182418] cursor-pointer"
+                  >
+                    <span>Est. Trail Fee / yr</span>
+                    {renderSortIcon("estAnnualDragInr")}
+                  </button>
+                </th>
+              )}
             </tr>
           </thead>
 
           <tbody className="divide-y divide-[#182418]/8">
             {filteredRows.length === 0 ? (
               <tr>
-                <td colSpan={6} className="py-10 text-center text-xs text-[#6B756B]">
+                <td colSpan={hideTrailFee ? 5 : 6} className="py-10 text-center text-xs text-[#6B756B]">
                   No holdings match the current search or filters.
                 </td>
               </tr>
@@ -563,14 +569,16 @@ export function HoldingsDataGrid({
                     <td className="py-3.5 px-3 align-top text-right font-semibold text-[#182418] tabular-nums">
                       {formatInr(row.marketValueInr)}
                     </td>
-                    <td
-                      className={cn(
-                        "py-3.5 pl-3 pr-6 align-top text-right font-semibold tabular-nums",
-                        drag > 0 ? "text-[#9A5B13]" : "text-[#4E5C48]"
-                      )}
-                    >
-                      {drag > 0 ? `${formatInr(drag)}/yr` : "₹0"}
-                    </td>
+                    {!hideTrailFee && (
+                      <td
+                        className={cn(
+                          "py-3.5 pl-3 pr-6 align-top text-right font-semibold tabular-nums",
+                          drag > 0 ? "text-[#9A5B13]" : "text-[#4E5C48]"
+                        )}
+                      >
+                        {drag > 0 ? `${formatInr(drag)}/yr` : "₹0"}
+                      </td>
+                    )}
                   </tr>
                 );
               })
@@ -589,14 +597,16 @@ export function HoldingsDataGrid({
               <td className="py-3 px-3 text-right font-semibold tabular-nums">
                 {formatInr(summary.totalValue)}
               </td>
-              <td
-                className={cn(
-                  "py-3 pl-3 pr-6 text-right font-semibold tabular-nums",
-                  summary.totalDrag > 0 ? "text-[#9A5B13]" : "text-[#182418]"
-                )}
-              >
-                {summary.totalDrag > 0 ? `${formatInr(summary.totalDrag)}/yr` : "₹0"}
-              </td>
+              {!hideTrailFee && (
+                <td
+                  className={cn(
+                    "py-3 pl-3 pr-6 text-right font-semibold tabular-nums",
+                    summary.totalDrag > 0 ? "text-[#9A5B13]" : "text-[#182418]"
+                  )}
+                >
+                  {summary.totalDrag > 0 ? `${formatInr(summary.totalDrag)}/yr` : "₹0"}
+                </td>
+              )}
             </tr>
           </tfoot>
         </table>
@@ -640,30 +650,32 @@ export function HoldingsDataGrid({
                   </div>
                 )}
 
-                <div className="grid grid-cols-3 gap-2 rounded-xl bg-[#F7F7F2] px-3 py-2">
+                <div className={cn("grid gap-2 rounded-xl bg-[#F7F7F2] px-3 py-2", hideTrailFee ? "grid-cols-2" : "grid-cols-3")}>
                   <div>
                     <p className="text-[10px] text-[#6B756B]">Value</p>
                     <p className="font-semibold text-[#182418] tabular-nums">
                       {formatInr(row.marketValueInr)}
                     </p>
                   </div>
-                  <div>
+                  <div className={hideTrailFee ? "text-right" : ""}>
                     <p className="text-[10px] text-[#6B756B]">Weight</p>
                     <p className="font-semibold text-[#182418] tabular-nums">
                       {row.weightPct.toFixed(1)}%
                     </p>
                   </div>
-                  <div className="text-right">
-                    <p className="text-[10px] text-[#6B756B]">Trail Fee</p>
-                    <p
-                      className={cn(
-                        "font-semibold tabular-nums",
-                        drag > 0 ? "text-[#9A5B13]" : "text-[#4E5C48]"
-                      )}
-                    >
-                      {drag > 0 ? `${formatInr(drag)}/yr` : "₹0"}
-                    </p>
-                  </div>
+                  {!hideTrailFee && (
+                    <div className="text-right">
+                      <p className="text-[10px] text-[#6B756B]">Trail Fee</p>
+                      <p
+                        className={cn(
+                          "font-semibold tabular-nums",
+                          drag > 0 ? "text-[#9A5B13]" : "text-[#4E5C48]"
+                        )}
+                      >
+                        {drag > 0 ? `${formatInr(drag)}/yr` : "₹0"}
+                      </p>
+                    </div>
+                  )}
                 </div>
               </div>
             );
@@ -671,7 +683,7 @@ export function HoldingsDataGrid({
         )}
 
         {/* Mobile Summary Bar */}
-        <div className="grid grid-cols-3 gap-2 bg-[#F5FCEB] px-4 py-3 text-xs border-t border-[#182418]/15">
+        <div className={cn("grid gap-2 bg-[#F5FCEB] px-4 py-3 text-xs border-t border-[#182418]/15", hideTrailFee ? "grid-cols-2" : "grid-cols-3")}>
           <div>
             <p className="text-[10px] text-[#4E5C48]">
               {summary.count} {summary.count === 1 ? "holding" : "holdings"}
@@ -680,23 +692,25 @@ export function HoldingsDataGrid({
               {formatInr(summary.totalValue)}
             </p>
           </div>
-          <div className="text-center">
+          <div className={hideTrailFee ? "text-right" : "text-center"}>
             <p className="text-[10px] text-[#4E5C48]">Weight</p>
             <p className="font-semibold text-[#182418] tabular-nums">
               {summary.totalWeight.toFixed(1)}%
             </p>
           </div>
-          <div className="text-right">
-            <p className="text-[10px] text-[#4E5C48]">Trail / yr</p>
-            <p
-              className={cn(
-                "font-semibold tabular-nums",
-                summary.totalDrag > 0 ? "text-[#9A5B13]" : "text-[#182418]"
-              )}
-            >
-              {summary.totalDrag > 0 ? `${formatInr(summary.totalDrag)}/yr` : "₹0"}
-            </p>
-          </div>
+          {!hideTrailFee && (
+            <div className="text-right">
+              <p className="text-[10px] text-[#4E5C48]">Trail / yr</p>
+              <p
+                className={cn(
+                  "font-semibold tabular-nums",
+                  summary.totalDrag > 0 ? "text-[#9A5B13]" : "text-[#182418]"
+                )}
+              >
+                {summary.totalDrag > 0 ? `${formatInr(summary.totalDrag)}/yr` : "₹0"}
+              </p>
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -6,9 +6,9 @@ import { themes, defaultThemeSlug } from "../astryx-themes";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Sikka Wealth — Personalized Portfolios, Built Around You",
+  title: "Sikka Wealth — Curated Mutual Fund Baskets",
   description:
-    "Invitation-only early access to Sikka Wealth. Three disciplined portfolios personalized around your goals—held directly in your own account with zero commissions.",
+    "AMFI-registered Mutual Fund Distributor offering three curated Regular Growth mutual fund baskets—Conservative, Moderate, and Aggressive—with ₹0 client advisory fee.",
   icons: {
     icon: "/favicon.svg",
   },

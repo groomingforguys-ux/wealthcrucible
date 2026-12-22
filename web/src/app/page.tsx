@@ -1,7 +1,7 @@
 "use client";
 
-import { InvitationPortal } from "@/components/InvitationPortal";
+import { MfdHomePortal } from "@/components/MfdHomePortal";
 
 export default function HomePage() {
-  return <InvitationPortal />;
+  return <MfdHomePortal />;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import SikkaLogo from "@/components/SikkaLogo";
 import { useSikkaAppState } from "@/lib/sikkaAppStore";
+import { MFD_ARN, MFD_ROLE_LABEL } from "@/lib/mfdConfig";
 
 interface NavItem {
   href: string;
@@ -77,6 +78,13 @@ export function AppShell({
 }) {
   const pathname = usePathname();
   const { state } = useSikkaAppState();
+  const [isRiaMode, setIsRiaMode] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    setIsRiaMode(params.get("mode") === "ria");
+  }, []);
 
   const pendingActions =
     (state.rebalanceApprovedAt ? 0 : 1) +
@@ -192,6 +200,20 @@ export function AppShell({
           </div>
 
           {children}
+
+          {!isRiaMode && (
+            <footer className="border-t border-[#182418]/10 pt-5 text-[11px] leading-relaxed text-[#6B756B]">
+              {MFD_ROLE_LABEL} ({MFD_ARN}) · ₹0 client advisory fee; distributed
+              under Regular Growth plans.{" "}
+              <Link
+                href="/disclosures/"
+                className="font-medium text-[#182418] underline underline-offset-4 hover:text-[#4E5C48]"
+              >
+                Disclosures
+              </Link>
+              . Mutual fund investments are subject to market risks.
+            </footer>
+          )}
         </div>
       </main>
 
