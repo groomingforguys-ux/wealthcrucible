@@ -1168,6 +1168,9 @@ export function MfdHomePortal() {
               <Link href="/disclosures/" className="hover:text-[#DFF264]">
                 Commission &amp; AMFI Disclosures
               </Link>
+              <Link href="/privacy/" className="hover:text-[#DFF264]">
+                Privacy Policy
+              </Link>
             </div>
           </div>
 

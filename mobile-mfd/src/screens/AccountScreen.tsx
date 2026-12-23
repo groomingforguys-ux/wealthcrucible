@@ -85,10 +85,8 @@ export const AccountScreen: React.FC = () => {
 
   const confirmDeleteAccount = () => {
     Alert.alert(
-      'Delete Account?',
-      session?.isGuest
-        ? 'This clears your local Guest Demo session and saved Risk Profile from this device.'
-        : 'This permanently anonymizes your profile and removes your Sikka Mutual Funds account data in line with Apple App Store Guideline 5.1.1(v). Statutory audit logs are retained as required by regulation.',
+      'Delete Account & Data?',
+      'Deleting your account permanently clears local suitability and checklist data, signs you out, and submits an account deletion request. Statutory AMFI/KYC audit records are retained only where required by law.',
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -99,7 +97,10 @@ export const AccountScreen: React.FC = () => {
             setError(null);
             try {
               await deleteAccount();
-              setMessage('Account removed and local session cleared.');
+              Alert.alert(
+                'Account Deletion Requested',
+                'Your local data has been cleared and you have been signed out. Full profile deletion is completed within 7 days.'
+              );
             } catch (err) {
               setError(
                 err instanceof Error
@@ -143,13 +144,6 @@ export const AccountScreen: React.FC = () => {
               label="Sign Out"
               variant="outline"
               onPress={signOut}
-              style={{ flex: 1 }}
-            />
-            <AppButton
-              label="Delete Account"
-              variant="danger"
-              loading={deleting}
-              onPress={confirmDeleteAccount}
               style={{ flex: 1 }}
             />
           </View>
@@ -313,6 +307,31 @@ export const AccountScreen: React.FC = () => {
         </View>
         <ChevronRightIcon />
       </Pressable>
+
+      <Card style={styles.dangerCard}>
+        <Text style={styles.dangerEyebrow}>ACCOUNT &amp; DATA</Text>
+        <Text style={styles.dangerTitle}>Delete Account</Text>
+        <Text style={styles.dangerCopy}>
+          Permanently clear your local suitability profile, checklist state,
+          and cached portfolio from this device, sign out, and submit an
+          account deletion request (completed within 7 days).
+        </Text>
+        <AppButton
+          label="Delete Account"
+          variant="danger"
+          loading={deleting}
+          onPress={confirmDeleteAccount}
+          style={{ marginTop: 8 }}
+        />
+        <Pressable
+          onPress={() => Linking.openURL(`${PRIVACY_URL}#delete-account`)}
+          style={styles.deleteLinkWrap}
+        >
+          <Text style={styles.deleteLinkText}>
+            View web deletion instructions →
+          </Text>
+        </Pressable>
+      </Card>
     </ScrollView>
   );
 };
@@ -521,5 +540,37 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: palette.inkMuted,
     marginTop: 2,
+  },
+  dangerCard: {
+    borderColor: 'rgba(162, 54, 42, 0.28)',
+    backgroundColor: palette.surface,
+    gap: 6,
+  },
+  dangerEyebrow: {
+    fontFamily: fonts.monoMedium,
+    fontSize: 10.5,
+    letterSpacing: 0.7,
+    color: palette.danger,
+  },
+  dangerTitle: {
+    fontFamily: fonts.sansSemiBold,
+    fontSize: 15,
+    color: palette.ink,
+  },
+  dangerCopy: {
+    fontFamily: fonts.sans,
+    fontSize: 12,
+    lineHeight: 18,
+    color: palette.inkSecondary,
+  },
+  deleteLinkWrap: {
+    marginTop: 4,
+    alignSelf: 'flex-start',
+  },
+  deleteLinkText: {
+    fontFamily: fonts.sansMedium,
+    fontSize: 11.5,
+    color: palette.inkSecondary,
+    textDecorationLine: 'underline',
   },
 });

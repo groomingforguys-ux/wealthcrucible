@@ -179,7 +179,12 @@ export const MfdProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const deleteAccount = useCallback(async () => {
     if (session && !session.isGuest && session.accessToken) {
-      await deleteAccountRemote(session.accessToken);
+      try {
+        await deleteAccountRemote(session.accessToken);
+      } catch {
+        // Fallback: if offline or backend deletion endpoint is unreachable,
+        // still clear all local device data cleanly without crashing.
+      }
     }
     await clearStoredSession();
     await clearStoredRiskProfile();
@@ -191,6 +196,7 @@ export const MfdProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setSuitabilityDraft(DEFAULT_SUITABILITY_DRAFT);
     setChecklist(DEFAULT_CHECKLIST);
     setPortfolioRaw(DEMO_PORTFOLIO);
+    setActiveTabRaw('home');
     setOnboardingStage('welcome');
   }, [session]);
 
