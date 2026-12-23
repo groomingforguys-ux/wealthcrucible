@@ -36,6 +36,21 @@ const PROCESS_STEPS = [
 export function MfdHomePortal() {
   return (
     <div className="min-h-screen bg-[#FFFFFF] text-[#182418] selection:bg-[#DFF264] selection:text-[#182418]">
+      {/* Selectable AMFI MFD Identity Strip */}
+      <div className="border-b border-[#182418]/10 bg-[#182418] text-[#D4DAD2]">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-5 py-2 text-[11px] sm:px-8">
+          <span className="font-medium text-[#F5FCEB] select-text">
+            {MFD_NAME} · {MFD_ROLE_LABEL} · {MFD_ARN}
+          </span>
+          <Link
+            href="/disclosures/"
+            className="underline underline-offset-2 text-[#DFF264] hover:text-white"
+          >
+            AMFI &amp; Commission Disclosures
+          </Link>
+        </div>
+      </div>
+
       {/* Header */}
       <header className="sticky top-0 z-40 border-b border-[#182418]/10 bg-[#FFFFFF]/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
@@ -103,7 +118,7 @@ export function MfdHomePortal() {
                   href="#xray"
                   className="inline-flex items-center gap-2 rounded-full bg-[#182418] px-6 py-3.5 text-sm font-semibold text-[#DFF264] transition-all hover:bg-[#243A24] active:scale-[0.98]"
                 >
-                  <span>Scan Your CAS Free</span>
+                  <span>Mutual Fund Portfolio Check</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </a>
                 <Link
@@ -262,7 +277,7 @@ export function MfdHomePortal() {
           </RevealSection>
         </section>
 
-        {/* Free Portfolio X-Ray (MFD Mode) */}
+        {/* Mutual Fund Portfolio Check (MFD Mode) */}
         <section
           id="xray"
           className="border-y border-[#182418]/10 bg-[#F7F7F2] py-16 sm:py-24"
@@ -271,12 +286,12 @@ export function MfdHomePortal() {
             <RevealSection className="space-y-8">
               <div className="space-y-2">
                 <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-[#182418] sm:text-4xl">
-                  Free Mutual Fund Portfolio X-Ray
+                  Mutual Fund Portfolio Check
                 </h2>
                 <p className="max-w-[65ch] text-sm leading-relaxed text-[#4E5C48] sm:text-base">
-                  Upload your CAMS, KFintech, or MFCentral Summary CAS PDF to see
+                  Upload your CAMS, KFintech, or MFCentral Summary CAS PDF to view
                   total portfolio value, active schemes, duplicate folios,
-                  asset-class skew, and overlap alerts. Processed strictly in
+                  asset-class skew, and overlap observations. Processed strictly in
                   memory—your PDF and password are never stored.
                 </p>
               </div>
