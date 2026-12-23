@@ -24,11 +24,17 @@ import {
   JetBrainsMono_500Medium,
 } from '@expo-google-fonts/jetbrains-mono';
 import { MfdProvider, useMfd } from './src/context/MfdContext';
+import { computeSuitabilityResult } from './src/lib/mfdConfig';
 import { BottomTabBar } from './src/components/BottomTabBar';
 import { HomeScreen } from './src/screens/HomeScreen';
 import { BasketsScreen } from './src/screens/BasketsScreen';
 import { PortfolioScreen } from './src/screens/PortfolioScreen';
 import { AccountScreen } from './src/screens/AccountScreen';
+import { WelcomeScreen } from './src/screens/onboarding/WelcomeScreen';
+import { SuitabilityQuizScreen } from './src/screens/onboarding/SuitabilityQuizScreen';
+import { BasketRevealScreen } from './src/screens/onboarding/BasketRevealScreen';
+import { SaveBasketAuthScreen } from './src/screens/onboarding/SaveBasketAuthScreen';
+import { NotificationPromptScreen } from './src/screens/onboarding/NotificationPromptScreen';
 import { CasUploadModal } from './src/sheets/CasUploadModal';
 import { RiskProfileModal } from './src/sheets/RiskProfileModal';
 import { BasketRequestSheet } from './src/sheets/BasketRequestSheet';
@@ -37,13 +43,119 @@ import { palette } from './src/theme/tokens';
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 const AppShell: React.FC = () => {
-  const { ready, activeTab } = useMfd();
+  const {
+    ready,
+    onboardingStage,
+    setOnboardingStage,
+    suitabilityDraft,
+    updateSuitabilityDraft,
+    saveRiskProfile,
+    setSession,
+    completeOnboardingFlow,
+    activeTab,
+    setActiveTab,
+    setCasModalOpen,
+    assignedBasket,
+  } = useMfd();
 
   if (!ready) {
     return (
       <View style={styles.loader}>
         <ActivityIndicator size="small" color={palette.ink} />
       </View>
+    );
+  }
+
+  const handleQuizComplete = async (finalDraft: typeof suitabilityDraft) => {
+    updateSuitabilityDraft(finalDraft);
+    const result = computeSuitabilityResult(finalDraft);
+    await saveRiskProfile({
+      basketId: result.basketId,
+      score: result.score,
+      horizonLabel: result.horizonLabel,
+      drawdownComfortLabel: result.drawdownLabel,
+      completedAt: new Date().toLocaleDateString('en-IN', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      }),
+      answers: {},
+      goals: finalDraft.goals,
+      sipInr: finalDraft.sipInr,
+      lumpsumInr: finalDraft.lumpsumInr,
+    });
+    setOnboardingStage('reveal');
+  };
+
+  if (onboardingStage === 'welcome') {
+    return (
+      <SafeAreaView style={styles.root}>
+        <StatusBar style="dark" />
+        <WelcomeScreen
+          onStartQuiz={() => setOnboardingStage('quiz')}
+          onOpenCas={() => setCasModalOpen(true)}
+          onSignIn={async () => {
+            await completeOnboardingFlow();
+            setActiveTab('account');
+          }}
+        />
+        <CasUploadModal />
+      </SafeAreaView>
+    );
+  }
+
+  if (onboardingStage === 'quiz') {
+    return (
+      <SafeAreaView style={styles.root}>
+        <StatusBar style="dark" />
+        <SuitabilityQuizScreen
+          draft={suitabilityDraft}
+          onChangeDraft={updateSuitabilityDraft}
+          onBackToWelcome={() => setOnboardingStage('welcome')}
+          onComplete={(finalDraft) => void handleQuizComplete(finalDraft)}
+        />
+      </SafeAreaView>
+    );
+  }
+
+  if (onboardingStage === 'reveal') {
+    return (
+      <SafeAreaView style={styles.root}>
+        <StatusBar style="dark" />
+        <BasketRevealScreen
+          draft={suitabilityDraft}
+          onContinue={() => setOnboardingStage('auth')}
+          onRetake={() => setOnboardingStage('quiz')}
+        />
+      </SafeAreaView>
+    );
+  }
+
+  if (onboardingStage === 'auth') {
+    return (
+      <SafeAreaView style={styles.root}>
+        <StatusBar style="dark" />
+        <SaveBasketAuthScreen
+          draft={suitabilityDraft}
+          onBack={() => setOnboardingStage('reveal')}
+          onSuccess={async (nextSession) => {
+            await setSession(nextSession);
+            setOnboardingStage('notifications');
+          }}
+        />
+      </SafeAreaView>
+    );
+  }
+
+  if (onboardingStage === 'notifications') {
+    return (
+      <SafeAreaView style={styles.root}>
+        <StatusBar style="dark" />
+        <NotificationPromptScreen
+          basketName={assignedBasket.name}
+          onDone={() => void completeOnboardingFlow()}
+        />
+      </SafeAreaView>
     );
   }
 

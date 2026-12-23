@@ -2,6 +2,34 @@ export type BasketId = 'conservative' | 'moderate' | 'aggressive';
 
 export type AssetClass = 'Equity' | 'Debt' | 'Hybrid' | 'Arbitrage';
 
+export type OnboardingStage =
+  | 'welcome'
+  | 'quiz'
+  | 'reveal'
+  | 'auth'
+  | 'notifications'
+  | 'done';
+
+export interface SuitabilityDraft {
+  goals: string[];
+  horizon?: 'lt3' | '3to5' | '5to7' | '7plus';
+  sipInr: number;
+  lumpsumInr: number;
+  investmentMode: 'SIP' | 'Lumpsum' | 'Both';
+  incomeStability?: 'variable' | 'steady' | 'high';
+  emergencyReserve?: 'lt3' | '3to6' | '6plus';
+  drawdownComfort?: 'exit' | 'pause' | 'hold' | 'add';
+  experience?: 'beginner' | 'intermediate' | 'experienced';
+}
+
+export interface ActivationChecklistState {
+  suitabilityDone: boolean;
+  casUploaded: boolean;
+  callBooked: boolean;
+  basketReviewed: boolean;
+  dismissed: boolean;
+}
+
 export interface HoldingItem {
   id: string;
   isin: string;
@@ -42,6 +70,9 @@ export interface RiskProfileRecord {
   drawdownComfortLabel: string;
   completedAt: string;
   answers: Record<string, number>;
+  goals?: string[];
+  sipInr?: number;
+  lumpsumInr?: number;
 }
 
 export interface BasketScheme {
@@ -67,6 +98,8 @@ export interface MfdBasketSpec {
 export interface AuthSession {
   accessToken: string;
   email: string;
+  name?: string;
+  phone?: string;
   isGuest?: boolean;
 }
 

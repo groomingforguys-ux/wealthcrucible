@@ -2,6 +2,7 @@ export const palette = {
   bg: '#F7F7F2',
   surface: '#FFFFFF',
   surfaceMuted: '#EFEFE7',
+  surfaceTint: '#F5FCEB',
   ink: '#182418',
   inkSecondary: '#4E584D',
   inkMuted: '#7A8278',

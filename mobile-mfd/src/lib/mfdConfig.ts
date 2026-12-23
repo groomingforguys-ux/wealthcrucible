@@ -1,4 +1,10 @@
-import type { MfdBasketSpec, PortfolioSnapshot, RiskProfileRecord } from '../types';
+import type {
+  BasketId,
+  MfdBasketSpec,
+  PortfolioSnapshot,
+  RiskProfileRecord,
+  SuitabilityDraft,
+} from '../types';
 
 export const API_BASE_URL = (
   process.env.EXPO_PUBLIC_API_BASE_URL || 'https://api.sikkawealth.com'
@@ -176,6 +182,107 @@ export const MFD_BASKETS: MfdBasketSpec[] = [
   },
 ];
 
+export const SUITABILITY_GOALS = [
+  'Long-term Wealth Creation',
+  'Retirement Corpus',
+  'Home / Child Education',
+  'Stability & Liquidity',
+  'Tax-Efficient Growth',
+] as const;
+
+export const HORIZON_OPTIONS = [
+  { id: 'lt3', label: 'Under 3 years', sub: 'Liquidity & capital stability come first', score: 5 },
+  { id: '3to5', label: '3 – 5 years', sub: 'Moderate horizon suited to debt-led balance', score: 12 },
+  { id: '5to7', label: '5 – 7 years', sub: 'Full cycle room for balanced compounding', score: 19 },
+  { id: '7plus', label: '7+ years', sub: 'Long runway to ride out short-term dips', score: 25 },
+] as const;
+
+export const INCOME_OPTIONS = [
+  { id: 'variable', label: 'Variable or seasonal income', sub: 'Higher cushion protects monthly flexibility', score: 4 },
+  { id: 'steady', label: 'Steady salaried / business cash flow', sub: 'Supports consistent monthly SIPs', score: 8 },
+  { id: 'high', label: 'Highly predictable multi-source income', sub: 'Strong capacity to stay invested through dips', score: 12 },
+] as const;
+
+export const EMERGENCY_OPTIONS = [
+  { id: 'lt3', label: 'Under 3 months of expenses', sub: 'Keep near-term reserves outside equity MFs', score: 3 },
+  { id: '3to6', label: '3 – 6 months of expenses', sub: 'Moderate liquid buffer in bank or FD', score: 8 },
+  { id: '6plus', label: '6+ months liquid reserve', sub: 'Protects your mutual fund SIPs from forced exits', score: 13 },
+] as const;
+
+export const DRAWDOWN_OPTIONS = [
+  { id: 'exit', label: 'Move to safer debt or arbitrage funds', sub: 'A 20% decline feels too uncomfortable', score: 4 },
+  { id: 'pause', label: 'Pause new SIPs until markets steady', sub: 'Prefer moderated swings over top upside', score: 12 },
+  { id: 'hold', label: 'Stay invested and keep SIPs running', sub: 'Stick to target asset allocation', score: 20 },
+  { id: 'add', label: 'Add capital at lower NAVs', sub: 'Treat sharp dips as long-term entry points', score: 25 },
+] as const;
+
+export const EXPERIENCE_OPTIONS = [
+  { id: 'beginner', label: 'New to mutual funds', sub: 'Mostly familiar with FDs and savings accounts', score: 4 },
+  { id: 'intermediate', label: '2 – 5 years invested', sub: 'Comfortable with diversified equity & hybrid MFs', score: 10 },
+  { id: 'experienced', label: '5+ years across market cycles', sub: 'Familiar with mid-cap & small-cap volatility', score: 15 },
+] as const;
+
+export function computeSuitabilityResult(draft: SuitabilityDraft): {
+  score: number;
+  basketId: BasketId;
+  basket: MfdBasketSpec;
+  horizonLabel: string;
+  drawdownLabel: string;
+  rationaleBullets: string[];
+  projected5Y: number;
+  projected10Y: number;
+  assumedRatePct: number;
+} {
+  const goalScore = draft.goals.includes('Stability & Liquidity') && draft.goals.length === 1
+    ? 4
+    : draft.goals.some((g) => g === 'Long-term Wealth Creation' || g === 'Retirement Corpus')
+      ? 10
+      : 7;
+
+  const h = HORIZON_OPTIONS.find((o) => o.id === draft.horizon) || HORIZON_OPTIONS[2];
+  const inc = INCOME_OPTIONS.find((o) => o.id === draft.incomeStability) || INCOME_OPTIONS[1];
+  const em = EMERGENCY_OPTIONS.find((o) => o.id === draft.emergencyReserve) || EMERGENCY_OPTIONS[1];
+  const dd = DRAWDOWN_OPTIONS.find((o) => o.id === draft.drawdownComfort) || DRAWDOWN_OPTIONS[2];
+  const exp = EXPERIENCE_OPTIONS.find((o) => o.id === draft.experience) || EXPERIENCE_OPTIONS[1];
+
+  const score = Math.min(100, Math.max(0, goalScore + h.score + inc.score + em.score + dd.score + exp.score));
+  const basketId: BasketId = score < 44 ? 'conservative' : score < 70 ? 'moderate' : 'aggressive';
+  const basket = MFD_BASKETS.find((b) => b.id === basketId) || MFD_BASKETS[1];
+
+  // Illustrative blended annual return rates (strictly non-guaranteed)
+  const assumedRatePct = basketId === 'conservative' ? 8 : basketId === 'moderate' ? 10.5 : 12;
+  const rMonth = assumedRatePct / 100 / 12;
+  const sip = draft.investmentMode === 'Lumpsum' ? 0 : draft.sipInr;
+  const lump = draft.investmentMode === 'SIP' ? 0 : draft.lumpsumInr;
+
+  const project = (years: number) => {
+    const n = years * 12;
+    const lumpFv = lump * Math.pow(1 + rMonth, n);
+    const sipFv = sip > 0 ? sip * ((Math.pow(1 + rMonth, n) - 1) / rMonth) * (1 + rMonth) : 0;
+    return Math.round(lumpFv + sipFv);
+  };
+
+  const goalsText = draft.goals.length > 0 ? draft.goals.slice(0, 2).join(' & ') : 'balanced mutual fund growth';
+
+  const rationaleBullets = [
+    `Matched for your ${h.label.toLowerCase()} horizon and ${goalsText} priority.`,
+    `Aligned with your drawdown comfort: "${dd.label}".`,
+    `Backed by your ${em.label.toLowerCase()} emergency cushion and ${exp.label.toLowerCase()} experience.`,
+  ];
+
+  return {
+    score,
+    basketId,
+    basket,
+    horizonLabel: h.label,
+    drawdownLabel: dd.label,
+    rationaleBullets,
+    projected5Y: project(5),
+    projected10Y: project(10),
+    assumedRatePct,
+  };
+}
+
 export const DEFAULT_RISK_PROFILE: RiskProfileRecord = {
   basketId: 'moderate',
   score: 12,
@@ -344,7 +451,7 @@ export const RISK_QUESTIONS = [
   },
 ] as const;
 
-export function scoreToBasketId(score: number): 'conservative' | 'moderate' | 'aggressive' {
+export function scoreToBasketId(score: number): BasketId {
   if (score <= 7) return 'conservative';
   if (score <= 11) return 'moderate';
   return 'aggressive';

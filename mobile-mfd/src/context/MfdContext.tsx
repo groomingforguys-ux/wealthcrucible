@@ -12,19 +12,40 @@ import {
   saveSession,
   saveStoredRiskProfile,
 } from '../services/authStore';
+import {
+  clearSuitabilityDraft,
+  DEFAULT_CHECKLIST,
+  DEFAULT_SUITABILITY_DRAFT,
+  loadChecklistState,
+  loadOnboardingComplete,
+  loadSuitabilityDraft,
+  saveChecklistState,
+  saveOnboardingComplete,
+  saveSuitabilityDraft,
+} from '../services/onboardingStore';
 import { deleteAccountRemote } from '../services/mfdApi';
 import type {
+  ActivationChecklistState,
   AuthSession,
   BasketId,
   MfdBasketSpec,
+  OnboardingStage,
   PortfolioSnapshot,
   RiskProfileRecord,
+  SuitabilityDraft,
 } from '../types';
 
 export type TabKey = 'home' | 'baskets' | 'portfolio' | 'account';
 
 interface MfdContextValue {
   ready: boolean;
+  onboardingStage: OnboardingStage;
+  setOnboardingStage: (stage: OnboardingStage) => void;
+  suitabilityDraft: SuitabilityDraft;
+  updateSuitabilityDraft: (draft: SuitabilityDraft) => void;
+  checklist: ActivationChecklistState;
+  updateChecklist: (patch: Partial<ActivationChecklistState>) => void;
+  completeOnboardingFlow: () => Promise<void>;
   activeTab: TabKey;
   setActiveTab: (tab: TabKey) => void;
   session: AuthSession | null;
@@ -51,9 +72,14 @@ const MfdContext = createContext<MfdContextValue | null>(null);
 
 export const MfdProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [ready, setReady] = useState(false);
-  const [activeTab, setActiveTab] = useState<TabKey>('home');
+  const [onboardingStage, setOnboardingStage] = useState<OnboardingStage>('welcome');
+  const [suitabilityDraft, setSuitabilityDraft] = useState<SuitabilityDraft>(
+    DEFAULT_SUITABILITY_DRAFT
+  );
+  const [checklist, setChecklist] = useState<ActivationChecklistState>(DEFAULT_CHECKLIST);
+  const [activeTab, setActiveTabRaw] = useState<TabKey>('home');
   const [session, setSessionState] = useState<AuthSession | null>(null);
-  const [portfolio, setPortfolio] = useState<PortfolioSnapshot>(DEMO_PORTFOLIO);
+  const [portfolio, setPortfolioRaw] = useState<PortfolioSnapshot>(DEMO_PORTFOLIO);
   const [riskProfile, setRiskProfile] = useState<RiskProfileRecord>(DEFAULT_RISK_PROFILE);
   const [riskModalOpen, setRiskModalOpen] = useState(false);
   const [casModalOpen, setCasModalOpen] = useState(false);
@@ -62,17 +88,69 @@ export const MfdProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     (async () => {
       try {
-        const [storedSession, storedRisk] = await Promise.all([
-          loadStoredSession(),
-          loadStoredRiskProfile(),
-        ]);
+        const [storedSession, storedRisk, storedDraft, storedDone, storedChecklist] =
+          await Promise.all([
+            loadStoredSession(),
+            loadStoredRiskProfile(),
+            loadSuitabilityDraft(),
+            loadOnboardingComplete(),
+            loadChecklistState(),
+          ]);
         if (storedSession) setSessionState(storedSession);
         if (storedRisk) setRiskProfile(storedRisk);
+        setSuitabilityDraft(storedDraft);
+        setChecklist(storedChecklist);
+        if (storedDone || storedSession) {
+          setOnboardingStage('done');
+        }
       } finally {
         setReady(true);
       }
     })();
   }, []);
+
+  const updateSuitabilityDraft = useCallback((next: SuitabilityDraft) => {
+    setSuitabilityDraft(next);
+    void saveSuitabilityDraft(next);
+  }, []);
+
+  const updateChecklist = useCallback((patch: Partial<ActivationChecklistState>) => {
+    setChecklist((prev) => {
+      const next = { ...prev, ...patch };
+      void saveChecklistState(next);
+      return next;
+    });
+  }, []);
+
+  const completeOnboardingFlow = useCallback(async () => {
+    await saveOnboardingComplete(true);
+    setOnboardingStage('done');
+    setActiveTabRaw('home');
+  }, []);
+
+  const setActiveTab = useCallback(
+    (tab: TabKey) => {
+      setActiveTabRaw(tab);
+      if (tab === 'baskets') {
+        updateChecklist({ basketReviewed: true });
+      }
+    },
+    [updateChecklist]
+  );
+
+  const setPortfolio = useCallback(
+    (snap: PortfolioSnapshot) => {
+      setPortfolioRaw(snap);
+      if (snap.source === 'cas') {
+        updateChecklist({ casUploaded: true });
+        if (onboardingStage === 'welcome') {
+          setOnboardingStage('done');
+          void saveOnboardingComplete(true);
+        }
+      }
+    },
+    [updateChecklist, onboardingStage]
+  );
 
   const setSession = useCallback(async (next: AuthSession | null) => {
     setSessionState(next);
@@ -91,7 +169,7 @@ export const MfdProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
     await saveSession(guest);
     setSessionState(guest);
-    setPortfolio(DEMO_PORTFOLIO);
+    setPortfolioRaw(DEMO_PORTFOLIO);
   }, []);
 
   const signOut = useCallback(async () => {
@@ -105,15 +183,25 @@ export const MfdProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
     await clearStoredSession();
     await clearStoredRiskProfile();
+    await clearSuitabilityDraft();
+    await saveOnboardingComplete(false);
+    await saveChecklistState(DEFAULT_CHECKLIST);
     setSessionState(null);
     setRiskProfile(DEFAULT_RISK_PROFILE);
-    setPortfolio(DEMO_PORTFOLIO);
+    setSuitabilityDraft(DEFAULT_SUITABILITY_DRAFT);
+    setChecklist(DEFAULT_CHECKLIST);
+    setPortfolioRaw(DEMO_PORTFOLIO);
+    setOnboardingStage('welcome');
   }, [session]);
 
-  const saveRiskProfile = useCallback(async (record: RiskProfileRecord) => {
-    setRiskProfile(record);
-    await saveStoredRiskProfile(record);
-  }, []);
+  const saveRiskProfile = useCallback(
+    async (record: RiskProfileRecord) => {
+      setRiskProfile(record);
+      await saveStoredRiskProfile(record);
+      updateChecklist({ suitabilityDone: true });
+    },
+    [updateChecklist]
+  );
 
   const assignedBasket =
     MFD_BASKETS.find((b) => b.id === (riskProfile.basketId as BasketId)) || MFD_BASKETS[1];
@@ -122,6 +210,13 @@ export const MfdProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     <MfdContext.Provider
       value={{
         ready,
+        onboardingStage,
+        setOnboardingStage,
+        suitabilityDraft,
+        updateSuitabilityDraft,
+        checklist,
+        updateChecklist,
+        completeOnboardingFlow,
         activeTab,
         setActiveTab,
         session,
@@ -131,7 +226,7 @@ export const MfdProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         deleteAccount,
         portfolio,
         setPortfolio,
-        resetToDemoPortfolio: () => setPortfolio(DEMO_PORTFOLIO),
+        resetToDemoPortfolio: () => setPortfolioRaw(DEMO_PORTFOLIO),
         riskProfile,
         assignedBasket,
         saveRiskProfile,
@@ -140,7 +235,10 @@ export const MfdProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         casModalOpen,
         setCasModalOpen,
         requestSheetBasket,
-        openRequestSheet: (basket) => setRequestSheetBasket(basket),
+        openRequestSheet: (basket) => {
+          setRequestSheetBasket(basket);
+          updateChecklist({ callBooked: true });
+        },
         closeRequestSheet: () => setRequestSheetBasket(null),
       }}
     >
