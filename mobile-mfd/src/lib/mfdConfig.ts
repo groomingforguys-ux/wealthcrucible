@@ -285,11 +285,11 @@ export function computeSuitabilityResult(draft: SuitabilityDraft): {
 
 export const DEFAULT_RISK_PROFILE: RiskProfileRecord = {
   basketId: 'moderate',
-  score: 12,
+  score: 58,
   horizonLabel: '5 – 7 years',
-  drawdownComfortLabel: 'Stay invested through 15% dips',
+  drawdownComfortLabel: 'Stay invested and keep SIPs running',
   completedAt: 'Sample profile',
-  answers: { horizon: 2, drawdown: 2, goal: 2, stability: 2, experience: 2, liquidity: 2 },
+  answers: {},
 };
 
 export const DEMO_PORTFOLIO: PortfolioSnapshot = {
@@ -402,57 +402,3 @@ export const DEMO_PORTFOLIO: PortfolioSnapshot = {
     },
   ],
 };
-
-export const RISK_QUESTIONS = [
-  {
-    id: 'horizon',
-    prompt: 'When will you need to withdraw most of this mutual fund corpus?',
-    options: [
-      { label: 'Under 3 years', score: 1 },
-      { label: '3 – 7 years', score: 2 },
-      { label: '7+ years', score: 3 },
-    ],
-  },
-  {
-    id: 'drawdown',
-    prompt: 'If markets decline 20% in a year, what would you most likely do?',
-    options: [
-      { label: 'Shift to lower-volatility debt funds', score: 1 },
-      { label: 'Hold steady and continue SIPs', score: 2 },
-      { label: 'Add capital via lumpsum / step-up SIP', score: 3 },
-    ],
-  },
-  {
-    id: 'goal',
-    prompt: 'What matters most for this portfolio right now?',
-    options: [
-      { label: 'Capital stability and predictable accrual', score: 1 },
-      { label: 'Balanced compounding with moderate swings', score: 2 },
-      { label: 'Maximum long-term wealth creation', score: 3 },
-    ],
-  },
-  {
-    id: 'experience',
-    prompt: 'How comfortable are you holding equity mutual funds through full cycles?',
-    options: [
-      { label: 'New to equity mutual funds', score: 1 },
-      { label: 'Comfortable with diversified core funds', score: 2 },
-      { label: 'Experienced across mid & small-cap cycles', score: 3 },
-    ],
-  },
-  {
-    id: 'liquidity',
-    prompt: 'How soon might you need an emergency withdrawal from this corpus?',
-    options: [
-      { label: 'Could need up to 30% anytime', score: 1 },
-      { label: 'Separate emergency fund covers 6 months', score: 2 },
-      { label: 'Separate emergency fund covers 12+ months', score: 3 },
-    ],
-  },
-] as const;
-
-export function scoreToBasketId(score: number): BasketId {
-  if (score <= 7) return 'conservative';
-  if (score <= 11) return 'moderate';
-  return 'aggressive';
-}

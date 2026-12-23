@@ -7,6 +7,7 @@ import {
 import {
   clearStoredRiskProfile,
   clearStoredSession,
+  deleteCognitoUser,
   loadStoredRiskProfile,
   loadStoredSession,
   saveSession,
@@ -178,12 +179,21 @@ export const MfdProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, []);
 
   const deleteAccount = useCallback(async () => {
-    if (session && !session.isGuest && session.accessToken) {
-      try {
-        await deleteAccountRemote(session.accessToken);
-      } catch {
-        // Fallback: if offline or backend deletion endpoint is unreachable,
-        // still clear all local device data cleanly without crashing.
+    if (session && !session.isGuest && session.isCognitoAuthed) {
+      if (session.accessToken) {
+        try {
+          await deleteAccountRemote(session.accessToken);
+        } catch {
+          // Proceed to delete Cognito user and clear local device data even if
+          // backend profile cleanup is temporarily unreachable.
+        }
+      }
+      if (session.cognitoAccessToken) {
+        try {
+          await deleteCognitoUser(session.cognitoAccessToken);
+        } catch {
+          // Non-blocking fallback so local session is still wiped cleanly.
+        }
       }
     }
     await clearStoredSession();
@@ -243,7 +253,6 @@ export const MfdProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         requestSheetBasket,
         openRequestSheet: (basket) => {
           setRequestSheetBasket(basket);
-          updateChecklist({ callBooked: true });
         },
         closeRequestSheet: () => setRequestSheetBasket(null),
       }}

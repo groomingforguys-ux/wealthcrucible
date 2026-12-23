@@ -97,10 +97,12 @@ export interface MfdBasketSpec {
 
 export interface AuthSession {
   accessToken: string;
+  cognitoAccessToken?: string;
   email: string;
   name?: string;
   phone?: string;
   isGuest?: boolean;
+  isCognitoAuthed?: boolean;
 }
 
 export type TransactionIntent = 'SIP' | 'Lumpsum' | 'Rebalance';

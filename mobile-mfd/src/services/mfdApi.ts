@@ -118,15 +118,30 @@ export async function uploadCasPdf(params: {
   const xray = (data?.xray || {}) as Record<string, unknown>;
 
   const totalValueInr =
-    Number(xray.total_value_inr) ||
+    Number(xray.total_value_inr ?? xray.total_value) ||
     rawLots.reduce(
       (sum, lot) =>
-        sum + Number(lot.current_value_inr ?? lot.market_value ?? lot.value ?? 0),
+        sum +
+        Number(
+          lot.current_value ??
+            lot.market_value_inr ??
+            lot.current_value_inr ??
+            lot.market_value ??
+            lot.value ??
+            0
+        ),
       0
     );
 
   const holdings: HoldingItem[] = rawLots.map((lot, idx) => {
-    const val = Number(lot.current_value_inr ?? lot.market_value ?? lot.value ?? 0);
+    const val = Number(
+      lot.current_value ??
+        lot.market_value_inr ??
+        lot.current_value_inr ??
+        lot.market_value ??
+        lot.value ??
+        0
+    );
     const name = String(lot.name || lot.scheme_name || lot.security_name || `Scheme ${idx + 1}`);
     const assetClass = inferAssetClass(lot);
     return {
@@ -134,7 +149,7 @@ export async function uploadCasPdf(params: {
       isin: String(lot.isin || '—'),
       name,
       amc: String(lot.amc || lot.fund_house || name.split(' ')[0] || 'Mutual Fund'),
-      folio: String(lot.folio || lot.folio_number || '—'),
+      folio: String(lot.folio_or_dp || lot.folio || lot.folio_number || '—'),
       category: String(lot.category || `${assetClass} Mutual Fund`),
       assetClass,
       units: Number(lot.units ?? lot.quantity ?? 0),

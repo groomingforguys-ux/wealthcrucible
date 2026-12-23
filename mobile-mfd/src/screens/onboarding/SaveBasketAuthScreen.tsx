@@ -95,6 +95,7 @@ export const SaveBasketAuthScreen: React.FC<SaveBasketAuthScreenProps> = ({
         name: cleanName,
         phone: phone.trim() || undefined,
         isGuest,
+        isCognitoAuthed: false,
       });
     } catch (err) {
       setError(

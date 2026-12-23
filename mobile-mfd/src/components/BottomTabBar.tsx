@@ -1,5 +1,6 @@
 import React from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { useMfd, type TabKey } from '../context/MfdContext';
 import { fonts, palette } from '../theme/tokens';
@@ -18,9 +19,15 @@ const TABS: Array<{
 
 export const BottomTabBar: React.FC = () => {
   const { activeTab, setActiveTab } = useMfd();
+  const insets = useSafeAreaInsets();
 
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        { paddingBottom: Math.max(insets.bottom, 10) },
+      ]}
+    >
       <View style={styles.bar}>
         {TABS.map((tab) => {
           const active = activeTab === tab.key;
@@ -56,7 +63,6 @@ const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 14,
     paddingTop: 6,
-    paddingBottom: Platform.OS === 'ios' ? 22 : 12,
     backgroundColor: palette.bg,
     borderTopWidth: 1,
     borderTopColor: palette.border,

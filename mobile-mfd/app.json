@@ -29,6 +29,9 @@
     },
     "android": {
       "package": "com.sikkawealth.mf",
+      "permissions": [
+        "POST_NOTIFICATIONS"
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#182418",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -50,7 +53,8 @@
           "imageWidth": 180
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-notifications"
     ]
   }
 }

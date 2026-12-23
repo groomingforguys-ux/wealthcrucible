@@ -1,10 +1,11 @@
 import React, { useEffect } from 'react';
 import {
   ActivityIndicator,
-  SafeAreaView,
+  Modal,
   StyleSheet,
   View,
 } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import {
@@ -36,7 +37,6 @@ import { BasketRevealScreen } from './src/screens/onboarding/BasketRevealScreen'
 import { SaveBasketAuthScreen } from './src/screens/onboarding/SaveBasketAuthScreen';
 import { NotificationPromptScreen } from './src/screens/onboarding/NotificationPromptScreen';
 import { CasUploadModal } from './src/sheets/CasUploadModal';
-import { RiskProfileModal } from './src/sheets/RiskProfileModal';
 import { BasketRequestSheet } from './src/sheets/BasketRequestSheet';
 import { palette } from './src/theme/tokens';
 
@@ -55,6 +55,8 @@ const AppShell: React.FC = () => {
     activeTab,
     setActiveTab,
     setCasModalOpen,
+    riskModalOpen,
+    setRiskModalOpen,
     assignedBasket,
   } = useMfd();
 
@@ -66,7 +68,7 @@ const AppShell: React.FC = () => {
     );
   }
 
-  const handleQuizComplete = async (finalDraft: typeof suitabilityDraft) => {
+  const persistSuitabilityResult = async (finalDraft: typeof suitabilityDraft) => {
     updateSuitabilityDraft(finalDraft);
     const result = computeSuitabilityResult(finalDraft);
     await saveRiskProfile({
@@ -84,12 +86,21 @@ const AppShell: React.FC = () => {
       sipInr: finalDraft.sipInr,
       lumpsumInr: finalDraft.lumpsumInr,
     });
+  };
+
+  const handleQuizComplete = async (finalDraft: typeof suitabilityDraft) => {
+    await persistSuitabilityResult(finalDraft);
     setOnboardingStage('reveal');
+  };
+
+  const handleRetakeComplete = async (finalDraft: typeof suitabilityDraft) => {
+    await persistSuitabilityResult(finalDraft);
+    setRiskModalOpen(false);
   };
 
   if (onboardingStage === 'welcome') {
     return (
-      <SafeAreaView style={styles.root}>
+      <SafeAreaView style={styles.root} edges={['top', 'bottom', 'left', 'right']}>
         <StatusBar style="dark" />
         <WelcomeScreen
           onStartQuiz={() => setOnboardingStage('quiz')}
@@ -106,7 +117,7 @@ const AppShell: React.FC = () => {
 
   if (onboardingStage === 'quiz') {
     return (
-      <SafeAreaView style={styles.root}>
+      <SafeAreaView style={styles.root} edges={['top', 'bottom', 'left', 'right']}>
         <StatusBar style="dark" />
         <SuitabilityQuizScreen
           draft={suitabilityDraft}
@@ -120,7 +131,7 @@ const AppShell: React.FC = () => {
 
   if (onboardingStage === 'reveal') {
     return (
-      <SafeAreaView style={styles.root}>
+      <SafeAreaView style={styles.root} edges={['top', 'bottom', 'left', 'right']}>
         <StatusBar style="dark" />
         <BasketRevealScreen
           draft={suitabilityDraft}
@@ -133,7 +144,7 @@ const AppShell: React.FC = () => {
 
   if (onboardingStage === 'auth') {
     return (
-      <SafeAreaView style={styles.root}>
+      <SafeAreaView style={styles.root} edges={['top', 'bottom', 'left', 'right']}>
         <StatusBar style="dark" />
         <SaveBasketAuthScreen
           draft={suitabilityDraft}
@@ -149,7 +160,7 @@ const AppShell: React.FC = () => {
 
   if (onboardingStage === 'notifications') {
     return (
-      <SafeAreaView style={styles.root}>
+      <SafeAreaView style={styles.root} edges={['top', 'bottom', 'left', 'right']}>
         <StatusBar style="dark" />
         <NotificationPromptScreen
           basketName={assignedBasket.name}
@@ -160,7 +171,7 @@ const AppShell: React.FC = () => {
   }
 
   return (
-    <SafeAreaView style={styles.root}>
+    <SafeAreaView style={styles.root} edges={['top', 'left', 'right']}>
       <StatusBar style="dark" />
       <View style={styles.body}>
         {activeTab === 'home' && <HomeScreen />}
@@ -170,7 +181,20 @@ const AppShell: React.FC = () => {
       </View>
       <BottomTabBar />
       <CasUploadModal />
-      <RiskProfileModal />
+      <Modal
+        visible={riskModalOpen}
+        animationType="slide"
+        onRequestClose={() => setRiskModalOpen(false)}
+      >
+        <SafeAreaView style={styles.root} edges={['top', 'bottom', 'left', 'right']}>
+          <SuitabilityQuizScreen
+            draft={suitabilityDraft}
+            onChangeDraft={updateSuitabilityDraft}
+            onBackToWelcome={() => setRiskModalOpen(false)}
+            onComplete={(finalDraft) => void handleRetakeComplete(finalDraft)}
+          />
+        </SafeAreaView>
+      </Modal>
       <BasketRequestSheet />
     </SafeAreaView>
   );
@@ -204,9 +228,11 @@ export default function App() {
   }
 
   return (
-    <MfdProvider>
-      <AppShell />
-    </MfdProvider>
+    <SafeAreaProvider>
+      <MfdProvider>
+        <AppShell />
+      </MfdProvider>
+    </SafeAreaProvider>
   );
 }
 

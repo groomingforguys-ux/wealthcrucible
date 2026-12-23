@@ -2,8 +2,11 @@ import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 import type { AuthSession, RiskProfileRecord } from '../types';
 
-const TOKEN_KEY = 'sikka_mfd_cognito_token';
+const ID_TOKEN_KEY = 'sikka_mfd_cognito_token';
+const ACCESS_TOKEN_KEY = 'sikka_mfd_cognito_access_token';
 const EMAIL_KEY = 'sikka_mfd_cognito_email';
+const NAME_KEY = 'sikka_mfd_profile_name';
+const PHONE_KEY = 'sikka_mfd_profile_phone';
 const GUEST_KEY = 'sikka_mfd_guest_mode';
 const RISK_KEY = 'sikka_mfd_risk_profile';
 
@@ -48,30 +51,82 @@ export async function loadStoredSession(): Promise<AuthSession | null> {
     return {
       accessToken: '',
       email: 'demo.reviewer@sikkawealth.com',
+      name: 'Guest Reviewer',
       isGuest: true,
+      isCognitoAuthed: false,
     };
   }
-  const token = await getItem(TOKEN_KEY);
+  const idToken = (await getItem(ID_TOKEN_KEY)) || '';
+  const cognitoAccessToken = (await getItem(ACCESS_TOKEN_KEY)) || undefined;
   const email = (await getItem(EMAIL_KEY)) || '';
-  if (!token) return null;
-  return { accessToken: token, email, isGuest: false };
+  const name = (await getItem(NAME_KEY)) || undefined;
+  const phone = (await getItem(PHONE_KEY)) || undefined;
+
+  if (idToken) {
+    return {
+      accessToken: idToken,
+      cognitoAccessToken,
+      email,
+      name,
+      phone,
+      isGuest: false,
+      isCognitoAuthed: true,
+    };
+  }
+  // Persist saved profile sessions created during onboarding lead-save
+  if (email) {
+    return {
+      accessToken: '',
+      email,
+      name,
+      phone,
+      isGuest: false,
+      isCognitoAuthed: false,
+    };
+  }
+  return null;
 }
 
 export async function saveSession(session: AuthSession): Promise<void> {
   if (session.isGuest) {
-    await removeItem(TOKEN_KEY);
+    await removeItem(ID_TOKEN_KEY);
+    await removeItem(ACCESS_TOKEN_KEY);
+    await removeItem(NAME_KEY);
+    await removeItem(PHONE_KEY);
     await setItem(GUEST_KEY, 'true');
     await setItem(EMAIL_KEY, session.email);
     return;
   }
   await removeItem(GUEST_KEY);
-  await setItem(TOKEN_KEY, session.accessToken);
   await setItem(EMAIL_KEY, session.email);
+  if (session.name) {
+    await setItem(NAME_KEY, session.name);
+  } else {
+    await removeItem(NAME_KEY);
+  }
+  if (session.phone) {
+    await setItem(PHONE_KEY, session.phone);
+  } else {
+    await removeItem(PHONE_KEY);
+  }
+  if (session.accessToken) {
+    await setItem(ID_TOKEN_KEY, session.accessToken);
+  } else {
+    await removeItem(ID_TOKEN_KEY);
+  }
+  if (session.cognitoAccessToken) {
+    await setItem(ACCESS_TOKEN_KEY, session.cognitoAccessToken);
+  } else {
+    await removeItem(ACCESS_TOKEN_KEY);
+  }
 }
 
 export async function clearStoredSession(): Promise<void> {
-  await removeItem(TOKEN_KEY);
+  await removeItem(ID_TOKEN_KEY);
+  await removeItem(ACCESS_TOKEN_KEY);
   await removeItem(EMAIL_KEY);
+  await removeItem(NAME_KEY);
+  await removeItem(PHONE_KEY);
   await removeItem(GUEST_KEY);
 }
 
@@ -113,18 +168,21 @@ export async function signInWithCognito(
     }),
   });
   const data = await res.json().catch(() => ({}));
-  const token =
-    data?.AuthenticationResult?.IdToken ||
+  const idToken: string | undefined = data?.AuthenticationResult?.IdToken;
+  const cognitoAccessToken: string | undefined =
     data?.AuthenticationResult?.AccessToken;
-  if (!res.ok || !token) {
+  const bearerToken = idToken || cognitoAccessToken;
+  if (!res.ok || !bearerToken) {
     throw new Error(
       data?.message || data?.__type || 'Unable to sign in. Check your email and password.'
     );
   }
   const session: AuthSession = {
-    accessToken: token,
+    accessToken: bearerToken,
+    cognitoAccessToken,
     email: email.trim().toLowerCase(),
     isGuest: false,
+    isCognitoAuthed: true,
   };
   await saveSession(session);
   return session;
@@ -177,6 +235,71 @@ export async function confirmSignUpWithCognito(
   if (!res.ok) {
     throw new Error(
       data?.message || data?.__type || 'Verification code could not be confirmed.'
+    );
+  }
+}
+
+export async function forgotPasswordWithCognito(email: string): Promise<void> {
+  const res = await fetch(COGNITO_ENDPOINT, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-amz-json-1.1',
+      'X-Amz-Target': 'AWSCognitoIdentityProviderService.ForgotPassword',
+    },
+    body: JSON.stringify({
+      ClientId: COGNITO_CLIENT_ID,
+      Username: email.trim().toLowerCase(),
+    }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(
+      data?.message || data?.__type || 'Unable to send password reset code.'
+    );
+  }
+}
+
+export async function confirmForgotPasswordWithCognito(
+  email: string,
+  code: string,
+  newPassword: string
+): Promise<void> {
+  const res = await fetch(COGNITO_ENDPOINT, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-amz-json-1.1',
+      'X-Amz-Target': 'AWSCognitoIdentityProviderService.ConfirmForgotPassword',
+    },
+    body: JSON.stringify({
+      ClientId: COGNITO_CLIENT_ID,
+      Username: email.trim().toLowerCase(),
+      ConfirmationCode: code.trim(),
+      Password: newPassword,
+    }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(
+      data?.message || data?.__type || 'Unable to reset password right now.'
+    );
+  }
+}
+
+export async function deleteCognitoUser(cognitoAccessToken: string): Promise<void> {
+  const res = await fetch(COGNITO_ENDPOINT, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-amz-json-1.1',
+      'X-Amz-Target': 'AWSCognitoIdentityProviderService.DeleteUser',
+    },
+    body: JSON.stringify({
+      AccessToken: cognitoAccessToken,
+    }),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(
+      data?.message || data?.__type || 'Unable to delete account credentials right now.'
     );
   }
 }

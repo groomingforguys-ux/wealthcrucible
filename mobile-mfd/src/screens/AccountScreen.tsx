@@ -18,7 +18,9 @@ import {
   PRIVACY_URL,
 } from '../lib/mfdConfig';
 import {
+  confirmForgotPasswordWithCognito,
   confirmSignUpWithCognito,
+  forgotPasswordWithCognito,
   signInWithCognito,
   signUpWithCognito,
 } from '../services/authStore';
@@ -26,7 +28,7 @@ import { fonts, palette, radius } from '../theme/tokens';
 import { ChevronRightIcon, ShieldIcon } from '../components/Icons';
 import { AppButton, Card, Pill } from '../components/Primitives';
 
-type AuthMode = 'signin' | 'signup' | 'confirm';
+type AuthMode = 'signin' | 'signup' | 'confirm' | 'forgot' | 'reset';
 
 export const AccountScreen: React.FC = () => {
   const {
@@ -71,9 +73,23 @@ export const AccountScreen: React.FC = () => {
           setMessage('Verification code sent to your email.');
           setMode('confirm');
         }
-      } else {
+      } else if (mode === 'confirm') {
         await confirmSignUpWithCognito(email, otp);
         setMessage('Email confirmed. You can now sign in.');
+        setMode('signin');
+      } else if (mode === 'forgot') {
+        await forgotPasswordWithCognito(email);
+        setMessage('Password reset code sent to your email.');
+        setMode('reset');
+      } else {
+        if (!password || password.length < 6) {
+          setError('Enter a new password of at least 6 characters.');
+          return;
+        }
+        await confirmForgotPasswordWithCognito(email, otp, password);
+        setMessage('Password updated. You can now sign in.');
+        setPassword('');
+        setOtp('');
         setMode('signin');
       }
     } catch (err) {
@@ -130,14 +146,24 @@ export const AccountScreen: React.FC = () => {
       {session ? (
         <Card dark style={styles.sessionCard}>
           <Pill
-            label={session.isGuest ? 'GUEST DEMO MODE' : 'SIGNED IN'}
+            label={
+              session.isGuest
+                ? 'GUEST DEMO MODE'
+                : session.isCognitoAuthed
+                ? 'SIGNED IN'
+                : 'PROFILE SAVED'
+            }
             tone={session.isGuest ? 'bronze' : 'acid'}
           />
-          <Text style={styles.sessionEmail}>{session.email}</Text>
+          <Text style={styles.sessionEmail}>
+            {session.name ? `${session.name} · ${session.email}` : session.email}
+          </Text>
           <Text style={styles.sessionSub}>
             {session.isGuest
               ? 'Exploring sample data with no PAN or CAS required.'
-              : 'Connected via AWS Cognito (ap-south-1).'}
+              : session.isCognitoAuthed
+              ? 'Signed in securely.'
+              : 'Saved locally with your matched Regular Growth basket.'}
           </Text>
           <View style={styles.sessionActions}>
             <AppButton
@@ -196,7 +222,7 @@ export const AccountScreen: React.FC = () => {
             style={styles.input}
           />
 
-          {mode === 'confirm' ? (
+          {mode === 'confirm' || mode === 'reset' ? (
             <>
               <Text style={styles.label}>Email Verification Code</Text>
               <TextInput
@@ -208,19 +234,49 @@ export const AccountScreen: React.FC = () => {
                 style={styles.input}
               />
             </>
-          ) : (
+          ) : null}
+
+          {mode !== 'confirm' && mode !== 'forgot' ? (
             <>
-              <Text style={styles.label}>Password</Text>
+              <Text style={styles.label}>
+                {mode === 'reset' ? 'New Password' : 'Password'}
+              </Text>
               <TextInput
                 value={password}
                 onChangeText={setPassword}
-                placeholder="Enter password"
+                placeholder={mode === 'reset' ? 'Enter new password' : 'Enter password'}
                 placeholderTextColor={palette.inkMuted}
                 secureTextEntry
                 style={styles.input}
               />
             </>
-          )}
+          ) : null}
+
+          {mode === 'signin' ? (
+            <Pressable
+              onPress={() => {
+                setMode('forgot');
+                setError(null);
+                setMessage(null);
+              }}
+              style={styles.forgotLink}
+            >
+              <Text style={styles.forgotLinkText}>Forgot password?</Text>
+            </Pressable>
+          ) : null}
+
+          {mode === 'forgot' || mode === 'reset' ? (
+            <Pressable
+              onPress={() => {
+                setMode('signin');
+                setError(null);
+                setMessage(null);
+              }}
+              style={styles.forgotLink}
+            >
+              <Text style={styles.forgotLinkText}>← Back to Sign In</Text>
+            </Pressable>
+          ) : null}
 
           {error ? <Text style={styles.errorText}>{error}</Text> : null}
           {message ? <Text style={styles.msgText}>{message}</Text> : null}
@@ -229,10 +285,14 @@ export const AccountScreen: React.FC = () => {
             <AppButton
               label={
                 mode === 'signin'
-                  ? 'Sign In with Cognito'
+                  ? 'Sign In'
                   : mode === 'signup'
                   ? 'Create Account'
-                  : 'Confirm Email Code'
+                  : mode === 'confirm'
+                  ? 'Confirm Email Code'
+                  : mode === 'forgot'
+                  ? 'Send Reset Code'
+                  : 'Reset Password'
               }
               variant="primary"
               loading={loading}
@@ -252,7 +312,7 @@ export const AccountScreen: React.FC = () => {
           <Text style={styles.sectionEyebrow}>ELECTRONIC RISK PROFILE</Text>
           <Pill label={assignedBasket.name} tone="acid" />
         </View>
-        <Text style={styles.riskScore}>Score {riskProfile.score} / 15</Text>
+        <Text style={styles.riskScore}>Score {riskProfile.score} / 100</Text>
         <Text style={styles.riskMeta}>
           Horizon: {riskProfile.horizonLabel} · {riskProfile.drawdownComfortLabel}
         </Text>
@@ -570,6 +630,16 @@ const styles = StyleSheet.create({
   deleteLinkText: {
     fontFamily: fonts.sansMedium,
     fontSize: 11.5,
+    color: palette.inkSecondary,
+    textDecorationLine: 'underline',
+  },
+  forgotLink: {
+    alignSelf: 'flex-end',
+    marginTop: 6,
+  },
+  forgotLinkText: {
+    fontFamily: fonts.sansMedium,
+    fontSize: 12,
     color: palette.inkSecondary,
     textDecorationLine: 'underline',
   },

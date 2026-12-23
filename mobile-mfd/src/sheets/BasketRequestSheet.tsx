@@ -21,7 +21,7 @@ import { AppButton, Pill } from '../components/Primitives';
 const INTENTS: TransactionIntent[] = ['SIP', 'Lumpsum', 'Rebalance'];
 
 export const BasketRequestSheet: React.FC = () => {
-  const { requestSheetBasket, closeRequestSheet, session, portfolio } = useMfd();
+  const { requestSheetBasket, closeRequestSheet, session, portfolio, updateChecklist } = useMfd();
   const [intent, setIntent] = useState<TransactionIntent>('SIP');
   const [name, setName] = useState('');
   const [email, setEmail] = useState(session?.email && !session.isGuest ? session.email : '');
@@ -67,6 +67,7 @@ export const BasketRequestSheet: React.FC = () => {
         totalPortfolioInr: portfolio.source === 'cas' ? portfolio.totalValueInr : undefined,
       });
       setSuccessId(res.lead_id);
+      updateChecklist({ callBooked: true });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Submission failed.');
