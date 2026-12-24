@@ -8,6 +8,14 @@ export const MFD_ARN = (
 
 export const MFD_ROLE_LABEL = "AMFI-registered Mutual Fund Distributor";
 
+export const IOS_APP_URL = (
+  process.env.NEXT_PUBLIC_IOS_APP_URL || ""
+).trim();
+
+export const ANDROID_APP_URL = (
+  process.env.NEXT_PUBLIC_ANDROID_APP_URL || ""
+).trim();
+
 export interface MfdBasketSpec {
   id: "conservative" | "moderate" | "aggressive";
   name: string;
@@ -27,7 +35,7 @@ export const MFD_BASKETS: MfdBasketSpec[] = [
     riskProfile: "Lower volatility",
     horizon: "2 – 4 years",
     description:
-      "Built for capital stability and steadier compounding through short-duration debt, arbitrage, and measured large-cap equity exposure.",
+      "Steady compounding with mostly debt and arbitrage mutual funds plus a light equity sleeve.",
     allocation: [
       { label: "Short-Duration & Corporate Debt MFs", pct: 55 },
       { label: "Arbitrage & Hybrid Stability MFs", pct: 25 },
@@ -42,7 +50,7 @@ export const MFD_BASKETS: MfdBasketSpec[] = [
     riskProfile: "Balanced growth",
     horizon: "5 – 7 years",
     description:
-      "Balances long-term equity compounding with debt and hybrid cushions to dampen drawdowns across market cycles.",
+      "Balances long-term equity growth with debt and hybrid cushions to smooth out market swings.",
     allocation: [
       { label: "Core Flexi-Cap & Large-Cap Equity MFs", pct: 45 },
       { label: "Mid-Cap Equity MFs", pct: 15 },
@@ -57,7 +65,7 @@ export const MFD_BASKETS: MfdBasketSpec[] = [
     riskProfile: "Higher growth potential",
     horizon: "7+ years",
     description:
-      "Focused on long-horizon wealth creation across diversified core equity, mid-cap, and small-cap mutual fund categories with a disciplined liquidity buffer.",
+      "Long-term growth across core, mid-cap, and small-cap equity funds with a small debt buffer.",
     allocation: [
       { label: "Core Flexi-Cap & Large-Cap Equity MFs", pct: 50 },
       { label: "Mid-Cap & Small-Cap Equity MFs", pct: 35 },

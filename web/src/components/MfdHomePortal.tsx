@@ -9,6 +9,8 @@ import { SikkaLogo } from "@/components/SikkaLogo";
 import { FreePortfolioXray } from "@/components/FreePortfolioXray";
 import { gsap, registerGsap, ScrollTrigger } from "@/lib/gsap";
 import {
+  ANDROID_APP_URL,
+  IOS_APP_URL,
   MFD_ARN,
   MFD_BASKETS,
   MFD_NAME,
@@ -33,27 +35,115 @@ const BASKET_SPLITS: Record<
 const CHAPTERS = [
   {
     index: "01",
-    title: "Portfolio Overlap & Duplicate Folio Check",
-    body: "Upload your CAMS, KFintech, or MFCentral Summary CAS PDF to spot duplicate folios, scheme overlap, and single-fund concentration in seconds—parsed strictly in memory so your PDF and password are never stored.",
+    title: "Check what you already own",
+    body: "Upload your CAS PDF to spot fund overlap and duplicate folios. Processed in memory—nothing is saved.",
   },
   {
     index: "02",
-    title: "₹0 Client Advisory Fee",
-    body: "We distribute Regular Growth mutual fund schemes with zero advisory or platform fee charged to you. Asset Management Companies pay a transparent trail commission published on our disclosures page.",
+    title: "₹0 fee to you",
+    body: "You pay zero platform or advisory fee. AMCs pay a transparent trail commission on Regular Growth plans.",
     linkLabel: "Read commission disclosures",
     linkHref: "/disclosures/",
   },
   {
     index: "03",
-    title: "Three Disciplined Mutual Fund Baskets",
-    body: "Conservative, Moderate, and Aggressive Regular Growth mixes matched through our 7-question suitability profile. Each basket holds diversified mutual fund categories rather than concentrated single-theme bets.",
+    title: "Three clear baskets",
+    body: "Answer 7 quick questions to match with Conservative, Moderate, or Aggressive mutual funds.",
   },
   {
     index: "04",
-    title: "Drift Monitoring & Client-Approved Rebalancing",
-    body: "When equity or debt weights move outside target bands, you receive a calm drift summary with proposed adjustments. Nothing switches or redeems without your explicit approval.",
+    title: "You approve every rebalance",
+    body: "When weights drift, we send a clear summary. Nothing moves without your tap.",
   },
 ] as const;
+
+function StoreButtons({ darkSurface = false }: { darkSurface?: boolean }) {
+  const baseClass = darkSurface
+    ? "border-white/20 bg-white/10 text-[#FFFFFF] hover:bg-white/18"
+    : "border-[#182418]/18 bg-[#FFFFFF] text-[#182418] hover:bg-[#F7F7F2]";
+
+  const renderBadge = (
+    platform: "ios" | "android",
+    href: string,
+    title: string,
+    label: string,
+    isLive: boolean
+  ) => {
+    const content = (
+      <>
+        {platform === "ios" ? (
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+            className="shrink-0"
+          >
+            <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.38c.67-.81 1.12-1.94.99-3.08-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.87-1.01 2.97 1.07.08 2.17-.54 2.84-1.34" />
+          </svg>
+        ) : (
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+            className="shrink-0"
+          >
+            <path d="M3.609 1.814L13.792 12 3.61 22.186a1.97 1.97 0 01-.61-1.446V3.26c0-.564.234-1.073.609-1.446zm11.24 11.24l2.973 2.973-12.566 7.13a1.99 1.99 0 01-.72.226l10.313-10.33zm3.95-2.062c.915.52.915 1.496 0 2.016l-2.208 1.253-2.66-2.66 2.66-2.66 2.208 1.251zM4.536.617l12.566 7.13-2.973 2.973L3.816.843c.23-.075.475-.113.72-.226z" />
+          </svg>
+        )}
+        <span className="text-xs font-semibold leading-none">{label}</span>
+      </>
+    );
+
+    if (isLive) {
+      return (
+        <a
+          key={platform}
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={title}
+          className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 transition-all active:scale-[0.98] ${baseClass}`}
+        >
+          {content}
+        </a>
+      );
+    }
+
+    return (
+      <Link
+        key={platform}
+        href="/onboarding/"
+        title={title}
+        className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 transition-all active:scale-[0.98] ${baseClass}`}
+      >
+        {content}
+      </Link>
+    );
+  };
+
+  return (
+    <div className="flex flex-wrap items-center gap-2.5">
+      {renderBadge(
+        "ios",
+        IOS_APP_URL,
+        IOS_APP_URL ? "Download on the App Store" : "Coming to iOS",
+        IOS_APP_URL ? "App Store" : "App Store · Coming to iOS",
+        Boolean(IOS_APP_URL)
+      )}
+      {renderBadge(
+        "android",
+        ANDROID_APP_URL,
+        ANDROID_APP_URL ? "Get it on Google Play" : "Coming to Android",
+        ANDROID_APP_URL ? "Google Play" : "Google Play · Coming to Android",
+        Boolean(ANDROID_APP_URL)
+      )}
+    </div>
+  );
+}
 
 function StageVisual({ activeChapter }: { activeChapter: number }) {
   const curveRef = useRef<SVGPathElement>(null);
@@ -109,7 +199,7 @@ function StageVisual({ activeChapter }: { activeChapter: number }) {
         {/* Scene 01: Overlap & Duplicate Folio Bars */}
         {activeChapter === 0 && (
           <div className="space-y-5 my-auto">
-            <p className="font-display text-2xl font-semibold tracking-[-0.02em]">
+            <p className="font-display text-2xl font-semibold tracking-[-0.02em] text-[#FFFFFF]">
               In-memory CAS scan
             </p>
             <div className="space-y-3.5">
@@ -174,7 +264,7 @@ function StageVisual({ activeChapter }: { activeChapter: number }) {
         {/* Scene 03: Three-Segment Basket Bars */}
         {activeChapter === 2 && (
           <div className="space-y-4 my-auto">
-            <p className="font-display text-2xl font-semibold tracking-[-0.02em]">
+            <p className="font-display text-2xl font-semibold tracking-[-0.02em] text-[#FFFFFF]">
               Matched by suitability
             </p>
             {MFD_BASKETS.map((b) => {
@@ -213,7 +303,7 @@ function StageVisual({ activeChapter }: { activeChapter: number }) {
         {/* Scene 04: DrawSVG Drift-Band Curve + Approval Card */}
         {activeChapter === 3 && (
           <div className="space-y-4 my-auto">
-            <p className="font-display text-2xl font-semibold tracking-[-0.02em]">
+            <p className="font-display text-2xl font-semibold tracking-[-0.02em] text-[#FFFFFF]">
               Rebalance back to band
             </p>
             <svg
@@ -263,9 +353,6 @@ function StageVisual({ activeChapter }: { activeChapter: number }) {
           </div>
         )}
 
-        <p className="border-t border-white/12 pt-4 text-[11px] text-[#9AA69A]">
-          {MFD_NAME} · {MFD_ROLE_LABEL} · {MFD_ARN}
-        </p>
       </div>
     </div>
   );
@@ -310,6 +397,7 @@ export function MfdHomePortal() {
     };
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
+    ScrollTrigger.refresh();
 
     return () => {
       gsap.ticker.remove(tick);
@@ -558,25 +646,18 @@ export function MfdHomePortal() {
               <h1 className="font-display text-4xl font-semibold leading-[1.06] tracking-[-0.03em] text-[#182418] sm:text-6xl">
                 <span className="block overflow-hidden">
                   <span className="hero-mask-line block">
-                    Curated mutual fund
+                    Three mutual fund baskets.
                   </span>
                 </span>
                 <span className="block overflow-hidden">
                   <span className="hero-mask-line block">
-                    baskets, built around
-                  </span>
-                </span>
-                <span className="block overflow-hidden">
-                  <span className="hero-mask-line block">
-                    your comfort with risk.
+                    Matched to your risk.
                   </span>
                 </span>
               </h1>
 
               <p className="hero-fade-in max-w-[58ch] text-base leading-relaxed text-[#4E5C48] sm:text-lg">
-                Three disciplined Regular Growth mutual fund baskets—Conservative,
-                Moderate, and Aggressive—matched through a 7-question suitability
-                profile, with periodic drift review and client-approved rebalancing.
+                Conservative, Moderate, or Aggressive Regular Growth mutual funds — ₹0 client fee.
               </p>
 
               <div className="hero-fade-in flex flex-wrap items-center gap-3 pt-1">
@@ -584,15 +665,19 @@ export function MfdHomePortal() {
                   href="#xray"
                   className="inline-flex items-center gap-2 rounded-full bg-[#182418] px-6 py-3.5 text-sm font-semibold text-[#DFF264] transition-all hover:bg-[#243A24] active:scale-[0.98]"
                 >
-                  <span>Mutual Fund Portfolio Check</span>
+                  <span>Check My Portfolio</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </a>
                 <Link
                   href="/onboarding/"
                   className="inline-flex items-center gap-2 rounded-full border border-[#182418]/18 bg-[#FFFFFF] px-6 py-3.5 text-sm font-semibold text-[#182418] transition-all hover:bg-[#F7F7F2] active:scale-[0.98]"
                 >
-                  Match a Basket
+                  Match My Basket
                 </Link>
+              </div>
+
+              <div className="hero-fade-in pt-1">
+                <StoreButtons />
               </div>
             </div>
 
@@ -778,8 +863,8 @@ export function MfdHomePortal() {
                 Three Mutual Fund Baskets
               </h2>
               <p className="max-w-[60ch] text-sm leading-relaxed text-[#4E5C48] sm:text-base">
-                Strictly mutual funds in Regular Growth plans. Matched to your
-                suitability profile and monitored for allocation drift.
+                Regular Growth mutual funds, matched to your risk and reviewed
+                for drift.
               </p>
             </div>
             <Link
@@ -807,7 +892,11 @@ export function MfdHomePortal() {
                   <div className="space-y-5">
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <h3 className="font-display text-2xl font-semibold tracking-[-0.02em]">
+                        <h3
+                          className={`font-display text-2xl font-semibold tracking-[-0.02em] ${
+                            isFeatured ? "text-[#FFFFFF]" : "text-[#182418]"
+                          }`}
+                        >
                           {basket.name}
                         </h3>
                         <p
@@ -929,11 +1018,10 @@ export function MfdHomePortal() {
           <div className="mx-auto max-w-6xl px-5 sm:px-8">
             <div className="mb-12 max-w-2xl space-y-2">
               <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-[#182418] sm:text-4xl">
-                Calm, client-approved execution
+                How Sikka works
               </h2>
               <p className="text-sm leading-relaxed text-[#4E5C48] sm:text-base">
-                Scroll through how our AMFI-registered mutual fund distribution
-                workflow keeps allocations transparent and strictly in your name.
+                Simple, transparent, and always in your name.
               </p>
             </div>
 
@@ -956,7 +1044,11 @@ export function MfdHomePortal() {
                       <span className="font-mono text-xs font-medium text-[#C68B4B] tabular-nums">
                         {ch.index}
                       </span>
-                      <h3 className="mt-2 font-display text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">
+                      <h3
+                        className={`mt-2 font-display text-2xl font-semibold tracking-[-0.02em] sm:text-3xl ${
+                          isActive ? "text-[#182418]" : "text-[#4E5C48]"
+                        }`}
+                      >
                         {ch.title}
                       </h3>
                       <p className="mt-3 max-w-[52ch] text-sm leading-relaxed text-[#4E5C48] sm:text-base">
@@ -992,10 +1084,8 @@ export function MfdHomePortal() {
                 Mutual Fund Portfolio Check
               </h2>
               <p className="max-w-[65ch] text-sm leading-relaxed text-[#4E5C48] sm:text-base">
-                Upload your CAMS, KFintech, or MFCentral Summary CAS PDF to view
-                total portfolio value, active schemes, duplicate folios,
-                asset-class skew, and overlap observations. Processed strictly in
-                memory—your PDF and password are never stored.
+                Upload your CAMS, KFintech, or MFCentral CAS PDF to check
+                overlap, duplicate folios, and asset mix. Never stored.
               </p>
             </div>
 
@@ -1013,11 +1103,10 @@ export function MfdHomePortal() {
           <div className="mx-auto max-w-6xl px-5 sm:px-8 space-y-10">
             <div className="max-w-2xl space-y-2">
               <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-[#182418] sm:text-4xl">
-                Built around custody clarity
+                Your money stays in your name
               </h2>
               <p className="text-sm leading-relaxed text-[#4E5C48] sm:text-base">
-                Clear boundaries, transparent compensation, and investor-approved
-                changes across every mutual fund folio.
+                Clear custody, transparent fees, and full control over every move.
               </p>
             </div>
 
@@ -1034,13 +1123,11 @@ export function MfdHomePortal() {
                   <path d="M11 18l5 5 9-9" stroke="#DFF264" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
                 <div className="space-y-2">
-                  <h3 className="font-display text-2xl font-semibold tracking-[-0.02em]">
-                    Holdings strictly in your own PAN &amp; AMC/RTA folios
+                  <h3 className="font-display text-2xl font-semibold tracking-[-0.02em] text-[#FFFFFF]">
+                    Held directly in your PAN &amp; AMC folios
                   </h3>
                   <p className="max-w-[55ch] text-sm leading-relaxed text-[#CFD7CE]">
-                    Every mutual fund unit is allotted directly in your name with
-                    the Asset Management Company and RTA. Sikka Wealth never holds
-                    client funds or securities.
+                    Every unit is allotted directly in your name—Sikka never holds your funds.
                   </p>
                 </div>
               </div>
@@ -1057,16 +1144,16 @@ export function MfdHomePortal() {
                   <path d="M18 11v14M13 15h10M13 21h10" stroke="#182418" strokeWidth="1.7" strokeLinecap="round" />
                 </svg>
                 <div className="space-y-2">
-                  <h3 className="font-display text-2xl font-semibold tracking-[-0.02em]">
-                    ₹0 client fee · transparent Regular Plan disclosures
+                  <h3 className="font-display text-2xl font-semibold tracking-[-0.02em] text-[#182418]">
+                    ₹0 client fee
                   </h3>
                   <p className="text-sm leading-relaxed text-[#4E5C48]">
-                    AMCs pay trail commission directly on Regular Growth plans.{" "}
+                    AMCs pay a disclosed trail commission on Regular Growth plans.{" "}
                     <Link
                       href="/disclosures/"
                       className="font-semibold text-[#182418] underline underline-offset-4"
                     >
-                      View disclosures
+                      Disclosures
                     </Link>
                     .
                   </p>
@@ -1084,12 +1171,11 @@ export function MfdHomePortal() {
                   <path d="M7 18a11 11 0 1018.8-7.8L29 7v7h-7" stroke="#182418" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
                 <div className="space-y-2">
-                  <h3 className="font-display text-2xl font-semibold tracking-[-0.02em]">
+                  <h3 className="font-display text-2xl font-semibold tracking-[-0.02em] text-[#182418]">
                     You approve every rebalance
                   </h3>
                   <p className="text-sm leading-relaxed text-[#4E5C48]">
-                    Zero automatic switches and zero lock-ins. Every top-up or
-                    rebalance waits for your explicit confirmation.
+                    Zero automatic switches and zero lock-ins.
                   </p>
                 </div>
               </div>
@@ -1106,36 +1192,37 @@ export function MfdHomePortal() {
                   <path d="M12 12h12M12 18h12M12 24h7" stroke="#C68B4B" strokeWidth="1.8" strokeLinecap="round" />
                 </svg>
                 <div className="space-y-2">
-                  <h3 className="font-display text-2xl font-semibold tracking-[-0.02em]">
+                  <h3 className="font-display text-2xl font-semibold tracking-[-0.02em] text-[#182418]">
                     In-memory CAS analysis
                   </h3>
                   <p className="max-w-[55ch] text-sm leading-relaxed text-[#4E5C48]">
-                    CAMS, KFintech, and MFCentral PDFs are parsed transiently in
-                    memory to compute allocation skew and overlap observations—PDF
-                    files and passwords are never saved.
+                    Uploaded PDFs and passwords are never saved on our servers.
                   </p>
                 </div>
               </div>
             </div>
 
             {/* Closing Dark Band */}
-            <div className="closing-band mt-10 flex flex-wrap items-center justify-between gap-6 rounded-3xl bg-[#182418] p-8 text-white sm:p-10">
-              <div className="space-y-2">
-                <p className="inline-flex items-center gap-2 font-display text-2xl font-semibold sm:text-3xl">
-                  <CheckCircle2 className="h-6 w-6 text-[#DFF264]" aria-hidden="true" />
-                  <span>Find your Regular Growth mutual fund basket</span>
-                </p>
-                <p className="text-sm text-[#CFD7CE]">
-                  Seven suitability questions. Takes under two minutes. ₹0 client advisory fee.
-                </p>
+            <div className="closing-band mt-10 flex flex-col gap-6 rounded-3xl bg-[#182418] p-8 text-white sm:p-10">
+              <div className="flex flex-wrap items-center justify-between gap-6">
+                <div className="space-y-2">
+                  <p className="inline-flex items-center gap-2 font-display text-2xl font-semibold text-[#FFFFFF] sm:text-3xl">
+                    <CheckCircle2 className="h-6 w-6 text-[#DFF264]" aria-hidden="true" />
+                    <span>Find your mutual fund basket</span>
+                  </p>
+                  <p className="text-sm text-[#CFD7CE]">
+                    7 quick questions. Takes under 2 minutes. ₹0 client fee.
+                  </p>
+                </div>
+                <Link
+                  href="/onboarding/"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#DFF264] px-6 py-3.5 text-sm font-semibold text-[#182418] transition-all hover:bg-[#eaf889] active:scale-[0.98]"
+                >
+                  <span>Match My Basket</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
               </div>
-              <Link
-                href="/onboarding/"
-                className="inline-flex items-center gap-2 rounded-full bg-[#DFF264] px-6 py-3.5 text-sm font-semibold text-[#182418] transition-all hover:bg-[#eaf889] active:scale-[0.98]"
-              >
-                <span>Start Risk Profile</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
+              <StoreButtons darkSurface />
             </div>
           </div>
         </section>
