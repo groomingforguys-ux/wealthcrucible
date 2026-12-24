@@ -19,7 +19,7 @@ import {
 import { STAGGER_MS } from '../lib/motion';
 import { AppButton, Card } from '../components/Primitives';
 import { AnimatedBar, AnimatedNumber, FadeInView } from '../components/Motion';
-import { SikkaLogoMark } from '../components/SikkaLogo';
+import { SikkaLogo } from '../components/SikkaLogo';
 
 export const HomeScreen: React.FC = () => {
   const {
@@ -78,14 +78,11 @@ export const HomeScreen: React.FC = () => {
     >
       <FadeInView delay={0}>
         <View style={styles.topRow}>
-          <View style={styles.brandRow}>
-            <SikkaLogoMark size={30} />
-            <View>
-              <Text style={styles.brandTitle}>Sikka Mutual Funds</Text>
-              <Text selectable style={styles.brandSub}>
-                {MFD_ROLE_LABEL}
-              </Text>
-            </View>
+          <View style={styles.brandBlock}>
+            <SikkaLogo />
+            <Text selectable style={styles.brandSub}>
+              {MFD_ROLE_LABEL}
+            </Text>
           </View>
         </View>
       </FadeInView>
@@ -303,20 +300,12 @@ const styles = StyleSheet.create({
     gap: 10,
     marginBottom: 2,
   },
-  brandRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  brandTitle: {
-    fontFamily: fonts.serifSemiBold,
-    fontSize: 20,
-    color: palette.ink,
-    lineHeight: 22,
+  brandBlock: {
+    gap: 3,
   },
   brandSub: {
     fontFamily: fonts.sans,
-    fontSize: 10.5,
+    fontSize: 11,
     color: palette.inkMuted,
   },
   heroCard: {

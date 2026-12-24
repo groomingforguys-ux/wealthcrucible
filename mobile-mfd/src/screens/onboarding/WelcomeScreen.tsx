@@ -12,7 +12,7 @@ import { fonts, palette, radius } from '../../theme/tokens';
 import { UploadIcon } from '../../components/Icons';
 import { AppButton } from '../../components/Primitives';
 import { FadeInView } from '../../components/Motion';
-import { SikkaLogoMark } from '../../components/SikkaLogo';
+import { SikkaLogo } from '../../components/SikkaLogo';
 
 interface WelcomeScreenProps {
   onStartQuiz: () => void;
@@ -33,10 +33,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
     >
       <FadeInView delay={0} offsetY={8}>
         <View style={styles.brandBlock}>
-          <View style={styles.logoRow}>
-            <SikkaLogoMark size={32} />
-            <Text style={styles.brandWord}>Sikka Wealth</Text>
-          </View>
+          <SikkaLogo />
           <Text selectable style={styles.complianceSub}>
             {MFD_ROLE_LABEL} · {MFD_ARN}
           </Text>
