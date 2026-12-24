@@ -42,6 +42,7 @@ export const AccountScreen: React.FC = () => {
     riskProfile,
     assignedBasket,
     setRiskModalOpen,
+    replayOnboarding,
   } = useMfd();
 
   const [mode, setMode] = useState<AuthMode>('signin');
@@ -383,6 +384,14 @@ export const AccountScreen: React.FC = () => {
         </View>
         <ChevronRightIcon />
       </Pressable>
+
+      {__DEV__ ? (
+        <AppButton
+          label="Replay Onboarding"
+          variant="outline"
+          onPress={() => void replayOnboarding()}
+        />
+      ) : null}
 
       <Card style={styles.dangerCard}>
         <Text style={styles.dangerTitle}>Delete Account</Text>

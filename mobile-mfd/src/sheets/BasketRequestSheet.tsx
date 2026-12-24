@@ -64,7 +64,7 @@ export const BasketRequestSheet: React.FC = () => {
         basketName: requestSheetBasket.name,
         intent,
         amountInr: parsedAmt > 0 ? parsedAmt : undefined,
-        totalPortfolioInr: portfolio.source === 'cas' ? portfolio.totalValueInr : undefined,
+        totalPortfolioInr: portfolio?.source === 'cas' ? portfolio.totalValueInr : undefined,
       });
       setSuccessId(res.lead_id);
       updateChecklist({ callBooked: true });

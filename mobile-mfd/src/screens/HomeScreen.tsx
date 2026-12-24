@@ -38,7 +38,7 @@ export const HomeScreen: React.FC = () => {
   const equityTarget = assignedBasket.allocation
     .filter((a) => a.assetClass === 'Equity')
     .reduce((sum, a) => sum + a.pct, 0);
-  const currentEquity = portfolio.assetClassPct.Equity;
+  const currentEquity = portfolio?.assetClassPct.Equity ?? 0;
   const driftDelta = currentEquity - equityTarget;
 
   const checklistItems = [
@@ -124,18 +124,28 @@ export const HomeScreen: React.FC = () => {
           <View style={styles.dividerDark} />
 
           <View style={styles.corpusRow}>
-            <View>
-              <Text style={styles.heroLabel}>Portfolio value</Text>
-              <AnimatedNumber
-                value={portfolio.totalValueInr}
-                formatter={(v) => formatInr(v)}
-                style={styles.heroValue}
-                delay={0.08}
-              />
-              <Text style={styles.heroMeta}>
-                {portfolio.schemeCount} schemes · {portfolio.asOfLabel}
-              </Text>
-            </View>
+            {portfolio ? (
+              <View>
+                <Text style={styles.heroLabel}>Portfolio value</Text>
+                <AnimatedNumber
+                  value={portfolio.totalValueInr}
+                  formatter={(v) => formatInr(v)}
+                  style={styles.heroValue}
+                  delay={0.08}
+                />
+                <Text style={styles.heroMeta}>
+                  {portfolio.schemeCount} schemes · {portfolio.asOfLabel}
+                </Text>
+              </View>
+            ) : (
+              <View>
+                <Text style={styles.heroLabel}>Your portfolio</Text>
+                <Text style={styles.emptyHeroTitle}>No portfolio uploaded yet</Text>
+                <Text style={styles.heroMeta}>
+                  Upload your CAS PDF to check overlap and drift
+                </Text>
+              </View>
+            )}
           </View>
 
           <View style={styles.heroActions}>
@@ -216,36 +226,38 @@ export const HomeScreen: React.FC = () => {
         </FadeInView>
       )}
 
-      <FadeInView delay={STAGGER_MS * 3}>
-        <View style={styles.statGrid}>
-          <Card style={styles.statCard}>
-            <Text style={styles.statLabel}>Equity</Text>
-            <AnimatedNumber
-              value={currentEquity}
-              formatter={(v) => formatPct(v, 0)}
-              style={styles.statValue}
-              delay={0.14}
-            />
-            <Text style={styles.statNote}>
-              Target {equityTarget}% ({driftDelta >= 0 ? '+' : ''}
-              {driftDelta}%)
-            </Text>
-          </Card>
-          <Card style={styles.statCard}>
-            <Text style={styles.statLabel}>Alerts</Text>
-            <AnimatedNumber
-              value={
-                portfolio.concentrationAlerts.length +
-                portfolio.duplicateFolioAlerts.length
-              }
-              formatter={(v) => `${Math.round(v)}`}
-              style={styles.statValue}
-              delay={0.18}
-            />
-            <Text style={styles.statNote}>To review</Text>
-          </Card>
-        </View>
-      </FadeInView>
+      {portfolio ? (
+        <FadeInView delay={STAGGER_MS * 3}>
+          <View style={styles.statGrid}>
+            <Card style={styles.statCard}>
+              <Text style={styles.statLabel}>Equity</Text>
+              <AnimatedNumber
+                value={currentEquity}
+                formatter={(v) => formatPct(v, 0)}
+                style={styles.statValue}
+                delay={0.14}
+              />
+              <Text style={styles.statNote}>
+                Target {equityTarget}% ({driftDelta >= 0 ? '+' : ''}
+                {driftDelta}%)
+              </Text>
+            </Card>
+            <Card style={styles.statCard}>
+              <Text style={styles.statLabel}>Alerts</Text>
+              <AnimatedNumber
+                value={
+                  portfolio.concentrationAlerts.length +
+                  portfolio.duplicateFolioAlerts.length
+                }
+                formatter={(v) => `${Math.round(v)}`}
+                style={styles.statValue}
+                delay={0.18}
+              />
+              <Text style={styles.statNote}>To review</Text>
+            </Card>
+          </View>
+        </FadeInView>
+      ) : null}
 
       <FadeInView delay={STAGGER_MS * 4}>
         <Pressable
@@ -351,6 +363,13 @@ const styles = StyleSheet.create({
     color: palette.surface,
     marginTop: 2,
     fontVariant: ['tabular-nums'],
+  },
+  emptyHeroTitle: {
+    fontFamily: fonts.display,
+    fontSize: 19,
+    letterSpacing: -0.4,
+    color: palette.surface,
+    marginTop: 3,
   },
   heroMeta: {
     fontFamily: fonts.sans,

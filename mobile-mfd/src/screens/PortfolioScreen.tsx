@@ -44,6 +44,7 @@ export const PortfolioScreen: React.FC = () => {
   }, [assignedBasket]);
 
   const filteredHoldings = useMemo(() => {
+    if (!portfolio) return [];
     const q = query.trim().toLowerCase();
     return portfolio.holdings.filter((h) => {
       if (filter !== 'All' && h.assetClass !== filter) return false;
@@ -55,7 +56,41 @@ export const PortfolioScreen: React.FC = () => {
         h.folio.toLowerCase().includes(q)
       );
     });
-  }, [portfolio.holdings, query, filter]);
+  }, [portfolio, query, filter]);
+
+  if (!portfolio) {
+    return (
+      <ScrollView
+        style={styles.screen}
+        contentContainerStyle={[styles.content, { flexGrow: 1, justifyContent: 'center' }]}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.emptyHeader}>
+          <Text style={styles.title}>Holdings</Text>
+        </View>
+        <Card style={styles.emptyStateCard}>
+          <Text style={styles.emptyTitle}>Check your mutual funds</Text>
+          <Text style={styles.emptyCopy}>
+            Upload your CAMS, KFintech, or MFCentral CAS PDF to inspect
+            holdings, overlap, and duplicate folios.
+          </Text>
+          <AppButton
+            label="Upload CAS PDF"
+            variant="acid"
+            icon={<UploadIcon size={16} color={palette.ink} />}
+            onPress={() => setCasModalOpen(true)}
+            style={{ marginTop: 8 }}
+          />
+          <Pressable
+            onPress={resetToDemoPortfolio}
+            style={styles.sampleLink}
+          >
+            <Text style={styles.sampleLinkText}>Try sample portfolio</Text>
+          </Pressable>
+        </Card>
+      </ScrollView>
+    );
+  }
 
   const allAlerts = [...portfolio.concentrationAlerts, ...portfolio.duplicateFolioAlerts];
 
@@ -470,5 +505,34 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: palette.inkMuted,
     textAlign: 'center',
+  },
+  emptyHeader: {
+    marginBottom: 4,
+  },
+  emptyStateCard: {
+    gap: 10,
+    padding: 20,
+  },
+  emptyTitle: {
+    fontFamily: fonts.displayBold,
+    fontSize: 22,
+    letterSpacing: -0.6,
+    color: palette.ink,
+  },
+  emptyCopy: {
+    fontFamily: fonts.sans,
+    fontSize: 13.5,
+    lineHeight: 20,
+    color: palette.inkSecondary,
+  },
+  sampleLink: {
+    alignSelf: 'center',
+    paddingVertical: 8,
+  },
+  sampleLinkText: {
+    fontFamily: fonts.sansMedium,
+    fontSize: 13,
+    color: palette.inkSecondary,
+    textDecorationLine: 'underline',
   },
 });

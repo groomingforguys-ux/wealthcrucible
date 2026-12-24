@@ -54,9 +54,10 @@ interface MfdContextValue {
   enterGuestMode: () => Promise<void>;
   signOut: () => Promise<void>;
   deleteAccount: () => Promise<void>;
-  portfolio: PortfolioSnapshot;
-  setPortfolio: (snap: PortfolioSnapshot) => void;
+  portfolio: PortfolioSnapshot | null;
+  setPortfolio: (snap: PortfolioSnapshot | null) => void;
   resetToDemoPortfolio: () => void;
+  replayOnboarding: () => Promise<void>;
   riskProfile: RiskProfileRecord;
   assignedBasket: MfdBasketSpec;
   saveRiskProfile: (record: RiskProfileRecord) => Promise<void>;
@@ -80,7 +81,7 @@ export const MfdProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [checklist, setChecklist] = useState<ActivationChecklistState>(DEFAULT_CHECKLIST);
   const [activeTab, setActiveTabRaw] = useState<TabKey>('home');
   const [session, setSessionState] = useState<AuthSession | null>(null);
-  const [portfolio, setPortfolioRaw] = useState<PortfolioSnapshot>(DEMO_PORTFOLIO);
+  const [portfolio, setPortfolioRaw] = useState<PortfolioSnapshot | null>(null);
   const [riskProfile, setRiskProfile] = useState<RiskProfileRecord>(DEFAULT_RISK_PROFILE);
   const [riskModalOpen, setRiskModalOpen] = useState(false);
   const [casModalOpen, setCasModalOpen] = useState(false);
@@ -97,7 +98,12 @@ export const MfdProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             loadOnboardingComplete(),
             loadChecklistState(),
           ]);
-        if (storedSession) setSessionState(storedSession);
+        if (storedSession) {
+          setSessionState(storedSession);
+          if (storedSession.isGuest) {
+            setPortfolioRaw(DEMO_PORTFOLIO);
+          }
+        }
         if (storedRisk) setRiskProfile(storedRisk);
         setSuitabilityDraft(storedDraft);
         setChecklist(storedChecklist);
@@ -140,9 +146,9 @@ export const MfdProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 
   const setPortfolio = useCallback(
-    (snap: PortfolioSnapshot) => {
+    (snap: PortfolioSnapshot | null) => {
       setPortfolioRaw(snap);
-      if (snap.source === 'cas') {
+      if (snap?.source === 'cas') {
         updateChecklist({ casUploaded: true });
         if (onboardingStage === 'welcome') {
           setOnboardingStage('done');
@@ -157,8 +163,12 @@ export const MfdProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setSessionState(next);
     if (next) {
       await saveSession(next);
+      if (next.isGuest) {
+        setPortfolioRaw(DEMO_PORTFOLIO);
+      }
     } else {
       await clearStoredSession();
+      setPortfolioRaw(null);
     }
   }, []);
 
@@ -176,6 +186,12 @@ export const MfdProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const signOut = useCallback(async () => {
     await clearStoredSession();
     setSessionState(null);
+    setPortfolioRaw(null);
+  }, []);
+
+  const replayOnboarding = useCallback(async () => {
+    await saveOnboardingComplete(false);
+    setOnboardingStage('welcome');
   }, []);
 
   const deleteAccount = useCallback(async () => {
@@ -205,7 +221,7 @@ export const MfdProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setRiskProfile(DEFAULT_RISK_PROFILE);
     setSuitabilityDraft(DEFAULT_SUITABILITY_DRAFT);
     setChecklist(DEFAULT_CHECKLIST);
-    setPortfolioRaw(DEMO_PORTFOLIO);
+    setPortfolioRaw(null);
     setActiveTabRaw('home');
     setOnboardingStage('welcome');
   }, [session]);
@@ -243,6 +259,7 @@ export const MfdProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         portfolio,
         setPortfolio,
         resetToDemoPortfolio: () => setPortfolioRaw(DEMO_PORTFOLIO),
+        replayOnboarding,
         riskProfile,
         assignedBasket,
         saveRiskProfile,
