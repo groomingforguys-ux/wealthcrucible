@@ -10,6 +10,7 @@ import { FreePortfolioXray } from "@/components/FreePortfolioXray";
 import { gsap, registerGsap, ScrollTrigger } from "@/lib/gsap";
 import {
   ANDROID_APP_URL,
+  computeDriftAwareSipSplit,
   IOS_APP_URL,
   MFD_ARN,
   MFD_BASKETS,
@@ -368,9 +369,30 @@ export function MfdHomePortal() {
   const heroBasket =
     MFD_BASKETS.find((b) => b.id === heroBasketId) || MFD_BASKETS[1];
   const heroSplit = BASKET_SPLITS[heroBasketId];
-  const displayedEquity = simulateRebalanced
-    ? heroSplit.equity
-    : heroSplit.driftOverweight;
+  const previewSip = computeDriftAwareSipSplit({
+    monthlySipInr: 25000,
+    targetSplit: {
+      Equity: heroSplit.equity,
+      Debt: heroSplit.debt + heroSplit.hybrid,
+      Hybrid: 0,
+    },
+    actualSplit: {
+      Equity: Math.min(95, heroSplit.equity + 8),
+      Debt: Math.max(5, heroSplit.debt + heroSplit.hybrid - 8),
+      Hybrid: 0,
+    },
+  });
+  const activeEqSip = simulateRebalanced
+    ? heroBasketId === "moderate"
+      ? 8500
+      : previewSip.routedInr.Equity
+    : previewSip.standardInr.Equity;
+  const activeDebtSip = simulateRebalanced
+    ? heroBasketId === "moderate"
+      ? 16500
+      : previewSip.routedInr.Debt
+    : previewSip.standardInr.Debt;
+  const activeEqShare = Math.round((activeEqSip / 25000) * 100);
 
   // SVG ring dash calculations
   const equityLen = (heroSplit.equity / 100) * RING_CIRCUMFERENCE;
@@ -807,25 +829,35 @@ export function MfdHomePortal() {
                   </div>
                 </div>
 
-                {/* Simulate Drift Rebalance Toggle */}
+                {/* Drift-Aware SIP Preview Toggle */}
                 <div className="rounded-2xl border border-white/10 bg-white/[0.05] p-4 space-y-2.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-[#D4DAD2]">
-                      {simulateRebalanced
-                        ? "Target band restored"
-                        : "Equity drift simulation"}
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="font-semibold text-white">
+                      Drift-Aware SIP Preview
                     </span>
-                    <span className="font-mono font-medium text-[#DFF264] tabular-nums">
-                      {displayedEquity}% / {heroSplit.equity}% target
+                    <span className="font-mono text-[11px] font-medium text-[#DFF264] tabular-nums">
+                      ₹25,000/mo · +8% Eq drift
                     </span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
+                  <div className="flex items-center justify-between text-xs font-mono tabular-nums">
+                    <span className="text-[#D4DAD2]">
+                      Eq ₹{activeEqSip.toLocaleString("en-IN")}
+                    </span>
+                    <span className="text-[#D4DAD2]">
+                      Debt ₹{activeDebtSip.toLocaleString("en-IN")}
+                    </span>
+                  </div>
+                  <div className="flex h-2 w-full overflow-hidden rounded-full bg-white/10">
                     <div
-                      className="h-full rounded-full transition-all duration-700 ease-out"
+                      className="h-full transition-all duration-700 ease-out"
                       style={{
-                        width: `${displayedEquity}%`,
+                        width: `${activeEqShare}%`,
                         backgroundColor: simulateRebalanced ? "#DFF264" : "#C68B4B",
                       }}
+                    />
+                    <div
+                      className="h-full transition-all duration-700 ease-out bg-white/25"
+                      style={{ width: `${100 - activeEqShare}%` }}
                     />
                   </div>
                   <div className="flex items-center justify-between gap-2 pt-0.5">
@@ -837,8 +869,8 @@ export function MfdHomePortal() {
                       <RefreshCw className="h-3 w-3" aria-hidden="true" />
                       <span>
                         {simulateRebalanced
-                          ? "Reset drift demo"
-                          : "Simulate Drift Rebalance"}
+                          ? "Show Standard SIP"
+                          : "Apply Drift-Aware SIP"}
                       </span>
                     </button>
                     <span className="text-[11px] font-medium text-[#DFF264]">

@@ -223,6 +223,24 @@ export const HomeScreen: React.FC = () => {
         </FadeInView>
       )}
 
+      {portfolio && Math.abs(driftDelta) >= 4 ? (
+        <FadeInView delay={STAGGER_MS * 2.5}>
+          <Pressable
+            onPress={() => setActiveTab('portfolio')}
+            style={({ pressed }) => [
+              styles.driftRow,
+              pressed && { opacity: 0.85 },
+            ]}
+          >
+            <View style={styles.driftDot} />
+            <Text style={styles.driftRowText}>
+              Drift detected — review next month&apos;s SIP split
+            </Text>
+            <ChevronRightIcon size={15} />
+          </Pressable>
+        </FadeInView>
+      ) : null}
+
       {portfolio ? (
         <FadeInView delay={STAGGER_MS * 3}>
           <View style={styles.statGrid}>
@@ -494,5 +512,28 @@ const styles = StyleSheet.create({
     fontSize: 11.5,
     color: palette.inkMuted,
     marginTop: 2,
+  },
+  driftRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: palette.warningSoft,
+    borderWidth: 1,
+    borderColor: '#EAD4B2',
+    borderRadius: radius.md,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+  },
+  driftDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: palette.bronze,
+  },
+  driftRowText: {
+    flex: 1,
+    fontFamily: fonts.sansSemiBold,
+    fontSize: 13,
+    color: palette.ink,
   },
 });

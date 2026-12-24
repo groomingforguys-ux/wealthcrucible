@@ -66,7 +66,11 @@ interface MfdContextValue {
   casModalOpen: boolean;
   setCasModalOpen: (open: boolean) => void;
   requestSheetBasket: MfdBasketSpec | null;
-  openRequestSheet: (basket: MfdBasketSpec) => void;
+  requestSheetPrefill: { intent?: 'SIP' | 'Lumpsum' | 'Rebalance'; amountInr?: number; note?: string } | null;
+  openRequestSheet: (
+    basket: MfdBasketSpec,
+    prefill?: { intent?: 'SIP' | 'Lumpsum' | 'Rebalance'; amountInr?: number; note?: string }
+  ) => void;
   closeRequestSheet: () => void;
 }
 
@@ -86,6 +90,11 @@ export const MfdProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [riskModalOpen, setRiskModalOpen] = useState(false);
   const [casModalOpen, setCasModalOpen] = useState(false);
   const [requestSheetBasket, setRequestSheetBasket] = useState<MfdBasketSpec | null>(null);
+  const [requestSheetPrefill, setRequestSheetPrefill] = useState<{
+    intent?: 'SIP' | 'Lumpsum' | 'Rebalance';
+    amountInr?: number;
+    note?: string;
+  } | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -268,10 +277,15 @@ export const MfdProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         casModalOpen,
         setCasModalOpen,
         requestSheetBasket,
-        openRequestSheet: (basket) => {
+        requestSheetPrefill,
+        openRequestSheet: (basket, prefill) => {
+          setRequestSheetPrefill(prefill || null);
           setRequestSheetBasket(basket);
         },
-        closeRequestSheet: () => setRequestSheetBasket(null),
+        closeRequestSheet: () => {
+          setRequestSheetBasket(null);
+          setRequestSheetPrefill(null);
+        },
       }}
     >
       {children}

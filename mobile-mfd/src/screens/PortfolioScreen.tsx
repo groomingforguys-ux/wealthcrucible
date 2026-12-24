@@ -11,6 +11,7 @@ import * as Haptics from 'expo-haptics';
 import { useMfd } from '../context/MfdContext';
 import { formatInr, formatPct, formatSignedPct } from '../lib/format';
 import { STAGGER_MS } from '../lib/motion';
+import { computeDriftAwareSipSplit } from '../lib/sipRouter';
 import { fonts, palette, radius } from '../theme/tokens';
 import type { AssetClass } from '../types';
 import { AlertIcon, SearchIcon, UploadIcon } from '../components/Icons';
@@ -23,12 +24,18 @@ export const PortfolioScreen: React.FC = () => {
   const {
     portfolio,
     assignedBasket,
+    riskProfile,
     setCasModalOpen,
     resetToDemoPortfolio,
+    openRequestSheet,
   } = useMfd();
 
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<'All' | AssetClass>('All');
+  const [sipAmount, setSipAmount] = useState<number>(() => {
+    const seed = riskProfile.sipInr;
+    return seed && seed >= 5000 ? seed : 25000;
+  });
 
   const targetByClass = useMemo(() => {
     const map: Record<AssetClass, number> = {
@@ -93,6 +100,20 @@ export const PortfolioScreen: React.FC = () => {
   }
 
   const allAlerts = [...portfolio.concentrationAlerts, ...portfolio.duplicateFolioAlerts];
+  const sipRouting = computeDriftAwareSipSplit({
+    monthlySipInr: sipAmount,
+    targetSplit: {
+      Equity: targetByClass.Equity,
+      Debt: targetByClass.Debt,
+      Hybrid: targetByClass.Hybrid + targetByClass.Arbitrage,
+    },
+    actualSplit: {
+      Equity: portfolio.assetClassPct.Equity || 0,
+      Debt: portfolio.assetClassPct.Debt || 0,
+      Hybrid: (portfolio.assetClassPct.Hybrid || 0) + (portfolio.assetClassPct.Arbitrage || 0),
+    },
+  });
+  const SIP_PRESETS = [10000, 25000, 50000, 100000];
 
   return (
     <ScrollView
@@ -181,6 +202,102 @@ export const PortfolioScreen: React.FC = () => {
               );
             })}
           </View>
+        </Card>
+      </FadeInView>
+
+      {/* Next Month's Drift-Aware SIP Split Card */}
+      <FadeInView delay={STAGGER_MS * 1.5}>
+        <Card dark style={styles.sipCard}>
+          <View style={styles.sipHeader}>
+            <Text style={styles.sipTitle}>Next Month&apos;s SIP Split</Text>
+            <Pill
+              label={sipRouting.status}
+              tone={sipRouting.status === 'On Target' ? 'success' : 'acid'}
+            />
+          </View>
+
+          <View style={styles.sipPresets}>
+            {SIP_PRESETS.map((amt) => {
+              const active = sipAmount === amt;
+              return (
+                <Pressable
+                  key={amt}
+                  onPress={() => {
+                    Haptics.selectionAsync().catch(() => {});
+                    setSipAmount(amt);
+                  }}
+                  style={[styles.sipPresetBtn, active && styles.sipPresetActive]}
+                >
+                  <Text
+                    style={[
+                      styles.sipPresetText,
+                      active && styles.sipPresetTextActive,
+                    ]}
+                  >
+                    {formatInr(amt, true)}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          <View style={styles.sipCompare}>
+            <View style={styles.sipCol}>
+              <Text style={styles.sipColLabel}>Standard Split</Text>
+              <Text style={styles.sipRowVal}>
+                Eq {formatInr(sipRouting.standardInr.Equity)}
+              </Text>
+              <Text style={styles.sipRowVal}>
+                Debt {formatInr(sipRouting.standardInr.Debt)}
+              </Text>
+              {sipRouting.standardInr.Hybrid > 0 ? (
+                <Text style={styles.sipRowVal}>
+                  Hyb {formatInr(sipRouting.standardInr.Hybrid)}
+                </Text>
+              ) : null}
+            </View>
+            <View style={styles.sipDivider} />
+            <View style={styles.sipCol}>
+              <Text style={[styles.sipColLabel, { color: palette.acid }]}>
+                Drift-Aware Split
+              </Text>
+              <Text style={[styles.sipRowVal, styles.sipRowHighlight]}>
+                Eq {formatInr(sipRouting.routedInr.Equity)}
+              </Text>
+              <Text style={[styles.sipRowVal, styles.sipRowHighlight]}>
+                Debt {formatInr(sipRouting.routedInr.Debt)}
+              </Text>
+              {sipRouting.routedInr.Hybrid > 0 ? (
+                <Text style={[styles.sipRowVal, styles.sipRowHighlight]}>
+                  Hyb {formatInr(sipRouting.routedInr.Hybrid)}
+                </Text>
+              ) : null}
+            </View>
+          </View>
+
+          <Text style={styles.sipReason}>{sipRouting.reason}</Text>
+          <Text style={styles.sipSubNote}>
+            No selling · No exit-load drag · Client approval required
+          </Text>
+
+          <AppButton
+            label="Approve This SIP Split"
+            variant="acid"
+            onPress={() => {
+              const summary = `Drift-Aware SIP Split (${formatInr(sipAmount)}/mo): Eq ${formatInr(
+                sipRouting.routedInr.Equity
+              )} · Debt ${formatInr(sipRouting.routedInr.Debt)}${
+                sipRouting.routedInr.Hybrid > 0
+                  ? ` · Hyb ${formatInr(sipRouting.routedInr.Hybrid)}`
+                  : ''
+              }`;
+              openRequestSheet(assignedBasket, {
+                intent: 'SIP',
+                amountInr: sipAmount,
+                note: summary,
+              });
+            }}
+          />
         </Card>
       </FadeInView>
 
@@ -534,5 +651,90 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: palette.inkSecondary,
     textDecorationLine: 'underline',
+  },
+  sipCard: {
+    padding: 18,
+    gap: 12,
+  },
+  sipHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  sipTitle: {
+    fontFamily: fonts.displayBold,
+    fontSize: 19,
+    letterSpacing: -0.5,
+    color: palette.surface,
+  },
+  sipPresets: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  sipPresetBtn: {
+    flex: 1,
+    paddingVertical: 8,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: '#344634',
+    backgroundColor: '#213021',
+    alignItems: 'center',
+  },
+  sipPresetActive: {
+    backgroundColor: palette.acid,
+    borderColor: palette.acid,
+  },
+  sipPresetText: {
+    fontFamily: fonts.sansSemiBold,
+    fontSize: 12,
+    color: '#D4DAD2',
+    fontVariant: ['tabular-nums'],
+  },
+  sipPresetTextActive: {
+    color: palette.ink,
+  },
+  sipCompare: {
+    flexDirection: 'row',
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
+    padding: 12,
+    gap: 12,
+  },
+  sipCol: {
+    flex: 1,
+    gap: 4,
+  },
+  sipDivider: {
+    width: 1,
+    backgroundColor: 'rgba(255,255,255,0.12)',
+  },
+  sipColLabel: {
+    fontFamily: fonts.sansMedium,
+    fontSize: 11.5,
+    color: '#A9B5A8',
+    marginBottom: 2,
+  },
+  sipRowVal: {
+    fontFamily: fonts.sansBold,
+    fontSize: 13.5,
+    color: '#D4DAD2',
+    fontVariant: ['tabular-nums'],
+  },
+  sipRowHighlight: {
+    color: palette.surface,
+  },
+  sipReason: {
+    fontFamily: fonts.sans,
+    fontSize: 12.5,
+    lineHeight: 18,
+    color: '#DCE2DA',
+  },
+  sipSubNote: {
+    fontFamily: fonts.sansMedium,
+    fontSize: 11,
+    color: '#A9B5A8',
   },
 });

@@ -21,12 +21,20 @@ import { AppButton, Pill } from '../components/Primitives';
 const INTENTS: TransactionIntent[] = ['SIP', 'Lumpsum', 'Rebalance'];
 
 export const BasketRequestSheet: React.FC = () => {
-  const { requestSheetBasket, closeRequestSheet, session, portfolio, updateChecklist } = useMfd();
+  const {
+    requestSheetBasket,
+    requestSheetPrefill,
+    closeRequestSheet,
+    session,
+    portfolio,
+    updateChecklist,
+  } = useMfd();
   const [intent, setIntent] = useState<TransactionIntent>('SIP');
   const [name, setName] = useState('');
   const [email, setEmail] = useState(session?.email && !session.isGuest ? session.email : '');
   const [phone, setPhone] = useState('');
   const [amount, setAmount] = useState('25000');
+  const [note, setNote] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successId, setSuccessId] = useState<string | null>(null);
@@ -35,11 +43,17 @@ export const BasketRequestSheet: React.FC = () => {
     if (requestSheetBasket) {
       setError(null);
       setSuccessId(null);
+      setIntent(requestSheetPrefill?.intent || 'SIP');
+      setAmount(String(requestSheetPrefill?.amountInr || 25000));
+      setNote(requestSheetPrefill?.note || '');
       if (session?.email && !session.isGuest) {
         setEmail(session.email);
       }
+      if (session?.name && !session.isGuest) {
+        setName(session.name);
+      }
     }
-  }, [requestSheetBasket, session]);
+  }, [requestSheetBasket, requestSheetPrefill, session]);
 
   if (!requestSheetBasket) return null;
 
@@ -64,6 +78,7 @@ export const BasketRequestSheet: React.FC = () => {
         basketName: requestSheetBasket.name,
         intent,
         amountInr: parsedAmt > 0 ? parsedAmt : undefined,
+        note: note || undefined,
         totalPortfolioInr: portfolio?.source === 'cas' ? portfolio.totalValueInr : undefined,
       });
       setSuccessId(res.lead_id);
@@ -183,6 +198,12 @@ export const BasketRequestSheet: React.FC = () => {
                   style={[styles.input, { fontVariant: ['tabular-nums'] }]}
                 />
 
+                {note ? (
+                  <View style={styles.prefillNote}>
+                    <Text style={styles.prefillNoteText}>{note}</Text>
+                  </View>
+                ) : null}
+
                 {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
                 <Text style={styles.footnote}>
@@ -300,6 +321,22 @@ const styles = StyleSheet.create({
     fontSize: 12.5,
     color: palette.danger,
     marginTop: 10,
+  },
+  prefillNote: {
+    backgroundColor: palette.surfaceMuted,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    borderColor: palette.border,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    marginTop: 12,
+  },
+  prefillNoteText: {
+    fontFamily: fonts.sansMedium,
+    fontSize: 12,
+    lineHeight: 17,
+    color: palette.ink,
+    fontVariant: ['tabular-nums'],
   },
   footnote: {
     fontFamily: fonts.sans,
