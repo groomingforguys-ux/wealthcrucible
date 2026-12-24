@@ -7,7 +7,7 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#F7F7F2",
+    "backgroundColor": "#F5FCEB",
     "ios": {
       "bundleIdentifier": "com.sikkawealth.mf",
       "supportsTablet": false,
@@ -49,12 +49,13 @@
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",
-          "backgroundColor": "#F7F7F2",
+          "backgroundColor": "#F5FCEB",
           "imageWidth": 180
         }
       ],
       "expo-secure-store",
-      "expo-notifications"
+      "expo-notifications",
+      "expo-status-bar"
     ]
   }
 }

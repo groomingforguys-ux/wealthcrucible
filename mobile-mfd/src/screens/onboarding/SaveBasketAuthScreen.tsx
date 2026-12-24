@@ -126,20 +126,15 @@ export const SaveBasketAuthScreen: React.FC<SaveBasketAuthScreenProps> = ({
       >
         <Card style={styles.feeCard}>
           <View style={styles.feeHeader}>
-            <ShieldIcon size={18} color={palette.ink} />
-            <Text style={styles.feeTitle}>₹0 Client Fee · How Sikka Earns</Text>
+            <ShieldIcon size={17} color={palette.ink} />
+            <Text style={styles.feeTitle}>₹0 fee to you · AMC pays regular trail</Text>
           </View>
-          <Text style={styles.feeBody}>
-            You pay zero platform or advisory fee to Sikka Wealth. Regular Growth
-            mutual fund schemes pay a transparent trail commission from the AMC.
-          </Text>
         </Card>
 
         <View style={styles.headingBlock}>
-          <Text style={styles.headline}>Save your matched basket</Text>
+          <Text style={styles.headline}>Save your basket</Text>
           <Text style={styles.subline}>
-            Creates your profile with your {result.basket.name} Regular Growth
-            allocation ({result.score}/100) so you can revisit it anytime.
+            Save your {result.basket.name} Basket to revisit anytime.
           </Text>
         </View>
 
@@ -269,8 +264,9 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   headline: {
-    fontFamily: fonts.serifSemiBold,
+    fontFamily: fonts.displayBold,
     fontSize: 28,
+    letterSpacing: -0.8,
     color: palette.ink,
   },
   subline: {

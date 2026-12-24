@@ -6,11 +6,14 @@ import {
   Text,
   View,
 } from 'react-native';
+import * as Haptics from 'expo-haptics';
 import { useMfd } from '../context/MfdContext';
 import { MFD_BASKETS, MFD_ROLE_LABEL } from '../lib/mfdConfig';
+import { STAGGER_MS } from '../lib/motion';
 import { fonts, palette, radius } from '../theme/tokens';
 import type { BasketId } from '../types';
 import { AppButton, Card, Pill } from '../components/Primitives';
+import { AnimatedBar, FadeInView } from '../components/Motion';
 
 export const BasketsScreen: React.FC = () => {
   const { assignedBasket, openRequestSheet } = useMfd();
@@ -26,10 +29,9 @@ export const BasketsScreen: React.FC = () => {
       showsVerticalScrollIndicator={false}
     >
       <View>
-        <Text style={styles.eyebrow}>CURATED REGULAR GROWTH</Text>
         <Text style={styles.title}>Mutual Fund Baskets</Text>
         <Text style={styles.subtitle}>
-          Three risk-aligned model baskets distributed under {MFD_ROLE_LABEL}.
+          Regular Growth plans · ₹0 client fee
         </Text>
       </View>
 
@@ -39,7 +41,12 @@ export const BasketsScreen: React.FC = () => {
           return (
             <Pressable
               key={b.id}
-              onPress={() => setSelectedId(b.id)}
+              onPress={() => {
+                if (b.id !== selectedId) {
+                  Haptics.selectionAsync().catch(() => {});
+                  setSelectedId(b.id);
+                }
+              }}
               style={[styles.selectorChip, active && styles.selectorChipActive]}
             >
               <Text
@@ -55,77 +62,82 @@ export const BasketsScreen: React.FC = () => {
         })}
       </View>
 
-      <Card dark={isAssigned} style={styles.summaryCard}>
-        <View style={styles.badgeRow}>
-          <Pill
-            label={basket.planLabel}
-            tone={isAssigned ? 'acid' : 'bronze'}
-          />
-          {isAssigned ? <Pill label="ASSIGNED TO YOU" tone="success" /> : null}
-        </View>
-        <Text style={[styles.basketTitle, isAssigned && { color: palette.surface }]}>
-          {basket.name} Basket
-        </Text>
-        <Text style={[styles.basketMeta, isAssigned && { color: '#C8D0C7' }]}>
-          {basket.riskProfile} · {basket.horizon} · {basket.rebalanceCadence}
-        </Text>
-        <Text style={[styles.basketDesc, isAssigned && { color: '#DDE3DC' }]}>
-          {basket.description}
-        </Text>
+      <FadeInView key={basket.id} duration={240} offsetY={8}>
+        <Card dark={isAssigned} style={styles.summaryCard}>
+          <View style={styles.badgeRow}>
+            <Pill
+              label={basket.planLabel}
+              tone={isAssigned ? 'acid' : 'bronze'}
+            />
+            {isAssigned ? <Pill label="Your match" tone="success" /> : null}
+          </View>
+          <Text style={[styles.basketTitle, isAssigned && { color: palette.surface }]}>
+            {basket.name} Basket
+          </Text>
+          <Text style={[styles.basketMeta, isAssigned && { color: '#C8D0C7' }]}>
+            {basket.riskProfile} · {basket.horizon} · {basket.rebalanceCadence}
+          </Text>
+          <Text style={[styles.basketDesc, isAssigned && { color: '#DDE3DC' }]}>
+            {basket.description}
+          </Text>
 
-        <View style={styles.allocBlock}>
-          {basket.allocation.map((a) => (
-            <View key={a.label} style={styles.allocRow}>
-              <View style={styles.allocTop}>
-                <Text style={[styles.allocLabel, isAssigned && { color: palette.surface }]}>
-                  {a.label}
-                </Text>
-                <Text style={[styles.allocPct, isAssigned && { color: palette.acid }]}>
-                  {a.pct}%
-                </Text>
-              </View>
-              <View style={[styles.track, isAssigned && { backgroundColor: '#2B3B2B' }]}>
-                <View
-                  style={[
-                    styles.fill,
-                    {
-                      width: `${a.pct}%`,
-                      backgroundColor: isAssigned ? palette.acid : palette.bronze,
-                    },
-                  ]}
+          <View style={styles.allocBlock}>
+            {basket.allocation.map((a, idx) => (
+              <View key={a.label} style={styles.allocRow}>
+                <View style={styles.allocTop}>
+                  <Text style={[styles.allocLabel, isAssigned && { color: palette.surface }]}>
+                    {a.label}
+                  </Text>
+                  <Text style={[styles.allocPct, isAssigned && { color: palette.acid }]}>
+                    {a.pct}%
+                  </Text>
+                </View>
+                <AnimatedBar
+                  pct={a.pct}
+                  color={isAssigned ? palette.acid : palette.bronze}
+                  trackColor={isAssigned ? '#2B3B2B' : palette.surfaceMuted}
+                  height={7}
+                  delay={idx * STAGGER_MS}
                 />
               </View>
-            </View>
-          ))}
-        </View>
+            ))}
+          </View>
 
-        <AppButton
-          label="Request SIP / Lumpsum / Rebalance"
-          variant={isAssigned ? 'acid' : 'primary'}
-          onPress={() => openRequestSheet(basket)}
-          style={{ marginTop: 14 }}
-        />
-      </Card>
+          <AppButton
+            label="Request SIP / Lumpsum / Rebalance"
+            variant={isAssigned ? 'acid' : 'primary'}
+            onPress={() => openRequestSheet(basket)}
+            style={{ marginTop: 14 }}
+          />
+        </Card>
+      </FadeInView>
 
       <View style={styles.listHeader}>
         <Text style={styles.sectionTitle}>Basket Schemes</Text>
         <Text style={styles.sectionCount}>{basket.schemes.length} Regular Growth MFs</Text>
       </View>
 
-      {basket.schemes.map((scheme) => (
-        <Card key={scheme.name} style={styles.schemeCard}>
-          <View style={styles.schemeTop}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.schemeName}>{scheme.name}</Text>
-              <Text style={styles.schemeCat}>
-                {scheme.category} · {scheme.role}
-              </Text>
+      {basket.schemes.map((scheme, idx) => (
+        <FadeInView
+          key={`${basket.id}-${scheme.name}`}
+          delay={Math.min(idx, 5) * 40}
+          offsetY={8}
+          duration={220}
+        >
+          <Card style={styles.schemeCard}>
+            <View style={styles.schemeTop}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.schemeName}>{scheme.name}</Text>
+                <Text style={styles.schemeCat}>
+                  {scheme.category} · {scheme.role}
+                </Text>
+              </View>
+              <View style={styles.weightBadge}>
+                <Text style={styles.weightText}>{scheme.weightPct}%</Text>
+              </View>
             </View>
-            <View style={styles.weightBadge}>
-              <Text style={styles.weightText}>{scheme.weightPct}%</Text>
-            </View>
-          </View>
-        </Card>
+          </Card>
+        </FadeInView>
       ))}
 
       <Text style={styles.disclaimer}>
@@ -154,10 +166,10 @@ const styles = StyleSheet.create({
     color: palette.bronze,
   },
   title: {
-    fontFamily: fonts.serifSemiBold,
+    fontFamily: fonts.displayBold,
     fontSize: 28,
+    letterSpacing: -0.8,
     color: palette.ink,
-    marginTop: 2,
   },
   subtitle: {
     fontFamily: fonts.sans,
@@ -204,8 +216,9 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   basketTitle: {
-    fontFamily: fonts.serifSemiBold,
+    fontFamily: fonts.displayBold,
     fontSize: 24,
+    letterSpacing: -0.6,
     color: palette.ink,
     marginTop: 4,
   },

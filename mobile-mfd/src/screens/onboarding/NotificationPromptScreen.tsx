@@ -6,8 +6,10 @@ import {
   View,
 } from 'react-native';
 import * as Notifications from 'expo-notifications';
+import { STAGGER_MS } from '../../lib/motion';
 import { fonts, palette, radius } from '../../theme/tokens';
 import { AppButton } from '../../components/Primitives';
+import { FadeInView } from '../../components/Motion';
 import { SikkaLogoMark } from '../../components/SikkaLogo';
 
 interface NotificationPromptScreenProps {
@@ -35,38 +37,44 @@ export const NotificationPromptScreen: React.FC<NotificationPromptScreenProps> =
 
   return (
     <View style={styles.screen}>
-      <View style={styles.top}>
-        <Text style={styles.headline}>Stay notified when your basket drifts.</Text>
-        <Text style={styles.subline}>
-          We only send calm, quarterly reminders when your mutual fund weights
-          shift meaningfully from target—never daily market noise.
-        </Text>
-      </View>
-
-      <View style={styles.mockCard}>
-        <View style={styles.mockHeader}>
-          <View style={styles.mockBrand}>
-            <SikkaLogoMark size={20} dark />
-            <Text style={styles.mockApp}>Sikka Wealth · Drift Check</Text>
-          </View>
-          <Text style={styles.mockTime}>now</Text>
+      <FadeInView delay={0}>
+        <View style={styles.top}>
+          <Text style={styles.headline}>Stay notified when your basket drifts.</Text>
+          <Text style={styles.subline}>
+            We only send calm, quarterly reminders when your mutual fund weights
+            shift meaningfully from target—never daily market noise.
+          </Text>
         </View>
-        <Text style={styles.mockBody}>
-          Your {basketName} Basket drifted 5.4% from target. Tap to review rebalance.
-        </Text>
-      </View>
+      </FadeInView>
 
-      <View style={styles.actions}>
-        <AppButton
-          label="Enable Drift Alerts"
-          variant="acid"
-          loading={requesting}
-          onPress={() => void handleEnable()}
-        />
-        <Pressable onPress={onDone} style={styles.skipBtn}>
-          <Text style={styles.skipText}>Not now</Text>
-        </Pressable>
-      </View>
+      <FadeInView delay={STAGGER_MS * 2} offsetY={16}>
+        <View style={styles.mockCard}>
+          <View style={styles.mockHeader}>
+            <View style={styles.mockBrand}>
+              <SikkaLogoMark size={20} dark />
+              <Text style={styles.mockApp}>Sikka Wealth · Drift Check</Text>
+            </View>
+            <Text style={styles.mockTime}>now</Text>
+          </View>
+          <Text style={styles.mockBody}>
+            Your {basketName} Basket drifted 5.4% from target. Tap to review rebalance.
+          </Text>
+        </View>
+      </FadeInView>
+
+      <FadeInView delay={STAGGER_MS * 3}>
+        <View style={styles.actions}>
+          <AppButton
+            label="Enable Drift Alerts"
+            variant="acid"
+            loading={requesting}
+            onPress={() => void handleEnable()}
+          />
+          <Pressable onPress={onDone} style={styles.skipBtn}>
+            <Text style={styles.skipText}>Not now</Text>
+          </Pressable>
+        </View>
+      </FadeInView>
     </View>
   );
 };

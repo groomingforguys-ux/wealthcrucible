@@ -1,18 +1,18 @@
 export const palette = {
-  bg: '#F7F7F2',
+  bg: '#F5FCEB',
   surface: '#FFFFFF',
-  surfaceMuted: '#EFEFE7',
+  surfaceMuted: '#EDF5E1',
   surfaceTint: '#F5FCEB',
   ink: '#182418',
-  inkSecondary: '#4E584D',
-  inkMuted: '#7A8278',
+  inkSecondary: '#4E5C48',
+  inkMuted: '#6F7A6D',
   acid: '#DFF264',
   acidDark: '#C9DF3F',
   bronze: '#C68B4B',
   bronzeSoft: '#F6EEE3',
-  border: '#E4E4DA',
-  borderStrong: '#D2D2C6',
-  forestSoft: '#EBF0EA',
+  border: 'rgba(24, 36, 24, 0.09)',
+  borderStrong: 'rgba(24, 36, 24, 0.16)',
+  forestSoft: '#EBF2E2',
   success: '#1E6B43',
   successSoft: '#E7F3EC',
   warning: '#9A631D',
@@ -22,15 +22,18 @@ export const palette = {
 } as const;
 
 export const fonts = {
-  serif: 'Newsreader_400Regular',
-  serifMedium: 'Newsreader_500Medium',
-  serifSemiBold: 'Newsreader_600SemiBold',
-  sans: 'Sora_400Regular',
-  sansMedium: 'Sora_500Medium',
-  sansSemiBold: 'Sora_600SemiBold',
-  sansBold: 'Sora_700Bold',
-  mono: 'JetBrainsMono_400Regular',
-  monoMedium: 'JetBrainsMono_500Medium',
+  display: 'Switzer_600SemiBold',
+  displayBold: 'Switzer_700Bold',
+  // Legacy keys mapped strictly to Switzer (zero serif, zero mono anywhere)
+  serif: 'Switzer_500Medium',
+  serifMedium: 'Switzer_500Medium',
+  serifSemiBold: 'Switzer_600SemiBold',
+  sans: 'Switzer_400Regular',
+  sansMedium: 'Switzer_500Medium',
+  sansSemiBold: 'Switzer_600SemiBold',
+  sansBold: 'Switzer_700Bold',
+  mono: 'Switzer_500Medium',
+  monoMedium: 'Switzer_600SemiBold',
 } as const;
 
 export const radius = {

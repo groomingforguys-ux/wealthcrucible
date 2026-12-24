@@ -7,12 +7,15 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import * as Haptics from 'expo-haptics';
 import { useMfd } from '../context/MfdContext';
 import { formatInr, formatPct, formatSignedPct } from '../lib/format';
+import { STAGGER_MS } from '../lib/motion';
 import { fonts, palette, radius } from '../theme/tokens';
 import type { AssetClass } from '../types';
 import { AlertIcon, SearchIcon, UploadIcon } from '../components/Icons';
 import { AppButton, Card, Pill } from '../components/Primitives';
+import { AnimatedBar, AnimatedNumber, FadeInView } from '../components/Motion';
 
 const FILTERS: Array<'All' | AssetClass> = ['All', 'Equity', 'Debt', 'Hybrid', 'Arbitrage'];
 
@@ -64,10 +67,10 @@ export const PortfolioScreen: React.FC = () => {
     >
       <View style={styles.topHeader}>
         <View style={{ flex: 1 }}>
+          <Text style={styles.title}>Holdings</Text>
           <Text style={styles.eyebrow}>
-            {portfolio.source === 'cas' ? 'UPLOADED CAS STATEMENT' : 'SAMPLE PORTFOLIO'}
+            {portfolio.source === 'cas' ? 'Uploaded CAS' : 'Sample portfolio'}
           </Text>
-          <Text style={styles.title}>Mutual Fund Holdings</Text>
         </View>
         <AppButton
           label="Upload CAS"
@@ -78,64 +81,73 @@ export const PortfolioScreen: React.FC = () => {
         />
       </View>
 
-      <Card style={styles.summaryCard}>
-        <View style={styles.summaryRow}>
-          <View>
-            <Text style={styles.smallLabel}>TOTAL VALUE</Text>
-            <Text style={styles.totalValue}>{formatInr(portfolio.totalValueInr)}</Text>
+      <FadeInView delay={STAGGER_MS}>
+        <Card style={styles.summaryCard}>
+          <View style={styles.summaryRow}>
+            <View>
+              <Text style={styles.smallLabel}>Total value</Text>
+              <AnimatedNumber
+                value={portfolio.totalValueInr}
+                formatter={(v) => formatInr(v)}
+                style={styles.totalValue}
+                delay={0.05}
+              />
+            </View>
+            <View style={{ alignItems: 'flex-end' }}>
+              <Text style={styles.smallLabel}>Schemes</Text>
+              <AnimatedNumber
+                value={portfolio.schemeCount}
+                formatter={(v) => `${Math.round(v)}`}
+                style={styles.totalValue}
+                delay={0.08}
+              />
+            </View>
           </View>
-          <View style={{ alignItems: 'flex-end' }}>
-            <Text style={styles.smallLabel}>SCHEMES</Text>
-            <Text style={styles.totalValue}>{portfolio.schemeCount}</Text>
-          </View>
-        </View>
 
-        <View style={styles.allocSection}>
-          <Text style={styles.subHeading}>
-            Allocation vs {assignedBasket.name} Target
-          </Text>
-          {(['Equity', 'Debt', 'Hybrid', 'Arbitrage'] as AssetClass[]).map((cls) => {
-            const actual = portfolio.assetClassPct[cls] || 0;
-            const target = targetByClass[cls] || 0;
-            const drift = actual - target;
-            return (
-              <View key={cls} style={styles.barRow}>
-                <View style={styles.barTop}>
-                  <Text style={styles.barLabel}>{cls}</Text>
-                  <Text style={styles.barNums}>
-                    {actual}% actual · {target}% target{' '}
-                    <Text
-                      style={{
-                        color: Math.abs(drift) >= 8 ? palette.warning : palette.success,
-                      }}
-                    >
-                      ({formatSignedPct(drift)})
+          <View style={styles.allocSection}>
+            <Text style={styles.subHeading}>
+              Allocation vs {assignedBasket.name} Target
+            </Text>
+            {(['Equity', 'Debt', 'Hybrid', 'Arbitrage'] as AssetClass[]).map((cls, idx) => {
+              const actual = portfolio.assetClassPct[cls] || 0;
+              const target = targetByClass[cls] || 0;
+              const drift = actual - target;
+              return (
+                <View key={cls} style={styles.barRow}>
+                  <View style={styles.barTop}>
+                    <Text style={styles.barLabel}>{cls}</Text>
+                    <Text style={styles.barNums}>
+                      {actual}% actual · {target}% target{' '}
+                      <Text
+                        style={{
+                          color: Math.abs(drift) >= 8 ? palette.warning : palette.success,
+                        }}
+                      >
+                        ({formatSignedPct(drift)})
+                      </Text>
                     </Text>
-                  </Text>
-                </View>
-                <View style={styles.track}>
-                  <View
-                    style={[
-                      styles.fill,
-                      {
-                        width: `${Math.min(100, Math.max(0, actual))}%`,
-                        backgroundColor:
-                          cls === 'Equity'
-                            ? palette.ink
-                            : cls === 'Debt'
-                            ? palette.bronze
-                            : cls === 'Hybrid'
-                            ? '#5B7059'
-                            : '#8A9889',
-                      },
-                    ]}
+                  </View>
+                  <AnimatedBar
+                    pct={actual}
+                    color={
+                      cls === 'Equity'
+                        ? palette.ink
+                        : cls === 'Debt'
+                        ? palette.bronze
+                        : cls === 'Hybrid'
+                        ? '#5B7059'
+                        : '#8A9889'
+                    }
+                    trackColor={palette.surfaceMuted}
+                    height={7}
+                    delay={idx * STAGGER_MS}
                   />
                 </View>
-              </View>
-            );
-          })}
-        </View>
-      </Card>
+              );
+            })}
+          </View>
+        </Card>
+      </FadeInView>
 
       {allAlerts.length > 0 ? (
         <View style={{ gap: 8 }}>
@@ -185,7 +197,12 @@ export const PortfolioScreen: React.FC = () => {
           return (
             <Pressable
               key={f}
-              onPress={() => setFilter(f)}
+              onPress={() => {
+                if (f !== filter) {
+                  Haptics.selectionAsync().catch(() => {});
+                  setFilter(f);
+                }
+              }}
               style={[styles.filterChip, active && styles.filterChipActive]}
             >
               <Text style={[styles.filterText, active && styles.filterTextActive]}>
@@ -197,28 +214,35 @@ export const PortfolioScreen: React.FC = () => {
       </ScrollView>
 
       <View style={{ gap: 10 }}>
-        {filteredHoldings.map((h) => (
-          <Card key={h.id} style={styles.holdingCard}>
-            <View style={styles.holdingTop}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.holdingName}>{h.name}</Text>
-                <Text style={styles.holdingMeta}>
-                  {h.amc} · Folio {h.folio}
+        {filteredHoldings.map((h, idx) => (
+          <FadeInView
+            key={`${filter}-${h.id}`}
+            delay={Math.min(idx, 5) * 38}
+            offsetY={8}
+            duration={220}
+          >
+            <Card style={styles.holdingCard}>
+              <View style={styles.holdingTop}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.holdingName}>{h.name}</Text>
+                  <Text style={styles.holdingMeta}>
+                    {h.amc} · Folio {h.folio}
+                  </Text>
+                </View>
+                <View style={{ alignItems: 'flex-end' }}>
+                  <Text style={styles.holdingVal}>{formatInr(h.currentValueInr)}</Text>
+                  <Text style={styles.holdingWeight}>{formatPct(h.weightPct)}</Text>
+                </View>
+              </View>
+              <View style={styles.holdingTags}>
+                <Pill label={h.assetClass} tone="neutral" />
+                <Pill label={h.category} tone="bronze" />
+                <Text style={styles.unitsText}>
+                  {h.units.toFixed(2)} units
                 </Text>
               </View>
-              <View style={{ alignItems: 'flex-end' }}>
-                <Text style={styles.holdingVal}>{formatInr(h.currentValueInr)}</Text>
-                <Text style={styles.holdingWeight}>{formatPct(h.weightPct)}</Text>
-              </View>
-            </View>
-            <View style={styles.holdingTags}>
-              <Pill label={h.assetClass} tone="neutral" />
-              <Pill label={h.category} tone="bronze" />
-              <Text style={styles.unitsText}>
-                {h.units.toFixed(2)} units
-              </Text>
-            </View>
-          </Card>
+            </Card>
+          </FadeInView>
         ))}
 
         {filteredHoldings.length === 0 ? (
@@ -258,16 +282,16 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   eyebrow: {
-    fontFamily: fonts.monoMedium,
-    fontSize: 10.5,
-    letterSpacing: 0.7,
-    color: palette.bronze,
+    fontFamily: fonts.sansMedium,
+    fontSize: 12,
+    color: palette.inkMuted,
+    marginTop: 2,
   },
   title: {
-    fontFamily: fonts.serifSemiBold,
-    fontSize: 26,
+    fontFamily: fonts.displayBold,
+    fontSize: 28,
+    letterSpacing: -0.8,
     color: palette.ink,
-    marginTop: 2,
   },
   summaryCard: {
     gap: 14,
@@ -277,14 +301,14 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   smallLabel: {
-    fontFamily: fonts.monoMedium,
-    fontSize: 10,
-    letterSpacing: 0.6,
+    fontFamily: fonts.sansMedium,
+    fontSize: 12,
     color: palette.inkMuted,
   },
   totalValue: {
-    fontFamily: fonts.serifSemiBold,
+    fontFamily: fonts.displayBold,
     fontSize: 26,
+    letterSpacing: -0.8,
     color: palette.ink,
     marginTop: 2,
     fontVariant: ['tabular-nums'],

@@ -12,10 +12,12 @@ import {
   MFD_ROLE_LABEL,
 } from '../../lib/mfdConfig';
 import { formatInr } from '../../lib/format';
+import { STAGGER_MS } from '../../lib/motion';
 import { fonts, palette, radius } from '../../theme/tokens';
 import type { SuitabilityDraft } from '../../types';
 import { CheckCircleIcon, ShieldIcon } from '../../components/Icons';
 import { AppButton, Card } from '../../components/Primitives';
+import { AnimatedNumber, FadeInView, ScoreRing } from '../../components/Motion';
 
 interface BasketRevealScreenProps {
   draft: SuitabilityDraft;
@@ -54,100 +56,129 @@ export const BasketRevealScreen: React.FC<BasketRevealScreenProps> = ({
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      <View>
-        <Text style={styles.headline}>
-          Your matched basket is {result.basket.name}.
-        </Text>
-        <Text style={styles.subline}>
-          {result.basket.planLabel} · Suitability score {result.score}/100
-        </Text>
-      </View>
+      <FadeInView delay={0}>
+        <View>
+          <Text style={styles.headline}>
+            Your matched basket is {result.basket.name}.
+          </Text>
+          <Text style={styles.subline}>
+            {result.basket.planLabel} · Suitability score {result.score}/100
+          </Text>
+        </View>
+      </FadeInView>
 
-      <View style={styles.heroCard}>
-        <View style={styles.heroTop}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.basketName}>{result.basket.name} Basket</Text>
-            <Text style={styles.basketMeta}>
-              {result.basket.riskProfile} · {result.basket.horizon}
+      <FadeInView delay={STAGGER_MS}>
+        <View style={styles.heroCard}>
+          <View style={styles.heroTop}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.basketName}>{result.basket.name} Basket</Text>
+              <Text style={styles.basketMeta}>
+                {result.basket.riskProfile} · {result.basket.horizon}
+              </Text>
+            </View>
+            <ScoreRing score={result.score} size={66} strokeWidth={5} />
+          </View>
+
+          <View style={styles.barTrack}>
+            {result.basket.allocation.map((a, idx) => (
+              <View
+                key={a.label}
+                style={{
+                  flex: a.pct,
+                  height: '100%',
+                  backgroundColor:
+                    idx === 0
+                      ? palette.acid
+                      : idx === 1
+                      ? palette.bronze
+                      : '#647962',
+                }}
+              />
+            ))}
+          </View>
+
+          <View style={styles.allocList}>
+            {result.basket.allocation.map((a) => (
+              <View key={a.label} style={styles.allocRow}>
+                <Text style={styles.allocLabel}>{a.label}</Text>
+                <Text style={styles.allocPct}>{a.pct}%</Text>
+              </View>
+            ))}
+          </View>
+        </View>
+      </FadeInView>
+
+      <FadeInView delay={STAGGER_MS * 2}>
+        <Card style={styles.sectionCard}>
+          <Text style={styles.sectionTitle}>Your profile summary</Text>
+          <View style={styles.summaryRow}>
+            <Text style={styles.summaryKey}>Horizon</Text>
+            <Text style={styles.summaryVal}>{result.horizonLabel}</Text>
+          </View>
+          <View style={styles.summaryRow}>
+            <Text style={styles.summaryKey}>Goal</Text>
+            <Text style={styles.summaryVal}>
+              {draft.goals[0] || 'Wealth creation'}
             </Text>
           </View>
-          <View style={styles.scoreBox}>
-            <Text style={styles.scoreVal}>{result.score}</Text>
-            <Text style={styles.scoreMax}>/ 100</Text>
+          <View style={styles.summaryRow}>
+            <Text style={styles.summaryKey}>Review</Text>
+            <Text style={styles.summaryVal}>
+              {result.basket.rebalanceCadence.replace(' drift review', '')}
+            </Text>
           </View>
-        </View>
+        </Card>
+      </FadeInView>
 
-        <View style={styles.barTrack}>
-          {result.basket.allocation.map((a, idx) => (
-            <View
-              key={a.label}
-              style={{
-                flex: a.pct,
-                height: '100%',
-                backgroundColor:
-                  idx === 0
-                    ? palette.acid
-                    : idx === 1
-                    ? palette.bronze
-                    : '#647962',
-              }}
-            />
-          ))}
-        </View>
-
-        <View style={styles.allocList}>
-          {result.basket.allocation.map((a) => (
-            <View key={a.label} style={styles.allocRow}>
-              <Text style={styles.allocLabel}>{a.label}</Text>
-              <Text style={styles.allocPct}>{a.pct}%</Text>
+      <FadeInView delay={STAGGER_MS * 3}>
+        <Card style={styles.sectionCard}>
+          <Text style={styles.sectionTitle}>Funds in this basket</Text>
+          {result.basket.schemes.map((s) => (
+            <View key={s.name} style={styles.schemeRow}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.schemeName}>{s.name}</Text>
+                <Text style={styles.schemeCat}>{s.category}</Text>
+              </View>
+              <Text style={styles.schemePct}>{s.weightPct}%</Text>
             </View>
           ))}
-        </View>
-      </View>
+        </Card>
+      </FadeInView>
 
-      <Card style={styles.sectionCard}>
-        <Text style={styles.sectionTitle}>Why this fits your answers</Text>
-        {result.rationaleBullets.map((line) => (
-          <View key={line} style={styles.bulletRow}>
-            <CheckCircleIcon size={16} color={palette.success} />
-            <Text style={styles.bulletText}>{line}</Text>
-          </View>
-        ))}
-      </Card>
-
-      <Card style={styles.sectionCard}>
-        <Text style={styles.sectionTitle}>Scheme category breakdown</Text>
-        {result.basket.schemes.map((s) => (
-          <View key={s.name} style={styles.schemeRow}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.schemeName}>{s.name}</Text>
-              <Text style={styles.schemeCat}>{s.category}</Text>
+      <FadeInView delay={STAGGER_MS * 4}>
+        <Card style={styles.projCard}>
+          <Text style={styles.sectionTitle}>Illustrative compounding projection</Text>
+          <Text style={styles.projSub}>
+            Based on {draft.investmentMode === 'Lumpsum' ? `${formatInr(draft.lumpsumInr)} lumpsum` : draft.investmentMode === 'SIP' ? `${formatInr(draft.sipInr)}/mo SIP` : `${formatInr(draft.sipInr)}/mo SIP + ${formatInr(draft.lumpsumInr)}`} at an illustrative {result.assumedRatePct}% p.a.
+          </Text>
+          <View style={styles.projGrid}>
+            <View style={styles.projBox}>
+              <Text style={styles.projLabel}>5 Years</Text>
+              <AnimatedNumber
+                value={result.projected5Y}
+                formatter={(v) => formatInr(v, true)}
+                style={styles.projVal}
+                delay={0.22}
+                duration={0.8}
+              />
             </View>
-            <Text style={styles.schemePct}>{s.weightPct}%</Text>
+            <View style={styles.projBox}>
+              <Text style={styles.projLabel}>10 Years</Text>
+              <AnimatedNumber
+                value={result.projected10Y}
+                formatter={(v) => formatInr(v, true)}
+                style={styles.projVal}
+                delay={0.3}
+                duration={0.9}
+              />
+            </View>
           </View>
-        ))}
-      </Card>
-
-      <Card style={styles.projCard}>
-        <Text style={styles.sectionTitle}>Illustrative compounding projection</Text>
-        <Text style={styles.projSub}>
-          Based on {draft.investmentMode === 'Lumpsum' ? `${formatInr(draft.lumpsumInr)} lumpsum` : draft.investmentMode === 'SIP' ? `${formatInr(draft.sipInr)}/mo SIP` : `${formatInr(draft.sipInr)}/mo SIP + ${formatInr(draft.lumpsumInr)}`} at an illustrative {result.assumedRatePct}% p.a.
-        </Text>
-        <View style={styles.projGrid}>
-          <View style={styles.projBox}>
-            <Text style={styles.projLabel}>5 Years</Text>
-            <Text style={styles.projVal}>{formatInr(result.projected5Y, true)}</Text>
-          </View>
-          <View style={styles.projBox}>
-            <Text style={styles.projLabel}>10 Years</Text>
-            <Text style={styles.projVal}>{formatInr(result.projected10Y, true)}</Text>
-          </View>
-        </View>
-        <Text style={styles.footnote}>
-          Illustrative only, not guaranteed. Mutual Fund investments are subject
-          to market risks, read all scheme related documents carefully.
-        </Text>
-      </Card>
+          <Text style={styles.footnote}>
+            Illustrative only, not guaranteed. Mutual Fund investments are subject
+            to market risks, read all scheme related documents carefully.
+          </Text>
+        </Card>
+      </FadeInView>
 
       <View style={styles.trustCard}>
         <ShieldIcon size={18} color={palette.ink} />
@@ -203,8 +234,9 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   headline: {
-    fontFamily: fonts.serifSemiBold,
-    fontSize: 29,
+    fontFamily: fonts.displayBold,
+    fontSize: 28,
+    letterSpacing: -0.8,
     color: palette.ink,
   },
   subline: {
@@ -282,8 +314,27 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   sectionTitle: {
-    fontFamily: fonts.serifSemiBold,
-    fontSize: 19,
+    fontFamily: fonts.display,
+    fontSize: 18,
+    letterSpacing: -0.4,
+    color: palette.ink,
+  },
+  summaryRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderTopWidth: 1,
+    borderTopColor: palette.border,
+    paddingTop: 9,
+  },
+  summaryKey: {
+    fontFamily: fonts.sans,
+    fontSize: 13,
+    color: palette.inkMuted,
+  },
+  summaryVal: {
+    fontFamily: fonts.sansSemiBold,
+    fontSize: 13,
     color: palette.ink,
   },
   bulletRow: {
@@ -352,8 +403,9 @@ const styles = StyleSheet.create({
     color: palette.inkMuted,
   },
   projVal: {
-    fontFamily: fonts.serifSemiBold,
-    fontSize: 23,
+    fontFamily: fonts.displayBold,
+    fontSize: 22,
+    letterSpacing: -0.6,
     color: palette.ink,
     marginTop: 2,
     fontVariant: ['tabular-nums'],

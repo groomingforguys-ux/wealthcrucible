@@ -1,6 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import {
-  Animated,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -22,6 +21,7 @@ import { fonts, palette, radius } from '../../theme/tokens';
 import type { SuitabilityDraft } from '../../types';
 import { CheckCircleIcon } from '../../components/Icons';
 import { AppButton } from '../../components/Primitives';
+import { AnimatedBar, FadeInView } from '../../components/Motion';
 
 interface SuitabilityQuizScreenProps {
   draft: SuitabilityDraft;
@@ -39,15 +39,6 @@ export const SuitabilityQuizScreen: React.FC<SuitabilityQuizScreenProps> = ({
   onComplete,
 }) => {
   const [step, setStep] = useState(1);
-  const progressAnim = useRef(new Animated.Value(1 / TOTAL_Q)).current;
-
-  useEffect(() => {
-    Animated.timing(progressAnim, {
-      toValue: step / TOTAL_Q,
-      duration: 260,
-      useNativeDriver: false,
-    }).start();
-  }, [step, progressAnim]);
 
   const pulse = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
@@ -96,11 +87,6 @@ export const SuitabilityQuizScreen: React.FC<SuitabilityQuizScreenProps> = ({
     return false;
   };
 
-  const barWidth = progressAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['0%', '100%'],
-  });
-
   return (
     <View style={styles.root}>
       <View style={styles.topBar}>
@@ -111,15 +97,20 @@ export const SuitabilityQuizScreen: React.FC<SuitabilityQuizScreenProps> = ({
           {step} of {TOTAL_Q}
         </Text>
       </View>
-      <View style={styles.progressTrack}>
-        <Animated.View style={[styles.progressFill, { width: barWidth }]} />
-      </View>
+      <AnimatedBar
+        pct={(step / TOTAL_Q) * 100}
+        color={palette.ink}
+        trackColor={palette.surfaceMuted}
+        height={3}
+        style={{ borderRadius: 0 }}
+      />
 
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
+        <FadeInView key={step} duration={240} offsetY={10}>
         {step === 1 && (
           <View style={styles.block}>
             <Text style={styles.question}>
@@ -450,6 +441,7 @@ export const SuitabilityQuizScreen: React.FC<SuitabilityQuizScreenProps> = ({
             </View>
           </View>
         )}
+        </FadeInView>
       </ScrollView>
 
       <View style={styles.footer}>
@@ -512,9 +504,10 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   question: {
-    fontFamily: fonts.serifSemiBold,
+    fontFamily: fonts.displayBold,
     fontSize: 28,
-    lineHeight: 34,
+    lineHeight: 33,
+    letterSpacing: -0.8,
     color: palette.ink,
   },
   micro: {

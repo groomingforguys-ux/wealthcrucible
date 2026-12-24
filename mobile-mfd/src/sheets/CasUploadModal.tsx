@@ -96,8 +96,7 @@ export const CasUploadModal: React.FC = () => {
           <View style={styles.handle} />
           <View style={styles.header}>
             <View style={{ flex: 1 }}>
-              <Pill label="IN-MEMORY PARSE" tone="acid" />
-              <Text style={styles.title}>Upload CAS / MFCentral PDF</Text>
+              <Text style={styles.title}>Upload CAS PDF</Text>
             </View>
             <Pressable
               onPress={() => setCasModalOpen(false)}
@@ -202,10 +201,10 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   title: {
-    fontFamily: fonts.serifSemiBold,
-    fontSize: 24,
+    fontFamily: fonts.displayBold,
+    fontSize: 22,
+    letterSpacing: -0.6,
     color: palette.ink,
-    marginTop: 8,
   },
   closeBtn: {
     width: 36,

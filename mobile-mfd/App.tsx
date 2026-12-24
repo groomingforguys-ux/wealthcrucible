@@ -8,22 +8,7 @@ import {
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
-import {
-  useFonts,
-  Newsreader_400Regular,
-  Newsreader_500Medium,
-  Newsreader_600SemiBold,
-} from '@expo-google-fonts/newsreader';
-import {
-  Sora_400Regular,
-  Sora_500Medium,
-  Sora_600SemiBold,
-  Sora_700Bold,
-} from '@expo-google-fonts/sora';
-import {
-  JetBrainsMono_400Regular,
-  JetBrainsMono_500Medium,
-} from '@expo-google-fonts/jetbrains-mono';
+import { useFonts } from 'expo-font';
 import { MfdProvider, useMfd } from './src/context/MfdContext';
 import { computeSuitabilityResult } from './src/lib/mfdConfig';
 import { BottomTabBar } from './src/components/BottomTabBar';
@@ -202,15 +187,10 @@ const AppShell: React.FC = () => {
 
 export default function App() {
   const [fontsLoaded, fontError] = useFonts({
-    Newsreader_400Regular,
-    Newsreader_500Medium,
-    Newsreader_600SemiBold,
-    Sora_400Regular,
-    Sora_500Medium,
-    Sora_600SemiBold,
-    Sora_700Bold,
-    JetBrainsMono_400Regular,
-    JetBrainsMono_500Medium,
+    Switzer_400Regular: require('./assets/fonts/Switzer-Regular.otf'),
+    Switzer_500Medium: require('./assets/fonts/Switzer-Medium.otf'),
+    Switzer_600SemiBold: require('./assets/fonts/Switzer-Semibold.otf'),
+    Switzer_700Bold: require('./assets/fonts/Switzer-Bold.otf'),
   });
 
   useEffect(() => {

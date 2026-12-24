@@ -24,9 +24,11 @@ import {
   signInWithCognito,
   signUpWithCognito,
 } from '../services/authStore';
+import { STAGGER_MS } from '../lib/motion';
 import { fonts, palette, radius } from '../theme/tokens';
 import { ChevronRightIcon, ShieldIcon } from '../components/Icons';
 import { AppButton, Card, Pill } from '../components/Primitives';
+import { FadeInView, ScoreRing } from '../components/Motion';
 
 type AuthMode = 'signin' | 'signup' | 'confirm' | 'forgot' | 'reset';
 
@@ -139,7 +141,6 @@ export const AccountScreen: React.FC = () => {
       showsVerticalScrollIndicator={false}
     >
       <View>
-        <Text style={styles.eyebrow}>IDENTITY &amp; COMPLIANCE</Text>
         <Text style={styles.title}>Account</Text>
       </View>
 
@@ -307,23 +308,38 @@ export const AccountScreen: React.FC = () => {
         </Card>
       )}
 
-      <Card style={styles.riskCard}>
-        <View style={styles.rowBetween}>
-          <Text style={styles.sectionEyebrow}>ELECTRONIC RISK PROFILE</Text>
-          <Pill label={assignedBasket.name} tone="acid" />
-        </View>
-        <Text style={styles.riskScore}>Score {riskProfile.score} / 100</Text>
-        <Text style={styles.riskMeta}>
-          Horizon: {riskProfile.horizonLabel} · {riskProfile.drawdownComfortLabel}
-        </Text>
-        <Text style={styles.riskDate}>Updated: {riskProfile.completedAt}</Text>
-        <AppButton
-          label="Update Risk Profile"
-          variant="outline"
-          onPress={() => setRiskModalOpen(true)}
-          style={{ marginTop: 10 }}
-        />
-      </Card>
+      <FadeInView delay={STAGGER_MS * 2}>
+        <Card style={styles.riskCard}>
+          <View style={styles.rowBetween}>
+            <View style={{ flex: 1, gap: 4 }}>
+              <Text style={styles.sectionEyebrow}>Risk profile</Text>
+              <Text style={styles.riskScore}>Score {riskProfile.score} / 100</Text>
+              <Text style={styles.riskMeta}>
+                Horizon: {riskProfile.horizonLabel} · {riskProfile.drawdownComfortLabel}
+              </Text>
+              <Text style={styles.riskDate}>Updated: {riskProfile.completedAt}</Text>
+            </View>
+            <ScoreRing
+              score={riskProfile.score}
+              size={60}
+              strokeWidth={5}
+              trackColor={palette.surfaceMuted}
+              progressColor={palette.ink}
+              textColor={palette.ink}
+              subColor={palette.inkMuted}
+            />
+          </View>
+          <View style={{ marginTop: 8, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Pill label={`${assignedBasket.name} Basket`} tone="acid" />
+          </View>
+          <AppButton
+            label="Update Risk Profile"
+            variant="outline"
+            onPress={() => setRiskModalOpen(true)}
+            style={{ marginTop: 10 }}
+          />
+        </Card>
+      </FadeInView>
 
       <Card style={styles.mfdCard}>
         <View style={styles.mfdHeader}>
@@ -369,12 +385,10 @@ export const AccountScreen: React.FC = () => {
       </Pressable>
 
       <Card style={styles.dangerCard}>
-        <Text style={styles.dangerEyebrow}>ACCOUNT &amp; DATA</Text>
         <Text style={styles.dangerTitle}>Delete Account</Text>
         <Text style={styles.dangerCopy}>
-          Permanently clear your local suitability profile, checklist state,
-          and cached portfolio from this device, sign out, and submit an
-          account deletion request (completed within 7 days).
+          Clears local profile data, signs you out, and submits a deletion
+          request (completed within 7 days).
         </Text>
         <AppButton
           label="Delete Account"
@@ -413,10 +427,10 @@ const styles = StyleSheet.create({
     color: palette.bronze,
   },
   title: {
-    fontFamily: fonts.serifSemiBold,
+    fontFamily: fonts.displayBold,
     fontSize: 28,
+    letterSpacing: -0.8,
     color: palette.ink,
-    marginTop: 2,
   },
   sessionCard: {
     gap: 8,
@@ -506,16 +520,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   sectionEyebrow: {
-    fontFamily: fonts.monoMedium,
-    fontSize: 10.5,
-    letterSpacing: 0.7,
-    color: palette.bronze,
+    fontFamily: fonts.sansMedium,
+    fontSize: 12,
+    color: palette.inkMuted,
   },
   riskScore: {
-    fontFamily: fonts.serifSemiBold,
+    fontFamily: fonts.displayBold,
     fontSize: 22,
+    letterSpacing: -0.6,
     color: palette.ink,
-    marginTop: 4,
+    marginTop: 2,
     fontVariant: ['tabular-nums'],
   },
   riskMeta: {

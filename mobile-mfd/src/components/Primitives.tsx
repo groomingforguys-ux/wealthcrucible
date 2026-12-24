@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import {
   ActivityIndicator,
+  Animated,
   Pressable,
   StyleSheet,
   Text,
@@ -8,6 +9,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import * as Haptics from 'expo-haptics';
+import { useReduceMotion } from '../lib/motion';
 import { fonts, palette, radius } from '../theme/tokens';
 
 export const Card: React.FC<{
@@ -72,6 +74,19 @@ export const AppButton: React.FC<{
   icon,
   style,
 }) => {
+  const reduceMotion = useReduceMotion();
+  const pressScale = useRef(new Animated.Value(1)).current;
+
+  const animatePress = (toValue: number) => {
+    if (reduceMotion) return;
+    Animated.spring(pressScale, {
+      toValue,
+      speed: 42,
+      bounciness: toValue === 1 ? 5 : 0,
+      useNativeDriver: true,
+    }).start();
+  };
+
   const handlePress = () => {
     if (disabled || loading) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
@@ -93,34 +108,38 @@ export const AppButton: React.FC<{
   }[variant];
 
   return (
-    <Pressable
-      onPress={handlePress}
-      disabled={disabled || loading}
-      style={({ pressed }) => [
-        styles.btn,
-        {
-          backgroundColor: bg,
-          borderColor:
-            variant === 'outline'
-              ? palette.borderStrong
-              : variant === 'danger'
-              ? '#E8C6C3'
-              : 'transparent',
-          opacity: disabled ? 0.5 : 1,
-          transform: [{ scale: pressed && !disabled ? 0.98 : 1 }],
-        },
-        style,
-      ]}
-    >
-      {loading ? (
-        <ActivityIndicator size="small" color={fg} />
-      ) : (
-        <View style={styles.btnInner}>
-          {icon}
-          <Text style={[styles.btnText, { color: fg }]}>{label}</Text>
-        </View>
-      )}
-    </Pressable>
+    <Animated.View style={[{ transform: [{ scale: pressScale }] }, style]}>
+      <Pressable
+        onPress={handlePress}
+        onPressIn={() => {
+          if (!disabled && !loading) animatePress(0.975);
+        }}
+        onPressOut={() => animatePress(1)}
+        disabled={disabled || loading}
+        style={[
+          styles.btn,
+          {
+            backgroundColor: bg,
+            borderColor:
+              variant === 'outline'
+                ? palette.borderStrong
+                : variant === 'danger'
+                ? '#E8C6C3'
+                : 'transparent',
+            opacity: disabled ? 0.5 : 1,
+          },
+        ]}
+      >
+        {loading ? (
+          <ActivityIndicator size="small" color={fg} />
+        ) : (
+          <View style={styles.btnInner}>
+            {icon}
+            <Text style={[styles.btnText, { color: fg }]}>{label}</Text>
+          </View>
+        )}
+      </Pressable>
+    </Animated.View>
   );
 };
 

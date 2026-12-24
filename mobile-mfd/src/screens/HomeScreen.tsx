@@ -16,7 +16,9 @@ import {
   ShieldIcon,
   UploadIcon,
 } from '../components/Icons';
+import { STAGGER_MS } from '../lib/motion';
 import { AppButton, Card } from '../components/Primitives';
+import { AnimatedBar, AnimatedNumber, FadeInView } from '../components/Motion';
 import { SikkaLogoMark } from '../components/SikkaLogo';
 
 export const HomeScreen: React.FC = () => {
@@ -42,25 +44,25 @@ export const HomeScreen: React.FC = () => {
   const checklistItems = [
     {
       id: 'suitability',
-      label: 'Complete Mutual Fund Suitability Profile',
+      label: 'Suitability profile',
       done: checklist.suitabilityDone,
       onPress: () => setRiskModalOpen(true),
     },
     {
       id: 'cas',
-      label: 'Upload MFCentral / CAS PDF to check existing folios',
+      label: 'Upload CAS PDF',
       done: checklist.casUploaded,
       onPress: () => setActiveTab('portfolio'),
     },
     {
       id: 'call',
-      label: 'Book 1-on-1 MFD Onboarding & KYC Call',
+      label: 'Book onboarding call',
       done: checklist.callBooked,
       onPress: () => openRequestSheet(assignedBasket),
     },
     {
       id: 'basket',
-      label: 'Review & approve Regular Growth Basket allocation',
+      label: 'Review basket allocation',
       done: checklist.basketReviewed,
       onPress: () => setActiveTab('baskets'),
     },
@@ -74,176 +76,200 @@ export const HomeScreen: React.FC = () => {
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      <View style={styles.topRow}>
-        <View style={styles.brandRow}>
-          <SikkaLogoMark size={30} />
-          <View>
-            <Text style={styles.brandTitle}>Sikka Mutual Funds</Text>
-            <Text selectable style={styles.brandSub}>
-              {MFD_ROLE_LABEL}
-            </Text>
+      <FadeInView delay={0}>
+        <View style={styles.topRow}>
+          <View style={styles.brandRow}>
+            <SikkaLogoMark size={30} />
+            <View>
+              <Text style={styles.brandTitle}>Sikka Mutual Funds</Text>
+              <Text selectable style={styles.brandSub}>
+                {MFD_ROLE_LABEL}
+              </Text>
+            </View>
           </View>
         </View>
-      </View>
+      </FadeInView>
 
       {/* Matched Regular Growth Basket Hero Card (Never Empty) */}
-      <Card dark style={styles.heroCard}>
-        <View style={styles.heroTop}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.heroLabel}>MATCHED REGULAR GROWTH BASKET</Text>
-            <Text style={styles.basketName}>{assignedBasket.name} Basket</Text>
-            <Text style={styles.heroMeta}>
-              {assignedBasket.horizon} · Risk score {riskProfile.score}/100 · ₹0 Client Fee
-            </Text>
+      <FadeInView delay={STAGGER_MS}>
+        <Card dark style={styles.heroCard}>
+          <View style={styles.heroTop}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.heroLabel}>Your basket</Text>
+              <Text style={styles.basketName}>{assignedBasket.name} Basket</Text>
+              <Text style={styles.heroMeta}>
+                {assignedBasket.horizon} · {riskProfile.score}/100 · ₹0 fee
+              </Text>
+            </View>
           </View>
-        </View>
 
-        <View style={styles.allocTrack}>
-          {assignedBasket.allocation.map((a, idx) => (
-            <View
-              key={a.label}
-              style={{
-                flex: a.pct,
-                height: '100%',
-                backgroundColor:
-                  idx === 0
-                    ? palette.acid
-                    : idx === 1
-                    ? palette.bronze
-                    : '#647962',
-              }}
+          <View style={styles.allocTrack}>
+            {assignedBasket.allocation.map((a, idx) => (
+              <View
+                key={a.label}
+                style={{
+                  flex: a.pct,
+                  height: '100%',
+                  backgroundColor:
+                    idx === 0
+                      ? palette.acid
+                      : idx === 1
+                      ? palette.bronze
+                      : '#647962',
+                }}
+              />
+            ))}
+          </View>
+
+          <View style={styles.dividerDark} />
+
+          <View style={styles.corpusRow}>
+            <View>
+              <Text style={styles.heroLabel}>Portfolio value</Text>
+              <AnimatedNumber
+                value={portfolio.totalValueInr}
+                formatter={(v) => formatInr(v)}
+                style={styles.heroValue}
+                delay={0.08}
+              />
+              <Text style={styles.heroMeta}>
+                {portfolio.schemeCount} schemes · {portfolio.asOfLabel}
+              </Text>
+            </View>
+          </View>
+
+          <View style={styles.heroActions}>
+            <AppButton
+              label="Upload CAS PDF"
+              variant="acid"
+              icon={<UploadIcon size={16} color={palette.ink} />}
+              onPress={() => setCasModalOpen(true)}
+              style={{ flex: 1 }}
             />
-          ))}
-        </View>
-
-        <View style={styles.dividerDark} />
-
-        <View style={styles.corpusRow}>
-          <View>
-            <Text style={styles.heroLabel}>PORTFOLIO VALUE</Text>
-            <Text style={styles.heroValue}>{formatInr(portfolio.totalValueInr)}</Text>
-            <Text style={styles.heroMeta}>
-              {portfolio.schemeCount} schemes · {portfolio.asOfLabel}
-            </Text>
+            <AppButton
+              label="Retake Profile"
+              variant="outline"
+              onPress={() => setRiskModalOpen(true)}
+              style={{ flex: 1 }}
+            />
           </View>
-        </View>
-
-        <View style={styles.heroActions}>
-          <AppButton
-            label="Upload CAS PDF"
-            variant="acid"
-            icon={<UploadIcon size={16} color={palette.ink} />}
-            onPress={() => setCasModalOpen(true)}
-            style={{ flex: 1 }}
-          />
-          <AppButton
-            label="Retake Profile"
-            variant="outline"
-            onPress={() => setRiskModalOpen(true)}
-            style={{ flex: 1 }}
-          />
-        </View>
-      </Card>
+        </Card>
+      </FadeInView>
 
       {/* Persistent 4-Step Activation Checklist */}
       {!checklist.dismissed && (
-        <Card style={styles.checklistCard}>
-          <View style={styles.checklistHeader}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.checklistTitle}>Getting Started Checklist</Text>
-              <Text style={styles.checklistCount}>
-                {doneCount} of {checklistItems.length} complete
-              </Text>
+        <FadeInView delay={STAGGER_MS * 2}>
+          <Card style={styles.checklistCard}>
+            <View style={styles.checklistHeader}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.checklistTitle}>Getting Started Checklist</Text>
+                <Text style={styles.checklistCount}>
+                  {doneCount} of {checklistItems.length} complete
+                </Text>
+              </View>
+              {allDone ? (
+                <Pressable
+                  onPress={() => updateChecklist({ dismissed: true })}
+                  hitSlop={8}
+                >
+                  <Text style={styles.dismissText}>Dismiss</Text>
+                </Pressable>
+              ) : null}
             </View>
-            {allDone ? (
-              <Pressable
-                onPress={() => updateChecklist({ dismissed: true })}
-                hitSlop={8}
-              >
-                <Text style={styles.dismissText}>Dismiss</Text>
-              </Pressable>
-            ) : null}
-          </View>
 
-          <View style={styles.checkBarTrack}>
-            <View
-              style={[
-                styles.checkBarFill,
-                { width: `${(doneCount / checklistItems.length) * 100}%` },
-              ]}
+            <AnimatedBar
+              pct={(doneCount / checklistItems.length) * 100}
+              color={palette.ink}
+              trackColor={palette.surfaceMuted}
+              height={5}
+              delay={120}
             />
-          </View>
 
-          <View style={styles.checklistRows}>
-            {checklistItems.map((item) => (
-              <Pressable
-                key={item.id}
-                onPress={item.onPress}
-                style={({ pressed }) => [
-                  styles.checkRow,
-                  pressed && { opacity: 0.78 },
-                ]}
-              >
-                {item.done ? (
-                  <CheckCircleIcon size={19} color={palette.success} />
-                ) : (
-                  <View style={styles.checkCircleEmpty} />
-                )}
-                <Text
-                  style={[
-                    styles.checkLabel,
-                    item.done && styles.checkLabelDone,
+            <View style={styles.checklistRows}>
+              {checklistItems.map((item) => (
+                <Pressable
+                  key={item.id}
+                  onPress={item.onPress}
+                  style={({ pressed }) => [
+                    styles.checkRow,
+                    pressed && { opacity: 0.78 },
                   ]}
                 >
-                  {item.label}
-                </Text>
-                <ChevronRightIcon size={15} />
-              </Pressable>
-            ))}
-          </View>
-        </Card>
+                  {item.done ? (
+                    <CheckCircleIcon size={19} color={palette.success} />
+                  ) : (
+                    <View style={styles.checkCircleEmpty} />
+                  )}
+                  <Text
+                    style={[
+                      styles.checkLabel,
+                      item.done && styles.checkLabelDone,
+                    ]}
+                  >
+                    {item.label}
+                  </Text>
+                  <ChevronRightIcon size={15} />
+                </Pressable>
+              ))}
+            </View>
+          </Card>
+        </FadeInView>
       )}
 
-      <View style={styles.statGrid}>
-        <Card style={styles.statCard}>
-          <Text style={styles.statLabel}>EQUITY ALLOCATION</Text>
-          <Text style={styles.statValue}>{formatPct(currentEquity, 0)}</Text>
-          <Text style={styles.statNote}>
-            Target {equityTarget}% ({driftDelta >= 0 ? '+' : ''}
-            {driftDelta}%)
-          </Text>
-        </Card>
-        <Card style={styles.statCard}>
-          <Text style={styles.statLabel}>ALERTS TO REVIEW</Text>
-          <Text style={styles.statValue}>
-            {portfolio.concentrationAlerts.length +
-              portfolio.duplicateFolioAlerts.length}
-          </Text>
-          <Text style={styles.statNote}>Concentration &amp; folios</Text>
-        </Card>
-      </View>
+      <FadeInView delay={STAGGER_MS * 3}>
+        <View style={styles.statGrid}>
+          <Card style={styles.statCard}>
+            <Text style={styles.statLabel}>Equity</Text>
+            <AnimatedNumber
+              value={currentEquity}
+              formatter={(v) => formatPct(v, 0)}
+              style={styles.statValue}
+              delay={0.14}
+            />
+            <Text style={styles.statNote}>
+              Target {equityTarget}% ({driftDelta >= 0 ? '+' : ''}
+              {driftDelta}%)
+            </Text>
+          </Card>
+          <Card style={styles.statCard}>
+            <Text style={styles.statLabel}>Alerts</Text>
+            <AnimatedNumber
+              value={
+                portfolio.concentrationAlerts.length +
+                portfolio.duplicateFolioAlerts.length
+              }
+              formatter={(v) => `${Math.round(v)}`}
+              style={styles.statValue}
+              delay={0.18}
+            />
+            <Text style={styles.statNote}>To review</Text>
+          </Card>
+        </View>
+      </FadeInView>
 
-      <Pressable
-        onPress={() => setActiveTab('account')}
-        style={({ pressed }) => [styles.linkRow, pressed && { opacity: 0.8 }]}
-      >
-        <View style={styles.shieldWrap}>
-          <ShieldIcon size={17} color={palette.ink} />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.linkTitle}>
-            {session
-              ? session.isGuest
-                ? 'Guest Demo Mode active'
-                : session.email
-              : 'Sign in or try Demo Mode'}
-          </Text>
-          <Text selectable style={styles.linkSub}>
-            {MFD_NAME} · {MFD_ARN}
-          </Text>
-        </View>
-        <ChevronRightIcon />
-      </Pressable>
+      <FadeInView delay={STAGGER_MS * 4}>
+        <Pressable
+          onPress={() => setActiveTab('account')}
+          style={({ pressed }) => [styles.linkRow, pressed && { opacity: 0.8 }]}
+        >
+          <View style={styles.shieldWrap}>
+            <ShieldIcon size={17} color={palette.ink} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.linkTitle}>
+              {session
+                ? session.isGuest
+                  ? 'Guest Demo Mode active'
+                  : session.email
+                : 'Sign in or try Demo Mode'}
+            </Text>
+            <Text selectable style={styles.linkSub}>
+              {MFD_NAME} · {MFD_ARN}
+            </Text>
+          </View>
+          <ChevronRightIcon />
+        </Pressable>
+      </FadeInView>
     </ScrollView>
   );
 };
@@ -291,16 +317,16 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   heroLabel: {
-    fontFamily: fonts.monoMedium,
-    fontSize: 10,
-    letterSpacing: 0.7,
+    fontFamily: fonts.sansMedium,
+    fontSize: 12,
     color: '#A9B5A8',
   },
   basketName: {
-    fontFamily: fonts.serifSemiBold,
-    fontSize: 26,
+    fontFamily: fonts.displayBold,
+    fontSize: 24,
+    letterSpacing: -0.6,
     color: palette.surface,
-    marginTop: 3,
+    marginTop: 2,
   },
   allocTrack: {
     flexDirection: 'row',
@@ -319,10 +345,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   heroValue: {
-    fontFamily: fonts.serifSemiBold,
+    fontFamily: fonts.displayBold,
     fontSize: 30,
+    letterSpacing: -0.9,
     color: palette.surface,
-    marginTop: 3,
+    marginTop: 2,
     fontVariant: ['tabular-nums'],
   },
   heroMeta: {
@@ -412,16 +439,16 @@ const styles = StyleSheet.create({
     padding: 14,
   },
   statLabel: {
-    fontFamily: fonts.monoMedium,
-    fontSize: 10,
-    letterSpacing: 0.6,
+    fontFamily: fonts.sansMedium,
+    fontSize: 12,
     color: palette.inkMuted,
   },
   statValue: {
-    fontFamily: fonts.serifSemiBold,
+    fontFamily: fonts.displayBold,
     fontSize: 26,
+    letterSpacing: -0.8,
     color: palette.ink,
-    marginTop: 6,
+    marginTop: 4,
     fontVariant: ['tabular-nums'],
   },
   statNote: {
