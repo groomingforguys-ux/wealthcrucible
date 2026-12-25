@@ -14,7 +14,7 @@ import { STAGGER_MS } from '../lib/motion';
 import { computeDriftAwareSipSplit } from '../lib/sipRouter';
 import { fonts, palette, radius } from '../theme/tokens';
 import type { AssetClass } from '../types';
-import { AlertIcon, SearchIcon, UploadIcon } from '../components/Icons';
+import { AlertIcon, SearchIcon, SyncIcon, UploadIcon } from '../components/Icons';
 import { AppButton, Card, Pill } from '../components/Primitives';
 import { AnimatedBar, AnimatedNumber, FadeInView } from '../components/Motion';
 
@@ -26,7 +26,6 @@ export const PortfolioScreen: React.FC = () => {
     assignedBasket,
     riskProfile,
     setCasModalOpen,
-    resetToDemoPortfolio,
     openRequestSheet,
   } = useMfd();
 
@@ -88,12 +87,20 @@ export const PortfolioScreen: React.FC = () => {
             onPress={() => setCasModalOpen(true)}
             style={{ marginTop: 8 }}
           />
-          <Pressable
-            onPress={resetToDemoPortfolio}
-            style={styles.sampleLink}
-          >
-            <Text style={styles.sampleLinkText}>Try sample portfolio</Text>
-          </Pressable>
+        </Card>
+        <Card style={styles.mfcCard}>
+          <View style={styles.mfcTop}>
+            <View style={styles.mfcIconWrap}>
+              <SyncIcon size={16} color={palette.ink} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.mfcTitle}>Auto-Sync via MFCentral (PAN + Mobile OTP)</Text>
+              <Text style={styles.mfcSub}>
+                One-tap RTA sync across all your mutual fund folios once live.
+              </Text>
+            </View>
+          </View>
+          <Pill label="Coming with ARN" tone="bronze" />
         </Card>
       </ScrollView>
     );
@@ -124,9 +131,7 @@ export const PortfolioScreen: React.FC = () => {
       <View style={styles.topHeader}>
         <View style={{ flex: 1 }}>
           <Text style={styles.title}>Holdings</Text>
-          <Text style={styles.eyebrow}>
-            {portfolio.source === 'cas' ? 'Uploaded CAS' : 'Sample portfolio'}
-          </Text>
+          <Text style={styles.eyebrow}>Uploaded CAS</Text>
         </View>
         <AppButton
           label="Upload CAS"
@@ -406,13 +411,6 @@ export const PortfolioScreen: React.FC = () => {
         ) : null}
       </View>
 
-      {portfolio.source === 'cas' ? (
-        <AppButton
-          label="Switch Back to Sample Demo Portfolio"
-          variant="outline"
-          onPress={resetToDemoPortfolio}
-        />
-      ) : null}
     </ScrollView>
   );
 };
@@ -736,5 +734,33 @@ const styles = StyleSheet.create({
     fontFamily: fonts.sansMedium,
     fontSize: 11,
     color: '#A9B5A8',
+  },
+  mfcCard: {
+    gap: 10,
+  },
+  mfcTop: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+  },
+  mfcIconWrap: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: palette.surfaceMuted,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  mfcTitle: {
+    fontFamily: fonts.sansSemiBold,
+    fontSize: 13.5,
+    color: palette.ink,
+  },
+  mfcSub: {
+    fontFamily: fonts.sans,
+    fontSize: 12,
+    lineHeight: 17,
+    color: palette.inkSecondary,
+    marginTop: 2,
   },
 });

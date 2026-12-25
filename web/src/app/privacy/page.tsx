@@ -13,7 +13,8 @@ export default function PrivacyPolicyPage() {
       <div className="border-b border-[#182418]/10 bg-[#182418] text-[#D4DAD2]">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 px-6 py-2 text-[11px]">
           <span className="font-medium text-[#F5FCEB] select-text">
-            {MFD_NAME} · {MFD_ROLE_LABEL} · {MFD_ARN}
+            {MFD_NAME} · {MFD_ROLE_LABEL}
+            {MFD_ARN ? ` · ${MFD_ARN}` : ""}
           </span>
           <Link
             href="/disclosures/"
@@ -49,7 +50,8 @@ export default function PrivacyPolicyPage() {
               Privacy Policy
             </h1>
             <p className="mt-2 max-w-[65ch] text-sm leading-relaxed text-[#4E5C48]">
-              How {MFD_NAME} ({MFD_ROLE_LABEL}, {MFD_ARN}) collects, processes,
+              How {MFD_NAME} ({MFD_ROLE_LABEL}
+              {MFD_ARN ? `, ${MFD_ARN}` : ""}) collects, processes,
               protects, and deletes your personal information across{" "}
               <strong className="text-[#182418]">www.sikkawealth.com</strong> and
               the <strong className="text-[#182418]">Sikka Mutual Funds</strong>{" "}
@@ -74,8 +76,8 @@ export default function PrivacyPolicyPage() {
               com.sikkawealth.mf
             </code>
             ). {MFD_NAME} operates strictly as an{" "}
-            <strong className="text-[#182418]">{MFD_ROLE_LABEL}</strong> (
-            {MFD_ARN}) distributing Regular Growth mutual fund schemes with{" "}
+            <strong className="text-[#182418]">{MFD_ROLE_LABEL}</strong>
+            {MFD_ARN ? ` (${MFD_ARN})` : ""} distributing Regular Growth mutual fund schemes with{" "}
             <strong className="text-[#182418]">₹0 client advisory fee</strong>.
             Asset Management Companies (AMCs) pay a transparent trail commission
             disclosed on our{" "}

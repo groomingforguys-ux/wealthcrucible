@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   KeyboardAvoidingView,
+  Linking,
   Platform,
   Pressable,
   ScrollView,
@@ -12,14 +13,19 @@ import {
 import {
   API_BASE_URL,
   computeSuitabilityResult,
+  DPDP_POLICY_VERSION,
   MFD_ARN,
   MFD_ROLE_LABEL,
+  PRIVACY_URL,
+  TERMS_URL,
 } from '../../lib/mfdConfig';
+import { useMfd } from '../../context/MfdContext';
+import { postConsentAudit } from '../../services/mfdApi';
 import { formatInr } from '../../lib/format';
 import { fonts, palette, radius } from '../../theme/tokens';
 import type { AuthSession, SuitabilityDraft } from '../../types';
 import { ShieldIcon } from '../../components/Icons';
-import { AppButton, Card } from '../../components/Primitives';
+import { AppButton, Card, ConsentCheckbox } from '../../components/Primitives';
 
 interface SaveBasketAuthScreenProps {
   draft: SuitabilityDraft;
@@ -32,69 +38,80 @@ export const SaveBasketAuthScreen: React.FC<SaveBasketAuthScreenProps> = ({
   onBack,
   onSuccess,
 }) => {
+  const { recordConsent } = useMfd();
   const result = computeSuitabilityResult(draft);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
+  const [consentChecked, setConsentChecked] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const syncLeadAndContinue = async (isGuest = false) => {
+  const syncLeadAndContinue = async () => {
     setError(null);
-    if (!isGuest) {
-      if (!name.trim()) {
-        setError('Please enter your full name.');
-        return;
-      }
-      if (!email.trim() || !email.includes('@')) {
-        setError('Please enter a valid email address.');
-        return;
-      }
+    if (!name.trim()) {
+      setError('Please enter your full name.');
+      return;
+    }
+    if (!email.trim() || !email.includes('@')) {
+      setError('Please enter a valid email address.');
+      return;
+    }
+    if (!consentChecked) {
+      setError('Please confirm the consent checkbox to save your basket.');
+      return;
     }
 
     setLoading(true);
     try {
-      const cleanEmail = isGuest
-        ? 'demo.reviewer@sikkawealth.com'
-        : email.trim().toLowerCase();
-      const cleanName = isGuest ? 'Guest Reviewer' : name.trim();
+      const cleanEmail = email.trim().toLowerCase();
+      const cleanName = name.trim();
+
+      recordConsent('terms_privacy_suitability', true);
+      void postConsentAudit({
+        email: cleanEmail,
+        name: cleanName,
+        consent_type: 'terms_privacy_suitability',
+        policy_version: DPDP_POLICY_VERSION,
+        granted: true,
+        basket_id: result.basketId,
+        risk_score: result.score,
+        suitability_answers: draft as unknown as Record<string, unknown>,
+      });
 
       // Sync suitability result + matched basket to Ops CRM endpoint on api.sikkawealth.com
-      if (!isGuest) {
-        const encodedName = [
-          cleanName,
-          `[Basket: ${result.basket.name}`,
-          `Score: ${result.score}/100`,
-          `Horizon: ${result.horizonLabel}`,
-          `SIP: ${formatInr(draft.sipInr, true)}`,
-          `Lump: ${formatInr(draft.lumpsumInr, true)}]`,
-        ]
-          .join(' | ')
-          .slice(0, 195);
+      const encodedName = [
+        cleanName,
+        `[Basket: ${result.basket.name}`,
+        `Score: ${result.score}/100`,
+        `Horizon: ${result.horizonLabel}`,
+        `SIP: ${formatInr(draft.sipInr, true)}`,
+        `Lump: ${formatInr(draft.lumpsumInr, true)}]`,
+      ]
+        .join(' | ')
+        .slice(0, 195);
 
-        await fetch(`${API_BASE_URL}/api/v1/waitlist`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: encodedName,
-            email: cleanEmail,
-            phone: phone.trim() || null,
-            interest: 'mutual_funds',
-            utm_source: 'mfd_mobile_onboarding',
-            lead_tier: draft.lumpsumInr >= 500000 ? 'priority_xray' : 'general',
-            xray_total_inr: draft.lumpsumInr > 0 ? draft.lumpsumInr : null,
-          }),
-        }).catch(() => {
-          // Allow offline/reviewer completion even if network drops temporarily
-        });
-      }
+      await fetch(`${API_BASE_URL}/api/v1/waitlist`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: encodedName,
+          email: cleanEmail,
+          phone: phone.trim() || null,
+          interest: 'mutual_funds',
+          utm_source: 'mfd_mobile_onboarding',
+          lead_tier: draft.lumpsumInr >= 500000 ? 'priority_xray' : 'general',
+          xray_total_inr: draft.lumpsumInr > 0 ? draft.lumpsumInr : null,
+        }),
+      }).catch(() => {
+        // Allow offline completion even if network drops temporarily
+      });
 
       await onSuccess({
         accessToken: '',
         email: cleanEmail,
         name: cleanName,
         phone: phone.trim() || undefined,
-        isGuest,
         isCognitoAuthed: false,
       });
     } catch (err) {
@@ -178,6 +195,31 @@ export const SaveBasketAuthScreen: React.FC<SaveBasketAuthScreenProps> = ({
             />
           </View>
 
+          <ConsentCheckbox
+            checked={consentChecked}
+            onToggle={() => {
+              setConsentChecked((prev) => !prev);
+              setError(null);
+            }}
+          >
+            I agree to Sikka Wealth&apos;s{' '}
+            <Text
+              style={styles.inlineLink}
+              onPress={() => void Linking.openURL(TERMS_URL)}
+            >
+              Terms of Use
+            </Text>{' '}
+            and{' '}
+            <Text
+              style={styles.inlineLink}
+              onPress={() => void Linking.openURL(PRIVACY_URL)}
+            >
+              Privacy Policy
+            </Text>
+            , and consent to processing my suitability inputs to build my mutual
+            fund basket.
+          </ConsentCheckbox>
+
           {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
           <View style={{ gap: 10, marginTop: 8 }}>
@@ -185,19 +227,15 @@ export const SaveBasketAuthScreen: React.FC<SaveBasketAuthScreenProps> = ({
               label="Save My Basket & Continue"
               variant="primary"
               loading={loading}
-              onPress={() => void syncLeadAndContinue(false)}
-            />
-            <AppButton
-              label="Continue in Guest Demo Mode"
-              variant="acid"
-              disabled={loading}
-              onPress={() => void syncLeadAndContinue(true)}
+              disabled={!consentChecked}
+              onPress={() => void syncLeadAndContinue()}
             />
           </View>
         </View>
 
         <Text selectable style={styles.legalFoot}>
-          {MFD_ROLE_LABEL} · {MFD_ARN}. No PAN or folio numbers are collected on
+          {MFD_ROLE_LABEL}
+          {MFD_ARN ? ` · ${MFD_ARN}` : ''}. No PAN or folio numbers are collected on
           this step.
         </Text>
       </ScrollView>
@@ -305,5 +343,10 @@ const styles = StyleSheet.create({
     fontSize: 11.5,
     lineHeight: 16,
     color: palette.inkMuted,
+  },
+  inlineLink: {
+    fontFamily: fonts.sansSemiBold,
+    color: palette.ink,
+    textDecorationLine: 'underline',
   },
 });

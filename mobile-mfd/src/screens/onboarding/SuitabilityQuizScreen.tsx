@@ -94,7 +94,7 @@ export const SuitabilityQuizScreen: React.FC<SuitabilityQuizScreenProps> = ({
           <Text style={styles.backText}>← Back</Text>
         </Pressable>
         <Text style={styles.counter}>
-          {step} of {TOTAL_Q}
+          Step {step} of {TOTAL_Q}
         </Text>
       </View>
       <AnimatedBar
@@ -114,11 +114,10 @@ export const SuitabilityQuizScreen: React.FC<SuitabilityQuizScreenProps> = ({
         {step === 1 && (
           <View style={styles.block}>
             <Text style={styles.question}>
-              What are you investing in mutual funds for?
+              What are you building toward?
             </Text>
             <Text style={styles.micro}>
-              Pick 1 to 3 goals. This anchors how we balance stability and
-              long-term compounding.
+              Pick 1 to 3 things that matter most to you right now.
             </Text>
             <View style={styles.chipWrap}>
               {SUITABILITY_GOALS.map((goal) => {
@@ -377,10 +376,10 @@ export const SuitabilityQuizScreen: React.FC<SuitabilityQuizScreenProps> = ({
         {step === 6 && (
           <View style={styles.block}>
             <Text style={styles.question}>
-              If your portfolio dropped 20% in a sharp market fall, what would you do?
+              If your balance fell 20% in a bad year, what would you actually do?
             </Text>
             <Text style={styles.micro}>
-              Helps us keep portfolio swings within your comfort zone.
+              Be honest — there is no right answer here.
             </Text>
             <View style={styles.optionStack}>
               {DRAWDOWN_OPTIONS.map((opt) => {

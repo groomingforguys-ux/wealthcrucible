@@ -12,12 +12,14 @@ import { MFD_BASKETS, MFD_ROLE_LABEL } from '../lib/mfdConfig';
 import { STAGGER_MS } from '../lib/motion';
 import { fonts, palette, radius } from '../theme/tokens';
 import type { BasketId } from '../types';
+import { LockIcon } from '../components/Icons';
 import { AppButton, Card, Pill } from '../components/Primitives';
 import { AnimatedBar, FadeInView } from '../components/Motion';
 
 export const BasketsScreen: React.FC = () => {
-  const { assignedBasket, openRequestSheet } = useMfd();
+  const { assignedBasket, openRequestSheet, session } = useMfd();
   const [selectedId, setSelectedId] = useState<BasketId>(assignedBasket.id);
+  const schemesUnlocked = Boolean(session?.isOnboardedClient);
 
   const basket = MFD_BASKETS.find((b) => b.id === selectedId) || MFD_BASKETS[1];
   const isAssigned = basket.id === assignedBasket.id;
@@ -126,11 +128,21 @@ export const BasketsScreen: React.FC = () => {
         >
           <Card style={styles.schemeCard}>
             <View style={styles.schemeTop}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.schemeName}>{scheme.name}</Text>
-                <Text style={styles.schemeCat}>
-                  {scheme.category} · {scheme.role}
+              <View style={{ flex: 1, gap: 5 }}>
+                <Text style={styles.schemeName}>
+                  {schemesUnlocked ? scheme.name : scheme.category}
                 </Text>
+                {schemesUnlocked ? (
+                  <Text style={styles.schemeCat}>
+                    {scheme.category} · {scheme.role}
+                  </Text>
+                ) : (
+                  <View style={styles.lockedRow}>
+                    <LockIcon size={12} color={palette.inkMuted} />
+                    <View style={styles.blurBar} />
+                    <View style={styles.blurBarShort} />
+                  </View>
+                )}
               </View>
               <View style={styles.weightBadge}>
                 <Text style={styles.weightText}>{scheme.weightPct}%</Text>
@@ -139,6 +151,12 @@ export const BasketsScreen: React.FC = () => {
           </Card>
         </FadeInView>
       ))}
+
+      {!schemesUnlocked ? (
+        <Text style={styles.unlockNote}>
+          Exact Regular Growth schemes unlock after your onboarding call &amp; KYC.
+        </Text>
+      ) : null}
 
       <Text style={styles.disclaimer}>
         Mutual fund investments are subject to market risks. Read all scheme
@@ -323,5 +341,29 @@ const styles = StyleSheet.create({
     lineHeight: 16,
     color: palette.inkMuted,
     marginTop: 4,
+  },
+  lockedRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  blurBar: {
+    height: 8,
+    width: 118,
+    borderRadius: 4,
+    backgroundColor: palette.surfaceMuted,
+  },
+  blurBarShort: {
+    height: 8,
+    width: 48,
+    borderRadius: 4,
+    backgroundColor: palette.border,
+  },
+  unlockNote: {
+    fontFamily: fonts.sans,
+    fontSize: 11.5,
+    lineHeight: 16,
+    color: palette.inkSecondary,
+    marginTop: 2,
   },
 });

@@ -7,7 +7,6 @@ const ACCESS_TOKEN_KEY = 'sikka_mfd_cognito_access_token';
 const EMAIL_KEY = 'sikka_mfd_cognito_email';
 const NAME_KEY = 'sikka_mfd_profile_name';
 const PHONE_KEY = 'sikka_mfd_profile_phone';
-const GUEST_KEY = 'sikka_mfd_guest_mode';
 const RISK_KEY = 'sikka_mfd_risk_profile';
 
 const AWS_REGION = process.env.EXPO_PUBLIC_AWS_REGION || 'ap-south-1';
@@ -46,16 +45,6 @@ async function removeItem(key: string): Promise<void> {
 }
 
 export async function loadStoredSession(): Promise<AuthSession | null> {
-  const isGuest = (await getItem(GUEST_KEY)) === 'true';
-  if (isGuest) {
-    return {
-      accessToken: '',
-      email: 'demo.reviewer@sikkawealth.com',
-      name: 'Guest Reviewer',
-      isGuest: true,
-      isCognitoAuthed: false,
-    };
-  }
   const idToken = (await getItem(ID_TOKEN_KEY)) || '';
   const cognitoAccessToken = (await getItem(ACCESS_TOKEN_KEY)) || undefined;
   const email = (await getItem(EMAIL_KEY)) || '';
@@ -69,7 +58,6 @@ export async function loadStoredSession(): Promise<AuthSession | null> {
       email,
       name,
       phone,
-      isGuest: false,
       isCognitoAuthed: true,
     };
   }
@@ -80,7 +68,6 @@ export async function loadStoredSession(): Promise<AuthSession | null> {
       email,
       name,
       phone,
-      isGuest: false,
       isCognitoAuthed: false,
     };
   }
@@ -88,16 +75,6 @@ export async function loadStoredSession(): Promise<AuthSession | null> {
 }
 
 export async function saveSession(session: AuthSession): Promise<void> {
-  if (session.isGuest) {
-    await removeItem(ID_TOKEN_KEY);
-    await removeItem(ACCESS_TOKEN_KEY);
-    await removeItem(NAME_KEY);
-    await removeItem(PHONE_KEY);
-    await setItem(GUEST_KEY, 'true');
-    await setItem(EMAIL_KEY, session.email);
-    return;
-  }
-  await removeItem(GUEST_KEY);
   await setItem(EMAIL_KEY, session.email);
   if (session.name) {
     await setItem(NAME_KEY, session.name);
@@ -127,7 +104,6 @@ export async function clearStoredSession(): Promise<void> {
   await removeItem(EMAIL_KEY);
   await removeItem(NAME_KEY);
   await removeItem(PHONE_KEY);
-  await removeItem(GUEST_KEY);
 }
 
 export async function loadStoredRiskProfile(): Promise<RiskProfileRecord | null> {
@@ -181,7 +157,6 @@ export async function signInWithCognito(
     accessToken: bearerToken,
     cognitoAccessToken,
     email: email.trim().toLowerCase(),
-    isGuest: false,
     isCognitoAuthed: true,
   };
   await saveSession(session);

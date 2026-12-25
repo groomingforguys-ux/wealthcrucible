@@ -1186,3 +1186,46 @@ class ClientBrokerSession(Base):
     __table_args__ = (
         Index("ix_client_broker_active", "client_id", "broker", "status"),
     )
+
+
+class MfdConsentAudit(Base):
+    """
+    Immutable AMFI 8-year suitability & DPDP consent audit trail for Sikka Mutual Funds.
+    Preserved across DPDP account erasure requests where required by statutory rules.
+    """
+    __tablename__ = "mfd_consent_audit"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    audit_id = Column(String(64), unique=True, nullable=False, index=True)
+    idempotency_key = Column(String(128), unique=True, nullable=True, index=True)
+    email = Column(String(200), nullable=False, index=True)
+    name = Column(String(200), nullable=True)
+    consent_type = Column(String(64), nullable=False, index=True)
+    policy_version = Column(String(32), nullable=False)
+    granted = Column(Boolean, nullable=False)
+    basket_id = Column(String(64), nullable=True)
+    risk_score = Column(Integer, nullable=True)
+    suitability_answers = Column(PortableJSON, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    retention_until = Column(DateTime, nullable=False)
+
+    __table_args__ = (
+        Index("ix_mfd_consent_email_type", "email", "consent_type", "created_at"),
+    )
+
+
+class MfdDeletionRequest(Base):
+    """
+    DPDP Act 2023 account erasure request ledger (7-day completion SLA).
+    Tracks purge of non-statutory profile/lead data while preserving AMFI/KYC audit rows.
+    """
+    __tablename__ = "mfd_deletion_requests"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    request_id = Column(String(64), unique=True, nullable=False, index=True)
+    email = Column(String(200), nullable=False, index=True)
+    reason = Column(Text, nullable=True)
+    status = Column(String(32), nullable=False, default="scheduled", index=True)
+    requested_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    scheduled_completion_at = Column(DateTime, nullable=False)
+    statutory_records_preserved = Column(Boolean, nullable=False, default=True)

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   KeyboardAvoidingView,
+  Linking,
   Modal,
   Platform,
   Pressable,
@@ -12,10 +13,11 @@ import {
 } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { useMfd } from '../context/MfdContext';
-import { uploadCasPdf } from '../services/mfdApi';
+import { DPDP_POLICY_VERSION, PRIVACY_URL } from '../lib/mfdConfig';
+import { postConsentAudit, uploadCasPdf } from '../services/mfdApi';
 import { fonts, palette, radius } from '../theme/tokens';
 import { CloseIcon, DocIcon, UploadIcon } from '../components/Icons';
-import { AppButton, Pill } from '../components/Primitives';
+import { AppButton, ConsentCheckbox } from '../components/Primitives';
 
 export const CasUploadModal: React.FC = () => {
   const {
@@ -24,6 +26,8 @@ export const CasUploadModal: React.FC = () => {
     assignedBasket,
     setPortfolio,
     setActiveTab,
+    session,
+    recordConsent,
   } = useMfd();
 
   const [file, setFile] = useState<{
@@ -33,6 +37,7 @@ export const CasUploadModal: React.FC = () => {
     size?: number;
   } | null>(null);
   const [password, setPassword] = useState('');
+  const [consentChecked, setConsentChecked] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -57,9 +62,24 @@ export const CasUploadModal: React.FC = () => {
       setError('Select a CAMS, KFintech, or MFCentral CAS PDF first.');
       return;
     }
+    if (!consentChecked) {
+      setError('Please confirm ownership and consent to parse this CAS PDF.');
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
+      recordConsent('cas_parse', true);
+      if (session?.email) {
+        void postConsentAudit({
+          email: session.email,
+          name: session.name,
+          consent_type: 'cas_parse',
+          policy_version: DPDP_POLICY_VERSION,
+          granted: true,
+          basket_id: assignedBasket.id,
+        });
+      }
       const snap = await uploadCasPdf({
         uri: file.uri,
         name: file.name,
@@ -70,6 +90,7 @@ export const CasUploadModal: React.FC = () => {
       setPortfolio(snap);
       setFile(null);
       setPassword('');
+      setConsentChecked(false);
       setCasModalOpen(false);
       setActiveTab('portfolio');
     } catch (err) {
@@ -146,6 +167,24 @@ export const CasUploadModal: React.FC = () => {
               style={styles.input}
             />
 
+            <ConsentCheckbox
+              checked={consentChecked}
+              onToggle={() => {
+                setConsentChecked((prev) => !prev);
+                setError(null);
+              }}
+              style={{ marginTop: 12 }}
+            >
+              I confirm this CAS PDF belongs to me and consent to Sikka parsing
+              it to show my mutual fund holdings and drift.{' '}
+              <Text
+                style={styles.inlineLink}
+                onPress={() => void Linking.openURL(PRIVACY_URL)}
+              >
+                Privacy Policy
+              </Text>
+            </ConsentCheckbox>
+
             {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
             <View style={{ gap: 10, marginTop: 14 }}>
@@ -153,6 +192,7 @@ export const CasUploadModal: React.FC = () => {
                 label="Analyze Mutual Fund Portfolio"
                 variant="primary"
                 loading={loading}
+                disabled={!consentChecked}
                 onPress={handleUpload}
                 icon={<UploadIcon color={palette.surface} size={16} />}
               />
@@ -279,5 +319,10 @@ const styles = StyleSheet.create({
     color: palette.danger,
     marginTop: 10,
     lineHeight: 18,
+  },
+  inlineLink: {
+    fontFamily: fonts.sansSemiBold,
+    color: palette.ink,
+    textDecorationLine: 'underline',
   },
 });

@@ -101,8 +101,43 @@ export interface AuthSession {
   email: string;
   name?: string;
   phone?: string;
-  isGuest?: boolean;
   isCognitoAuthed?: boolean;
+  isOnboardedClient?: boolean;
 }
 
-export type TransactionIntent = 'SIP' | 'Lumpsum' | 'Rebalance';
+export type TransactionIntent = 'SIP' | 'Lumpsum' | 'Both' | 'Rebalance';
+
+export type SipDay = 5 | 10 | 15 | 25;
+
+export interface PendingOrderRecord {
+  basketId: BasketId;
+  basketName: string;
+  intent: TransactionIntent;
+  sipAmountInr?: number;
+  lumpsumAmountInr?: number;
+  sipDayOfMonth?: SipDay;
+  leadId: string;
+  submittedAt: string;
+}
+
+export interface RequestSheetPrefill {
+  intent?: TransactionIntent;
+  amountInr?: number;
+  sipAmountInr?: number;
+  lumpsumAmountInr?: number;
+  sipDayOfMonth?: SipDay;
+  note?: string;
+}
+
+export type ConsentType =
+  | 'terms_privacy_suitability'
+  | 'account_signup'
+  | 'cas_parse'
+  | 'marketing_optional';
+
+export interface ConsentRecord {
+  type: ConsentType;
+  granted: boolean;
+  grantedAt: string;
+  policyVersion: string;
+}

@@ -3,6 +3,7 @@ import type {
   AlertItem,
   AssetClass,
   BasketId,
+  ConsentType,
   HoldingItem,
   PortfolioSnapshot,
   TransactionIntent,
@@ -206,15 +207,35 @@ export async function submitBasketRequest(params: {
   basketName: string;
   intent: TransactionIntent;
   amountInr?: number;
+  sipAmountInr?: number;
+  lumpsumAmountInr?: number;
+  sipDayOfMonth?: number;
   note?: string;
   totalPortfolioInr?: number;
 }): Promise<{ lead_id: string; message: string }> {
-  const details = [
-    params.name.trim(),
-    `[${params.intent} | ${params.basketName}${
-      params.amountInr ? ` | ₹${Math.round(params.amountInr)}` : ''
-    }]`,
-  ].join(' ');
+  const parts = [params.intent, params.basketName];
+  if (params.intent === 'Both') {
+    if (params.sipAmountInr) {
+      parts.push(`SIP ₹${Math.round(params.sipAmountInr)}/mo`);
+    }
+    if (params.lumpsumAmountInr) {
+      parts.push(`Lump ₹${Math.round(params.lumpsumAmountInr)}`);
+    }
+    if (params.sipDayOfMonth) {
+      parts.push(`Debit ${params.sipDayOfMonth}th`);
+    }
+  } else if (params.intent === 'SIP') {
+    const amt = params.sipAmountInr || params.amountInr;
+    if (amt) parts.push(`₹${Math.round(amt)}/mo`);
+    if (params.sipDayOfMonth) parts.push(`Debit ${params.sipDayOfMonth}th`);
+  } else {
+    const amt = params.lumpsumAmountInr || params.amountInr;
+    if (amt) parts.push(`₹${Math.round(amt)}`);
+  }
+  if (params.note) {
+    parts.push(params.note);
+  }
+  const details = `${params.name.trim()} [${parts.join(' | ')}]`;
 
   const res = await fetch(`${API_BASE_URL}/api/v1/waitlist`, {
     method: 'POST',
@@ -257,5 +278,59 @@ export async function deleteAccountRemote(accessToken: string): Promise<void> {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new Error(data?.detail || 'Unable to delete account right now. Please try again.');
+  }
+}
+
+export async function postConsentAudit(params: {
+  email: string;
+  name?: string;
+  consent_type: ConsentType;
+  policy_version: string;
+  granted: boolean;
+  basket_id?: BasketId;
+  risk_score?: number;
+  suitability_answers?: Record<string, unknown>;
+}): Promise<{ status: string; audit_id?: string } | null> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/v1/mfd/consent-audit`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: params.email.trim().toLowerCase(),
+        name: params.name?.trim() || null,
+        consent_type: params.consent_type,
+        policy_version: params.policy_version,
+        granted: params.granted,
+        basket_id: params.basket_id || null,
+        risk_score: typeof params.risk_score === 'number' ? params.risk_score : null,
+        suitability_answers: params.suitability_answers || null,
+      }),
+    });
+    if (!res.ok) return null;
+    return (await res.json().catch(() => null)) as { status: string; audit_id?: string } | null;
+  } catch {
+    // Fail-safe: never block offline UX
+    return null;
+  }
+}
+
+export async function requestMfdAccountDeletion(params: {
+  email: string;
+  reason?: string;
+}): Promise<{ status: string; request_id?: string } | null> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/v1/mfd/delete-account`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: params.email.trim().toLowerCase(),
+        reason: params.reason?.trim() || null,
+      }),
+    });
+    if (!res.ok) return null;
+    return (await res.json().catch(() => null)) as { status: string; request_id?: string } | null;
+  } catch {
+    // Fail-safe: never block local erasure UX
+    return null;
   }
 }

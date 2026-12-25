@@ -606,7 +606,8 @@ export function MfdHomePortal() {
       <div className="border-b border-[#182418]/10 bg-[#182418] text-[#D4DAD2]">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-5 py-2 text-[11px] sm:px-8">
           <span className="font-medium text-[#F5FCEB] select-text">
-            {MFD_NAME} · {MFD_ROLE_LABEL} · {MFD_ARN}
+            {MFD_NAME} · {MFD_ROLE_LABEL}
+            {MFD_ARN ? ` · ${MFD_ARN}` : ""}
           </span>
           <Link
             href="/disclosures/"
@@ -1267,7 +1268,8 @@ export function MfdHomePortal() {
             <div className="space-y-2.5">
               <SikkaLogo darkSurface />
               <p className="text-xs leading-relaxed text-[#9AA69A] select-text">
-                {MFD_NAME} · {MFD_ROLE_LABEL} · {MFD_ARN}
+                {MFD_NAME} · {MFD_ROLE_LABEL}
+                {MFD_ARN ? ` · ${MFD_ARN}` : ""}
               </p>
               <p className="text-xs text-[#D4DAD2]">
                 ₹0 client advisory fee. Distributed under Regular Plans.
@@ -1295,7 +1297,8 @@ export function MfdHomePortal() {
 
           <p className="border-t border-white/12 pt-6 text-[11px] leading-relaxed text-[#9AA69A]">
             Mutual Fund investments are subject to market risks, read all scheme
-            related documents carefully. {MFD_NAME} acts as an {MFD_ROLE_LABEL} ({MFD_ARN})
+            related documents carefully. {MFD_NAME} acts as an {MFD_ROLE_LABEL}
+            {MFD_ARN ? ` (${MFD_ARN})` : ""}
             and distributes Mutual Fund schemes under Regular Growth plans with ₹0
             client advisory fee. Trail commissions are paid by Asset Management
             Companies (AMCs) as per applicable scheme offer documents. Past

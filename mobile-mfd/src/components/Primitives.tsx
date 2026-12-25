@@ -11,6 +11,7 @@ import {
 import * as Haptics from 'expo-haptics';
 import { useReduceMotion } from '../lib/motion';
 import { fonts, palette, radius } from '../theme/tokens';
+import { CheckIcon } from './Icons';
 
 export const Card: React.FC<{
   children: React.ReactNode;
@@ -184,4 +185,55 @@ const styles = StyleSheet.create({
     fontFamily: fonts.sansSemiBold,
     fontSize: 13.5,
   },
+  consentRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+    paddingVertical: 4,
+  },
+  checkbox: {
+    width: 20,
+    height: 20,
+    borderRadius: 6,
+    borderWidth: 1.5,
+    borderColor: palette.borderStrong,
+    backgroundColor: palette.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 1,
+  },
+  checkboxChecked: {
+    backgroundColor: palette.ink,
+    borderColor: palette.ink,
+  },
+  consentText: {
+    flex: 1,
+    fontFamily: fonts.sans,
+    fontSize: 12,
+    lineHeight: 17.5,
+    color: palette.inkSecondary,
+  },
 });
+
+export const ConsentCheckbox: React.FC<{
+  checked: boolean;
+  onToggle: () => void;
+  children: React.ReactNode;
+  style?: ViewStyle;
+}> = ({ checked, onToggle, children, style }) => (
+  <Pressable
+    onPress={() => {
+      Haptics.selectionAsync().catch(() => {});
+      onToggle();
+    }}
+    accessibilityRole="checkbox"
+    accessibilityState={{ checked }}
+    hitSlop={6}
+    style={[styles.consentRow, style]}
+  >
+    <View style={[styles.checkbox, checked && styles.checkboxChecked]}>
+      {checked ? <CheckIcon size={12.5} color={palette.surface} strokeWidth={2.8} /> : null}
+    </View>
+    <Text style={styles.consentText}>{children}</Text>
+  </Pressable>
+);

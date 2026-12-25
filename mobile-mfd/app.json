@@ -10,6 +10,7 @@
     "backgroundColor": "#F5FCEB",
     "ios": {
       "bundleIdentifier": "com.sikkawealth.mf",
+      "buildNumber": "1",
       "supportsTablet": false,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
@@ -29,6 +30,7 @@
     },
     "android": {
       "package": "com.sikkawealth.mf",
+      "versionCode": 1,
       "permissions": [
         "POST_NOTIFICATIONS"
       ],

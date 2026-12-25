@@ -2,9 +2,7 @@ export const MFD_NAME = (
   process.env.NEXT_PUBLIC_MFD_NAME || "Sikka Wealth"
 ).trim();
 
-export const MFD_ARN = (
-  process.env.NEXT_PUBLIC_MFD_ARN || "ARN registration in progress"
-).trim();
+export const MFD_ARN = (process.env.NEXT_PUBLIC_MFD_ARN || "").trim();
 
 export const MFD_ROLE_LABEL = "AMFI-registered Mutual Fund Distributor";
 

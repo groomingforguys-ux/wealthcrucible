@@ -12,13 +12,15 @@ import {
 } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { useMfd } from '../context/MfdContext';
+import { formatInr } from '../lib/format';
 import { submitBasketRequest } from '../services/mfdApi';
 import { fonts, palette, radius } from '../theme/tokens';
-import type { TransactionIntent } from '../types';
+import type { SipDay, TransactionIntent } from '../types';
 import { CheckCircleIcon, CloseIcon } from '../components/Icons';
 import { AppButton, Pill } from '../components/Primitives';
 
-const INTENTS: TransactionIntent[] = ['SIP', 'Lumpsum', 'Rebalance'];
+const INTENTS: TransactionIntent[] = ['SIP', 'Lumpsum', 'Both', 'Rebalance'];
+const SIP_DAYS: SipDay[] = [5, 10, 15, 25];
 
 export const BasketRequestSheet: React.FC = () => {
   const {
@@ -28,12 +30,15 @@ export const BasketRequestSheet: React.FC = () => {
     session,
     portfolio,
     updateChecklist,
+    setPendingOrder,
   } = useMfd();
   const [intent, setIntent] = useState<TransactionIntent>('SIP');
   const [name, setName] = useState('');
-  const [email, setEmail] = useState(session?.email && !session.isGuest ? session.email : '');
+  const [email, setEmail] = useState(session?.email || '');
   const [phone, setPhone] = useState('');
-  const [amount, setAmount] = useState('25000');
+  const [sipAmount, setSipAmount] = useState('25000');
+  const [lumpsumAmount, setLumpsumAmount] = useState('100000');
+  const [sipDay, setSipDay] = useState<SipDay>(10);
   const [note, setNote] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -43,19 +48,37 @@ export const BasketRequestSheet: React.FC = () => {
     if (requestSheetBasket) {
       setError(null);
       setSuccessId(null);
-      setIntent(requestSheetPrefill?.intent || 'SIP');
-      setAmount(String(requestSheetPrefill?.amountInr || 25000));
+      const nextIntent = requestSheetPrefill?.intent || 'SIP';
+      setIntent(nextIntent);
+      setSipAmount(
+        String(
+          requestSheetPrefill?.sipAmountInr ||
+            (nextIntent !== 'Lumpsum' ? requestSheetPrefill?.amountInr : undefined) ||
+            25000
+        )
+      );
+      setLumpsumAmount(
+        String(
+          requestSheetPrefill?.lumpsumAmountInr ||
+            (nextIntent === 'Lumpsum' ? requestSheetPrefill?.amountInr : undefined) ||
+            100000
+        )
+      );
+      setSipDay(requestSheetPrefill?.sipDayOfMonth || 10);
       setNote(requestSheetPrefill?.note || '');
-      if (session?.email && !session.isGuest) {
+      if (session?.email) {
         setEmail(session.email);
       }
-      if (session?.name && !session.isGuest) {
+      if (session?.name) {
         setName(session.name);
       }
     }
   }, [requestSheetBasket, requestSheetPrefill, session]);
 
   if (!requestSheetBasket) return null;
+
+  const showSipInput = intent === 'SIP' || intent === 'Both';
+  const showLumpInput = intent === 'Lumpsum' || intent === 'Both' || intent === 'Rebalance';
 
   const handleSubmit = async () => {
     if (!name.trim()) {
@@ -66,7 +89,18 @@ export const BasketRequestSheet: React.FC = () => {
       setError('Please enter a valid email address.');
       return;
     }
-    const parsedAmt = Number(amount.replace(/[^0-9]/g, ''));
+    const parsedSip = Number(sipAmount.replace(/[^0-9]/g, ''));
+    const parsedLump = Number(lumpsumAmount.replace(/[^0-9]/g, ''));
+
+    if (showSipInput && parsedSip < 500) {
+      setError('Enter a monthly SIP of at least ₹500.');
+      return;
+    }
+    if (intent === 'Lumpsum' && parsedLump < 1000) {
+      setError('Enter a lumpsum amount of at least ₹1,000.');
+      return;
+    }
+
     setLoading(true);
     setError(null);
     try {
@@ -77,10 +111,29 @@ export const BasketRequestSheet: React.FC = () => {
         basketId: requestSheetBasket.id,
         basketName: requestSheetBasket.name,
         intent,
-        amountInr: parsedAmt > 0 ? parsedAmt : undefined,
+        amountInr: showSipInput ? parsedSip : parsedLump,
+        sipAmountInr: showSipInput ? parsedSip : undefined,
+        lumpsumAmountInr: showLumpInput ? parsedLump : undefined,
+        sipDayOfMonth: showSipInput ? sipDay : undefined,
         note: note || undefined,
         totalPortfolioInr: portfolio?.source === 'cas' ? portfolio.totalValueInr : undefined,
       });
+
+      await setPendingOrder({
+        basketId: requestSheetBasket.id,
+        basketName: requestSheetBasket.name,
+        intent,
+        sipAmountInr: showSipInput ? parsedSip : undefined,
+        lumpsumAmountInr: showLumpInput ? parsedLump : undefined,
+        sipDayOfMonth: showSipInput ? sipDay : undefined,
+        leadId: res.lead_id,
+        submittedAt: new Date().toLocaleDateString('en-IN', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+        }),
+      });
+
       setSuccessId(res.lead_id);
       updateChecklist({ callBooked: true });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
@@ -106,8 +159,16 @@ export const BasketRequestSheet: React.FC = () => {
           <View style={styles.handle} />
           <View style={styles.header}>
             <View style={{ flex: 1 }}>
-              <Pill label={`${requestSheetBasket.name.toUpperCase()} · REGULAR GROWTH`} tone="acid" />
-              <Text style={styles.title}>Request {intent}</Text>
+              <Pill label={`${requestSheetBasket.name} Basket`} tone="acid" />
+              <Text style={styles.title}>
+                {intent === 'Both'
+                  ? 'Start SIP + Lumpsum'
+                  : intent === 'SIP'
+                  ? 'Start Monthly SIP'
+                  : intent === 'Lumpsum'
+                  ? 'Invest Lumpsum'
+                  : 'Request Rebalance'}
+              </Text>
             </View>
             <Pressable onPress={closeRequestSheet} hitSlop={10} style={styles.closeBtn}>
               <CloseIcon />
@@ -118,11 +179,13 @@ export const BasketRequestSheet: React.FC = () => {
             {successId ? (
               <View style={styles.successBox}>
                 <CheckCircleIcon size={28} color={palette.success} />
-                <Text style={styles.successTitle}>Request sent to distribution desk</Text>
+                <Text style={styles.successTitle}>Plan submitted</Text>
                 <Text style={styles.successCopy}>
-                  Reference ID: {successId}. Our AMFI-registered Mutual Fund
-                  Distributor desk will contact you with your scheme order
-                  confirmation for the {requestSheetBasket.name} basket.
+                  Ref #{successId}. Official BSE StAR MF / MFU payment &amp;
+                  eMandate link will be sent to {email.trim()} for your{' '}
+                  {requestSheetBasket.name} Basket
+                  {showSipInput ? ` (${formatInr(Number(sipAmount.replace(/[^0-9]/g, '')))}/mo on ${sipDay}th)` : ''}
+                  .
                 </Text>
                 <AppButton
                   label="Done"
@@ -133,14 +196,17 @@ export const BasketRequestSheet: React.FC = () => {
               </View>
             ) : (
               <>
-                <Text style={styles.label}>Transaction Type</Text>
+                <Text style={styles.label}>Investment mode</Text>
                 <View style={styles.intentRow}>
                   {INTENTS.map((item) => {
                     const active = intent === item;
                     return (
                       <Pressable
                         key={item}
-                        onPress={() => setIntent(item)}
+                        onPress={() => {
+                          Haptics.selectionAsync().catch(() => {});
+                          setIntent(item);
+                        }}
                         style={[styles.intentChip, active && styles.intentChipActive]}
                       >
                         <Text
@@ -156,7 +222,7 @@ export const BasketRequestSheet: React.FC = () => {
                   })}
                 </View>
 
-                <Text style={styles.label}>Full Name</Text>
+                <Text style={styles.label}>Full name</Text>
                 <TextInput
                   value={name}
                   onChangeText={setName}
@@ -165,7 +231,7 @@ export const BasketRequestSheet: React.FC = () => {
                   style={styles.input}
                 />
 
-                <Text style={styles.label}>Email Address</Text>
+                <Text style={styles.label}>Email address</Text>
                 <TextInput
                   value={email}
                   onChangeText={setEmail}
@@ -176,7 +242,7 @@ export const BasketRequestSheet: React.FC = () => {
                   style={styles.input}
                 />
 
-                <Text style={styles.label}>Indian Mobile (optional)</Text>
+                <Text style={styles.label}>Indian mobile (optional)</Text>
                 <TextInput
                   value={phone}
                   onChangeText={setPhone}
@@ -186,17 +252,65 @@ export const BasketRequestSheet: React.FC = () => {
                   style={styles.input}
                 />
 
-                <Text style={styles.label}>
-                  {intent === 'SIP' ? 'Target Monthly SIP (₹)' : 'Estimated Amount (₹)'}
-                </Text>
-                <TextInput
-                  value={amount}
-                  onChangeText={setAmount}
-                  placeholder="25000"
-                  placeholderTextColor={palette.inkMuted}
-                  keyboardType="numeric"
-                  style={[styles.input, { fontVariant: ['tabular-nums'] }]}
-                />
+                {showSipInput ? (
+                  <>
+                    <Text style={styles.label}>Monthly SIP (₹)</Text>
+                    <TextInput
+                      value={sipAmount}
+                      onChangeText={setSipAmount}
+                      placeholder="25000"
+                      placeholderTextColor={palette.inkMuted}
+                      keyboardType="numeric"
+                      style={[styles.input, { fontVariant: ['tabular-nums'] }]}
+                    />
+
+                    <Text style={styles.label}>SIP debit date</Text>
+                    <View style={styles.dayRow}>
+                      {SIP_DAYS.map((d) => {
+                        const active = sipDay === d;
+                        return (
+                          <Pressable
+                            key={d}
+                            onPress={() => {
+                              Haptics.selectionAsync().catch(() => {});
+                              setSipDay(d);
+                            }}
+                            style={[styles.dayChip, active && styles.dayChipActive]}
+                          >
+                            <Text
+                              style={[
+                                styles.dayText,
+                                active && styles.dayTextActive,
+                              ]}
+                            >
+                              {d}th
+                            </Text>
+                          </Pressable>
+                        );
+                      })}
+                    </View>
+                  </>
+                ) : null}
+
+                {showLumpInput ? (
+                  <>
+                    <Text style={styles.label}>
+                      {intent === 'Both'
+                        ? 'Initial Lumpsum (₹)'
+                        : intent === 'Rebalance'
+                        ? 'Estimated Amount (₹)'
+                        : 'Lumpsum Amount (₹)'}
+                    </Text>
+                    <TextInput
+                      value={lumpsumAmount}
+                      onChangeText={setLumpsumAmount}
+                      placeholder="100000"
+                      placeholderTextColor={palette.inkMuted}
+                      keyboardType="numeric"
+                      style={[styles.input, { fontVariant: ['tabular-nums'] }]}
+                    />
+                  </>
+                ) : null}
 
                 {note ? (
                   <View style={styles.prefillNote}>
@@ -207,13 +321,16 @@ export const BasketRequestSheet: React.FC = () => {
                 {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
                 <Text style={styles.footnote}>
-                  Submits directly to Sikka Wealth&apos;s Ops Desk. Mutual fund
-                  execution is completed via authorised exchange / RTA links
-                  once ARN onboarding is active.
+                  Executes via official BSE StAR MF / MFU payment &amp; eMandate
+                  link. Sikka never holds your funds.
                 </Text>
 
                 <AppButton
-                  label={`Submit ${intent} Request`}
+                  label={
+                    intent === 'Both'
+                      ? 'Submit SIP + Lumpsum Plan'
+                      : `Submit ${intent} Request`
+                  }
                   variant="primary"
                   loading={loading}
                   onPress={handleSubmit}
@@ -240,7 +357,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 10,
     paddingBottom: Platform.OS === 'ios' ? 32 : 22,
-    maxHeight: '88%',
+    maxHeight: '90%',
   },
   handle: {
     alignSelf: 'center',
@@ -255,11 +372,12 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     justifyContent: 'space-between',
     gap: 12,
-    marginBottom: 14,
+    marginBottom: 12,
   },
   title: {
-    fontFamily: fonts.serifSemiBold,
-    fontSize: 24,
+    fontFamily: fonts.displayBold,
+    fontSize: 23,
+    letterSpacing: -0.6,
     color: palette.ink,
     marginTop: 8,
   },
@@ -278,15 +396,15 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: palette.inkSecondary,
     marginBottom: 6,
-    marginTop: 12,
+    marginTop: 11,
   },
   intentRow: {
     flexDirection: 'row',
-    gap: 8,
+    gap: 6,
   },
   intentChip: {
     flex: 1,
-    paddingVertical: 10,
+    paddingVertical: 9,
     borderRadius: radius.sm,
     borderWidth: 1,
     borderColor: palette.borderStrong,
@@ -299,10 +417,36 @@ const styles = StyleSheet.create({
   },
   intentText: {
     fontFamily: fonts.sansSemiBold,
-    fontSize: 13,
+    fontSize: 12,
     color: palette.inkSecondary,
   },
   intentTextActive: {
+    color: palette.acid,
+  },
+  dayRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  dayChip: {
+    flex: 1,
+    paddingVertical: 8,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: palette.borderStrong,
+    backgroundColor: palette.surface,
+    alignItems: 'center',
+  },
+  dayChipActive: {
+    backgroundColor: palette.ink,
+    borderColor: palette.ink,
+  },
+  dayText: {
+    fontFamily: fonts.sansSemiBold,
+    fontSize: 12,
+    color: palette.inkSecondary,
+    fontVariant: ['tabular-nums'],
+  },
+  dayTextActive: {
     color: palette.acid,
   },
   input: {
@@ -355,8 +499,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   successTitle: {
-    fontFamily: fonts.serifSemiBold,
+    fontFamily: fonts.displayBold,
     fontSize: 22,
+    letterSpacing: -0.5,
     color: palette.ink,
     marginTop: 10,
     textAlign: 'center',

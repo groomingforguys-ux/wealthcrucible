@@ -1,7 +1,6 @@
 import type {
   BasketId,
   MfdBasketSpec,
-  PortfolioSnapshot,
   RiskProfileRecord,
   SuitabilityDraft,
 } from '../types';
@@ -14,14 +13,17 @@ export const MFD_NAME = (
   process.env.EXPO_PUBLIC_MFD_NAME || 'Sikka Wealth'
 ).trim();
 
-export const MFD_ARN = (
-  process.env.EXPO_PUBLIC_MFD_ARN || 'ARN registration in progress'
-).trim();
+export const MFD_ARN = (process.env.EXPO_PUBLIC_MFD_ARN || '').trim();
 
 export const MFD_ROLE_LABEL = 'AMFI-registered Mutual Fund Distributor';
 
 export const DISCLOSURES_URL = 'https://www.sikkawealth.com/disclosures/';
 export const PRIVACY_URL = 'https://www.sikkawealth.com/privacy/';
+export const TERMS_URL = 'https://www.sikkawealth.com/terms';
+export const SEBI_SCORES_URL = 'https://scores.sebi.gov.in';
+export const SMART_ODR_URL = 'https://smartodr.in';
+export const GRIEVANCE_EMAIL = 'grievance@sikkawealth.com';
+export const DPDP_POLICY_VERSION = '2026-12';
 
 export const MFD_BASKETS: MfdBasketSpec[] = [
   {
@@ -183,43 +185,43 @@ export const MFD_BASKETS: MfdBasketSpec[] = [
 ];
 
 export const SUITABILITY_GOALS = [
-  'Long-term Wealth Creation',
-  'Retirement Corpus',
-  'Home / Child Education',
-  'Stability & Liquidity',
-  'Tax-Efficient Growth',
+  'Grow wealth over the long run',
+  'Build my retirement fund',
+  'Save for a home or child’s education',
+  'Keep money steady and accessible',
+  'Save taxes while staying invested',
 ] as const;
 
 export const HORIZON_OPTIONS = [
-  { id: 'lt3', label: 'Under 3 years', sub: 'Liquidity & capital stability come first', score: 5 },
-  { id: '3to5', label: '3 – 5 years', sub: 'Moderate horizon suited to debt-led balance', score: 12 },
-  { id: '5to7', label: '5 – 7 years', sub: 'Full cycle room for balanced compounding', score: 19 },
-  { id: '7plus', label: '7+ years', sub: 'Long runway to ride out short-term dips', score: 25 },
+  { id: 'lt3', label: 'Under 3 years — I’ll need this money soon', sub: 'Protecting what you put in comes first', score: 2 },
+  { id: '3to5', label: '3 – 5 years — medium-term milestone', sub: 'A steadier mix keeps surprises small', score: 10 },
+  { id: '5to7', label: '5 – 7 years — I can stay patient', sub: 'Enough room to ride out a rough patch', score: 18 },
+  { id: '7plus', label: '7+ years — I’m building long-term wealth', sub: 'Time is on your side through full cycles', score: 25 },
 ] as const;
 
 export const INCOME_OPTIONS = [
-  { id: 'variable', label: 'Variable or seasonal income', sub: 'Higher cushion protects monthly flexibility', score: 4 },
-  { id: 'steady', label: 'Steady salaried / business cash flow', sub: 'Supports consistent monthly SIPs', score: 8 },
-  { id: 'high', label: 'Highly predictable multi-source income', sub: 'Strong capacity to stay invested through dips', score: 12 },
+  { id: 'variable', label: 'Unpredictable — freelance, commission, or seasonal', sub: 'Extra cushion helps you sleep easy in lean months', score: 1 },
+  { id: 'steady', label: 'Reliable — regular salary or stable business', sub: 'Easy to keep monthly SIPs going steadily', score: 7 },
+  { id: 'high', label: 'Very secure — dual income or strong surplus', sub: 'Can comfortably ride out dips without touching investments', score: 12 },
 ] as const;
 
 export const EMERGENCY_OPTIONS = [
-  { id: 'lt3', label: 'Under 3 months of expenses', sub: 'Keep near-term reserves outside equity MFs', score: 3 },
-  { id: '3to6', label: '3 – 6 months of expenses', sub: 'Moderate liquid buffer in bank or FD', score: 8 },
-  { id: '6plus', label: '6+ months liquid reserve', sub: 'Protects your mutual fund SIPs from forced exits', score: 13 },
+  { id: 'lt3', label: 'Less than 3 months of expenses saved', sub: 'Unexpected bills could force an early withdrawal', score: 0 },
+  { id: '3to6', label: '3 – 6 months of expenses in bank or FD', sub: 'Covers most surprises without selling funds', score: 7 },
+  { id: '6plus', label: '6+ months safely tucked away', sub: 'Your long-term investments stay untouched in tough times', score: 13 },
 ] as const;
 
 export const DRAWDOWN_OPTIONS = [
-  { id: 'exit', label: 'Move to safer debt or arbitrage funds', sub: 'A 20% decline feels too uncomfortable', score: 4 },
-  { id: 'pause', label: 'Pause new SIPs until markets steady', sub: 'Prefer moderated swings over top upside', score: 12 },
-  { id: 'hold', label: 'Stay invested and keep SIPs running', sub: 'Stick to target asset allocation', score: 20 },
-  { id: 'add', label: 'Add capital at lower NAVs', sub: 'Treat sharp dips as long-term entry points', score: 25 },
+  { id: 'exit', label: 'I’d lose sleep and move to safer funds', sub: 'A 20% drop would make me want out right away', score: 0 },
+  { id: 'pause', label: 'I’d pause SIPs until things calm down', sub: 'I’d rather wait on the sidelines for clearer skies', score: 9 },
+  { id: 'hold', label: 'I’d stay the course and ignore the noise', sub: 'Dips happen — I’d keep my plan running', score: 18 },
+  { id: 'add', label: 'I’d see a 20% drop as a sale and invest more', sub: 'Lower prices are a chance to add for the long run', score: 25 },
 ] as const;
 
 export const EXPERIENCE_OPTIONS = [
-  { id: 'beginner', label: 'New to mutual funds', sub: 'Mostly familiar with FDs and savings accounts', score: 4 },
-  { id: 'intermediate', label: '2 – 5 years invested', sub: 'Comfortable with diversified equity & hybrid MFs', score: 10 },
-  { id: 'experienced', label: '5+ years across market cycles', sub: 'Familiar with mid-cap & small-cap volatility', score: 15 },
+  { id: 'beginner', label: 'I’m mostly used to FDs and savings accounts', sub: 'Mutual fund ups and downs are still new to me', score: 0 },
+  { id: 'intermediate', label: 'I’ve invested in mutual funds for 2 – 5 years', sub: 'Comfortable holding through normal market swings', score: 8 },
+  { id: 'experienced', label: 'I’ve stayed invested for 5+ years', sub: 'Seen sharp crashes and recoveries firsthand', score: 15 },
 ] as const;
 
 export function computeSuitabilityResult(draft: SuitabilityDraft): {
@@ -233,11 +235,14 @@ export function computeSuitabilityResult(draft: SuitabilityDraft): {
   projected10Y: number;
   assumedRatePct: number;
 } {
-  const goalScore = draft.goals.includes('Stability & Liquidity') && draft.goals.length === 1
-    ? 4
-    : draft.goals.some((g) => g === 'Long-term Wealth Creation' || g === 'Retirement Corpus')
+  const goalScore =
+    draft.goals.includes('Keep money steady and accessible') && draft.goals.length === 1
+      ? 2
+      : draft.goals.some(
+          (g) => g === 'Grow wealth over the long run' || g === 'Build my retirement fund'
+        )
       ? 10
-      : 7;
+      : 6;
 
   const h = HORIZON_OPTIONS.find((o) => o.id === draft.horizon) || HORIZON_OPTIONS[2];
   const inc = INCOME_OPTIONS.find((o) => o.id === draft.incomeStability) || INCOME_OPTIONS[1];
@@ -245,8 +250,21 @@ export function computeSuitabilityResult(draft: SuitabilityDraft): {
   const dd = DRAWDOWN_OPTIONS.find((o) => o.id === draft.drawdownComfort) || DRAWDOWN_OPTIONS[2];
   const exp = EXPERIENCE_OPTIONS.find((o) => o.id === draft.experience) || EXPERIENCE_OPTIONS[1];
 
-  const score = Math.min(100, Math.max(0, goalScore + h.score + inc.score + em.score + dd.score + exp.score));
-  const basketId: BasketId = score < 44 ? 'conservative' : score < 70 ? 'moderate' : 'aggressive';
+  const score = Math.min(
+    100,
+    Math.max(0, goalScore + h.score + inc.score + em.score + dd.score + exp.score)
+  );
+
+  // Hard guardrail: Under 3 years horizon always gets Conservative
+  const basketId: BasketId =
+    draft.horizon === 'lt3'
+      ? 'conservative'
+      : score <= 42
+      ? 'conservative'
+      : score <= 63
+      ? 'moderate'
+      : 'aggressive';
+
   const basket = MFD_BASKETS.find((b) => b.id === basketId) || MFD_BASKETS[1];
 
   // Illustrative blended annual return rates (strictly non-guaranteed)
@@ -262,19 +280,20 @@ export function computeSuitabilityResult(draft: SuitabilityDraft): {
     return Math.round(lumpFv + sipFv);
   };
 
-  const goalsText = draft.goals.length > 0 ? draft.goals.slice(0, 2).join(' & ') : 'balanced mutual fund growth';
+  const goalsText =
+    draft.goals.length > 0 ? draft.goals.slice(0, 2).join(' & ') : 'balanced growth';
 
   const rationaleBullets = [
-    `Matched for your ${h.label.toLowerCase()} horizon and ${goalsText} priority.`,
-    `Aligned with your drawdown comfort: "${dd.label}".`,
-    `Backed by your ${em.label.toLowerCase()} emergency cushion and ${exp.label.toLowerCase()} experience.`,
+    `Matched for your ${h.label.split(' — ')[0].toLowerCase()} timeline and ${goalsText}.`,
+    `Aligned with how you handle drops: "${dd.label}".`,
+    `Reflects your emergency buffer and investing experience.`,
   ];
 
   return {
     score,
     basketId,
     basket,
-    horizonLabel: h.label,
+    horizonLabel: h.label.split(' — ')[0],
     drawdownLabel: dd.label,
     rationaleBullets,
     projected5Y: project(5),
@@ -285,120 +304,9 @@ export function computeSuitabilityResult(draft: SuitabilityDraft): {
 
 export const DEFAULT_RISK_PROFILE: RiskProfileRecord = {
   basketId: 'moderate',
-  score: 58,
+  score: 54,
   horizonLabel: '5 – 7 years',
-  drawdownComfortLabel: 'Stay invested and keep SIPs running',
-  completedAt: 'Sample profile',
+  drawdownComfortLabel: 'I’d stay the course and ignore the noise',
+  completedAt: 'Not completed yet',
   answers: {},
-};
-
-export const DEMO_PORTFOLIO: PortfolioSnapshot = {
-  source: 'demo',
-  asOfLabel: 'Sample Portfolio (Demo Mode)',
-  totalValueInr: 1845000,
-  schemeCount: 6,
-  assetClassPct: {
-    Equity: 64,
-    Debt: 21,
-    Hybrid: 10,
-    Arbitrage: 5,
-  },
-  holdings: [
-    {
-      id: 'h1',
-      isin: 'INF879O01019',
-      name: 'Parag Parikh Flexi Cap Fund - Regular Growth',
-      amc: 'PPFAS Mutual Fund',
-      folio: '11204982/31',
-      category: 'Flexi Cap Equity',
-      assetClass: 'Equity',
-      units: 7240.15,
-      currentValueInr: 562000,
-      planType: 'Regular Growth',
-      weightPct: 30.5,
-    },
-    {
-      id: 'h2',
-      isin: 'INF109K01BL4',
-      name: 'ICICI Prudential Bluechip Fund - Regular Growth',
-      amc: 'ICICI Prudential MF',
-      folio: '8841203/19',
-      category: 'Large Cap Equity',
-      assetClass: 'Equity',
-      units: 3910.4,
-      currentValueInr: 368000,
-      planType: 'Regular Growth',
-      weightPct: 19.9,
-    },
-    {
-      id: 'h3',
-      isin: 'INF179K01CR2',
-      name: 'HDFC Mid-Cap Opportunities Fund - Regular Growth',
-      amc: 'HDFC Mutual Fund',
-      folio: '4092817/04',
-      category: 'Mid Cap Equity',
-      assetClass: 'Equity',
-      units: 1412.88,
-      currentValueInr: 251000,
-      planType: 'Regular Growth',
-      weightPct: 13.6,
-    },
-    {
-      id: 'h4',
-      isin: 'INF179K01YM6',
-      name: 'HDFC Short Term Debt Fund - Regular Growth',
-      amc: 'HDFC Mutual Fund',
-      folio: '4092817/04',
-      category: 'Short Duration Debt',
-      assetClass: 'Debt',
-      units: 12915.6,
-      currentValueInr: 387500,
-      planType: 'Regular Growth',
-      weightPct: 21.0,
-    },
-    {
-      id: 'h5',
-      isin: 'INF109K01830',
-      name: 'ICICI Prudential Balanced Advantage Fund - Regular Growth',
-      amc: 'ICICI Prudential MF',
-      folio: '9910455/08',
-      category: 'Dynamic Asset Allocation',
-      assetClass: 'Hybrid',
-      units: 2740.0,
-      currentValueInr: 184500,
-      planType: 'Regular Growth',
-      weightPct: 10.0,
-    },
-    {
-      id: 'h6',
-      isin: 'INF174K01LC6',
-      name: 'Kotak Equity Arbitrage Fund - Regular Growth',
-      amc: 'Kotak Mahindra MF',
-      folio: '5510291/12',
-      category: 'Arbitrage',
-      assetClass: 'Arbitrage',
-      units: 2518.9,
-      currentValueInr: 92000,
-      planType: 'Regular Growth',
-      weightPct: 5.0,
-    },
-  ],
-  concentrationAlerts: [
-    {
-      id: 'c1',
-      title: 'Single-scheme weight above 25%',
-      detail:
-        'Parag Parikh Flexi Cap Fund is 30.5% of the sample portfolio. Review allocation alongside your assigned basket during the next cycle.',
-      severity: 'warning',
-    },
-  ],
-  duplicateFolioAlerts: [
-    {
-      id: 'd1',
-      title: 'Multiple folios with ICICI Prudential MF',
-      detail:
-        'Two separate folios detected (8841203/19 and 9910455/08). Consolidating folios simplifies statements and nominee updates.',
-      severity: 'info',
-    },
-  ],
 };

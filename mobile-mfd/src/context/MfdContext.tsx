@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import {
   DEFAULT_RISK_PROFILE,
-  DEMO_PORTFOLIO,
+  DPDP_POLICY_VERSION,
   MFD_BASKETS,
 } from '../lib/mfdConfig';
 import {
@@ -14,24 +14,38 @@ import {
   saveStoredRiskProfile,
 } from '../services/authStore';
 import {
+  clearConsentRecords,
+  clearPendingOrder,
   clearSuitabilityDraft,
   DEFAULT_CHECKLIST,
   DEFAULT_SUITABILITY_DRAFT,
   loadChecklistState,
+  loadConsentRecords,
   loadOnboardingComplete,
+  loadPendingOrder,
   loadSuitabilityDraft,
   saveChecklistState,
+  saveConsentRecords,
   saveOnboardingComplete,
+  savePendingOrder,
   saveSuitabilityDraft,
 } from '../services/onboardingStore';
-import { deleteAccountRemote } from '../services/mfdApi';
+import {
+  deleteAccountRemote,
+  postConsentAudit,
+  requestMfdAccountDeletion,
+} from '../services/mfdApi';
 import type {
   ActivationChecklistState,
   AuthSession,
   BasketId,
+  ConsentRecord,
+  ConsentType,
   MfdBasketSpec,
   OnboardingStage,
+  PendingOrderRecord,
   PortfolioSnapshot,
+  RequestSheetPrefill,
   RiskProfileRecord,
   SuitabilityDraft,
 } from '../types';
@@ -51,12 +65,12 @@ interface MfdContextValue {
   setActiveTab: (tab: TabKey) => void;
   session: AuthSession | null;
   setSession: (session: AuthSession | null) => Promise<void>;
-  enterGuestMode: () => Promise<void>;
   signOut: () => Promise<void>;
   deleteAccount: () => Promise<void>;
   portfolio: PortfolioSnapshot | null;
   setPortfolio: (snap: PortfolioSnapshot | null) => void;
-  resetToDemoPortfolio: () => void;
+  pendingOrder: PendingOrderRecord | null;
+  setPendingOrder: (order: PendingOrderRecord | null) => Promise<void>;
   replayOnboarding: () => Promise<void>;
   riskProfile: RiskProfileRecord;
   assignedBasket: MfdBasketSpec;
@@ -66,12 +80,15 @@ interface MfdContextValue {
   casModalOpen: boolean;
   setCasModalOpen: (open: boolean) => void;
   requestSheetBasket: MfdBasketSpec | null;
-  requestSheetPrefill: { intent?: 'SIP' | 'Lumpsum' | 'Rebalance'; amountInr?: number; note?: string } | null;
+  requestSheetPrefill: RequestSheetPrefill | null;
   openRequestSheet: (
     basket: MfdBasketSpec,
-    prefill?: { intent?: 'SIP' | 'Lumpsum' | 'Rebalance'; amountInr?: number; note?: string }
+    prefill?: RequestSheetPrefill
   ) => void;
   closeRequestSheet: () => void;
+  consentRecords: ConsentRecord[];
+  recordConsent: (type: ConsentType, granted: boolean) => void;
+  withdrawConsent: (type: ConsentType) => void;
 }
 
 const MfdContext = createContext<MfdContextValue | null>(null);
@@ -86,34 +103,41 @@ export const MfdProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [activeTab, setActiveTabRaw] = useState<TabKey>('home');
   const [session, setSessionState] = useState<AuthSession | null>(null);
   const [portfolio, setPortfolioRaw] = useState<PortfolioSnapshot | null>(null);
+  const [pendingOrder, setPendingOrderState] = useState<PendingOrderRecord | null>(null);
   const [riskProfile, setRiskProfile] = useState<RiskProfileRecord>(DEFAULT_RISK_PROFILE);
   const [riskModalOpen, setRiskModalOpen] = useState(false);
   const [casModalOpen, setCasModalOpen] = useState(false);
   const [requestSheetBasket, setRequestSheetBasket] = useState<MfdBasketSpec | null>(null);
-  const [requestSheetPrefill, setRequestSheetPrefill] = useState<{
-    intent?: 'SIP' | 'Lumpsum' | 'Rebalance';
-    amountInr?: number;
-    note?: string;
-  } | null>(null);
+  const [requestSheetPrefill, setRequestSheetPrefill] =
+    useState<RequestSheetPrefill | null>(null);
+  const [consentRecords, setConsentRecords] = useState<ConsentRecord[]>([]);
 
   useEffect(() => {
     (async () => {
       try {
-        const [storedSession, storedRisk, storedDraft, storedDone, storedChecklist] =
-          await Promise.all([
-            loadStoredSession(),
-            loadStoredRiskProfile(),
-            loadSuitabilityDraft(),
-            loadOnboardingComplete(),
-            loadChecklistState(),
-          ]);
+        const [
+          storedSession,
+          storedRisk,
+          storedDraft,
+          storedDone,
+          storedChecklist,
+          storedOrder,
+          storedConsents,
+        ] = await Promise.all([
+          loadStoredSession(),
+          loadStoredRiskProfile(),
+          loadSuitabilityDraft(),
+          loadOnboardingComplete(),
+          loadChecklistState(),
+          loadPendingOrder(),
+          loadConsentRecords(),
+        ]);
         if (storedSession) {
           setSessionState(storedSession);
-          if (storedSession.isGuest) {
-            setPortfolioRaw(DEMO_PORTFOLIO);
-          }
         }
         if (storedRisk) setRiskProfile(storedRisk);
+        if (storedOrder) setPendingOrderState(storedOrder);
+        setConsentRecords(storedConsents);
         setSuitabilityDraft(storedDraft);
         setChecklist(storedChecklist);
         if (storedDone || storedSession) {
@@ -172,24 +196,10 @@ export const MfdProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setSessionState(next);
     if (next) {
       await saveSession(next);
-      if (next.isGuest) {
-        setPortfolioRaw(DEMO_PORTFOLIO);
-      }
     } else {
       await clearStoredSession();
       setPortfolioRaw(null);
     }
-  }, []);
-
-  const enterGuestMode = useCallback(async () => {
-    const guest: AuthSession = {
-      accessToken: '',
-      email: 'demo.reviewer@sikkawealth.com',
-      isGuest: true,
-    };
-    await saveSession(guest);
-    setSessionState(guest);
-    setPortfolioRaw(DEMO_PORTFOLIO);
   }, []);
 
   const signOut = useCallback(async () => {
@@ -198,13 +208,28 @@ export const MfdProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setPortfolioRaw(null);
   }, []);
 
+  const setPendingOrder = useCallback(async (order: PendingOrderRecord | null) => {
+    setPendingOrderState(order);
+    if (order) {
+      await savePendingOrder(order);
+    } else {
+      await clearPendingOrder();
+    }
+  }, []);
+
   const replayOnboarding = useCallback(async () => {
     await saveOnboardingComplete(false);
     setOnboardingStage('welcome');
   }, []);
 
   const deleteAccount = useCallback(async () => {
-    if (session && !session.isGuest && session.isCognitoAuthed) {
+    if (session?.email) {
+      await requestMfdAccountDeletion({
+        email: session.email,
+        reason: 'User requested account deletion from mobile app',
+      });
+    }
+    if (session && session.isCognitoAuthed) {
       if (session.accessToken) {
         try {
           await deleteAccountRemote(session.accessToken);
@@ -224,16 +249,50 @@ export const MfdProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     await clearStoredSession();
     await clearStoredRiskProfile();
     await clearSuitabilityDraft();
+    await clearPendingOrder();
+    await clearConsentRecords();
     await saveOnboardingComplete(false);
     await saveChecklistState(DEFAULT_CHECKLIST);
     setSessionState(null);
     setRiskProfile(DEFAULT_RISK_PROFILE);
     setSuitabilityDraft(DEFAULT_SUITABILITY_DRAFT);
     setChecklist(DEFAULT_CHECKLIST);
+    setConsentRecords([]);
+    setPendingOrderState(null);
     setPortfolioRaw(null);
     setActiveTabRaw('home');
     setOnboardingStage('welcome');
   }, [session]);
+
+  const recordConsent = useCallback((type: ConsentType, granted: boolean) => {
+    const entry: ConsentRecord = {
+      type,
+      granted,
+      grantedAt: new Date().toISOString(),
+      policyVersion: DPDP_POLICY_VERSION,
+    };
+    setConsentRecords((prev) => {
+      const next = [entry, ...prev.filter((r) => r.type !== type)];
+      void saveConsentRecords(next);
+      return next;
+    });
+  }, []);
+
+  const withdrawConsent = useCallback(
+    (type: ConsentType) => {
+      recordConsent(type, false);
+      if (session?.email) {
+        void postConsentAudit({
+          email: session.email,
+          name: session.name,
+          consent_type: type,
+          policy_version: DPDP_POLICY_VERSION,
+          granted: false,
+        });
+      }
+    },
+    [recordConsent, session]
+  );
 
   const saveRiskProfile = useCallback(
     async (record: RiskProfileRecord) => {
@@ -262,12 +321,12 @@ export const MfdProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setActiveTab,
         session,
         setSession,
-        enterGuestMode,
         signOut,
         deleteAccount,
         portfolio,
         setPortfolio,
-        resetToDemoPortfolio: () => setPortfolioRaw(DEMO_PORTFOLIO),
+        pendingOrder,
+        setPendingOrder,
         replayOnboarding,
         riskProfile,
         assignedBasket,
@@ -286,6 +345,9 @@ export const MfdProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           setRequestSheetBasket(null);
           setRequestSheetPrefill(null);
         },
+        consentRecords,
+        recordConsent,
+        withdrawConsent,
       }}
     >
       {children}

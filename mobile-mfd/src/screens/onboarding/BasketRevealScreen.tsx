@@ -15,7 +15,7 @@ import { formatInr } from '../../lib/format';
 import { STAGGER_MS } from '../../lib/motion';
 import { fonts, palette, radius } from '../../theme/tokens';
 import type { SuitabilityDraft } from '../../types';
-import { CheckCircleIcon, ShieldIcon } from '../../components/Icons';
+import { CheckCircleIcon, LockIcon, ShieldIcon } from '../../components/Icons';
 import { AppButton, Card } from '../../components/Primitives';
 import { AnimatedNumber, FadeInView, ScoreRing } from '../../components/Motion';
 
@@ -135,13 +135,20 @@ export const BasketRevealScreen: React.FC<BasketRevealScreenProps> = ({
           <Text style={styles.sectionTitle}>Funds in this basket</Text>
           {result.basket.schemes.map((s) => (
             <View key={s.name} style={styles.schemeRow}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.schemeName}>{s.name}</Text>
-                <Text style={styles.schemeCat}>{s.category}</Text>
+              <View style={{ flex: 1, gap: 5 }}>
+                <Text style={styles.schemeName}>{s.category}</Text>
+                <View style={styles.lockedSchemeRow}>
+                  <LockIcon size={12} color={palette.inkMuted} />
+                  <View style={styles.blurBar} />
+                  <View style={styles.blurBarShort} />
+                </View>
               </View>
               <Text style={styles.schemePct}>{s.weightPct}%</Text>
             </View>
           ))}
+          <Text style={styles.unlockNote}>
+            Exact Regular Growth schemes unlock after your onboarding call &amp; KYC.
+          </Text>
         </Card>
       </FadeInView>
 
@@ -183,13 +190,14 @@ export const BasketRevealScreen: React.FC<BasketRevealScreenProps> = ({
       <View style={styles.trustCard}>
         <ShieldIcon size={18} color={palette.ink} />
         <Text selectable style={styles.trustText}>
-          Curated &amp; reviewed by Amrita · {MFD_ROLE_LABEL} · ARN {MFD_ARN}
+          Curated &amp; reviewed by Amrita · {MFD_ROLE_LABEL}
+          {MFD_ARN ? ` · ${MFD_ARN}` : ''}
         </Text>
       </View>
 
       <View style={{ gap: 10 }}>
         <AppButton
-          label="Save My Basket & Continue"
+          label="Start Investing in This Basket"
           variant="acid"
           onPress={onContinue}
         />
@@ -374,6 +382,30 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: palette.ink,
     fontVariant: ['tabular-nums'],
+  },
+  lockedSchemeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  blurBar: {
+    height: 8,
+    width: 112,
+    borderRadius: 4,
+    backgroundColor: palette.surfaceMuted,
+  },
+  blurBarShort: {
+    height: 8,
+    width: 44,
+    borderRadius: 4,
+    backgroundColor: palette.border,
+  },
+  unlockNote: {
+    fontFamily: fonts.sans,
+    fontSize: 11.5,
+    lineHeight: 16,
+    color: palette.inkMuted,
+    marginTop: 4,
   },
   projCard: {
     backgroundColor: palette.surfaceTint,
