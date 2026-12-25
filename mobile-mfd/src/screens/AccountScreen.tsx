@@ -37,7 +37,7 @@ import { fonts, palette, radius } from '../theme/tokens';
 import type { ConsentType } from '../types';
 import { ChevronRightIcon, CloseIcon, ShieldIcon } from '../components/Icons';
 import { AppButton, Card, ConsentCheckbox, Pill } from '../components/Primitives';
-import { FadeInView, ScoreRing } from '../components/Motion';
+import { FadeInView, ScoreRing, SlidingSegmentedControl } from '../components/Motion';
 
 const CONSENT_LABELS: Record<ConsentType, { title: string; optional: boolean }> = {
   terms_privacy_suitability: {
@@ -226,41 +226,19 @@ export const AccountScreen: React.FC = () => {
         </Card>
       ) : (
         <Card style={styles.authCard}>
-          <View style={styles.authTabs}>
-            <Pressable
-              onPress={() => {
-                setMode('signin');
-                setError(null);
-              }}
-              style={[styles.authTab, mode === 'signin' && styles.authTabActive]}
-            >
-              <Text
-                style={[
-                  styles.authTabText,
-                  mode === 'signin' && styles.authTabTextActive,
-                ]}
-              >
-                Sign In
-              </Text>
-            </Pressable>
-            <Pressable
-              onPress={() => {
-                setMode('signup');
-                setSignupConsentChecked(false);
-                setError(null);
-              }}
-              style={[styles.authTab, mode === 'signup' && styles.authTabActive]}
-            >
-              <Text
-                style={[
-                  styles.authTabText,
-                  mode === 'signup' && styles.authTabTextActive,
-                ]}
-              >
-                Create Account
-              </Text>
-            </Pressable>
-          </View>
+          <SlidingSegmentedControl<'signin' | 'signup'>
+            options={[
+              { value: 'signin', label: 'Sign In' },
+              { value: 'signup', label: 'Create Account' },
+            ]}
+            value={mode === 'signup' ? 'signup' : 'signin'}
+            onChange={(next) => {
+              setMode(next);
+              if (next === 'signup') setSignupConsentChecked(false);
+              setError(null);
+            }}
+            style={{ marginBottom: 8 }}
+          />
 
           <Text style={styles.label}>Email</Text>
           <TextInput

@@ -10,7 +10,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { useMfd, type TabKey } from '../context/MfdContext';
-import { useReduceMotion } from '../lib/motion';
+import { SPRING_TACTILE, useReduceMotion } from '../lib/motion';
 import { fonts, palette } from '../theme/tokens';
 import { AccountIcon, BasketsIcon, HomeIcon, PortfolioIcon } from './Icons';
 
@@ -52,10 +52,7 @@ export const BottomTabBar: React.FC = () => {
     }
     Animated.spring(translateX, {
       toValue: targetX,
-      stiffness: 340,
-      damping: 30,
-      mass: 0.9,
-      useNativeDriver: true,
+      ...SPRING_TACTILE,
     }).start();
   }, [activeIndex, itemWidth, reduceMotion, translateX]);
 

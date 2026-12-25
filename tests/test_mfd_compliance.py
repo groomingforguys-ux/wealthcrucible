@@ -168,3 +168,69 @@ def test_consent_audit_and_erasure_jsonl_fallback(tmp_path: Path) -> None:
         assert d.json()["status"] == "scheduled"
         assert d.json()["storage"] == "jsonl"
         assert del_file.exists()
+
+
+def test_push_token_and_profile_sync_with_db() -> None:
+    scope, _SessionLocal = _make_sqlite_session_scope()
+    client = TestClient(app)
+
+    with patch("src.api.mfd_compliance_routes.session_scope", scope):
+        # Not found before creation
+        missing = client.get("/api/v1/mfd/profile?email=newuser@example.com")
+        assert missing.status_code == 200
+        assert missing.json() == {"found": False}
+
+        # Upsert push token twice
+        t1 = client.post(
+            "/api/v1/mfd/push-token",
+            json={
+                "email": "user@example.com",
+                "expo_push_token": "ExponentPushToken[abc123]",
+                "platform": "ios",
+            },
+        )
+        assert t1.status_code == 200
+        assert t1.json() == {"status": "saved", "platform": "ios"}
+
+        t2 = client.post(
+            "/api/v1/mfd/push-token",
+            json={
+                "email": "USER@example.com",
+                "expo_push_token": "ExponentPushToken[abc123]",
+                "platform": "ios",
+            },
+        )
+        assert t2.status_code == 200
+        assert t2.json() == {"status": "saved", "platform": "ios"}
+
+        # Save profile
+        p1 = client.post(
+            "/api/v1/mfd/profile",
+            json={
+                "email": "USER@example.com",
+                "name": "Priya Nair",
+                "phone": "9876543210",
+                "basket_id": "moderate",
+                "risk_score": 56,
+                "horizon_label": "5 – 7 years",
+                "sip_inr": 25000,
+                "lumpsum_inr": 100000,
+                "goals": ["Grow wealth over the long run"],
+            },
+        )
+        assert p1.status_code == 200
+        assert p1.json() == {
+            "status": "saved",
+            "email": "user@example.com",
+            "basket_id": "moderate",
+        }
+
+        # Fetch profile back (cross-device restore)
+        g = client.get("/api/v1/mfd/profile?email=user@example.com")
+        assert g.status_code == 200
+        body = g.json()
+        assert body["found"] is True
+        assert body["profile"]["basket_id"] == "moderate"
+        assert body["profile"]["risk_score"] == 56
+        assert body["profile"]["sip_inr"] == 25000
+        assert body["profile"]["goals"] == ["Grow wealth over the long run"]

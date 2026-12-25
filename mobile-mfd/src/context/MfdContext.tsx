@@ -32,8 +32,10 @@ import {
 } from '../services/onboardingStore';
 import {
   deleteAccountRemote,
+  fetchMfdProfile,
   postConsentAudit,
   requestMfdAccountDeletion,
+  saveMfdProfile,
 } from '../services/mfdApi';
 import type {
   ActivationChecklistState,
@@ -196,6 +198,33 @@ export const MfdProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setSessionState(next);
     if (next) {
       await saveSession(next);
+      if (next.email) {
+        void fetchMfdProfile(next.email).then((res) => {
+          if (!res?.found || !res.profile) return;
+          const p = res.profile;
+          setRiskProfile((prev) => {
+            const hydrated: RiskProfileRecord = {
+              ...prev,
+              basketId: p.basket_id || prev.basketId,
+              score:
+                typeof p.risk_score === 'number' ? p.risk_score : prev.score,
+              horizonLabel: p.horizon_label || prev.horizonLabel,
+              sipInr: p.sip_inr ?? prev.sipInr,
+              lumpsumInr: p.lumpsum_inr ?? prev.lumpsumInr,
+              goals:
+                Array.isArray(p.goals) && p.goals.length > 0
+                  ? p.goals
+                  : prev.goals,
+              completedAt:
+                prev.completedAt === 'Not completed yet' && p.updated_at
+                  ? 'Synced from account'
+                  : prev.completedAt,
+            };
+            void saveStoredRiskProfile(hydrated);
+            return hydrated;
+          });
+        });
+      }
     } else {
       await clearStoredSession();
       setPortfolioRaw(null);
@@ -299,8 +328,21 @@ export const MfdProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setRiskProfile(record);
       await saveStoredRiskProfile(record);
       updateChecklist({ suitabilityDone: true });
+      if (session?.email) {
+        void saveMfdProfile({
+          email: session.email,
+          name: session.name,
+          phone: session.phone,
+          basket_id: record.basketId,
+          risk_score: record.score,
+          horizon_label: record.horizonLabel,
+          sip_inr: record.sipInr,
+          lumpsum_inr: record.lumpsumInr,
+          goals: record.goals,
+        });
+      }
     },
-    [updateChecklist]
+    [updateChecklist, session]
   );
 
   const assignedBasket =

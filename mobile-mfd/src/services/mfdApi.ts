@@ -334,3 +334,101 @@ export async function requestMfdAccountDeletion(params: {
     return null;
   }
 }
+
+export async function registerPushToken(params: {
+  email: string;
+  expoPushToken: string;
+  platform: string;
+}): Promise<{ status: string; platform: string } | null> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/v1/mfd/push-token`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: params.email.trim().toLowerCase(),
+        expo_push_token: params.expoPushToken,
+        platform: params.platform,
+      }),
+    });
+    if (!res.ok) return null;
+    return (await res.json().catch(() => null)) as { status: string; platform: string } | null;
+  } catch {
+    return null;
+  }
+}
+
+export interface MfdProfilePayload {
+  email: string;
+  name?: string;
+  phone?: string;
+  basket_id: BasketId;
+  risk_score: number;
+  horizon_label?: string;
+  sip_inr?: number;
+  lumpsum_inr?: number;
+  goals?: string[];
+}
+
+export async function saveMfdProfile(
+  payload: MfdProfilePayload
+): Promise<{ status: string; email: string; basket_id: string } | null> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/v1/mfd/profile`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ...payload,
+        email: payload.email.trim().toLowerCase(),
+      }),
+    });
+    if (!res.ok) return null;
+    return (await res.json().catch(() => null)) as {
+      status: string;
+      email: string;
+      basket_id: string;
+    } | null;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchMfdProfile(
+  email: string
+): Promise<{
+  found: boolean;
+  profile?: {
+    email: string;
+    name?: string | null;
+    phone?: string | null;
+    basket_id: BasketId;
+    risk_score: number;
+    horizon_label?: string | null;
+    sip_inr?: number | null;
+    lumpsum_inr?: number | null;
+    goals?: string[];
+    updated_at?: string | null;
+  };
+} | null> {
+  try {
+    const q = encodeURIComponent(email.trim().toLowerCase());
+    const res = await fetch(`${API_BASE_URL}/api/v1/mfd/profile?email=${q}`);
+    if (!res.ok) return null;
+    return (await res.json().catch(() => null)) as {
+      found: boolean;
+      profile?: {
+        email: string;
+        name?: string | null;
+        phone?: string | null;
+        basket_id: BasketId;
+        risk_score: number;
+        horizon_label?: string | null;
+        sip_inr?: number | null;
+        lumpsum_inr?: number | null;
+        goals?: string[];
+        updated_at?: string | null;
+      };
+    } | null;
+  } catch {
+    return null;
+  }
+}

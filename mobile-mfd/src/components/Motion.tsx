@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated,
+  Pressable,
   StyleSheet,
   Text,
   View,
@@ -9,10 +10,12 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
+import * as Haptics from 'expo-haptics';
 import Svg, { Circle } from 'react-native-svg';
 import {
   EASE_OUT,
   MOTION_DURATION,
+  SPRING_TACTILE,
   useGsapNumber,
   useGsapProgress,
   useReduceMotion,
@@ -280,4 +283,286 @@ const styles = StyleSheet.create({
     lineHeight: 11,
     fontVariant: ['tabular-nums'],
   },
+  segTrack: {
+    flexDirection: 'row',
+    borderRadius: 12,
+    padding: 3,
+    position: 'relative',
+    alignItems: 'center',
+  },
+  segPill: {
+    position: 'absolute',
+    top: 3,
+    bottom: 3,
+    left: 3,
+    borderRadius: 9,
+  },
+  segItem: {
+    flex: 1,
+    paddingVertical: 8,
+    paddingHorizontal: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 9,
+    zIndex: 1,
+  },
+  segLabel: {
+    fontFamily: fonts.sansMedium,
+    fontSize: 12,
+    textAlign: 'center',
+  },
+  segLabelActive: {
+    fontFamily: fonts.sansSemiBold,
+  },
+  shimmerBase: {
+    backgroundColor: '#E7F0D8',
+    overflow: 'hidden',
+    borderRadius: 10,
+  },
 });
+
+/**
+ * Tactile spring-scaled pressable (scale 0.975 on press-in, native driver)
+ * with optional expo-haptics selectionAsync feedback.
+ */
+export const SpringPressable: React.FC<{
+  children: React.ReactNode;
+  onPress: () => void;
+  disabled?: boolean;
+  haptic?: boolean;
+  scaleTo?: number;
+  style?: StyleProp<ViewStyle>;
+  contentStyle?: StyleProp<ViewStyle>;
+  accessibilityRole?: 'button' | 'tab' | 'checkbox' | 'radio';
+  accessibilityState?: { selected?: boolean; checked?: boolean; disabled?: boolean };
+  hitSlop?: number;
+}> = ({
+  children,
+  onPress,
+  disabled = false,
+  haptic = true,
+  scaleTo = 0.975,
+  style,
+  contentStyle,
+  accessibilityRole = 'button',
+  accessibilityState,
+  hitSlop,
+}) => {
+  const reduceMotion = useReduceMotion();
+  const scale = useRef(new Animated.Value(1)).current;
+
+  const springTo = (toValue: number) => {
+    if (reduceMotion) return;
+    Animated.spring(scale, {
+      toValue,
+      ...SPRING_TACTILE,
+    }).start();
+  };
+
+  return (
+    <Animated.View style={[{ transform: [{ scale }] }, style]}>
+      <Pressable
+        disabled={disabled}
+        hitSlop={hitSlop}
+        accessibilityRole={accessibilityRole}
+        accessibilityState={{ disabled, ...accessibilityState }}
+        onPressIn={() => {
+          if (!disabled) springTo(scaleTo);
+        }}
+        onPressOut={() => springTo(1)}
+        onPress={() => {
+          if (disabled) return;
+          if (haptic) {
+            Haptics.selectionAsync().catch(() => {});
+          }
+          onPress();
+        }}
+        style={contentStyle}
+      >
+        {children}
+      </Pressable>
+    </Animated.View>
+  );
+};
+
+export interface SegmentedOption<T extends string> {
+  value: T;
+  label: string;
+}
+
+/**
+ * Reusable segmented pill control with a smooth spring-animated sliding pill.
+ * Uses only translateX + native driver (100% Expo Go safe, 120fps capable).
+ */
+export function SlidingSegmentedControl<T extends string>({
+  options,
+  value,
+  onChange,
+  variant = 'light',
+  style,
+}: {
+  options: ReadonlyArray<SegmentedOption<T>>;
+  value: T;
+  onChange: (next: T) => void;
+  variant?: 'light' | 'dark';
+  style?: StyleProp<ViewStyle>;
+}) {
+  const reduceMotion = useReduceMotion();
+  const [trackWidth, setTrackWidth] = useState(0);
+  const innerWidth = Math.max(0, trackWidth - 6);
+  const segWidth = options.length > 0 ? innerWidth / options.length : 0;
+  const activeIndex = Math.max(
+    0,
+    options.findIndex((o) => o.value === value)
+  );
+  const translateX = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (segWidth <= 0) return;
+    const targetX = activeIndex * segWidth;
+    if (reduceMotion) {
+      translateX.setValue(targetX);
+      return;
+    }
+    Animated.spring(translateX, {
+      toValue: targetX,
+      ...SPRING_TACTILE,
+    }).start();
+  }, [activeIndex, segWidth, reduceMotion, translateX]);
+
+  const onLayout = (e: LayoutChangeEvent) => {
+    const w = e.nativeEvent.layout.width;
+    if (w > 0 && w !== trackWidth) {
+      setTrackWidth(w);
+      if (options.length > 0) {
+        const nextSeg = Math.max(0, w - 6) / options.length;
+        translateX.setValue(activeIndex * nextSeg);
+      }
+    }
+  };
+
+  const isDark = variant === 'dark';
+
+  return (
+    <View
+      onLayout={onLayout}
+      style={[
+        styles.segTrack,
+        {
+          backgroundColor: isDark
+            ? 'rgba(255,255,255,0.08)'
+            : palette.surfaceMuted,
+        },
+        style,
+      ]}
+    >
+      {segWidth > 0 ? (
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            styles.segPill,
+            {
+              width: segWidth,
+              backgroundColor: isDark ? palette.acid : palette.surface,
+              borderWidth: isDark ? 0 : 1,
+              borderColor: palette.border,
+              transform: [{ translateX }],
+            },
+          ]}
+        />
+      ) : null}
+      {options.map((opt) => {
+        const active = opt.value === value;
+        const textColor = isDark
+          ? active
+            ? palette.ink
+            : '#C7CFC6'
+          : active
+          ? palette.ink
+          : palette.inkSecondary;
+        return (
+          <Pressable
+            key={opt.value}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: active }}
+            onPress={() => {
+              if (opt.value === value) return;
+              Haptics.selectionAsync().catch(() => {});
+              onChange(opt.value);
+            }}
+            style={styles.segItem}
+          >
+            <Text
+              numberOfLines={1}
+              style={[
+                styles.segLabel,
+                active && styles.segLabelActive,
+                { color: textColor },
+              ]}
+            >
+              {opt.label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+/**
+ * Smooth looping shimmer placeholder (#E7F0D8 / #F5FCEB) respecting reduce-motion.
+ */
+export const ShimmerBox: React.FC<{
+  width?: number | `${number}%`;
+  height: number;
+  borderRadius?: number;
+  style?: StyleProp<ViewStyle>;
+}> = ({ width = '100%', height, borderRadius = 10, style }) => {
+  const reduceMotion = useReduceMotion();
+  const pulse = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (reduceMotion) {
+      pulse.setValue(0.35);
+      return;
+    }
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, {
+          toValue: 1,
+          duration: 750,
+          easing: EASE_OUT,
+          useNativeDriver: true,
+        }),
+        Animated.timing(pulse, {
+          toValue: 0,
+          duration: 750,
+          easing: EASE_OUT,
+          useNativeDriver: true,
+        }),
+      ])
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [pulse, reduceMotion]);
+
+  const opacity = pulse.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0.15, 0.85],
+  });
+
+  return (
+    <View style={[styles.shimmerBase, { width, height, borderRadius }, style]}>
+      <Animated.View
+        style={[
+          StyleSheet.absoluteFill,
+          {
+            backgroundColor: palette.bg,
+            borderRadius,
+            opacity,
+          },
+        ]}
+      />
+    </View>
+  );
+};

@@ -5,6 +5,7 @@ export type AssetClass = 'Equity' | 'Debt' | 'Hybrid' | 'Arbitrage';
 export type OnboardingStage =
   | 'welcome'
   | 'quiz'
+  | 'crafting'
   | 'reveal'
   | 'auth'
   | 'notifications'

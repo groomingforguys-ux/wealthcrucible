@@ -18,6 +18,7 @@ import { postConsentAudit, uploadCasPdf } from '../services/mfdApi';
 import { fonts, palette, radius } from '../theme/tokens';
 import { CloseIcon, DocIcon, UploadIcon } from '../components/Icons';
 import { AppButton, ConsentCheckbox } from '../components/Primitives';
+import { ShimmerBox } from '../components/Motion';
 
 export const CasUploadModal: React.FC = () => {
   const {
@@ -185,6 +186,17 @@ export const CasUploadModal: React.FC = () => {
               </Text>
             </ConsentCheckbox>
 
+            {loading ? (
+              <View style={styles.shimmerWrap}>
+                <Text style={styles.shimmerLabel}>
+                  Parsing holdings &amp; checking drift...
+                </Text>
+                <ShimmerBox height={16} width="72%" borderRadius={8} />
+                <ShimmerBox height={44} borderRadius={12} />
+                <ShimmerBox height={14} width="54%" borderRadius={7} />
+              </View>
+            ) : null}
+
             {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
             <View style={{ gap: 10, marginTop: 14 }}>
@@ -324,5 +336,19 @@ const styles = StyleSheet.create({
     fontFamily: fonts.sansSemiBold,
     color: palette.ink,
     textDecorationLine: 'underline',
+  },
+  shimmerWrap: {
+    marginTop: 14,
+    padding: 14,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: palette.border,
+    backgroundColor: palette.surface,
+    gap: 10,
+  },
+  shimmerLabel: {
+    fontFamily: fonts.sansMedium,
+    fontSize: 12,
+    color: palette.inkSecondary,
   },
 });

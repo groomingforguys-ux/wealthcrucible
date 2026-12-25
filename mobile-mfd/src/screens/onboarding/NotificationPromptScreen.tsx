@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import {
+  Platform,
   Pressable,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
 import * as Notifications from 'expo-notifications';
+import { registerPushToken } from '../../services/mfdApi';
 import { STAGGER_MS } from '../../lib/motion';
 import { fonts, palette, radius } from '../../theme/tokens';
 import { AppButton } from '../../components/Primitives';
@@ -14,11 +16,13 @@ import { SikkaLogoMark } from '../../components/SikkaLogo';
 
 interface NotificationPromptScreenProps {
   basketName: string;
+  userEmail?: string;
   onDone: () => void;
 }
 
 export const NotificationPromptScreen: React.FC<NotificationPromptScreenProps> = ({
   basketName,
+  userEmail,
   onDone,
 }) => {
   const [requesting, setRequesting] = useState(false);
@@ -26,7 +30,19 @@ export const NotificationPromptScreen: React.FC<NotificationPromptScreenProps> =
   const handleEnable = async () => {
     setRequesting(true);
     try {
-      await Notifications.requestPermissionsAsync();
+      const { status } = await Notifications.requestPermissionsAsync();
+      if (status === 'granted') {
+        const tokenRes = await Notifications.getExpoPushTokenAsync().catch(
+          () => null
+        );
+        if (tokenRes?.data && userEmail) {
+          void registerPushToken({
+            email: userEmail,
+            expoPushToken: tokenRes.data,
+            platform: Platform.OS,
+          });
+        }
+      }
     } catch {
       // Proceed gracefully if unavailable on simulator/web
     } finally {

@@ -19,6 +19,25 @@ export const MOTION_DURATION = {
   countUp: 0.65, // seconds (GSAP)
 } as const;
 
+/**
+ * Apple WWDC-calibrated spring presets (100% Expo Go safe, native driver):
+ * - SPRING_SMOOTH: critically damped (0% bounce) for slides, ribbons, sheets.
+ * - SPRING_TACTILE: ~15% bounce for press-release, segmented/tab pills, checks.
+ */
+export const SPRING_SMOOTH = {
+  stiffness: 220,
+  damping: 28,
+  mass: 1,
+  useNativeDriver: true,
+} as const;
+
+export const SPRING_TACTILE = {
+  stiffness: 320,
+  damping: 22,
+  mass: 0.9,
+  useNativeDriver: true,
+} as const;
+
 export const STAGGER_MS = 48;
 
 /**

@@ -18,6 +18,7 @@ import { fonts, palette, radius } from '../theme/tokens';
 import type { SipDay, TransactionIntent } from '../types';
 import { CheckCircleIcon, CloseIcon } from '../components/Icons';
 import { AppButton, Pill } from '../components/Primitives';
+import { SlidingSegmentedControl } from '../components/Motion';
 
 const INTENTS: TransactionIntent[] = ['SIP', 'Lumpsum', 'Both', 'Rebalance'];
 const SIP_DAYS: SipDay[] = [5, 10, 15, 25];
@@ -41,6 +42,8 @@ export const BasketRequestSheet: React.FC = () => {
   const [sipDay, setSipDay] = useState<SipDay>(10);
   const [note, setNote] = useState('');
   const [loading, setLoading] = useState(false);
+  const [submitSuccess, setSubmitSuccess] = useState(false);
+  const [showContactForm, setShowContactForm] = useState(!session?.email);
   const [error, setError] = useState<string | null>(null);
   const [successId, setSuccessId] = useState<string | null>(null);
 
@@ -48,6 +51,8 @@ export const BasketRequestSheet: React.FC = () => {
     if (requestSheetBasket) {
       setError(null);
       setSuccessId(null);
+      setSubmitSuccess(false);
+      setShowContactForm(!session?.email);
       const nextIntent = requestSheetPrefill?.intent || 'SIP';
       setIntent(nextIntent);
       setSipAmount(
@@ -79,6 +84,9 @@ export const BasketRequestSheet: React.FC = () => {
 
   const showSipInput = intent === 'SIP' || intent === 'Both';
   const showLumpInput = intent === 'Lumpsum' || intent === 'Both' || intent === 'Rebalance';
+  const previewSipVal = showSipInput ? Number(sipAmount.replace(/[^0-9]/g, '')) || 0 : 0;
+  const previewLumpVal = showLumpInput ? Number(lumpsumAmount.replace(/[^0-9]/g, '')) || 0 : 0;
+  const previewTotal = previewSipVal > 0 ? previewSipVal : previewLumpVal;
 
   const handleSubmit = async () => {
     if (!name.trim()) {
@@ -134,9 +142,12 @@ export const BasketRequestSheet: React.FC = () => {
         }),
       });
 
+      setLoading(false);
+      setSubmitSuccess(true);
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      await new Promise((r) => setTimeout(r, 450));
       setSuccessId(res.lead_id);
       updateChecklist({ callBooked: true });
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Submission failed.');
     } finally {
@@ -197,60 +208,63 @@ export const BasketRequestSheet: React.FC = () => {
             ) : (
               <>
                 <Text style={styles.label}>Investment mode</Text>
-                <View style={styles.intentRow}>
-                  {INTENTS.map((item) => {
-                    const active = intent === item;
-                    return (
-                      <Pressable
-                        key={item}
-                        onPress={() => {
-                          Haptics.selectionAsync().catch(() => {});
-                          setIntent(item);
-                        }}
-                        style={[styles.intentChip, active && styles.intentChipActive]}
-                      >
-                        <Text
-                          style={[
-                            styles.intentText,
-                            active && styles.intentTextActive,
-                          ]}
-                        >
-                          {item}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-
-                <Text style={styles.label}>Full name</Text>
-                <TextInput
-                  value={name}
-                  onChangeText={setName}
-                  placeholder="Enter your name"
-                  placeholderTextColor={palette.inkMuted}
-                  style={styles.input}
+                <SlidingSegmentedControl
+                  options={[
+                    { value: 'SIP', label: 'Monthly SIP' },
+                    { value: 'Lumpsum', label: 'Lumpsum' },
+                    { value: 'Both', label: 'Both' },
+                    { value: 'Rebalance', label: 'Rebalance' },
+                  ]}
+                  value={intent}
+                  onChange={setIntent}
                 />
 
-                <Text style={styles.label}>Email address</Text>
-                <TextInput
-                  value={email}
-                  onChangeText={setEmail}
-                  placeholder="you@example.com"
-                  placeholderTextColor={palette.inkMuted}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  style={styles.input}
-                />
+                {session?.email && !showContactForm ? (
+                  <Pressable
+                    onPress={() => setShowContactForm(true)}
+                    style={styles.contactSummary}
+                  >
+                    <Text style={styles.contactSummaryText} numberOfLines={1}>
+                      Confirming as{' '}
+                      <Text style={styles.contactSummaryBold}>
+                        {name.trim() || session.name || session.email}
+                      </Text>
+                    </Text>
+                    <Text style={styles.contactEditLink}>Edit</Text>
+                  </Pressable>
+                ) : (
+                  <>
+                    <Text style={styles.label}>Full name</Text>
+                    <TextInput
+                      value={name}
+                      onChangeText={setName}
+                      placeholder="Enter your name"
+                      placeholderTextColor={palette.inkMuted}
+                      style={styles.input}
+                    />
 
-                <Text style={styles.label}>Indian mobile (optional)</Text>
-                <TextInput
-                  value={phone}
-                  onChangeText={setPhone}
-                  placeholder="98XXXXXXXX"
-                  placeholderTextColor={palette.inkMuted}
-                  keyboardType="phone-pad"
-                  style={styles.input}
-                />
+                    <Text style={styles.label}>Email address</Text>
+                    <TextInput
+                      value={email}
+                      onChangeText={setEmail}
+                      placeholder="you@example.com"
+                      placeholderTextColor={palette.inkMuted}
+                      keyboardType="email-address"
+                      autoCapitalize="none"
+                      style={styles.input}
+                    />
+
+                    <Text style={styles.label}>Indian mobile (optional)</Text>
+                    <TextInput
+                      value={phone}
+                      onChangeText={setPhone}
+                      placeholder="98XXXXXXXX"
+                      placeholderTextColor={palette.inkMuted}
+                      keyboardType="phone-pad"
+                      style={styles.input}
+                    />
+                  </>
+                )}
 
                 {showSipInput ? (
                   <>
@@ -312,6 +326,29 @@ export const BasketRequestSheet: React.FC = () => {
                   </>
                 ) : null}
 
+                {previewTotal > 0 ? (
+                  <View style={styles.splitPreviewBox}>
+                    <View style={styles.splitPreviewHead}>
+                      <Text style={styles.splitPreviewTitle}>
+                        Sleeve split ({showSipInput ? 'monthly' : 'one-time'})
+                      </Text>
+                      <Text style={styles.splitPreviewTotal}>
+                        {formatInr(previewTotal)}
+                      </Text>
+                    </View>
+                    {requestSheetBasket.schemes.map((s) => (
+                      <View key={s.name} style={styles.splitPreviewRow}>
+                        <Text style={styles.splitPreviewCat} numberOfLines={1}>
+                          {s.category}
+                        </Text>
+                        <Text style={styles.splitPreviewAmt}>
+                          {s.weightPct}% · {formatInr(Math.round((previewTotal * s.weightPct) / 100))}
+                        </Text>
+                      </View>
+                    ))}
+                  </View>
+                ) : null}
+
                 {note ? (
                   <View style={styles.prefillNote}>
                     <Text style={styles.prefillNoteText}>{note}</Text>
@@ -333,6 +370,7 @@ export const BasketRequestSheet: React.FC = () => {
                   }
                   variant="primary"
                   loading={loading}
+                  success={submitSuccess}
                   onPress={handleSubmit}
                 />
               </>
@@ -513,5 +551,76 @@ const styles = StyleSheet.create({
     color: palette.inkSecondary,
     textAlign: 'center',
     marginTop: 8,
+  },
+  contactSummary: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    backgroundColor: palette.surface,
+    borderWidth: 1,
+    borderColor: palette.border,
+    borderRadius: radius.sm,
+    paddingHorizontal: 13,
+    paddingVertical: 11,
+    marginTop: 12,
+  },
+  contactSummaryText: {
+    flex: 1,
+    fontFamily: fonts.sans,
+    fontSize: 12.5,
+    color: palette.inkSecondary,
+  },
+  contactSummaryBold: {
+    fontFamily: fonts.sansSemiBold,
+    color: palette.ink,
+  },
+  contactEditLink: {
+    fontFamily: fonts.sansSemiBold,
+    fontSize: 12,
+    color: palette.ink,
+    textDecorationLine: 'underline',
+  },
+  splitPreviewBox: {
+    backgroundColor: palette.surface,
+    borderWidth: 1,
+    borderColor: palette.border,
+    borderRadius: radius.sm,
+    padding: 12,
+    marginTop: 12,
+    gap: 5,
+  },
+  splitPreviewHead: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 2,
+  },
+  splitPreviewTitle: {
+    fontFamily: fonts.sansSemiBold,
+    fontSize: 11.5,
+    color: palette.inkMuted,
+  },
+  splitPreviewTotal: {
+    fontFamily: fonts.sansBold,
+    fontSize: 11.5,
+    color: palette.ink,
+    fontVariant: ['tabular-nums'],
+  },
+  splitPreviewRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  splitPreviewCat: {
+    flex: 1,
+    fontFamily: fonts.sans,
+    fontSize: 11.5,
+    color: palette.inkSecondary,
+  },
+  splitPreviewAmt: {
+    fontFamily: fonts.sansSemiBold,
+    fontSize: 11.5,
+    color: palette.ink,
+    fontVariant: ['tabular-nums'],
   },
 });

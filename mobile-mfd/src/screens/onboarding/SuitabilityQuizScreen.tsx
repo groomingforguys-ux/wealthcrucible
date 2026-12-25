@@ -1,11 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+  Animated,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
+  type LayoutChangeEvent,
 } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import {
@@ -17,11 +19,16 @@ import {
   SUITABILITY_GOALS,
 } from '../../lib/mfdConfig';
 import { formatInr } from '../../lib/format';
+import { EASE_OUT, SPRING_SMOOTH, useReduceMotion } from '../../lib/motion';
 import { fonts, palette, radius } from '../../theme/tokens';
 import type { SuitabilityDraft } from '../../types';
-import { CheckCircleIcon } from '../../components/Icons';
+import { CheckIcon } from '../../components/Icons';
 import { AppButton } from '../../components/Primitives';
-import { AnimatedBar, FadeInView } from '../../components/Motion';
+import {
+  FadeInView,
+  SlidingSegmentedControl,
+  SpringPressable,
+} from '../../components/Motion';
 
 interface SuitabilityQuizScreenProps {
   draft: SuitabilityDraft;
@@ -38,7 +45,30 @@ export const SuitabilityQuizScreen: React.FC<SuitabilityQuizScreenProps> = ({
   onBackToWelcome,
   onComplete,
 }) => {
+  const reduceMotion = useReduceMotion();
   const [step, setStep] = useState(1);
+  const directionRef = useRef<1 | -1>(1);
+  const slideAnim = useRef(new Animated.Value(1)).current;
+  const [trackW, setTrackW] = useState(0);
+  const progressAnim = useRef(new Animated.Value(1 / TOTAL_Q)).current;
+
+  useEffect(() => {
+    if (reduceMotion) {
+      slideAnim.setValue(1);
+      progressAnim.setValue(step / TOTAL_Q);
+      return;
+    }
+    slideAnim.setValue(0);
+    Animated.spring(slideAnim, {
+      toValue: 1,
+      ...SPRING_SMOOTH,
+    }).start();
+
+    Animated.spring(progressAnim, {
+      toValue: step / TOTAL_Q,
+      ...SPRING_SMOOTH,
+    }).start();
+  }, [step, reduceMotion, slideAnim, progressAnim]);
 
   const pulse = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
@@ -46,13 +76,18 @@ export const SuitabilityQuizScreen: React.FC<SuitabilityQuizScreenProps> = ({
 
   const handleBack = () => {
     pulse();
-    if (step > 1) setStep((s) => s - 1);
-    else onBackToWelcome();
+    if (step > 1) {
+      directionRef.current = -1;
+      setStep((s) => s - 1);
+    } else {
+      onBackToWelcome();
+    }
   };
 
   const advance = (nextDraft?: SuitabilityDraft) => {
     const active = nextDraft || draft;
     if (step < TOTAL_Q) {
+      directionRef.current = 1;
       setStep((s) => s + 1);
     } else {
       onComplete(active);
@@ -97,20 +132,51 @@ export const SuitabilityQuizScreen: React.FC<SuitabilityQuizScreenProps> = ({
           Step {step} of {TOTAL_Q}
         </Text>
       </View>
-      <AnimatedBar
-        pct={(step / TOTAL_Q) * 100}
-        color={palette.ink}
-        trackColor={palette.surfaceMuted}
-        height={3}
-        style={{ borderRadius: 0 }}
-      />
+      <View
+        style={styles.progressTrack}
+        onLayout={(e: LayoutChangeEvent) => {
+          const w = e.nativeEvent.layout.width;
+          if (w > 0 && w !== trackW) setTrackW(w);
+        }}
+      >
+        {trackW > 0 ? (
+          <Animated.View
+            style={[
+              styles.progressFill,
+              {
+                width: trackW,
+                transform: [
+                  {
+                    translateX: progressAnim.interpolate({
+                      inputRange: [0, 1],
+                      outputRange: [-trackW, 0],
+                    }),
+                  },
+                ],
+              },
+            ]}
+          />
+        ) : null}
+      </View>
 
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <FadeInView key={step} duration={240} offsetY={10}>
+        <Animated.View
+          style={{
+            opacity: slideAnim,
+            transform: [
+              {
+                translateX: slideAnim.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [reduceMotion ? 0 : directionRef.current * 28, 0],
+                }),
+              },
+            ],
+          }}
+        >
         {step === 1 && (
           <View style={styles.block}>
             <Text style={styles.question}>
@@ -123,10 +189,10 @@ export const SuitabilityQuizScreen: React.FC<SuitabilityQuizScreenProps> = ({
               {SUITABILITY_GOALS.map((goal) => {
                 const selected = draft.goals.includes(goal);
                 return (
-                  <Pressable
+                  <SpringPressable
                     key={goal}
                     onPress={() => toggleGoal(goal)}
-                    style={[styles.chip, selected && styles.chipSelected]}
+                    contentStyle={[styles.chip, selected && styles.chipSelected]}
                   >
                     <Text
                       style={[
@@ -136,7 +202,7 @@ export const SuitabilityQuizScreen: React.FC<SuitabilityQuizScreenProps> = ({
                     >
                       {goal}
                     </Text>
-                  </Pressable>
+                  </SpringPressable>
                 );
               })}
             </View>
@@ -153,25 +219,29 @@ export const SuitabilityQuizScreen: React.FC<SuitabilityQuizScreenProps> = ({
               to redeem during a downturn.
             </Text>
             <View style={styles.optionStack}>
-              {HORIZON_OPTIONS.map((opt) => {
+              {HORIZON_OPTIONS.map((opt, idx) => {
                 const selected = draft.horizon === opt.id;
                 return (
-                  <Pressable
-                    key={opt.id}
-                    onPress={() => {
-                      pulse();
-                      const next = { ...draft, horizon: opt.id };
-                      onChangeDraft(next);
-                      setTimeout(() => advance(next), 140);
-                    }}
-                    style={[styles.optionCard, selected && styles.optionSelected]}
-                  >
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.optionLabel}>{opt.label}</Text>
-                      <Text style={styles.optionSub}>{opt.sub}</Text>
-                    </View>
-                    {selected ? <CheckCircleIcon color={palette.ink} /> : null}
-                  </Pressable>
+                  <FadeInView key={opt.id} delay={idx * 35} offsetY={8} duration={210}>
+                    <SpringPressable
+                      onPress={() => {
+                        const next = { ...draft, horizon: opt.id };
+                        onChangeDraft(next);
+                        setTimeout(() => advance(next), 220);
+                      }}
+                      contentStyle={[styles.optionCard, selected && styles.optionSelected]}
+                    >
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.optionLabel}>{opt.label}</Text>
+                        <Text style={styles.optionSub}>{opt.sub}</Text>
+                      </View>
+                      {selected ? (
+                        <View style={styles.checkBadge}>
+                          <CheckIcon size={12} color={palette.ink} strokeWidth={2.8} />
+                        </View>
+                      ) : null}
+                    </SpringPressable>
+                  </FadeInView>
                 );
               })}
             </View>
@@ -188,30 +258,16 @@ export const SuitabilityQuizScreen: React.FC<SuitabilityQuizScreenProps> = ({
               fund categories cleanly.
             </Text>
 
-            <View style={styles.modeRow}>
-              {(['SIP', 'Lumpsum', 'Both'] as const).map((m) => {
-                const active = draft.investmentMode === m;
-                return (
-                  <Pressable
-                    key={m}
-                    onPress={() => {
-                      pulse();
-                      onChangeDraft({ ...draft, investmentMode: m });
-                    }}
-                    style={[styles.modeChip, active && styles.modeChipActive]}
-                  >
-                    <Text
-                      style={[
-                        styles.modeText,
-                        active && styles.modeTextActive,
-                      ]}
-                    >
-                      {m}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
+            <SlidingSegmentedControl
+              options={[
+                { value: 'SIP', label: 'Monthly SIP' },
+                { value: 'Lumpsum', label: 'Lumpsum' },
+                { value: 'Both', label: 'Both' },
+              ]}
+              value={draft.investmentMode}
+              onChange={(m) => onChangeDraft({ ...draft, investmentMode: m })}
+              style={{ marginTop: 4 }}
+            />
 
             {(draft.investmentMode === 'SIP' || draft.investmentMode === 'Both') && (
               <View style={styles.inputGroup}>
@@ -313,25 +369,29 @@ export const SuitabilityQuizScreen: React.FC<SuitabilityQuizScreenProps> = ({
               resilience.
             </Text>
             <View style={styles.optionStack}>
-              {INCOME_OPTIONS.map((opt) => {
+              {INCOME_OPTIONS.map((opt, idx) => {
                 const selected = draft.incomeStability === opt.id;
                 return (
-                  <Pressable
-                    key={opt.id}
-                    onPress={() => {
-                      pulse();
-                      const next = { ...draft, incomeStability: opt.id };
-                      onChangeDraft(next);
-                      setTimeout(() => advance(next), 140);
-                    }}
-                    style={[styles.optionCard, selected && styles.optionSelected]}
-                  >
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.optionLabel}>{opt.label}</Text>
-                      <Text style={styles.optionSub}>{opt.sub}</Text>
-                    </View>
-                    {selected ? <CheckCircleIcon color={palette.ink} /> : null}
-                  </Pressable>
+                  <FadeInView key={opt.id} delay={idx * 35} offsetY={8} duration={210}>
+                    <SpringPressable
+                      onPress={() => {
+                        const next = { ...draft, incomeStability: opt.id };
+                        onChangeDraft(next);
+                        setTimeout(() => advance(next), 220);
+                      }}
+                      contentStyle={[styles.optionCard, selected && styles.optionSelected]}
+                    >
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.optionLabel}>{opt.label}</Text>
+                        <Text style={styles.optionSub}>{opt.sub}</Text>
+                      </View>
+                      {selected ? (
+                        <View style={styles.checkBadge}>
+                          <CheckIcon size={12} color={palette.ink} strokeWidth={2.8} />
+                        </View>
+                      ) : null}
+                    </SpringPressable>
+                  </FadeInView>
                 );
               })}
             </View>
@@ -348,25 +408,29 @@ export const SuitabilityQuizScreen: React.FC<SuitabilityQuizScreenProps> = ({
               unexpected expenses.
             </Text>
             <View style={styles.optionStack}>
-              {EMERGENCY_OPTIONS.map((opt) => {
+              {EMERGENCY_OPTIONS.map((opt, idx) => {
                 const selected = draft.emergencyReserve === opt.id;
                 return (
-                  <Pressable
-                    key={opt.id}
-                    onPress={() => {
-                      pulse();
-                      const next = { ...draft, emergencyReserve: opt.id };
-                      onChangeDraft(next);
-                      setTimeout(() => advance(next), 140);
-                    }}
-                    style={[styles.optionCard, selected && styles.optionSelected]}
-                  >
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.optionLabel}>{opt.label}</Text>
-                      <Text style={styles.optionSub}>{opt.sub}</Text>
-                    </View>
-                    {selected ? <CheckCircleIcon color={palette.ink} /> : null}
-                  </Pressable>
+                  <FadeInView key={opt.id} delay={idx * 35} offsetY={8} duration={210}>
+                    <SpringPressable
+                      onPress={() => {
+                        const next = { ...draft, emergencyReserve: opt.id };
+                        onChangeDraft(next);
+                        setTimeout(() => advance(next), 220);
+                      }}
+                      contentStyle={[styles.optionCard, selected && styles.optionSelected]}
+                    >
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.optionLabel}>{opt.label}</Text>
+                        <Text style={styles.optionSub}>{opt.sub}</Text>
+                      </View>
+                      {selected ? (
+                        <View style={styles.checkBadge}>
+                          <CheckIcon size={12} color={palette.ink} strokeWidth={2.8} />
+                        </View>
+                      ) : null}
+                    </SpringPressable>
+                  </FadeInView>
                 );
               })}
             </View>
@@ -382,25 +446,29 @@ export const SuitabilityQuizScreen: React.FC<SuitabilityQuizScreenProps> = ({
               Be honest — there is no right answer here.
             </Text>
             <View style={styles.optionStack}>
-              {DRAWDOWN_OPTIONS.map((opt) => {
+              {DRAWDOWN_OPTIONS.map((opt, idx) => {
                 const selected = draft.drawdownComfort === opt.id;
                 return (
-                  <Pressable
-                    key={opt.id}
-                    onPress={() => {
-                      pulse();
-                      const next = { ...draft, drawdownComfort: opt.id };
-                      onChangeDraft(next);
-                      setTimeout(() => advance(next), 140);
-                    }}
-                    style={[styles.optionCard, selected && styles.optionSelected]}
-                  >
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.optionLabel}>{opt.label}</Text>
-                      <Text style={styles.optionSub}>{opt.sub}</Text>
-                    </View>
-                    {selected ? <CheckCircleIcon color={palette.ink} /> : null}
-                  </Pressable>
+                  <FadeInView key={opt.id} delay={idx * 35} offsetY={8} duration={210}>
+                    <SpringPressable
+                      onPress={() => {
+                        const next = { ...draft, drawdownComfort: opt.id };
+                        onChangeDraft(next);
+                        setTimeout(() => advance(next), 220);
+                      }}
+                      contentStyle={[styles.optionCard, selected && styles.optionSelected]}
+                    >
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.optionLabel}>{opt.label}</Text>
+                        <Text style={styles.optionSub}>{opt.sub}</Text>
+                      </View>
+                      {selected ? (
+                        <View style={styles.checkBadge}>
+                          <CheckIcon size={12} color={palette.ink} strokeWidth={2.8} />
+                        </View>
+                      ) : null}
+                    </SpringPressable>
+                  </FadeInView>
                 );
               })}
             </View>
@@ -417,30 +485,35 @@ export const SuitabilityQuizScreen: React.FC<SuitabilityQuizScreenProps> = ({
               small-cap mutual fund categories.
             </Text>
             <View style={styles.optionStack}>
-              {EXPERIENCE_OPTIONS.map((opt) => {
+              {EXPERIENCE_OPTIONS.map((opt, idx) => {
                 const selected = draft.experience === opt.id;
                 return (
-                  <Pressable
-                    key={opt.id}
-                    onPress={() => {
-                      pulse();
-                      const next = { ...draft, experience: opt.id };
-                      onChangeDraft(next);
-                    }}
-                    style={[styles.optionCard, selected && styles.optionSelected]}
-                  >
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.optionLabel}>{opt.label}</Text>
-                      <Text style={styles.optionSub}>{opt.sub}</Text>
-                    </View>
-                    {selected ? <CheckCircleIcon color={palette.ink} /> : null}
-                  </Pressable>
+                  <FadeInView key={opt.id} delay={idx * 35} offsetY={8} duration={210}>
+                    <SpringPressable
+                      onPress={() => {
+                        const next = { ...draft, experience: opt.id };
+                        onChangeDraft(next);
+                        setTimeout(() => advance(next), 220);
+                      }}
+                      contentStyle={[styles.optionCard, selected && styles.optionSelected]}
+                    >
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.optionLabel}>{opt.label}</Text>
+                        <Text style={styles.optionSub}>{opt.sub}</Text>
+                      </View>
+                      {selected ? (
+                        <View style={styles.checkBadge}>
+                          <CheckIcon size={12} color={palette.ink} strokeWidth={2.8} />
+                        </View>
+                      ) : null}
+                    </SpringPressable>
+                  </FadeInView>
                 );
               })}
             </View>
           </View>
         )}
-        </FadeInView>
+        </Animated.View>
       </ScrollView>
 
       <View style={styles.footer}>
@@ -559,6 +632,16 @@ const styles = StyleSheet.create({
   optionSelected: {
     backgroundColor: palette.surfaceTint,
     borderColor: palette.ink,
+  },
+  checkBadge: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: palette.acid,
+    borderWidth: 1,
+    borderColor: palette.acidDark,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   optionLabel: {
     fontFamily: fonts.sansSemiBold,

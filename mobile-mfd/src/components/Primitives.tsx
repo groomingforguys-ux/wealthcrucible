@@ -1,7 +1,6 @@
-import React, { useRef } from 'react';
+import React from 'react';
 import {
   ActivityIndicator,
-  Animated,
   Pressable,
   StyleSheet,
   Text,
@@ -9,9 +8,9 @@ import {
   type ViewStyle,
 } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { useReduceMotion } from '../lib/motion';
 import { fonts, palette, radius } from '../theme/tokens';
 import { CheckIcon } from './Icons';
+import { SpringPressable } from './Motion';
 
 export const Card: React.FC<{
   children: React.ReactNode;
@@ -63,6 +62,7 @@ export const AppButton: React.FC<{
   onPress: () => void;
   variant?: 'primary' | 'acid' | 'outline' | 'danger';
   loading?: boolean;
+  success?: boolean;
   disabled?: boolean;
   icon?: React.ReactNode;
   style?: ViewStyle;
@@ -71,76 +71,72 @@ export const AppButton: React.FC<{
   onPress,
   variant = 'primary',
   loading = false,
+  success = false,
   disabled = false,
   icon,
   style,
 }) => {
-  const reduceMotion = useReduceMotion();
-  const pressScale = useRef(new Animated.Value(1)).current;
-
-  const animatePress = (toValue: number) => {
-    if (reduceMotion) return;
-    Animated.spring(pressScale, {
-      toValue,
-      speed: 42,
-      bounciness: toValue === 1 ? 5 : 0,
-      useNativeDriver: true,
-    }).start();
-  };
-
   const handlePress = () => {
-    if (disabled || loading) return;
+    if (disabled || loading || success) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     onPress();
   };
 
-  const bg = {
-    primary: palette.ink,
-    acid: palette.acid,
-    outline: palette.surface,
-    danger: palette.dangerSoft,
-  }[variant];
+  const bg = success
+    ? palette.acid
+    : {
+        primary: palette.ink,
+        acid: palette.acid,
+        outline: palette.surface,
+        danger: palette.dangerSoft,
+      }[variant];
 
-  const fg = {
-    primary: palette.surface,
-    acid: palette.ink,
-    outline: palette.ink,
-    danger: palette.danger,
-  }[variant];
+  const fg = success
+    ? palette.ink
+    : {
+        primary: palette.surface,
+        acid: palette.ink,
+        outline: palette.ink,
+        danger: palette.danger,
+      }[variant];
 
   return (
-    <Animated.View style={[{ transform: [{ scale: pressScale }] }, style]}>
-      <Pressable
-        onPress={handlePress}
-        onPressIn={() => {
-          if (!disabled && !loading) animatePress(0.975);
-        }}
-        onPressOut={() => animatePress(1)}
-        disabled={disabled || loading}
-        style={[
-          styles.btn,
-          {
-            backgroundColor: bg,
-            borderColor:
-              variant === 'outline'
-                ? palette.borderStrong
-                : variant === 'danger'
-                ? '#E8C6C3'
-                : 'transparent',
-            opacity: disabled ? 0.5 : 1,
-          },
-        ]}
-      >
-        {loading ? (
-          <ActivityIndicator size="small" color={fg} />
-        ) : (
-          <View style={styles.btnInner}>
-            {icon}
-            <Text style={[styles.btnText, { color: fg }]}>{label}</Text>
-          </View>
-        )}
-      </Pressable>
-    </Animated.View>
+    <SpringPressable
+      onPress={handlePress}
+      disabled={disabled || loading || success}
+      haptic={false}
+      scaleTo={0.975}
+      style={style}
+      contentStyle={[
+        styles.btn,
+        {
+          backgroundColor: bg,
+          borderColor:
+            success
+              ? palette.acidDark
+              : variant === 'outline'
+              ? palette.borderStrong
+              : variant === 'danger'
+              ? '#E8C6C3'
+              : 'transparent',
+          opacity: disabled ? 0.5 : 1,
+        },
+      ]}
+    >
+      {success ? (
+        <View style={styles.btnInner}>
+          <CheckIcon size={17} color={palette.ink} strokeWidth={2.8} />
+          <Text style={[styles.btnText, { color: palette.ink }]}>Done</Text>
+        </View>
+      ) : loading ? (
+        <ActivityIndicator size="small" color={fg} />
+      ) : (
+        <View style={styles.btnInner}>
+          {icon}
+          <Text style={[styles.btnText, { color: fg }]}>{label}</Text>
+        </View>
+      )}
+    </SpringPressable>
   );
 };
 

@@ -15,7 +15,13 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func
 
 from src.api.crm_validation import normalize_crm_email
-from src.db.models import CRMLead, MfdConsentAudit, MfdDeletionRequest
+from src.db.models import (
+    CRMLead,
+    MfdConsentAudit,
+    MfdDeletionRequest,
+    MfdPushToken,
+    MfdUserProfile,
+)
 from src.db.session import session_scope
 
 logger = logging.getLogger(__name__)
@@ -25,6 +31,8 @@ router = APIRouter(prefix="/api/v1/mfd", tags=["mfd-compliance"])
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 CONSENT_AUDIT_JSONL_PATH = PROJECT_ROOT / "data" / "mfd_compliance" / "consent_audit.jsonl"
 DELETION_REQUEST_JSONL_PATH = PROJECT_ROOT / "data" / "mfd_compliance" / "deletion_requests.jsonl"
+PUSH_TOKENS_JSONL_PATH = PROJECT_ROOT / "data" / "mfd_compliance" / "push_tokens.jsonl"
+USER_PROFILES_JSONL_PATH = PROJECT_ROOT / "data" / "mfd_compliance" / "user_profiles.jsonl"
 
 AMFI_RETENTION_DAYS = 8 * 365
 DPDP_ERASURE_SLA_DAYS = 7
@@ -294,3 +302,194 @@ def request_mfd_account_deletion(payload: MfdDeleteAccountRequest) -> dict[str, 
             "statutory_records_preserved": True,
             "storage": "jsonl",
         }
+
+
+class MfdPushTokenRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=200)
+    expo_push_token: str = Field(min_length=5, max_length=255)
+    platform: str = Field(min_length=2, max_length=32)
+
+
+class MfdUserProfileRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=200)
+    name: str | None = Field(default=None, max_length=200)
+    phone: str | None = Field(default=None, max_length=40)
+    basket_id: str = Field(min_length=2, max_length=64)
+    risk_score: int = Field(ge=0, le=100)
+    horizon_label: str | None = Field(default=None, max_length=64)
+    sip_inr: int | None = Field(default=None, ge=0)
+    lumpsum_inr: int | None = Field(default=None, ge=0)
+    goals: list[str] | None = None
+
+
+@router.post("/push-token")
+def save_mfd_push_token(payload: MfdPushTokenRequest) -> dict[str, Any]:
+    """Upsert an Expo push token for Sikka Mutual Funds drift alerts."""
+    try:
+        email = normalize_crm_email(payload.email)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    if not email:
+        raise HTTPException(status_code=422, detail="A valid email address is required.")
+
+    token = payload.expo_push_token.strip()
+    platform = payload.platform.strip().lower()[:32]
+    now = _utcnow_naive()
+
+    try:
+        with session_scope() as session:
+            existing = (
+                session.query(MfdPushToken)
+                .filter(MfdPushToken.expo_push_token == token)
+                .first()
+            )
+            if existing:
+                existing.email = email
+                existing.platform = platform
+                existing.updated_at = now
+            else:
+                session.add(
+                    MfdPushToken(
+                        email=email,
+                        expo_push_token=token,
+                        platform=platform,
+                        created_at=now,
+                        updated_at=now,
+                    )
+                )
+        return {"status": "saved", "platform": platform}
+    except Exception as exc:
+        logger.warning("[MFD-COMPLIANCE] Postgres unavailable for push-token, falling back to JSONL: %s", exc)
+        _append_jsonl(
+            PUSH_TOKENS_JSONL_PATH,
+            {
+                "email": email,
+                "expo_push_token": token,
+                "platform": platform,
+                "updated_at": now.isoformat(),
+            },
+        )
+        return {"status": "saved", "platform": platform}
+
+
+@router.post("/profile")
+def save_mfd_user_profile(payload: MfdUserProfileRequest) -> dict[str, Any]:
+    """Upsert a user's suitability & matched-basket profile by normalized email."""
+    try:
+        email = normalize_crm_email(payload.email)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    if not email:
+        raise HTTPException(status_code=422, detail="A valid email address is required.")
+
+    clean_name = payload.name.strip() if payload.name else None
+    clean_phone = payload.phone.strip() if payload.phone else None
+    clean_basket = payload.basket_id.strip().lower()
+    clean_horizon = payload.horizon_label.strip() if payload.horizon_label else None
+    now = _utcnow_naive()
+
+    try:
+        with session_scope() as session:
+            existing = (
+                session.query(MfdUserProfile)
+                .filter(func.lower(MfdUserProfile.email) == email)
+                .first()
+            )
+            if existing:
+                if clean_name is not None:
+                    existing.name = clean_name
+                if clean_phone is not None:
+                    existing.phone = clean_phone
+                existing.basket_id = clean_basket
+                existing.risk_score = payload.risk_score
+                if clean_horizon is not None:
+                    existing.horizon_label = clean_horizon
+                if payload.sip_inr is not None:
+                    existing.sip_inr = payload.sip_inr
+                if payload.lumpsum_inr is not None:
+                    existing.lumpsum_inr = payload.lumpsum_inr
+                if payload.goals is not None:
+                    existing.goals_json = payload.goals
+                existing.updated_at = now
+            else:
+                session.add(
+                    MfdUserProfile(
+                        email=email,
+                        name=clean_name,
+                        phone=clean_phone,
+                        basket_id=clean_basket,
+                        risk_score=payload.risk_score,
+                        horizon_label=clean_horizon,
+                        sip_inr=payload.sip_inr,
+                        lumpsum_inr=payload.lumpsum_inr,
+                        goals_json=payload.goals,
+                        updated_at=now,
+                    )
+                )
+        return {"status": "saved", "email": email, "basket_id": clean_basket}
+    except Exception as exc:
+        logger.warning("[MFD-COMPLIANCE] Postgres unavailable for profile save, falling back to JSONL: %s", exc)
+        _append_jsonl(
+            USER_PROFILES_JSONL_PATH,
+            {
+                "email": email,
+                "name": clean_name,
+                "phone": clean_phone,
+                "basket_id": clean_basket,
+                "risk_score": payload.risk_score,
+                "horizon_label": clean_horizon,
+                "sip_inr": payload.sip_inr,
+                "lumpsum_inr": payload.lumpsum_inr,
+                "goals": payload.goals,
+                "updated_at": now.isoformat(),
+            },
+        )
+        return {"status": "saved", "email": email, "basket_id": clean_basket}
+
+
+@router.get("/profile")
+def get_mfd_user_profile(email: str) -> dict[str, Any]:
+    """Return the stored MfdUserProfile row for cross-device login sync."""
+    try:
+        clean_email = normalize_crm_email(email)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    if not clean_email:
+        raise HTTPException(status_code=422, detail="A valid email address is required.")
+
+    try:
+        with session_scope() as session:
+            row = (
+                session.query(MfdUserProfile)
+                .filter(func.lower(MfdUserProfile.email) == clean_email)
+                .first()
+            )
+            if not row:
+                return {"found": False}
+            return {
+                "found": True,
+                "profile": {
+                    "email": row.email,
+                    "name": row.name,
+                    "phone": row.phone,
+                    "basket_id": row.basket_id,
+                    "risk_score": row.risk_score,
+                    "horizon_label": row.horizon_label,
+                    "sip_inr": row.sip_inr,
+                    "lumpsum_inr": row.lumpsum_inr,
+                    "goals": row.goals_json or [],
+                    "updated_at": row.updated_at.isoformat() if row.updated_at else None,
+                },
+            }
+    except Exception as exc:
+        logger.warning("[MFD-COMPLIANCE] Postgres unavailable for profile read, checking JSONL: %s", exc)
+        latest: dict[str, Any] | None = None
+        for row in _read_jsonl(USER_PROFILES_JSONL_PATH):
+            if str(row.get("email") or "").lower() == clean_email:
+                latest = row
+        if not latest:
+            return {"found": False}
+        return {"found": True, "profile": latest}

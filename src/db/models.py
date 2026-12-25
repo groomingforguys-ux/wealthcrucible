@@ -1229,3 +1229,32 @@ class MfdDeletionRequest(Base):
     requested_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     scheduled_completion_at = Column(DateTime, nullable=False)
     statutory_records_preserved = Column(Boolean, nullable=False, default=True)
+
+
+class MfdPushToken(Base):
+    """Registered Expo push tokens for Sikka Mutual Funds drift alerts."""
+    __tablename__ = "mfd_push_tokens"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    email = Column(String(200), nullable=False, index=True)
+    expo_push_token = Column(String(255), unique=True, nullable=False, index=True)
+    platform = Column(String(32), nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+
+class MfdUserProfile(Base):
+    """Cross-device synced suitability & matched-basket profile for Sikka Mutual Funds."""
+    __tablename__ = "mfd_user_profiles"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    email = Column(String(200), unique=True, nullable=False, index=True)
+    name = Column(String(200), nullable=True)
+    phone = Column(String(40), nullable=True)
+    basket_id = Column(String(64), nullable=False)
+    risk_score = Column(Integer, nullable=False)
+    horizon_label = Column(String(64), nullable=True)
+    sip_inr = Column(Integer, nullable=True)
+    lumpsum_inr = Column(Integer, nullable=True)
+    goals_json = Column(PortableJSON, nullable=True)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)

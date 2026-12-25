@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Modal,
@@ -12,12 +12,15 @@ import { useFonts } from 'expo-font';
 import { MfdProvider, useMfd } from './src/context/MfdContext';
 import { computeSuitabilityResult } from './src/lib/mfdConfig';
 import { BottomTabBar } from './src/components/BottomTabBar';
+import { FadeInView } from './src/components/Motion';
+import { SikkaSplashIntro } from './src/components/SikkaSplashIntro';
 import { HomeScreen } from './src/screens/HomeScreen';
 import { BasketsScreen } from './src/screens/BasketsScreen';
 import { PortfolioScreen } from './src/screens/PortfolioScreen';
 import { AccountScreen } from './src/screens/AccountScreen';
 import { WelcomeScreen } from './src/screens/onboarding/WelcomeScreen';
 import { SuitabilityQuizScreen } from './src/screens/onboarding/SuitabilityQuizScreen';
+import { CraftingBasketScreen } from './src/screens/onboarding/CraftingBasketScreen';
 import { BasketRevealScreen } from './src/screens/onboarding/BasketRevealScreen';
 import { SaveBasketAuthScreen } from './src/screens/onboarding/SaveBasketAuthScreen';
 import { NotificationPromptScreen } from './src/screens/onboarding/NotificationPromptScreen';
@@ -35,6 +38,7 @@ const AppShell: React.FC = () => {
     suitabilityDraft,
     updateSuitabilityDraft,
     saveRiskProfile,
+    session,
     setSession,
     completeOnboardingFlow,
     activeTab,
@@ -44,6 +48,7 @@ const AppShell: React.FC = () => {
     setRiskModalOpen,
     assignedBasket,
   } = useMfd();
+  const [showSplash, setShowSplash] = useState(true);
 
   if (!ready) {
     return (
@@ -52,6 +57,10 @@ const AppShell: React.FC = () => {
       </View>
     );
   }
+
+  const splashOverlay = showSplash ? (
+    <SikkaSplashIntro onFinish={() => setShowSplash(false)} />
+  ) : null;
 
   const persistSuitabilityResult = async (finalDraft: typeof suitabilityDraft) => {
     updateSuitabilityDraft(finalDraft);
@@ -75,7 +84,7 @@ const AppShell: React.FC = () => {
 
   const handleQuizComplete = async (finalDraft: typeof suitabilityDraft) => {
     await persistSuitabilityResult(finalDraft);
-    setOnboardingStage('reveal');
+    setOnboardingStage('crafting');
   };
 
   const handleRetakeComplete = async (finalDraft: typeof suitabilityDraft) => {
@@ -96,6 +105,7 @@ const AppShell: React.FC = () => {
           }}
         />
         <CasUploadModal />
+        {splashOverlay}
       </SafeAreaView>
     );
   }
@@ -110,6 +120,15 @@ const AppShell: React.FC = () => {
           onBackToWelcome={() => setOnboardingStage('welcome')}
           onComplete={(finalDraft) => void handleQuizComplete(finalDraft)}
         />
+      </SafeAreaView>
+    );
+  }
+
+  if (onboardingStage === 'crafting') {
+    return (
+      <SafeAreaView style={styles.root} edges={['top', 'bottom', 'left', 'right']}>
+        <StatusBar style="dark" />
+        <CraftingBasketScreen onDone={() => setOnboardingStage('reveal')} />
       </SafeAreaView>
     );
   }
@@ -149,6 +168,7 @@ const AppShell: React.FC = () => {
         <StatusBar style="dark" />
         <NotificationPromptScreen
           basketName={assignedBasket.name}
+          userEmail={session?.email}
           onDone={() => void completeOnboardingFlow()}
         />
       </SafeAreaView>
@@ -159,10 +179,12 @@ const AppShell: React.FC = () => {
     <SafeAreaView style={styles.root} edges={['top', 'left', 'right']}>
       <StatusBar style="dark" />
       <View style={styles.body}>
-        {activeTab === 'home' && <HomeScreen />}
-        {activeTab === 'baskets' && <BasketsScreen />}
-        {activeTab === 'portfolio' && <PortfolioScreen />}
-        {activeTab === 'account' && <AccountScreen />}
+        <FadeInView key={activeTab} duration={190} offsetY={6} style={styles.body}>
+          {activeTab === 'home' && <HomeScreen />}
+          {activeTab === 'baskets' && <BasketsScreen />}
+          {activeTab === 'portfolio' && <PortfolioScreen />}
+          {activeTab === 'account' && <AccountScreen />}
+        </FadeInView>
       </View>
       <BottomTabBar />
       <CasUploadModal />
@@ -181,6 +203,7 @@ const AppShell: React.FC = () => {
         </SafeAreaView>
       </Modal>
       <BasketRequestSheet />
+      {splashOverlay}
     </SafeAreaView>
   );
 };

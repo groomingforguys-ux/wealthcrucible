@@ -1,6 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import {
-  ActivityIndicator,
   ScrollView,
   StyleSheet,
   Text,
@@ -15,9 +14,10 @@ import { formatInr } from '../../lib/format';
 import { STAGGER_MS } from '../../lib/motion';
 import { fonts, palette, radius } from '../../theme/tokens';
 import type { SuitabilityDraft } from '../../types';
-import { CheckCircleIcon, LockIcon, ShieldIcon } from '../../components/Icons';
+import { LockIcon, ShieldIcon } from '../../components/Icons';
 import { AppButton, Card } from '../../components/Primitives';
 import { AnimatedNumber, FadeInView, ScoreRing } from '../../components/Motion';
+import { WealthCurveChart } from '../../components/WealthCurveChart';
 
 interface BasketRevealScreenProps {
   draft: SuitabilityDraft;
@@ -30,25 +30,9 @@ export const BasketRevealScreen: React.FC<BasketRevealScreenProps> = ({
   onContinue,
   onRetake,
 }) => {
-  const [calculating, setCalculating] = useState(true);
   const result = computeSuitabilityResult(draft);
-
-  useEffect(() => {
-    const t = setTimeout(() => setCalculating(false), 800);
-    return () => clearTimeout(t);
-  }, []);
-
-  if (calculating) {
-    return (
-      <View style={styles.calcScreen}>
-        <ActivityIndicator size="small" color={palette.ink} />
-        <Text style={styles.calcTitle}>Matching your mutual fund basket...</Text>
-        <Text style={styles.calcSub}>
-          Checking horizon, drawdown comfort, and liquidity cushion.
-        </Text>
-      </View>
-    );
-  }
+  const sipAmount = draft.investmentMode === 'Lumpsum' ? 0 : draft.sipInr;
+  const lumpAmount = draft.investmentMode === 'SIP' ? 0 : draft.lumpsumInr;
 
   return (
     <ScrollView
@@ -153,38 +137,34 @@ export const BasketRevealScreen: React.FC<BasketRevealScreenProps> = ({
       </FadeInView>
 
       <FadeInView delay={STAGGER_MS * 4}>
-        <Card style={styles.projCard}>
-          <Text style={styles.sectionTitle}>Illustrative compounding projection</Text>
-          <Text style={styles.projSub}>
-            Based on {draft.investmentMode === 'Lumpsum' ? `${formatInr(draft.lumpsumInr)} lumpsum` : draft.investmentMode === 'SIP' ? `${formatInr(draft.sipInr)}/mo SIP` : `${formatInr(draft.sipInr)}/mo SIP + ${formatInr(draft.lumpsumInr)}`} at an illustrative {result.assumedRatePct}% p.a.
-          </Text>
-          <View style={styles.projGrid}>
-            <View style={styles.projBox}>
-              <Text style={styles.projLabel}>5 Years</Text>
-              <AnimatedNumber
-                value={result.projected5Y}
-                formatter={(v) => formatInr(v, true)}
-                style={styles.projVal}
-                delay={0.22}
-                duration={0.8}
-              />
-            </View>
-            <View style={styles.projBox}>
-              <Text style={styles.projLabel}>10 Years</Text>
-              <AnimatedNumber
-                value={result.projected10Y}
-                formatter={(v) => formatInr(v, true)}
-                style={styles.projVal}
-                delay={0.3}
-                duration={0.9}
-              />
-            </View>
+        <WealthCurveChart
+          monthlySipInr={sipAmount}
+          lumpsumInr={lumpAmount}
+          annualRatePct={result.assumedRatePct}
+          years={10}
+        />
+        <View style={[styles.projGrid, { marginTop: 10 }]}>
+          <View style={styles.projBox}>
+            <Text style={styles.projLabel}>5 Years (est.)</Text>
+            <AnimatedNumber
+              value={result.projected5Y}
+              formatter={(v) => formatInr(v, true)}
+              style={styles.projVal}
+              delay={0.22}
+              duration={0.8}
+            />
           </View>
-          <Text style={styles.footnote}>
-            Illustrative only, not guaranteed. Mutual Fund investments are subject
-            to market risks, read all scheme related documents carefully.
-          </Text>
-        </Card>
+          <View style={styles.projBox}>
+            <Text style={styles.projLabel}>10 Years (est.)</Text>
+            <AnimatedNumber
+              value={result.projected10Y}
+              formatter={(v) => formatInr(v, true)}
+              style={styles.projVal}
+              delay={0.3}
+              duration={0.9}
+            />
+          </View>
+        </View>
       </FadeInView>
 
       <View style={styles.trustCard}>
